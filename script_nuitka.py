@@ -90,7 +90,7 @@ def build_app():
     # Injeção de argumentos específicos por Sistema Operacional
     sistema = platform.system()
     if sistema == "Windows":
-        cmd.insert(cmd.index("--plugin-enable=pyside6") + 1, "--windows-console-mode=disable")
+        cmd.insert(cmd.index("--plugin-enable=pyside6") + 1, "--windows-console-mode=attach")
         cmd.extend([
             f"--product-version={APP_VERSION}",
             f"--file-version={APP_VERSION}",

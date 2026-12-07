@@ -1,0 +1,491 @@
+"""Comandos de linha do FORNAX Forge.
+
+Uso: ``python -m features.cli <comando> ...`` ou ``python main.py <comando> ...``.
+Com ``--json`` a resposta sai em uma única linha JSON no stdout; mensagens de
+progresso vão para o stderr. Códigos de saída:
+
+* 0 — sucesso;
+* 1 — falha durante a geração;
+* 2 — problema de entrada (modelo, dados, configuração);
+* 3 — aviso que exige confirmação explícita (ver ``--aceitar-sem-links``);
+* 4 — senha necessária ou incorreta.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+EXIT_OK = 0
+EXIT_GENERATION_FAILED = 1
+EXIT_PROBLEM = 2
+EXIT_NEEDS_CONFIRMATION = 3
+EXIT_PASSWORD = 4
+
+DEFAULT_MAX_ITEMS = 10_000
+
+MODE_ALIASES = {
+    "png": "png",
+    "jpeg": "jpeg",
+    "jpg": "jpeg",
+    "pdf": "pdf_item",
+    "pdf-item": "pdf_item",
+    "pdf_item": "pdf_item",
+    "pdf-agrupado": "pdf_grouped",
+    "pdf_grouped": "pdf_grouped",
+    "pdf-grouped": "pdf_grouped",
+}
+
+
+class CliError(Exception):
+    def __init__(self, code: str, message: str, exit_code: int = EXIT_PROBLEM, *, details=None,
+                 title: str | None = None):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.exit_code = exit_code
+        self.details = details
+        self.title = title
+
+
+# ---------------------------------------------------------------------------
+# Infraestrutura
+# ---------------------------------------------------------------------------
+
+def _ensure_qt_application():
+    """Cria a aplicação Qt sem janelas, com as mesmas fontes da interface."""
+    if sys.platform != "win32":
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from core.qt_bootstrap import configure_qt_environment
+    configure_qt_environment()
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication([sys.argv[0]])
+        from core.settings import SETTINGS_APPLICATION, SETTINGS_ORGANIZATION
+        from core.ui_font import install_ui_font
+        app.setOrganizationName(SETTINGS_ORGANIZATION)
+        app.setApplicationName(SETTINGS_APPLICATION)
+        install_ui_font(app)
+    return app
+
+
+def _read_password(args) -> str | None:
+    if getattr(args, "senha_env", None):
+        value = os.environ.get(args.senha_env)
+        if value is None:
+            raise CliError("password_env_missing",
+                           f"A variável de ambiente '{args.senha_env}' não está definida.", EXIT_PASSWORD)
+        return value
+    if getattr(args, "senha_stdin", False):
+        return sys.stdin.readline().rstrip("\r\n")
+    return None
+
+
+def _open_model(args):
+    from core.fornax_container import FornaxError
+    from .models import ModelNotFound, PasswordRequired, load_model
+    try:
+        return load_model(args.modelo, password=_read_password(args))
+    except PasswordRequired as error:
+        raise CliError("password_required", str(error), EXIT_PASSWORD) from error
+    except ModelNotFound as error:
+        raise CliError("model_not_found", str(error)) from error
+    except FornaxError as error:
+        exit_code = EXIT_PASSWORD if "senha" in str(error).casefold() else EXIT_PROBLEM
+        raise CliError("model_unreadable", str(error), exit_code) from error
+
+
+def _load_data(args, model):
+    from .data_files import DataFileError, load_records
+    try:
+        return load_records(args.dados, model.document)
+    except DataFileError as error:
+        raise CliError("invalid_data", str(error)) from error
+    except OSError as error:
+        raise CliError("invalid_data", f"Não foi possível ler os dados: {error}") from error
+
+
+def _log(args, message: str):
+    if not getattr(args, "silencioso", False):
+        print(message, file=sys.stderr, flush=True)
+
+
+# ---------------------------------------------------------------------------
+# Comandos
+# ---------------------------------------------------------------------------
+
+def cmd_listar(args):
+    from .models import library_models
+    models = []
+    for entry in library_models():
+        models.append({
+            "nome": entry.display_name,
+            "arquivo": str(entry.path),
+            "tipo": entry.kind,
+            "protecao": entry.descriptor.mode if entry.descriptor else "none",
+        })
+    if not args.json:
+        for model in models:
+            lock = "" if model["protecao"] == "none" else f"  [protegido: {model['protecao']}]"
+            print(f"{model['nome']}  —  {model['arquivo']}{lock}")
+    return {"modelos": models}
+
+
+def cmd_inspecionar(args):
+    from .describe import describe_model
+    model = _open_model(args)
+    try:
+        description = describe_model(model)
+    finally:
+        model.close()
+    if not args.json:
+        info = description["modelo"]
+        print(f"Modelo: {info['nome']} ({info['caminho']})")
+        print(f"Proteção: {info['protecao']}" + (" — desbloqueado" if info["desbloqueado"] else ""))
+        if info["aviso"]:
+            print(f"Aviso: {info['aviso']}")
+        width, height = description["tamanho_mm"]
+        print(f"Tamanho: {width} × {height} mm; páginas: {len(description['paginas'])}")
+        print("Colunas de dados: " + ", ".join(column["name"] for column in description["colunas_de_dados"]))
+        if description["campos_de_imagem"]:
+            print("Campos de imagem: " + ", ".join(description["campos_de_imagem"]))
+        if description["organograma"]:
+            print("Blocos do organograma: " + ", ".join(description["organograma"]["blocos"]))
+        print(f"Saída padrão: {description['saida']['modo_padrao']}; "
+              f"nome dos arquivos: {description['saida']['padrao_nome_arquivo']}")
+        for page in description["paginas"]:
+            print(f"\nPágina {page['pagina']}:")
+            for layer in page["camadas"]:
+                extra = f" — \"{layer['texto']}\"" if layer.get("texto") else ""
+                print(f"  {layer['id']} [{layer['tipo']}] {layer['nome']} "
+                      f"@ ({layer['x_mm']}, {layer['y_mm']}) mm{extra}")
+    return description
+
+
+def _preview_row(args, model):
+    """Primeira linha (ou ``--linha``) dos dados como a prévia da planilha."""
+    if not args.dados:
+        return None, None
+    from features.generator.job import expand_records
+    loaded = _load_data(args, model)
+    for warning in loaded.warnings:
+        _log(args, f"Aviso: {warning}")
+    index = (args.linha or 1) - 1
+    if not 0 <= index < len(loaded.records):
+        raise CliError("invalid_row", f"Linha {args.linha} inexistente; os dados têm "
+                       f"{len(loaded.records)} registro(s).")
+    organogram = model.document.get("organogram") is not None
+    records = loaded.records if organogram else [loaded.records[index]]
+    if not organogram:
+        records[0].copies = 1
+    plain, rich, _sources = expand_records(records, model.slug, organogram=organogram)
+    return plain, rich
+
+
+def cmd_previa(args):
+    _ensure_qt_application()
+    model = _open_model(args)
+    try:
+        output = Path(args.saida).expanduser()
+        if output.suffix.lower() != ".png":
+            raise CliError("invalid_output", "A prévia é salva em PNG: use um nome terminado em .png.")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        plain, rich = _preview_row(args, model)
+        directory = args.pasta_imagens or ""
+        if model.document.get("organogram") is not None:
+            from features.generator.organogram import OrganogramRenderer
+            renderer = OrganogramRenderer(
+                model.document, plain or [], rich or [], asset_provider=model.asset_provider,
+                dynamic_image_dir=directory, layout_preview=not plain,
+            )
+            image = renderer.preview(max_side=args.lado_max)
+        else:
+            from features.generator.renderer import renderers_for_document
+            renderers = renderers_for_document(model.document, directory,
+                                               asset_provider=model.asset_provider)
+            page = args.pagina - 1
+            if not 0 <= page < len(renderers):
+                raise CliError("invalid_page", f"Página {args.pagina} inexistente; o modelo tem "
+                               f"{len(renderers)} página(s).")
+            image = renderers[page].render_preview_image(rich[0] if rich else None, args.lado_max)
+        if not image.save(str(output), "PNG"):
+            raise CliError("write_failed", f"Não foi possível salvar a prévia em {output}.")
+    finally:
+        model.close()
+    result = {"arquivo": str(output.resolve()), "largura_px": image.width(), "altura_px": image.height()}
+    if not args.json:
+        print(f"Prévia salva em {result['arquivo']} ({image.width()} × {image.height()} px)")
+    return result
+
+
+def cmd_gerar(args):
+    from features.generator.job import (
+        GenerationProblem, GenerationRequest, check_dynamic_images, check_links_in_raster,
+        expand_records, prepare_generation, stored_tiling_settings,
+    )
+    from features.generator.image_output import restored_export_mode
+    from core.model_document import adapt_model_page
+
+    app = _ensure_qt_application()
+    model = _open_model(args)
+    handed_over = False
+    try:
+        if model.notice:
+            _log(args, f"Aviso: {model.notice}")
+        loaded = _load_data(args, model)
+        for warning in loaded.warnings:
+            _log(args, f"Aviso: {warning}")
+        organogram = model.document.get("organogram") is not None
+        rows_plain, rows_rich, source_rows = expand_records(loaded.records, model.slug,
+                                                            organogram=organogram)
+        if not rows_plain:
+            raise CliError("empty_data", "Os dados não produzem nenhum item (tabela vazia ou cópias = 0).")
+        if len(rows_plain) > args.max_itens:
+            raise CliError(
+                "too_many_items",
+                f"Os dados produzem {len(rows_plain)} itens, acima do limite de {args.max_itens}. "
+                "Revise a coluna Cópias ou aumente --max-itens conscientemente.",
+                details={"itens": len(rows_plain), "limite": args.max_itens},
+            )
+
+        front = adapt_model_page(model.document, "front")
+        mode = MODE_ALIASES[args.formato] if args.formato else restored_export_mode(front)
+        pattern = args.padrao or front.get("output_suffix") or "{modelo}"
+        directory = args.pasta_imagens or ""
+
+        try:
+            check_dynamic_images(model.document, rows_plain, source_rows, directory)
+            if not args.aceitar_sem_links:
+                check_links_in_raster(model.document, mode)
+        except GenerationProblem as problem:
+            exit_code = EXIT_NEEDS_CONFIRMATION if problem.needs_confirmation else EXIT_PROBLEM
+            message = problem.message
+            if problem.needs_confirmation:
+                message += "\n(Use --aceitar-sem-links para confirmar.)"
+            elif problem.code == "dynamic_image_dir_missing":
+                message += " (Use --pasta-imagens.)"
+            raise CliError(problem.code, message, exit_code, details=problem.details,
+                           title=problem.title) from problem
+
+        if args.simular:
+            result = {"simulacao": True, "itens": len(rows_plain), "registros": len(loaded.records),
+                      "modo": mode, "padrao_nome_arquivo": pattern, "avisos": loaded.warnings}
+            if not args.json:
+                print(f"Simulação: {len(rows_plain)} item(ns) de {len(loaded.records)} registro(s), "
+                      f"modo {mode}. Nada foi gerado.")
+            return result
+
+        from core.performance import load_performance
+        from core.settings import get_app_settings
+        settings = get_app_settings()
+        request = GenerationRequest(
+            document=model.document,
+            rows_plain=rows_plain,
+            rows_rich=rows_rich,
+            source_rows=source_rows,
+            output_base=Path(args.saida).expanduser(),
+            export_mode=mode,
+            settings=settings,
+            performance=load_performance(settings),
+            filename_pattern=pattern,
+            tiling_settings=stored_tiling_settings(model.document),
+            dynamic_image_dir=directory,
+            asset_provider=model.asset_provider,
+            authorized_snapshot=model.snapshot,
+            protected_content=model.protected_content,
+            model_dir=model.model_dir,
+        )
+        try:
+            started = prepare_generation(request)
+        except GenerationProblem as problem:
+            model.snapshot = None  # prepare_generation já liberou a autorização.
+            raise CliError(problem.code, problem.message, details=problem.details,
+                           title=problem.title) from problem
+        handed_over = True  # o worker libera a autorização ao terminar
+        return _run_worker(args, app, started, len(rows_plain), mode, loaded.warnings)
+    finally:
+        if not handed_over:
+            model.close()
+
+
+def _run_worker(args, app, started, item_count, mode, warnings):
+    from PySide6.QtCore import QEventLoop, QTimer
+    errors: list[str] = []
+    loop = QEventLoop()
+    worker = started.worker
+    last_progress = [-1]
+
+    def on_progress(value):
+        if value != last_progress[0] and value % 10 == 0:
+            last_progress[0] = value
+            _log(args, f"{value}%")
+
+    worker.progress_updated.connect(on_progress)
+    worker.log_updated.connect(lambda message: _log(args, message))
+    worker.error_occurred.connect(errors.append)
+    worker.finished_process.connect(loop.quit)
+    # Mantém o Python atento a Ctrl+C enquanto o laço do Qt está ativo.
+    heartbeat = QTimer()
+    heartbeat.start(200)
+    heartbeat.timeout.connect(lambda: None)
+    worker.start()
+    try:
+        loop.exec()
+    except KeyboardInterrupt:
+        worker.stop()
+        errors.append("Geração interrompida pelo usuário.")
+    finally:
+        heartbeat.stop()
+    if hasattr(worker, "wait"):
+        worker.wait()
+    app.processEvents()
+
+    files = sorted(str(path) for path in started.output_dir.rglob("*") if path.is_file()
+                   and not path.name.startswith("."))
+    result = {
+        "pasta": str(started.output_dir),
+        "arquivos": files,
+        "itens": item_count,
+        "modo": mode,
+        "tipo": started.kind,
+        "avisos": warnings,
+    }
+    if errors:
+        raise CliError("generation_failed", errors[0], EXIT_GENERATION_FAILED,
+                       details={**result, "erros": errors})
+    if not args.json:
+        print(f"Gerado(s) {len(files)} arquivo(s) em {started.output_dir}")
+    return result
+
+
+def cmd_comandos(args, parser):
+    """Descreve os comandos e parâmetros em JSON, para integração com IAs."""
+    commands = []
+    subparsers = next(action for action in parser._actions
+                      if isinstance(action, argparse._SubParsersAction))
+    for name, subparser in subparsers.choices.items():
+        params = []
+        for action in subparser._actions:
+            if isinstance(action, argparse._HelpAction):
+                continue
+            params.append({
+                "nome": action.option_strings[-1] if action.option_strings else action.dest,
+                "posicional": not action.option_strings,
+                "obrigatorio": bool(action.required) if action.option_strings else True,
+                "descricao": action.help or "",
+                "opcoes": list(action.choices) if action.choices else None,
+                "padrao": action.default if action.default not in (None, argparse.SUPPRESS) else None,
+                "tipo": "booleano" if action.nargs == 0 else "texto",
+            })
+        commands.append({"comando": name, "descricao": subparser.description or "",
+                         "parametros": params})
+    result = {"comandos": commands, "codigos_de_saida": {
+        "0": "sucesso", "1": "falha na geração", "2": "problema de entrada",
+        "3": "confirmação necessária", "4": "senha necessária ou incorreta"}}
+    if not args.json:
+        for command in commands:
+            print(f"{command['comando']}: {command['descricao']}")
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Parser
+# ---------------------------------------------------------------------------
+
+def _add_password_options(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--senha-env", metavar="VARIAVEL",
+                       help="Nome da variável de ambiente que contém a senha do modelo protegido. "
+                            "A senha nunca é aceita diretamente na linha de comando.")
+    group.add_argument("--senha-stdin", action="store_true",
+                       help="Lê a senha do modelo protegido da primeira linha da entrada padrão.")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fornax",
+        description="FORNAX Forge sem janela: gerar materiais, inspecionar modelos e criar prévias.",
+    )
+    parser.add_argument("--json", action="store_true",
+                        help="Responde com uma linha JSON no stdout (recomendado para automações).")
+    parser.add_argument("--silencioso", action="store_true", help="Não mostra progresso no stderr.")
+    sub = parser.add_subparsers(dest="comando", required=True)
+
+    p = sub.add_parser("listar", description="Lista os modelos da biblioteca.")
+    p.set_defaults(handler=cmd_listar)
+
+    p = sub.add_parser("inspecionar", description=(
+        "Descreve um modelo: tamanho, páginas, camadas (em mm), colunas de dados, "
+        "campos de imagem, blocos de organograma e saída padrão."))
+    p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
+    _add_password_options(p)
+    p.set_defaults(handler=cmd_inspecionar)
+
+    p = sub.add_parser("previa", description="Renderiza uma prévia PNG do modelo, opcionalmente com uma linha de dados.")
+    p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
+    p.add_argument("--saida", required=True, help="Arquivo PNG de destino.")
+    p.add_argument("--dados", help="CSV, TSV ou JSON com os dados.")
+    p.add_argument("--linha", type=int, default=1, help="Registro dos dados usado na prévia (começa em 1).")
+    p.add_argument("--pagina", type=int, default=1, help="Página do modelo (1 = frente).")
+    p.add_argument("--lado-max", type=int, default=1600, help="Maior lado da imagem, em pixels.")
+    p.add_argument("--pasta-imagens", help="Pasta das imagens variáveis (fotos).")
+    _add_password_options(p)
+    p.set_defaults(handler=cmd_previa)
+
+    p = sub.add_parser("gerar", description="Gera o material em lote a partir de um arquivo de dados.")
+    p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
+    p.add_argument("--dados", required=True, help="CSV, TSV ou JSON; a primeira linha nomeia as colunas.")
+    p.add_argument("--saida", required=True,
+                   help="Pasta base; cada geração cria nela uma subpasta 'FORNAX - Forja nº N'.")
+    p.add_argument("--formato", choices=sorted(MODE_ALIASES),
+                   help="Formato de saída. Sem esta opção, usa o último formato salvo no modelo.")
+    p.add_argument("--padrao", help="Padrão do nome dos arquivos, por exemplo '{nome} - {cargo}'.")
+    p.add_argument("--pasta-imagens", help="Pasta das imagens variáveis (fotos).")
+    p.add_argument("--aceitar-sem-links", action="store_true",
+                   help="Confirma gerar imagens de um modelo com links (links só existem em PDF).")
+    p.add_argument("--max-itens", type=int, default=DEFAULT_MAX_ITEMS,
+                   help="Limite de segurança de itens produzidos (após as cópias).")
+    p.add_argument("--simular", action="store_true", help="Valida tudo e informa a quantidade, sem gerar arquivos.")
+    _add_password_options(p)
+    p.set_defaults(handler=cmd_gerar)
+
+    p = sub.add_parser("comandos", description="Lista comandos e parâmetros (use com --json).")
+    p.set_defaults(handler=None)
+    return parser
+
+
+COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos"))
+
+
+def is_cli_invocation(argv) -> bool:
+    """``main.py`` usa a CLI quando o primeiro argumento é um comando ou opção global."""
+    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso"))
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.comando == "comandos":
+            result = cmd_comandos(args, parser)
+        else:
+            _ensure_qt_application()
+            result = args.handler(args)
+        if args.json:
+            print(json.dumps({"ok": True, **result}, ensure_ascii=False))
+        return EXIT_OK
+    except CliError as error:
+        if args.json:
+            payload = {"ok": False, "erro": {"codigo": error.code, "mensagem": error.message}}
+            if error.title:
+                payload["erro"]["titulo"] = error.title
+            if error.details is not None:
+                payload["erro"]["detalhes"] = error.details
+            print(json.dumps(payload, ensure_ascii=False))
+        else:
+            print(f"Erro: {error.message}", file=sys.stderr)
+        return error.exit_code
