@@ -299,7 +299,9 @@ class TableControlsTest(unittest.TestCase):
         self.assertIsNone(panel.findChild(QAbstractSpinBox,'tableWidth'))
         self.assertIsNone(panel.findChild(QAbstractSpinBox,'tableHeight'))
         self.assertEqual(panel.edge_opacity.parentWidget().objectName(),'compact')
-        self.assertEqual(panel.edge_opacity.buttonSymbols(),QAbstractSpinBox.ButtonSymbols.NoButtons)
+        # Setas escondidas pelo estilo (ver core/spinbox_buttons.py).
+        self.assertTrue(panel.edge_opacity.property('hiddenSpinButtons'))
+        self.assertGreater(panel.edge_opacity.lineEdit().width(),0)
         self.assertIs(panel.edge.parentWidget(),panel.edge_opacity.parentWidget().parentWidget())
 
     def test_partial_updates_and_unchanged_topology_paste_match_renderer_exactly(self):

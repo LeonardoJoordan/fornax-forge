@@ -1,3 +1,4 @@
+from core.spinbox_buttons import hide_spin_buttons
 from core.themes import themed_style, theme_color, theme_manager
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
                                QComboBox, QPushButton, QSpinBox, QStackedWidget)
@@ -162,7 +163,7 @@ class PreviewPanel(QWidget):
 
         self.spin_navigation = QSpinBox()
         self.spin_navigation.setObjectName("previewNavigationIndex")
-        self.spin_navigation.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+        hide_spin_buttons(self.spin_navigation)
         self.spin_navigation.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.spin_navigation.setFixedSize(52, 22)
         self.spin_navigation.setRange(1, 1)

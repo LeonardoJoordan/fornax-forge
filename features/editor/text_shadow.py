@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QLineEdit, QDoubleSpinBox, QAbstractSpinBox, QSizePolicy
 
+from core.spinbox_buttons import hide_spin_buttons
 from core.color_dialog import get_color
 from core.i18n import tr
 from core.resources import state_icon_path
@@ -44,7 +45,7 @@ class TextShadowControls(QWidget):
         self.angle = ShadowDirectionDial()
         self.light_angle = self.spin('textShadowLightAngle', 360, 1, tr('Ângulo da luz'))
         self.light_angle.setSuffix('°')
-        self.light_angle.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        hide_spin_buttons(self.light_angle)
         self.light_angle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.light_angle.setFixedSize(56, 22)
         self.light_angle.setToolTip(tr('Ângulo da luz. 0°: direita; 90°: acima; 180°: esquerda; 270°: abaixo.'))

@@ -88,7 +88,16 @@ class ThemeManager(QObject):
 
     def style(self, widget, template):
         self.styles[widget] = template
-        widget.setStyleSheet(self.resolve(template))
+        widget.setStyleSheet(self._widget_style(widget, template))
+
+    def _widget_style(self, widget, template):
+        css = self.resolve(template)
+        if widget.property('hiddenSpinButtons'):
+            # Ver core/spinbox_buttons.py: as setas escondidas fazem parte
+            # do estilo do próprio campo e não podem se perder na troca de tema.
+            from core.spinbox_buttons import HIDDEN_BUTTONS_STYLE
+            css = (css + ' ' if css else '') + HIDDEN_BUTTONS_STYLE
+        return css
 
     def select(self, theme_id, data=None):
         if data is None:
@@ -139,7 +148,7 @@ class ThemeManager(QObject):
             '''))
         for widget, template in list(self.styles.items()):
             if isValid(widget):
-                widget.setStyleSheet(self.resolve(template))
+                widget.setStyleSheet(self._widget_style(widget, template))
         self.changed.emit()
         if app:
             for widget in app.topLevelWidgets():

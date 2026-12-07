@@ -1,3 +1,4 @@
+from core.spinbox_buttons import hide_spin_buttons
 from core.themes import themed_style, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
 from pathlib import Path
@@ -265,7 +266,7 @@ def compact(name, control, suffix='', width=100, accessible_name=None):
     layout.addWidget(label)
     control.setMinimumWidth(0)
     control.setMaximumWidth(16777215)
-    control.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+    hide_spin_buttons(control)
     control.setAlignment(Qt.AlignmentFlag.AlignRight)
     control.setAccessibleName(accessible_name or (name if isinstance(name, str) else 'Valor'))
     layout.addWidget(control, 1)
