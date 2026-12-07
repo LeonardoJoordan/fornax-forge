@@ -5499,6 +5499,12 @@ Bloques disponibles: {nomes}</translation>
     </message>
     <message><source>Expansão</source><translation>Expansión</translation></message>
     <message><source>Expansão da sombra</source><translation>Expansión de la sombra</translation></message>
+    <message><source>AVISO: linha {linha} pedia {valor} cópias; o máximo por linha é {limite}. O valor foi ajustado.</source><translation>AVISO: la fila {linha} pedía {valor} copias; el máximo por fila es {limite}. El valor se ajustó.</translation></message>
+    <message><source>Confirmar lote grande</source><translation>Confirmar lote grande</translation></message>
+    <message><source>Esta geração vai produzir {itens} itens e pode levar bastante tempo e ocupar muito espaço em disco. Deseja continuar?</source><translation>Esta generación producirá {itens} elementos y puede tardar bastante y ocupar mucho espacio en disco. ¿Desea continuar?</translation></message>
+    <message><source>🛑 Geração cancelada pelo usuário.</source><translation>🛑 Generación cancelada por el usuario.</translation></message>
+    <message><source>Lote grande demais</source><translation>Lote demasiado grande</translation></message>
+    <message><source>Os dados produzem {itens} itens; o limite por geração é {limite}. Revise a coluna Cópias ou divida os dados em mais de uma geração.</source><translation>Los datos producen {itens} elementos; el límite por generación es {limite}. Revise la columna Copias o divida los datos en más de una generación.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

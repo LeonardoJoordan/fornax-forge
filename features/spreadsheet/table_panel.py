@@ -12,6 +12,7 @@ from .delegates import HTMLDelegate
 from .copy_export import selection_mime_data
 from .headers import is_quantity_header, is_signature_header, is_block_header
 from core.i18n import tr
+from features.generator.job import MAX_COPIES_PER_ROW, copies_exceed_limit
 
 
 class DataHeaderView(QHeaderView):
@@ -89,6 +90,8 @@ class DataHeaderView(QHeaderView):
 class RichTableWidget(QTableWidget):
     RICH_ROLE = Qt.ItemDataRole.UserRole
     signatureColumnToggled = Signal(int, bool)
+    # Linha e valor digitado/colado acima do limite de cópias por linha.
+    quantityLimited = Signal(int, str)
     # None indica alteração estrutural; set contém coordenadas lógicas alteradas.
     dataBatchChanged = Signal(object)
 
@@ -556,8 +559,18 @@ class RichTableWidget(QTableWidget):
     def _force_qty_alignment(self, item):
         # Se a mudança foi na coluna 0, bloqueia sinais para evitar loop e centraliza
         if item.column() == 0:
+            header = self.horizontalHeaderItem(0)
+            limited = (header is not None and is_quantity_header(header.text())
+                       and copies_exceed_limit(item.text()))
+            requested = item.text().strip()
             with QSignalBlocker(self):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if limited:
+                    # Corrige antes que prévia e geração expandam o valor.
+                    item.setText(str(MAX_COPIES_PER_ROW))
+                    item.setData(self.RICH_ROLE, None)
+            if limited:
+                self.quantityLimited.emit(item.row(), requested)
 
     def _text_width_px(self, text: str) -> int:
         fm = QFontMetrics(self.font())

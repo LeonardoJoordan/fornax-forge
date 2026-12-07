@@ -18,7 +18,10 @@ from PySide6.QtWidgets import QApplication
 from core.organogram import BLOCK_DESTINATION_KEY, DISABLED_ROW_KEY
 from features.cli import app as cli
 from features.cli.data_files import DataFileError, load_records, model_columns
-from features.generator.job import DataRecord, expand_records, parse_copies
+from features.generator.job import (
+    CONFIRM_GENERATION_ITEMS, MAX_COPIES_PER_ROW, MAX_GENERATION_ITEMS, DataRecord,
+    GenerationProblem, check_item_count, expand_records, parse_copies,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BIRTHDAY = ROOT / "assets" / "templates" / "models" / "birthday-personnel.fornax"
@@ -39,6 +42,35 @@ class ExpandRecordsTest(unittest.TestCase):
         self.assertEqual(parse_copies(" 3 "), 3)
         self.assertEqual(parse_copies("-2"), 0)
         self.assertEqual(parse_copies("abc"), 1)
+        self.assertEqual(parse_copies("1000000000"), MAX_COPIES_PER_ROW)
+
+    def test_batch_size_limits(self):
+        check_item_count(CONFIRM_GENERATION_ITEMS)
+        with self.assertRaises(GenerationProblem) as confirm:
+            check_item_count(CONFIRM_GENERATION_ITEMS + 1)
+        self.assertTrue(confirm.exception.needs_confirmation)
+        with self.assertRaises(GenerationProblem) as refused:
+            check_item_count(MAX_GENERATION_ITEMS + 1)
+        self.assertEqual(refused.exception.code, "too_many_items")
+        self.assertFalse(refused.exception.needs_confirmation)
+
+    def test_spreadsheet_clamps_copies_on_entry(self):
+        from PySide6.QtWidgets import QTableWidgetItem
+        from features.spreadsheet.table_panel import RichTableWidget
+        QApplication.instance() or QApplication([])
+        table = RichTableWidget(2, 2)
+        self.addCleanup(table.deleteLater)
+        table.setHorizontalHeaderItem(0, QTableWidgetItem("Cópias"))
+        table.setHorizontalHeaderItem(1, QTableWidgetItem("nome"))
+        limited = []
+        table.quantityLimited.connect(lambda row, value: limited.append((row, value)))
+        table.setItem(0, 0, QTableWidgetItem("5"))
+        table.setItem(1, 0, QTableWidgetItem("90000"))
+        table.setItem(1, 1, QTableWidgetItem("90000"))  # outra coluna não é limitada
+        self.assertEqual(table.item(0, 0).text(), "5")
+        self.assertEqual(table.item(1, 0).text(), str(MAX_COPIES_PER_ROW))
+        self.assertEqual(table.item(1, 1).text(), "90000")
+        self.assertEqual(limited, [(1, "90000")])
 
     def test_cards_repeat_copies_and_keep_sources(self):
         records = [
@@ -94,6 +126,12 @@ class DataFilesTest(unittest.TestCase):
         self.assertEqual(record.values_rich["nome"], "<span>João &amp; Maria</span>")
         self.assertEqual(record.copies, 2)
         self.assertTrue(any("Extra" in warning for warning in loaded.warnings))
+
+    def test_copies_above_row_limit_are_reported(self):
+        path = self.write("muitas.csv", "nome,Cópias\nAna,50000\n")
+        loaded = load_records(path, self.document)
+        self.assertEqual(loaded.records[0].copies, MAX_COPIES_PER_ROW)
+        self.assertTrue(any("50000" in warning for warning in loaded.warnings))
 
     def test_missing_fields_are_reported_and_json_is_accepted(self):
         path = self.write("dados.json", json.dumps({"linhas": [{"nome": "Ana", "Cópias": 1}]}))

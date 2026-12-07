@@ -5499,6 +5499,12 @@ Available blocks: {nomes}</translation>
     </message>
     <message><source>Expansão</source><translation>Spread</translation></message>
     <message><source>Expansão da sombra</source><translation>Shadow spread</translation></message>
+    <message><source>AVISO: linha {linha} pedia {valor} cópias; o máximo por linha é {limite}. O valor foi ajustado.</source><translation>WARNING: row {linha} asked for {valor} copies; the maximum per row is {limite}. The value was adjusted.</translation></message>
+    <message><source>Confirmar lote grande</source><translation>Confirm large batch</translation></message>
+    <message><source>Esta geração vai produzir {itens} itens e pode levar bastante tempo e ocupar muito espaço em disco. Deseja continuar?</source><translation>This generation will produce {itens} items and may take a long time and use a lot of disk space. Do you want to continue?</translation></message>
+    <message><source>🛑 Geração cancelada pelo usuário.</source><translation>🛑 Generation cancelled by the user.</translation></message>
+    <message><source>Lote grande demais</source><translation>Batch too large</translation></message>
+    <message><source>Os dados produzem {itens} itens; o limite por geração é {limite}. Revise a coluna Cópias ou divida os dados em mais de uma geração.</source><translation>The data produces {itens} items; the limit per generation is {limite}. Review the Copies column or split the data into more than one generation.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

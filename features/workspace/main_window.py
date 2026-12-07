@@ -29,7 +29,9 @@ from features.generator.job import (
     DataRecord,
     GenerationProblem,
     GenerationRequest,
+    MAX_COPIES_PER_ROW,
     check_dynamic_images,
+    check_item_count,
     check_links_in_raster,
     expand_records,
     model_print_size_mm,
@@ -209,6 +211,7 @@ class MainWindow(QMainWindow):
         self.table_panel.table.itemSelectionChanged.connect(self._on_table_selection)
         self.table_panel.table.itemChanged.connect(self._on_preview_data_changed)
         self.table_panel.table.dataBatchChanged.connect(self._on_preview_batch_changed)
+        self.table_panel.table.quantityLimited.connect(self._on_quantity_limited)
         self.table_panel.table.signatureColumnToggled.connect(
             lambda *_: self._on_preview_data_changed()
         )
@@ -2184,10 +2187,7 @@ class MainWindow(QMainWindow):
                 count = 1
                 for column in quantity_columns:
                     item = table.item(row, column)
-                    try:
-                        count = max(0, int(item.text().strip())) if item else 1
-                    except ValueError:
-                        count = 1
+                    count = parse_copies(item.text() if item else None)
                 sources.extend([row] * count)
             return sources
         return self._preview_cached("sources", build)
@@ -3082,6 +3082,12 @@ class MainWindow(QMainWindow):
             ))
             themed_style(status_label, "color: @danger@; font-size: 11px;")
 
+    def _on_quantity_limited(self, row, requested):
+        self.log_panel.append(
+            tr("AVISO: linha {linha} pedia {valor} cópias; o máximo por linha é {limite}. "
+               "O valor foi ajustado.").format(linha=row + 1, valor=requested, limite=MAX_COPIES_PER_ROW)
+        )
+
     def _generate_cards_async(self):
         if not self.cached_model_data or not self.preview_panel.cbo_models.currentText():
             return
@@ -3094,6 +3100,21 @@ class MainWindow(QMainWindow):
         if not current_name:
             self.log_panel.append(tr("ERRO: nenhum modelo selecionado."))
             return
+
+        try:
+            check_item_count(len(rows_plain))
+        except GenerationProblem as problem:
+            if not problem.needs_confirmation:
+                QMessageBox.warning(self, problem.title, problem.message)
+                return
+            answer = QMessageBox.question(
+                self, problem.title, problem.message,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                self.log_panel.append(tr("🛑 Geração cancelada pelo usuário."))
+                return
 
         dynamic_directory = self.table_panel.txt_dynamic_image_dir.text().strip()
         try:

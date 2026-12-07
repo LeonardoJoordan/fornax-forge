@@ -66,14 +66,50 @@ class DataRecord:
     block: str | None = None
 
 
+MAX_COPIES_PER_ROW = 1000
+CONFIRM_GENERATION_ITEMS = 2000
+MAX_GENERATION_ITEMS = 10_000
+
+
 def parse_copies(value) -> int:
-    """Mesma regra da planilha: inteiro não negativo; texto inválido vale 1."""
+    """Regra da coluna Cópias: inteiro entre 0 e ``MAX_COPIES_PER_ROW``.
+
+    Texto inválido vale 1. O teto evita que um zero a mais (ou uma colagem na
+    coluna errada) crie milhões de itens na memória antes de qualquer aviso.
+    """
     if value is None:
         return 1
     try:
-        return max(0, int(str(value).strip()))
+        return min(MAX_COPIES_PER_ROW, max(0, int(str(value).strip())))
     except ValueError:
         return 1
+
+
+def copies_exceed_limit(value) -> bool:
+    try:
+        return int(str(value).strip()) > MAX_COPIES_PER_ROW
+    except (TypeError, ValueError):
+        return False
+
+
+def check_item_count(count: int, *, maximum: int = MAX_GENERATION_ITEMS,
+                     confirm_above: int | None = CONFIRM_GENERATION_ITEMS) -> None:
+    """Recusa lotes acima do limite e pede confirmação para lotes grandes."""
+    if count > maximum:
+        raise GenerationProblem(
+            "too_many_items", tr("Lote grande demais"),
+            tr("Os dados produzem {itens} itens; o limite por geração é {limite}. "
+               "Revise a coluna Cópias ou divida os dados em mais de uma geração.").format(
+                itens=count, limite=maximum),
+            details={"itens": count, "limite": maximum},
+        )
+    if confirm_above is not None and count > confirm_above:
+        raise GenerationProblem(
+            "many_items", tr("Confirmar lote grande"),
+            tr("Esta geração vai produzir {itens} itens e pode levar bastante tempo e "
+               "ocupar muito espaço em disco. Deseja continuar?").format(itens=count),
+            needs_confirmation=True, details={"itens": count},
+        )
 
 
 def expand_records(records: Iterable[DataRecord], model_slug: str, *, organogram: bool):

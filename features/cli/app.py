@@ -25,7 +25,7 @@ EXIT_PROBLEM = 2
 EXIT_NEEDS_CONFIRMATION = 3
 EXIT_PASSWORD = 4
 
-DEFAULT_MAX_ITEMS = 10_000
+from features.generator.job import MAX_GENERATION_ITEMS as DEFAULT_MAX_ITEMS  # noqa: E402
 
 MODE_ALIASES = {
     "png": "png",

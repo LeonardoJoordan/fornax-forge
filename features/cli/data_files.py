@@ -16,7 +16,9 @@ from io import StringIO
 from pathlib import Path
 
 from core.model_document import document_signatures
-from features.generator.job import DataRecord, parse_copies
+from features.generator.job import (
+    MAX_COPIES_PER_ROW, DataRecord, copies_exceed_limit, parse_copies,
+)
 
 MAX_DATA_BYTES = 32 * 1024 * 1024
 MAX_DATA_ROWS = 100_000
@@ -189,6 +191,9 @@ def load_records(path: str | Path, document: dict) -> LoadedData:
                 continue
             if column.kind == "copies":
                 record.copies = parse_copies(value)
+                if copies_exceed_limit(value):
+                    warnings.append(f"Linha {row_number}: {value.strip()} cópias pedidas; "
+                                    f"usado o máximo de {MAX_COPIES_PER_ROW} por linha.")
             elif column.kind == "block":
                 record.block = value.strip()
             elif column.kind == "signature":
