@@ -63,6 +63,23 @@ def _bounded_worker_count(requested, renderers, *, sheet=None, capacity=1, duple
     available = memory_budget - shared_bases
     return max(1, min(requested, available // max(1, per_worker)))
 
+def generation_thread_count(cpu_count=None):
+    """Threads de geração conforme os núcleos disponíveis para o processo.
+
+    Desenho e compressão rodam no Qt, fora do GIL. Em máquinas de 1–2 núcleos,
+    comuns em instituições com computadores antigos, reservar núcleos para a
+    interface deixava a geração com uma só thread e metade da velocidade.
+    """
+    if cpu_count is None:
+        counter = getattr(os, "process_cpu_count", None) or os.cpu_count
+        cpu_count = counter() or 4
+    if cpu_count <= 2:
+        return max(1, cpu_count)
+    if cpu_count <= 4:
+        return cpu_count - 1
+    return cpu_count - 2
+
+
 class RenderManager(QObject):
     progress_updated = Signal(int)
     log_updated = Signal(str)
@@ -150,8 +167,7 @@ class RenderManager(QObject):
                 from .workers import physical_page
                 physical_page(*physical_size)
         
-        cpu_count = os.cpu_count() or 4
-        num_threads = max(1, cpu_count - 2)
+        num_threads = generation_thread_count()
         num_threads = _bounded_worker_count(num_threads, self.page_renderers,
                                           jpeg=self.export_format in JPEG_QUALITY, memory_budget=self.memory_budget)
         

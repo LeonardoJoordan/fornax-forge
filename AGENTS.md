@@ -41,6 +41,15 @@
   sem janela (`features/generator/job.py`), linha de comando
   (`features/cli/`, [docs/LINHA_DE_COMANDO.md](docs/LINHA_DE_COMANDO.md)) e
   execução paralela dos testes (`tests/run_tests.py`).
+- Também autorizados, para PCs antigos de instituições públicas (meta: sair de
+  ~5 para 10–12 cartões/s sem mudanças arriscadas): limite de cópias na
+  interface e na linha de comando (1.000 por linha; confirmação acima de 2.000
+  itens; recusa acima de 10.000, em `features/generator/job.py`), PNG com
+  compactação 25 (`features/generator/png_output.py`: mesmos pixels, ~3x mais
+  rápido, arquivos ~20% maiores) e mais threads em PCs de 2 a 4 núcleos
+  (`generation_thread_count` em `features/generator/manager.py`).
+- Avaliado e mantido como está: troca de tema (~0,5 s, quase todo dentro do
+  Qt), montagem do PDF agrupado (sequencial; leitura antecipada não ganhou nada
+  por causa do GIL) e abertura do programa (~1 s).
 - Próximas etapas discutidas, ainda não aprovadas: comandos de edição do modelo,
-  servidor MCP, controle do programa aberto, limite de cópias também na
-  interface e rotina de testes no GitHub (CI).
+  servidor MCP, controle do programa aberto e rotina de testes no GitHub (CI).
