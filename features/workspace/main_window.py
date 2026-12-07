@@ -23,7 +23,22 @@ from shared.log_panel import LogPanel
 from features.spreadsheet.table_panel import TablePanel
 from features.generator.renderer import NativeRenderer, renderers_for_document
 from features.editor.editor_window import EditorWindow
-from features.generator.manager import RenderManager
+from features.generator.job import (
+    DEFAULT_FILENAME_PATTERN,
+    SYSTEM_IMPOSITION_PRESET,
+    DataRecord,
+    GenerationProblem,
+    GenerationRequest,
+    check_dynamic_images,
+    check_links_in_raster,
+    expand_records,
+    model_print_size_mm,
+    parse_copies,
+    prepare_generation,
+    prepare_organogram,
+    prepare_tiled_pages,
+    resolve_imposition_settings,
+)
 from features.generator.image_output import export_choices, raster_format, restored_export_mode
 from features.generator.production_plan import build_imposition_plan
 from features.workspace.settings_dialogs import ExportConfigDialog, ThemeDialog
@@ -91,7 +106,7 @@ from core.organogram import (BLOCK_DESTINATION_KEY, DISABLED_ROW_KEY, block_name
 
 
 class MainWindow(QMainWindow):
-    SYSTEM_IMPOSITION_PRESET = "Definição do Modelo"
+    SYSTEM_IMPOSITION_PRESET = SYSTEM_IMPOSITION_PRESET
 
     def _apply_tooltip(self, widget, text):
             """Aplica tooltip e garante que labels estáticos capturem o evento no motor customizado."""
@@ -2875,65 +2890,31 @@ class MainWindow(QMainWindow):
             columns.append((c, key, kind, signature_id))
         organogram = (self.cached_model_document or {}).get("organogram") is not None
 
+        records = []
         for r in range(rows):
-            row_p, row_r = {}, {}
-            # Injeta o slug do modelo atual para permitir substituição dinâmica {modelo}
-            row_p["modelo"] = current_slug
-            row_r["modelo"] = current_slug
-            multiplier = 1
+            record = DataRecord()
             for c, key, kind, signature_id in columns:
                 item = table.item(r, c)
-
-                # 1. Trata a nova coluna de Quantidade
                 if kind == "quantity":
-                    try:
-                        val = int(item.text().strip()) if item else 1
-                        multiplier = max(0, val) # Impede números negativos
-                    except ValueError:
-                        multiplier = 1
-                    continue
-
-                # 2. Trata a coluna de Assinatura
-                if kind == "signature":
+                    record.copies = parse_copies(item.text() if item else None)
+                elif kind == "signature":
                     use_sig = (item.checkState() == Qt.CheckState.Checked) if item else True
                     if signature_id:
-                        row_p.setdefault("__signature_visibility__", {})[signature_id] = use_sig
-                        row_r.setdefault("__signature_visibility__", {})[signature_id] = use_sig
+                        if record.signature_visibility is None:
+                            record.signature_visibility = {}
+                        record.signature_visibility[signature_id] = use_sig
                     else:
-                        row_p["__use_signature__"] = use_sig
-                        row_r["__use_signature__"] = use_sig
-                    continue
-
-                if kind == "block":
-                    destination = item.text().strip() if item else ""
-                    row_p[BLOCK_DESTINATION_KEY] = destination
-                    row_r[BLOCK_DESTINATION_KEY] = destination
-                    continue
-
-                # 3. Trata placeholders comuns
-                val_plain = item.text().strip() if item else ""
-                val_rich = item.data(Qt.ItemDataRole.UserRole) if item else ""
-                if not val_rich: val_rich = val_plain
-                
-                row_p[key] = val_plain
-                row_r[key] = val_rich
-
-            # Validação: Se a linha tiver conteúdo OU o multiplicador for > 0, 
-            # nós geramos (isso permite gerar cartões sem placeholders).
-            if organogram:
-                # Um registro ocupa uma posição. Cópias não duplicam pessoas;
-                # quantidade zero preserva uma posição vazia na composição.
-                if multiplier == 0:
-                    row_p[DISABLED_ROW_KEY] = row_r[DISABLED_ROW_KEY] = True
-                data_plain.append(row_p.copy())
-                data_rich.append(row_r.copy())
-                source_rows.append(r)
-            elif multiplier > 0:
-                for _ in range(multiplier):
-                    data_plain.append(row_p.copy())
-                    data_rich.append(row_r.copy())
-                    source_rows.append(r)
-                    
+                        record.use_signature = use_sig
+                elif kind == "block":
+                    record.block = item.text().strip() if item else ""
+                else:
+                    record.values_plain[key] = item.text().strip() if item else ""
+                    record.values_rich[key] = item.data(Qt.ItemDataRole.UserRole) if item else ""
+            records.append(record)
+        # A expansão das cópias é compartilhada com a geração sem janela.
+        data_plain, data_rich, source_rows = expand_records(
+            records, current_slug, organogram=organogram,
+        )
         if include_sources:
             return data_plain, data_rich, source_rows
         return data_plain, data_rich
@@ -2969,57 +2950,15 @@ class MainWindow(QMainWindow):
 
     def _get_model_base_print_size_mm(self, model_data: dict = None):
         """Retorna o tamanho físico próprio do modelo, sem presets de impressão."""
-        data = model_data or self.cached_model_data or {}
-
-        w = data.get("target_w_mm", 0) or 0
-        h = data.get("target_h_mm", 0) or 0
-        if w > 0 and h > 0:
-            return float(w), float(h)
-
-        canvas = data.get("canvas_size", {})
-        canvas_w = canvas.get("w", 1000)
-        canvas_h = canvas.get("h", 1000)
-        return (canvas_w / 300.0) * 25.4, (canvas_h / 300.0) * 25.4
+        return model_print_size_mm(model_data or self.cached_model_data or {})
 
     def _resolve_imposition_settings(self):
         """Resolve a configuração efetiva sem deixar presets contaminarem o modelo base."""
-        base_w, base_h = self._get_model_base_print_size_mm()
-        configuration = self._model_tiling_settings(self.cached_model_document or {})
-        if configuration.get('layout_mode') == 'auto':
-            from features.generator.output_layout import resolve_output_layout, output_bounds
-            document = self.cached_model_document or self.cached_model_data or {}
-            try:
-                layout = resolve_output_layout(configuration, output_bounds(document), repeat=document.get('organogram') is None)
-            except (ValueError, TypeError):
-                # A prévia continua disponível ao abrir uma configuração inválida;
-                # a geração valida novamente e informa o problema antes de criar arquivos.
-                return {'enabled': False, 'target_w_mm': base_w, 'target_h_mm': base_h}
-            return layout.imposition or {'enabled': False, 'target_w_mm': base_w, 'target_h_mm': base_h}
-        if configuration.get('tiling'):
-            return {'enabled': False, 'target_w_mm': base_w, 'target_h_mm': base_h}
-        imp = (self.cached_model_data or {}).get("imposition_settings", {}) or {}
-        presets = imp.get("presets", {}) or {}
-        active_name = imp.get("active_preset_name") or self.SYSTEM_IMPOSITION_PRESET
-
-        if active_name == self.SYSTEM_IMPOSITION_PRESET or active_name not in presets:
-            return {
-                "enabled": False,
-                "target_w_mm": base_w,
-                "target_h_mm": base_h,
-                "active_preset_name": self.SYSTEM_IMPOSITION_PRESET,
-            }
-
-        preset = presets[active_name]
-        return {
-            "enabled": preset.get("enabled", False),
-            "sheet_w_mm": preset.get("sheet_w", 210.0),
-            "sheet_h_mm": preset.get("sheet_h", 297.0),
-            "crop_marks": preset.get("crop", True),
-            "bleed_margin": preset.get("bleed", True),
-            "target_w_mm": preset.get("w", base_w),
-            "target_h_mm": preset.get("h", base_h),
-            "active_preset_name": active_name,
-        }
+        return resolve_imposition_settings(
+            self.cached_model_document,
+            self.cached_model_data,
+            self._model_tiling_settings(self.cached_model_document or {}),
+        )
 
     def _dynamic_image_settings_key(self):
         model_id = self.preview_panel.cbo_models.currentData()
@@ -3156,56 +3095,29 @@ class MainWindow(QMainWindow):
             self.log_panel.append(tr("ERRO: nenhum modelo selecionado."))
             return
 
-        dynamic_fields = dynamic_image_fields(self.cached_model_document or {})
         dynamic_directory = self.table_panel.txt_dynamic_image_dir.text().strip()
-        if dynamic_fields and not Path(dynamic_directory).is_dir():
-            QMessageBox.warning(
-                self, tr("Pasta de imagens necessária"),
-                tr("Selecione uma pasta de imagens válida antes de gerar o material."),
-            )
+        try:
+            check_dynamic_images(self.cached_model_document or {}, rows_plain, source_rows,
+                                 dynamic_directory)
+        except GenerationProblem as problem:
+            QMessageBox.warning(self, problem.title, problem.message)
             return
-        unresolved = []
-        for production_index, row_data in enumerate(rows_plain):
-            row_number = source_rows[production_index] + 1
-            for field_name in dynamic_fields:
-                value = row_data.get(field_name, "")
-                result = resolve_dynamic_image(dynamic_directory, value)
-                if value and result.status != "ok":
-                    unresolved.append((row_number, field_name, value, result.status))
-        if unresolved:
-            first = unresolved[0]
-            reason = (
-                tr("há mais de um arquivo com esse nome")
-                if first[3] == "ambiguous" else tr("o arquivo não foi encontrado")
-            )
-            QMessageBox.warning(
-                self, tr("Imagens não resolvidas"),
-                tr("{quantidade} referência(s) de imagem precisam ser corrigidas. "
-                   "A primeira está na linha {linha}, campo '{campo}': '{valor}' ({motivo}).").format(
-                    quantidade=len(unresolved), linha=first[0], campo=first[1],
-                    valor=first[2], motivo=reason,
-                ),
-            )
-            return
-        
-        _, export_format, _ = self._current_export_mode()
-        has_any_link = bool(
-            self.cached_model_document
-            and next(iter_page_link_items(self.cached_model_document), None)
-        )
 
-        if raster_format(export_format) and has_any_link and not (self.cached_model_document or {}).get("organogram"):
+        mode, _export_format, _single = self._current_export_mode()
+        try:
+            check_links_in_raster(self.cached_model_document or {}, mode)
+        except GenerationProblem as problem:
             resp = QMessageBox.question(
-                self, 
-                tr("Aviso: links desativados em imagens"),
-                tr("Este modelo possui links ativos, mas o formato de saída atual é uma imagem.\n\nOs links funcionam somente em PDF. Deseja continuar e gerar as imagens sem links?"),
+                self,
+                problem.title,
+                problem.message,
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No
             )
             if resp == QMessageBox.StandardButton.No:
                 self.log_panel.append(tr("🛑 Geração cancelada para alteração de formato."))
                 return
-            
+
         custom_path = self.txt_output_path.text().strip()
         if not custom_path:
             QMessageBox.warning(
@@ -3253,37 +3165,44 @@ class MainWindow(QMainWindow):
                                       asset_provider, authorized_snapshot)
             return
 
+        request = GenerationRequest(
+            document=document,
+            rows_plain=rows_plain,
+            rows_rich=rows_rich,
+            source_rows=source_rows,
+            output_base=custom_path,
+            export_mode=mode,
+            settings=self.settings,
+            performance=load_performance(self.settings),
+            # O padrão é o que o usuário definiu; vazio usa {modelo}.
+            filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
+            tiling_settings=self._model_tiling_settings(document),
+            dynamic_image_dir=dynamic_directory,
+            asset_provider=asset_provider,
+            authorized_snapshot=authorized_snapshot,
+            protected_content=protected_content,
+            model_dir=model_dir,
+            print_size_mm=self._get_model_base_print_size_mm(),
+        )
         from features.generator.output_layout import effective_settings
         try:
-            output_configuration = effective_settings(document, self._model_tiling_settings(document))
-        except (ValueError, TypeError) as error:
-            if authorized_snapshot:
-                authorized_snapshot.close()
-            QMessageBox.warning(self, tr('Revise a configuração de saída'), str(error))
-            return
-        if output_configuration.get('tiling'):
+            tiled = effective_settings(document, request.tiling_settings).get('tiling')
+        except (ValueError, TypeError):
+            tiled = False  # prepare_generation apresenta o erro de configuração.
+        if tiled:
             self._generate_tiled_pages(document, rows_plain, rows_rich, custom_path,
                                        asset_provider, authorized_snapshot)
             return
+        request.imposition_settings = self._resolve_imposition_settings()
+        try:
+            started = prepare_generation(request, parent=self)
+        except GenerationProblem as problem:
+            QMessageBox.warning(self, problem.title, problem.message)
+            return
 
-        imposition_cfg = self._resolve_imposition_settings()
-        if model_dir is not None:
-            for page in document["pages"]:
-                page_data = adapt_model_page(document, page["page_id"])
-                ensure_background_proxy(model_dir, page_data)
-
-        renderers = renderers_for_document(
-            document, dynamic_directory, asset_provider=asset_provider,
-        )
-
-        base_dir = Path(custom_path)
         self.settings.setValue("last_output_dir", custom_path)
-
-        output_dir, _forge_number = create_forge_output_dir(base_dir, self.settings)
-        self._last_forge_output_dir = output_dir
-        folder_name = output_dir.name
-        
-        self.log_panel.append(tr("📂 Salvando em: {pasta}").format(pasta=folder_name))
+        self._last_forge_output_dir = started.output_dir
+        self.log_panel.append(tr("📂 Salvando em: {pasta}").format(pasta=started.output_dir.name))
 
         self.btn_generate_cards.setEnabled(False)
         self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
@@ -3292,35 +3211,13 @@ class MainWindow(QMainWindow):
             tr("--- Iniciando lote de {count} itens ---").format(count=len(rows_plain))
         )
 
-        # O padrão agora é 100% o que o usuário definiu. 
-        # Se estiver vazio, usamos {modelo} como fallback padrão.
-        full_pattern = self.current_filename_suffix if self.current_filename_suffix else "{modelo}"
-
-        model_w_mm, model_h_mm = self._get_model_base_print_size_mm()
-        _, export_format, is_single_pdf = self._current_export_mode()
-
-        self.manager = RenderManager(
-            renderers,
-            rows_plain, 
-            rows_rich, 
-            output_dir, 
-            full_pattern,
-            imposition_settings=imposition_cfg,
-            export_format=export_format,
-            single_pdf=is_single_pdf,
-            target_w_mm=model_w_mm,
-            target_h_mm=model_h_mm,
-            source_rows=source_rows,
-            authorized_snapshot=authorized_snapshot,
-            protected_content=protected_content,
-            performance=load_performance(self.settings),
-        )
+        self.manager = started.worker
         self._generation_failed = False
         self.manager.progress_updated.connect(self.progress_bar.setValue)
         self.manager.log_updated.connect(self.log_panel.append)
         self.manager.error_occurred.connect(self._on_generation_error)
         self.manager.finished_process.connect(self._on_generation_finished)
-        
+
         self.start_time = time.time()
         self.manager.start()
 
@@ -3387,63 +3284,37 @@ class MainWindow(QMainWindow):
 
     def _generate_organogram(self, document, rows_plain, rows_rich, output_path,
                              asset_provider, authorized_snapshot):
-        from features.generator.organogram import OrganogramWorker, OrganogramRenderer
-        from features.generator.tiled_document import tiling_options
-        try:
-            directory = document.get("__dynamic_image_dir")
-            renderer = OrganogramRenderer(document, rows_plain, rows_rich,
-                                         asset_provider=asset_provider, dynamic_image_dir=directory, fixed_layout=True)
-            if renderer.assignment_issues:
-                raise ValueError(tr("Corrija a distribuição dos registros antes de gerar:\n{pendencias}").format(pendencias=assignment_issue_text(renderer.assignment_issues)))
-            if not renderer.slots:
-                raise ValueError(tr("Não há cartões com informações válidas nos blocos do quadro."))
-            from features.generator.output_layout import effective_settings
-            configuration = effective_settings(document, self._model_tiling_settings(document))
-            options = tiling_options(configuration, renderer.bounds)
-            if options is not None:
-                from core.tiling import build_tile_plan
-                build_tile_plan(renderer.bounds, **options)
-            mode = self.cbo_export_format.currentData()
-            performance = load_performance(self.settings)
-            if raster_format(mode):
-                width, height = options['paper'] if options else (renderer.bounds.width() / (300 / 25.4), renderer.bounds.height() / (300 / 25.4))
-                performance.validate(*performance.dimensions(width, height))
-            output_dir, _number = create_forge_output_dir(Path(output_path), self.settings)
-            worker = OrganogramWorker(document, rows_plain, rows_rich, output_dir,
-                mode if raster_format(mode) else 'pdf', dpi=performance.dpi, performance=performance,
-                tiling_options=options, separate_files=mode == 'pdf_item', asset_provider=asset_provider,
-                dynamic_image_dir=directory, authorized_snapshot=authorized_snapshot, parent=self)
-            self._start_tiled_generation(worker, output_dir)
-        except Exception as error:
-            if authorized_snapshot:
-                authorized_snapshot.close()
-            QMessageBox.warning(self, tr("Não foi possível gerar o quadro"), str(error))
+        self._start_prepared_tiles(prepare_organogram, document, rows_plain, rows_rich,
+                                   output_path, asset_provider, authorized_snapshot)
 
     def _generate_tiled_pages(self, document, rows_plain, rows_rich, output_path,
                               asset_provider, authorized_snapshot):
-        from features.generator.tiled_document import TiledDocumentWorker, PageTilingRenderer, tiling_options
-        from core.tiling import build_tile_plan
+        self._start_prepared_tiles(prepare_tiled_pages, document, rows_plain, rows_rich,
+                                   output_path, asset_provider, authorized_snapshot)
+
+    def _start_prepared_tiles(self, prepare, document, rows_plain, rows_rich, output_path,
+                              asset_provider, authorized_snapshot):
+        """Organogramas e ladrilhos usam a mesma preparação da geração sem janela."""
+        request = GenerationRequest(
+            document=document,
+            rows_plain=rows_plain,
+            rows_rich=rows_rich,
+            source_rows=list(range(len(rows_plain))),
+            output_base=output_path,
+            export_mode=self.cbo_export_format.currentData(),
+            settings=self.settings,
+            performance=load_performance(self.settings),
+            filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
+            tiling_settings=self._model_tiling_settings(document),
+            asset_provider=asset_provider,
+            authorized_snapshot=authorized_snapshot,
+        )
         try:
-            from features.generator.output_layout import effective_settings
-            configuration = effective_settings(document, self._model_tiling_settings(document))
-            options = tiling_options(configuration)
-            renderer = PageTilingRenderer(document, asset_provider=asset_provider)
-            build_tile_plan(renderer.bounds, **tiling_options(configuration, renderer.bounds))
-            performance = load_performance(self.settings)
-            if raster_format(self.cbo_export_format.currentData()):
-                performance.validate(*performance.dimensions(*options['paper']))
-            output_dir, _number = create_forge_output_dir(Path(output_path), self.settings)
-            worker = TiledDocumentWorker(document, rows_plain, rows_rich, output_dir,
-                self.cbo_export_format.currentData(), options=options,
-                dpi=performance.dpi, performance=performance,
-                pattern=self.current_filename_suffix or '{modelo}', asset_provider=asset_provider,
-                dynamic_image_dir=document.get('__dynamic_image_dir'),
-                authorized_snapshot=authorized_snapshot, parent=self)
-            self._start_tiled_generation(worker, output_dir)
-        except Exception as error:
-            if authorized_snapshot:
-                authorized_snapshot.close()
-            QMessageBox.warning(self, tr("Não foi possível gerar os ladrilhos"), str(error))
+            started = prepare(request, parent=self)
+        except GenerationProblem as problem:
+            QMessageBox.warning(self, problem.title, problem.message)
+            return
+        self._start_tiled_generation(started.worker, started.output_dir)
 
     def _on_generation_error(self, message):
         first_error = not getattr(self, '_generation_failed', False)

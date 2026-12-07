@@ -129,7 +129,10 @@ class WorkspacePipelineTest(unittest.TestCase):
             t.setItem(row, 0, QTableWidgetItem("1"))
             t.setItem(row, 3, QTableWidgetItem("photo.png"))
         w._refresh_dynamic_image_status()
-        with patch("features.workspace.main_window.resolve_dynamic_image", wraps=resolve_dynamic_image) as resolve, patch.object(
+        with patch("features.workspace.main_window.resolve_dynamic_image", wraps=resolve_dynamic_image) as resolve, patch(
+            # A geração valida pelo módulo compartilhado com a linha de comando.
+            "features.generator.job.resolve_dynamic_image", new=resolve
+        ), patch.object(
             w, "_on_table_selection"
         ), patch.object(w, "_start_sheet_preview_preload"):
             t.item(0, 0).setText("2")
@@ -154,7 +157,7 @@ class WorkspacePipelineTest(unittest.TestCase):
             self.assertIn("3 referência", w.table_panel.lbl_dynamic_image_status.text())
             # A geração não confia no status visual previamente calculado.
             with patch("features.workspace.main_window.QMessageBox.warning") as warning, patch(
-                "features.workspace.main_window.RenderManager"
+                "features.generator.job.RenderManager"
             ) as manager:
                 w._generate_cards_async()
                 warning.assert_called_once()

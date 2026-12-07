@@ -317,7 +317,7 @@ class JpegWorkspaceTest(unittest.TestCase):
             window.cbo_export_format.setCurrentIndex(window.cbo_export_format.findData(fmt.lower()))
             output = self.root / fmt
             output.mkdir()
-            with patch('features.workspace.main_window.create_forge_output_dir', return_value=(output, 1)), patch.object(
+            with patch('features.generator.job.create_forge_output_dir', return_value=(output, 1)), patch.object(
                 window, '_start_tiled_generation') as start:
                 window._generate_organogram(document, rows, rows, self.root, None, None)
             start.assert_called_once()
