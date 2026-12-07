@@ -183,32 +183,70 @@ def panel_heading(text):
 
 
 def build_snap_button(w):
-    """Botão do magnetismo: liga/desliga e escolhe onde os objetos encaixam."""
-    from PySide6.QtWidgets import QCheckBox, QGraphicsOpacityEffect, QWidgetAction
+    """Magnetismo como um só botão: o ímã liga/desliga; a seta abre as opções.
+
+    Mesmo desenho do botão de página da barra inferior (dois botões colados).
+    """
+    from PySide6.QtWidgets import QCheckBox, QWidgetAction
     from core.settings import get_app_settings
     from core.theme_icons import IDLE_ICON_OPACITY
     from . import smart_guides
 
     settings = smart_guides.load_settings(get_app_settings())
-    button = QPushButton()
-    button.setObjectName('snapButton')
-    button.setIconSize(QSize(20, 20))
-    button.setFixedSize(44, 30)
-    themed_style(button, 'QPushButton#snapButton { padding: 0 4px; } '
-                         'QPushButton#snapButton::menu-indicator { width: 0; image: none; }')
-    effect = QGraphicsOpacityEffect(button)
-    button.setGraphicsEffect(effect)
-    menu = QMenu(button)
+
+    def faded_icon(icon, opacity):
+        # Só o desenho fica claro: o fundo continua igual ao da seta ao lado.
+        ratio = main.devicePixelRatioF() if isValid(main) else 1.0
+        source = icon.pixmap(main.iconSize(), ratio)
+        faded = QPixmap(source.size())
+        faded.setDevicePixelRatio(source.devicePixelRatio())
+        faded.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(faded)
+        painter.setOpacity(opacity)
+        painter.drawPixmap(0, 0, source)
+        painter.end()
+        return QIcon(faded)
+
+    group = QFrame()
+    group.setObjectName('snapButton')
+    group.setFixedHeight(30)
+    themed_style(group, (
+        'QFrame#snapButton { background: transparent; border: 1px solid @border@; border-radius: 6px; } '
+        'QFrame#snapButton QPushButton { border: none; border-radius: 0; background: @button@; padding: 0; '
+        'min-height: 0; } '
+        'QFrame#snapButton QPushButton:hover { background: @hover@; } '
+        'QFrame#snapButton QPushButton#snapMain { border-top-left-radius: 5px; '
+        'border-bottom-left-radius: 5px; } '
+        'QFrame#snapButton QPushButton#snapMore { border-left: 1px solid @border@; '
+        'border-top-right-radius: 5px; border-bottom-right-radius: 5px; } '
+        'QFrame#snapButton QPushButton#snapMore::menu-indicator { width: 0; image: none; } '
+        # Ligado: mesmo destaque dos botões ativos da barra (ex.: olho das guias).
+        'QFrame#snapButton[active="true"] { border-color: @accent@; } '
+        'QFrame#snapButton[active="true"] QPushButton { background: @selection@; }'))
+    row_layout = QHBoxLayout(group)
+    row_layout.setContentsMargins(1, 1, 1, 1)
+    row_layout.setSpacing(0)
+    main = QPushButton(group)
+    main.setObjectName('snapMain')
+    main.setCheckable(True)
+    main.setFixedSize(30, 28)
+    main.setIconSize(QSize(20, 20))
+    more = QPushButton(group)
+    more.setObjectName('snapMore')
+    more.setFixedSize(16, 28)
+    more.setIconSize(QSize(12, 12))
+    more.setToolTip(tr('Escolher onde os objetos encaixam'))
+    more.setAccessibleName(tr('Opções do magnetismo'))
+    row_layout.addWidget(main)
+    row_layout.addWidget(more)
+
+    menu = QMenu(more)
     menu.setObjectName('snapMenu')
     panel = QWidget(menu)
     panel.setObjectName('snapPanel')
     layout = QVBoxLayout(panel)
-    layout.setContentsMargins(12, 10, 12, 10)
+    layout.setContentsMargins(12, 4, 12, 10)
     layout.setSpacing(5)
-    master = QCheckBox(tr('Magnetismo ativado'))
-    master.setObjectName('snapEnabled')
-    themed_style(master, 'font-weight: 600;')
-    layout.addWidget(master)
     boxes = {}
 
     def section(title, options, attribute):
@@ -233,21 +271,25 @@ def build_snap_button(w):
     action = QWidgetAction(menu)
     action.setDefaultWidget(panel)
     menu.addAction(action)
-    button.setMenu(menu)
+    more.setMenu(menu)
 
     def refresh():
-        if not isValid(button):
+        if not isValid(main):
             return
-        button.setIcon(themed_svg_icon(state_icon_path('magnet')))
-        effect.setOpacity(1.0 if settings.enabled else IDLE_ICON_OPACITY)
-        tooltip = (tr('Magnetismo ativado: clique para escolher onde os objetos encaixam')
+        magnet = themed_svg_icon(state_icon_path('magnet'))
+        main.setIcon(magnet if settings.enabled else faded_icon(magnet, IDLE_ICON_OPACITY))
+        more.setIcon(themed_svg_icon(navigation_icon_path('chevron-down')))
+        tooltip = (tr('Magnetismo ativado: clique para desativar')
                    if settings.enabled else tr('Magnetismo desativado: clique para ativá-lo'))
-        button.setToolTip(tooltip)
-        button.setAccessibleName(tr('Magnetismo'))
-        with QSignalBlocker(master):
-            master.setChecked(settings.enabled)
-        for box in boxes.values():
-            box.setEnabled(settings.enabled)
+        main.setToolTip(tooltip)
+        main.setAccessibleName(tr('Magnetismo'))
+        with QSignalBlocker(main):
+            main.setChecked(settings.enabled)
+        if group.property('active') != settings.enabled:
+            group.setProperty('active', settings.enabled)
+            for widget in (group, main, more):
+                widget.style().unpolish(widget)
+                widget.style().polish(widget)
 
     def store():
         smart_guides.save_settings(get_app_settings())
@@ -266,12 +308,13 @@ def build_snap_button(w):
         store()
         refresh()
 
-    master.toggled.connect(toggle)
+    main.toggled.connect(toggle)
     refresh()
-    _connect_theme_callback(button, refresh)
-    w.btn_snap = button
-    w.snap_controls = {'enabled': master, **boxes}
-    return button
+    _connect_theme_callback(group, refresh)
+    w.btn_snap = main
+    w.btn_snap_options = more
+    w.snap_controls = {'enabled': main, **boxes}
+    return group
 
 
 def property_heading(layout, title, *, separated=False):

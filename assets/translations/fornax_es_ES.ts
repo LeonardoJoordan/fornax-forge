@@ -5551,6 +5551,9 @@ Bloques disponibles: {nomes}</translation>
     <message><source>⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar a arte final; os campos em vermelho indicam onde.</source><translation>⚠ {quantidade} fila(s) con texto mayor que el espacio de la plantilla. Esto puede afectar el arte final; los campos en rojo indican dónde.</translation></message>
     <message><source>Tabelas</source><translation>Tablas</translation></message>
     <message><source>Textos</source><translation>Textos</translation></message>
+    <message><source>Magnetismo ativado: clique para desativar</source><translation>Magnetismo activado: haga clic para desactivarlo</translation></message>
+    <message><source>Escolher onde os objetos encaixam</source><translation>Elegir dónde se ajustan los objetos</translation></message>
+    <message><source>Opções do magnetismo</source><translation>Opciones del magnetismo</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

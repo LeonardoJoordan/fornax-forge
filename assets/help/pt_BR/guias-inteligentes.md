@@ -17,7 +17,8 @@ usadas na composição.
    - **Centros:** o centro encaixa no centro de outro ou da página.
    - **Distâncias iguais:** com dois objetos lado a lado, o terceiro encaixa
      à mesma distância, antes, depois ou no meio deles.
-3. Escolha quais tipos de objeto e quais pontos valem no botão **Magnetismo**.
+3. Escolha quais tipos de objeto e quais pontos valem na setinha do botão
+   **Magnetismo**.
 
 ## Exemplo de uso
 
@@ -27,8 +28,8 @@ marcadas em rosa.
 
 ## Dica de uso
 
-Para posicionar livremente, sem atração, desligue o magnetismo no botão
-**Magnetismo** e ligue de novo quando terminar.
+Para posicionar livremente, sem atração, clique no ímã do botão
+**Magnetismo** para desligar e clique de novo quando terminar.
 
 ## Particularidades e limites
 

@@ -1,9 +1,9 @@
 ## O que é
 
 O **magnetismo nas páginas comuns** aproxima o posicionamento dos objetos
-às guias, à página e aos outros objetos durante o arraste. O botão
-**Magnetismo** (ímã), na barra superior, liga ou desliga o recurso e define
-onde os objetos encaixam.
+às guias, à página e aos outros objetos durante o arraste. No botão
+**Magnetismo**, na barra superior, o ímã liga ou desliga o recurso e a
+setinha define onde os objetos encaixam.
 
 ## Para que serve
 

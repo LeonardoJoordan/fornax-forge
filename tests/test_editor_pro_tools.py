@@ -148,10 +148,14 @@ class ProEditorToolsTest(unittest.TestCase):
     def test_magnet_button_changes_and_persists_preferences(self):
         w = self.editor()
         self.assertTrue(w.btn_snap.toolTip())
-        w.snap_controls['enabled'].setChecked(False)
+        # O ímã liga/desliga com um clique; a seta abre as opções.
+        w.btn_snap.click()
         self.assertFalse(smart_guides.CURRENT.enabled)
-        self.assertFalse(w.snap_controls['text'].isEnabled())
-        w.snap_controls['enabled'].setChecked(True)
+        self.assertIn('desativado', w.btn_snap.toolTip())
+        w.btn_snap.click()
+        self.assertTrue(smart_guides.CURRENT.enabled)
+        self.assertIsNotNone(w.btn_snap_options.menu())
+        self.assertFalse(w.btn_snap.menu())
         w.snap_controls['spacing'].setChecked(False)
         self.assertNotIn('spacing', smart_guides.CURRENT.modes)
         path = Path(tempfile.mkdtemp()) / 'snap.ini'

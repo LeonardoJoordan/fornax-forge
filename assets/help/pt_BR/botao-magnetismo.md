@@ -1,8 +1,9 @@
 ## O que é
 
-O botão **Magnetismo** (ímã), na barra superior, ao lado dos botões das guias,
-abre as opções de encaixe. Quando o magnetismo está desligado, o ímã fica
-mais claro.
+O botão **Magnetismo** fica na barra superior, ao lado dos botões das guias.
+Ele tem duas partes: o **ímã**, que liga e desliga o magnetismo, e a
+**setinha** ao lado, que abre as opções de encaixe. Ligado, o botão fica
+destacado; desligado, o ímã fica mais claro.
 
 ## Para que serve
 
@@ -11,8 +12,8 @@ encaixam, conforme o trabalho em andamento.
 
 ## Como usar
 
-1. Clique no ímã.
-2. Marque ou desmarque **Magnetismo ativado** para ligar ou desligar tudo.
+1. Clique no ímã para ligar ou desligar o magnetismo.
+2. Clique na setinha para abrir as opções.
 3. Em **Encaixar em**, escolha as referências: **Textos**, **Imagens e
    assinaturas**, **Formas e linhas**, **Tabelas**, **Página** e **Guias**.
 4. Em **Pontos de encaixe**, escolha **Bordas**, **Centros** e

@@ -5551,6 +5551,9 @@ Available blocks: {nomes}</translation>
     <message><source>⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar a arte final; os campos em vermelho indicam onde.</source><translation>⚠ {quantidade} row(s) with text larger than the space in the template. This may affect the final artwork; the fields in red show where.</translation></message>
     <message><source>Tabelas</source><translation>Tables</translation></message>
     <message><source>Textos</source><translation>Texts</translation></message>
+    <message><source>Magnetismo ativado: clique para desativar</source><translation>Snapping on: click to turn it off</translation></message>
+    <message><source>Escolher onde os objetos encaixam</source><translation>Choose where objects snap</translation></message>
+    <message><source>Opções do magnetismo</source><translation>Snapping options</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

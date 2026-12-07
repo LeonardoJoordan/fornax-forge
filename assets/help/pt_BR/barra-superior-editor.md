@@ -19,8 +19,8 @@ essas funções em diferentes partes da interface.
    O campo de opacidade controla sua transparência geral.
 4. Adicione guias horizontais ou verticais e controle sua visibilidade e
    seu bloqueio com os botões de guias.
-   O botão **Magnetismo** (ímã), ao lado, liga ou desliga o encaixe e define
-   onde os objetos encaixam.
+   No botão **Magnetismo**, ao lado, o ímã liga ou desliga o encaixe e a
+   setinha define onde os objetos encaixam.
 5. Use **Alinhar** para levar o objeto à borda ou ao centro da página.
 6. **Desfazer** (Ctrl+Z) e **Refazer** (Ctrl+Y) ficam logo após o nome.
 
