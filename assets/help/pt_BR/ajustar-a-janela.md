@@ -1,8 +1,9 @@
 ## O que é
 
-**Ajustar à janela** é o botão no fim da barra superior que enquadra a área
-do documento e seu conteúdo no espaço disponível do canvas, preservando as
-proporções da visualização.
+**Ajustar à janela** enquadra a área do documento e seu conteúdo no espaço
+disponível do canvas, preservando as proporções da visualização. O botão fica
+na barra inferior, à direita do canvas, junto dos controles de zoom. O atalho
+é **Ctrl + 0**.
 
 ## Para que serve
 
@@ -12,9 +13,8 @@ a visualização ou mudar a largura dos painéis laterais.
 ## Como usar
 
 1. Abra a página ou a aba Organograma que deseja visualizar.
-2. Localize **Ajustar à janela** na barra superior. Se necessário, percorra
-   a barra horizontalmente para alcançar o botão.
-3. Clique no botão para enquadrar a composição.
+2. Clique em **Ajustar à janela** na barra inferior ou pressione **Ctrl + 0**.
+3. O canvas enquadra a composição inteira.
 4. Para conferir um detalhe depois, aproxime o zoom sobre a área desejada.
 
 ## Exemplo de uso
@@ -45,3 +45,4 @@ enquadrar a composição.
 - [Redimensionar painéis](help:UI-13).
 - [Área externa à página](help:NAV-09).
 - [Zoom e tamanho físico](help:NAV-11).
+- [Zoom na barra inferior](help:NAV-12).

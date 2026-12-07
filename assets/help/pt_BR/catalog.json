@@ -300,10 +300,11 @@
     },
     {
       "id": "UI-01",
-      "title": "Nome do modelo no cabeçalho do editor.",
+      "title": "Nome do modelo no início da barra superior do editor.",
       "category": "editor-02",
       "keywords": [
         "cabeçalho",
+        "barra superior",
         "nome do modelo",
         "novo modelo"
       ],
@@ -327,12 +328,14 @@
     },
     {
       "id": "UI-03",
-      "title": "Resumo “Seleção” e identificação do objeto selecionado.",
+      "title": "Descrição da seleção na barra inferior do editor.",
       "category": "editor-02",
       "keywords": [
         "objeto selecionado",
         "resumo",
-        "seleção"
+        "seleção",
+        "barra inferior",
+        "descrição"
       ],
       "file": "resumo-selecao-editor.md",
       "status": "published"
@@ -723,6 +726,22 @@
       "status": "published"
     },
     {
+      "id": "NAV-12",
+      "title": "Controles de zoom na barra inferior.",
+      "category": "editor-03",
+      "keywords": [
+        "zoom",
+        "ampliar",
+        "reduzir",
+        "porcentagem",
+        "100%",
+        "barra inferior",
+        "Ctrl 0"
+      ],
+      "file": "zoom-barra-inferior.md",
+      "status": "published"
+    },
+    {
       "id": "OBJ-01",
       "title": "Selecionar um objeto no canvas.",
       "category": "editor-04",
@@ -1038,6 +1057,22 @@
       "status": "published"
     },
     {
+      "id": "OBJ-25",
+      "title": "Menu do botão direito no canvas.",
+      "category": "editor-04",
+      "keywords": [
+        "botão direito",
+        "menu de contexto",
+        "copiar",
+        "colar",
+        "duplicar",
+        "excluir",
+        "bloquear"
+      ],
+      "file": "menu-botao-direito-canvas.md",
+      "status": "published"
+    },
+    {
       "id": "TRA-01",
       "title": "Posição X, em milímetros.",
       "category": "editor-05",
@@ -1294,6 +1329,21 @@
         "percentual"
       ],
       "file": "unidades-precisao-limites-transformacao.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-17",
+      "title": "Alinhar à página ou entre objetos.",
+      "category": "editor-05",
+      "keywords": [
+        "alinhar",
+        "centralizar",
+        "alinhamento",
+        "página",
+        "borda",
+        "centro"
+      ],
+      "file": "alinhar-pagina-objetos.md",
       "status": "published"
     },
     {
@@ -1888,6 +1938,21 @@
         "camadas hierarquia diferenca"
       ],
       "file": "camadas-hierarquia-diferenca.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-19",
+      "title": "Trazer para a frente e enviar para trás.",
+      "category": "editor-07",
+      "keywords": [
+        "frente",
+        "trás",
+        "ordem",
+        "sobreposição",
+        "camadas",
+        "escondido"
+      ],
+      "file": "trazer-frente-enviar-tras.md",
       "status": "published"
     },
     {

@@ -3,7 +3,7 @@
 ## Etapa atual
 
 Padrão de conteúdo aprovado pelo usuário. Execução contínua concluída:
-os **417 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
+os **421 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
 Cada recurso é conferido na implementação antes da redação. Controles
 complementares podem compartilhar um artigo, conforme previsto no inventário.
 O trabalho completou o conteúdo da ajuda, seu acompanhamento e as verificações
@@ -831,3 +831,14 @@ valores dinâmicos conhecidos. Confere contexto, conclusão, campos de formataç
 e igualdade entre TS e QM. Evidência temporária:
 `/tmp/fornax-ajuda-idiomas-final.log`. Execução com Qt offscreen no Linux;
 esta rodada não valida a aparência nativa no Windows.
+
+## Novo layout do editor — 07/12/2026
+
+O editor perdeu a faixa de título: o nome do modelo passou para o início da
+barra superior, a descrição da seleção e o zoom foram para a barra inferior,
+e entraram o botão **Alinhar**, o menu do botão direito e os comandos de
+frente/trás. Revisados UI-01, UI-02, UI-03, NAV-01 e CAM-01. Adicionados
+**OBJ-25** (menu do botão direito), **TRA-17** (alinhar à página ou entre
+objetos), **CAM-19** (trazer para a frente/enviar para trás) e **NAV-12**
+(zoom na barra inferior). O catálogo possui **421 tópicos públicos em 227
+artigos**.

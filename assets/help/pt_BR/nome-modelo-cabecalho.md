@@ -1,7 +1,8 @@
 ## O que é
 
-O nome centralizado no **cabeçalho do editor** identifica o modelo aberto.
-Quando a criação ainda não tem nome, o cabeçalho mostra **Novo modelo**.
+O nome no **início da barra superior** do editor identifica o modelo aberto.
+Quando a criação ainda não tem nome, a barra mostra **Novo modelo**. Nomes
+longos aparecem abreviados; pare o cursor sobre eles para ler o nome inteiro.
 
 ## Para que serve
 
@@ -10,11 +11,11 @@ quando trabalha com modelos parecidos ou abre uma cópia para personalizar.
 
 ## Como usar
 
-1. Ao abrir o editor, confira o nome na parte superior da janela.
+1. Ao abrir o editor, confira o nome no canto superior esquerdo.
 2. Em uma nova criação, faça os ajustes e clique em **Salvar modelo**.
-3. Informe o nome solicitado no primeiro salvamento. O cabeçalho passa a
+3. Informe o nome solicitado no primeiro salvamento. A barra passa a
    identificar a criação com esse nome.
-4. Ao editar um modelo existente, confira o cabeçalho antes de alterar a arte.
+4. Ao editar um modelo existente, confira o nome antes de alterar a arte.
 
 ## Exemplo de uso
 
@@ -30,17 +31,10 @@ o nome da biblioteca deve ajudar a encontrar essa composição novamente.
 
 ## Particularidades e limites
 
-- O cabeçalho é uma identificação da interface, não um elemento da arte.
-  Ele não aparece nos arquivos gerados.
-- Uma composição iniciada pela galeria recebe seu próprio nome ao salvar,
-  mesmo que tenha sido baseada em um exemplo com título definido.
-- O texto do cabeçalho não é um campo de edição para renomear o modelo.
-- Ver o nome no cabeçalho não confirma que os últimos ajustes foram salvos.
-  Use **Salvar modelo** para gravar as alterações.
+- O nome também aparece no título da janela.
+- Mudar o nome exibido não altera textos, campos ou a arte do modelo.
 
 ## Veja também
 
-- [Nome e descrição do modelo pronto](help:INI-04).
-- [Personalização da cópia](help:INI-08).
-- [Nome no primeiro salvamento](help:SAL-07).
-- [Salvar modelo](help:SAL-06).
+- [Barra superior do editor](help:UI-02).
+- [Descrição da seleção](help:UI-03).

@@ -1,6 +1,6 @@
 ## O que é
 
-**Camadas** lista os objetos da página ativa: textos, imagens, formas e assinaturas, além das referências especiais de fundo e Organograma. A lista permite identificar elementos sobrepostos e escolher um ou vários integrantes.
+**Camadas** lista os objetos da página ativa: textos, imagens, formas e assinaturas, além das referências especiais de fundo e Organograma. A lista permite identificar elementos sobrepostos e escolher um ou vários integrantes. Um pequeno ícone antes do nome indica o tipo de cada objeto, como texto, imagem, forma, assinatura ou tabela.
 
 ## Para que serve
 

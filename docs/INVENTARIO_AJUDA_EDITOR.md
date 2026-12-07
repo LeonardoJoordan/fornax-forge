@@ -43,9 +43,9 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 
 ## 02. Organização da interface
 
-- [x] UI-01 — Nome do modelo no cabeçalho do editor.
+- [x] UI-01 — Nome do modelo no início da barra superior do editor.
 - [x] UI-02 — Barra superior de transformação, guias e histórico.
-- [x] UI-03 — Resumo “Seleção” e identificação do objeto selecionado.
+- [x] UI-03 — Descrição da seleção na barra inferior do editor.
 - [x] UI-04 — Painel esquerdo “Adicionar ao modelo”.
 - [x] UI-05 — Painel esquerdo “Camadas”.
 - [x] UI-06 — Área de desenho (canvas, prancheta, página).
@@ -74,6 +74,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] NAV-09 — Área externa à página e conteúdo exibido com aparência atenuada.
 - [x] NAV-10 — Fundo quadriculado e indicação visual de transparência.
 - [x] NAV-11 — Diferença entre zoom da visualização e tamanho físico do documento.
+- [x] NAV-12 — Controles de zoom na barra inferior.
 
 ## 04. Seleção e operações sobre objetos
 
@@ -101,6 +102,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] OBJ-22 — Diferença entre seleção múltipla, grupo de objetos e conjunto de cartões.
 - [x] OBJ-23 — Diferença entre copiar objetos e copiar texto durante a edição.
 - [x] OBJ-24 — Objetos ocultos, bloqueados e especiais nas operações de seleção.
+- [x] OBJ-25 — Menu do botão direito no canvas.
 
 ## 05. Posição, tamanho, rotação e opacidade
 
@@ -120,6 +122,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] TRA-14 — Restaurar original: tamanho e rotação de imagens e assinaturas.
 - [x] TRA-15 — Cálculos nos campos numéricos que aceitam expressões matemáticas.
 - [x] TRA-16 — Unidades, casas decimais e limites dos campos de transformação.
+- [x] TRA-17 — Alinhar à página ou entre objetos.
 
 ## 06. Réguas, guias e magnetismo
 
@@ -165,6 +168,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] CAM-16 — Reordenar a camada Organograma em relação a textos, imagens e formas.
 - [x] CAM-17 — Elementos à frente ou atrás do organograma.
 - [x] CAM-18 — Diferença entre camadas da arte e hierarquia de subordinação.
+- [x] CAM-19 — Trazer para a frente e enviar para trás.
 
 ## 08. Texto e tipografia
 
