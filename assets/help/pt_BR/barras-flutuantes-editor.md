@@ -19,10 +19,12 @@ mantendo o acesso aos controles completos dos painéis.
    - **Seleção agrupável ou grupo:** agrupar ou desagrupar, conforme o estado atual.
    - **Blocos do organograma:** conectar a um elemento superior.
 
-   Texto, imagem comum, retângulo, elipse e grupo também têm **Alinhar**,
-   no fim da barra: um objeto ou grupo vai para a borda ou o centro da página;
-   vários objetos se alinham entre si. Não confunda com o alinhamento do texto
-   dentro da caixa, que fica nos seletores de alinhamento.
+   Texto, imagem comum, retângulo, elipse, tabela e grupo também têm
+   **Alinhar** no fim da barra. As opções aparecem como ícones logo abaixo do
+   botão; pare o mouse sobre cada uma para ver seu nome. Um objeto ou grupo vai
+   para a borda ou o centro da página; vários objetos se alinham entre si.
+   Não confunda com o alinhamento do texto ou das células, que muda só a
+   posição do conteúdo dentro da caixa.
 2. Arraste pela alça de pontinhos, à direita na barra horizontal ou embaixo na vertical.
 3. Solte em um destino destacado. Há **oito posições**: duas acima, duas abaixo e duas em cada lateral.
 4. Use **−** para recolher e **+** para expandir. Recolhida, a barra conserva apenas esse botão e a alça; a extremidade direita ou inferior fica ancorada.

@@ -23,6 +23,7 @@ Um objeto bloqueado pode continuar aparecendo no arquivo final. Um objeto oculto
 
 ## Particularidades e limites
 
+- Na lista, uma camada oculta mostra o olho cortado e o nome atenuado; uma camada bloqueada mostra o cadeado fechado e o nome em itálico.
 - O bloqueio comum impede seleção e movimento pelo canvas; não exclui o objeto.
 - A visibilidade é salva no modelo e influencia o resultado gerado.
 - O cadeado do plano de fundo vinculado ao documento não é liberado como uma camada comum.

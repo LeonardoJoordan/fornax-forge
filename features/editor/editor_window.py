@@ -37,7 +37,8 @@ from core.paths import get_models_dir
 from core.render_cache import ensure_background_proxy, publish_thumbnail_cache
 from core.resources import (action_icon_path, align_icon_path, app_icon_path, state_icon_path,
                             navigation_icon_path, object_icon_path)
-from core.theme_icons import themed_svg_icon
+from core.theme_icons import (HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY,
+                               themed_svg_icon)
 from core.themes import themed_style, theme_color
 from core.i18n import tr
 from core.branding import application_window_title
@@ -1889,7 +1890,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self.save_snapshot()
 
     def toggle_guides_visibility(self, checked):
-        self.op_eye.setOpacity(1.0 if checked else 0.2)
+        self.op_eye.setOpacity(1.0 if checked else HIDDEN_ICON_OPACITY)
         self.btn_toggle_guides.setIcon(_visibility_icon(checked))
         for item in self.scene.items():
             if isinstance(item, Guideline):
@@ -1901,7 +1902,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self.btn_lock_guides.setIcon(themed_svg_icon(
             state_icon_path("lock" if locked else "unlock")
         ))
-        self.op_lock.setOpacity(1.0 if locked else 0.2)
+        self.op_lock.setOpacity(1.0 if locked else IDLE_ICON_OPACITY)
         for item in self.scene.items():
             if isinstance(item, Guideline):
                 item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, not locked)
@@ -3257,7 +3258,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         )))
         self.chk_doc_proporcao.setIconSize(QSize(20, 20))
         themed_style(self.chk_doc_proporcao, self._doc_proportion_button_style(checked))
-        self.op_doc_proporcao.setOpacity(1.0 if checked else 0.2)
+        self.op_doc_proporcao.setOpacity(1.0 if checked else IDLE_ICON_OPACITY)
 
     def _on_doc_proportion_toggled(self, checked):
         self._refresh_doc_proportion_button()
@@ -3945,6 +3946,24 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             if source < 0 or not model.moveRows(QModelIndex(), source, 1, QModelIndex(), insertion):
                 raise LayerReconciliationError('Não foi possível reconciliar a ordem das camadas.')
 
+    @staticmethod
+    def _dim_hidden_layer_row(widget, hidden):
+        """Atenua o nome e o tipo de uma camada oculta, sem mexer nos botões."""
+        controls = getattr(widget, '_layer_controls', None)
+        targets = [controls[0]] if controls else []
+        type_icon = getattr(widget, '_layer_type_icon', None)
+        if type_icon is not None:
+            targets.append(type_icon)
+        for target in targets:
+            if hidden:
+                effect = target.graphicsEffect()
+                if not isinstance(effect, QGraphicsOpacityEffect):
+                    effect = QGraphicsOpacityEffect(target)
+                    target.setGraphicsEffect(effect)
+                effect.setOpacity(HIDDEN_LAYER_TEXT_OPACITY)
+            elif target.graphicsEffect() is not None:
+                target.setGraphicsEffect(None)
+
     def _update_layer_row(self, row, widget, item, display_name):
         label, visible, visible_effect, locked, locked_effect = widget._layer_controls
         is_visible = item.isVisible()
@@ -3963,9 +3982,10 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             type_icon.setToolTip(kind_label)
             type_icon.setPixmap(themed_svg_icon(kind_icon, 'muted').pixmap(14, 14))
         visible.setIcon(_visibility_icon(is_visible))
-        visible_effect.setOpacity(1.0 if is_visible else 0.15)
+        visible_effect.setOpacity(1.0 if is_visible else HIDDEN_ICON_OPACITY)
+        self._dim_hidden_layer_row(widget, not is_visible)
         locked.setIcon(themed_svg_icon(state_icon_path('lock' if is_locked else 'unlock')))
-        locked_effect.setOpacity(1.0 if is_locked else 0.15)
+        locked_effect.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
         for badge in widget.findChildren(LayerGroupBadge):
             badge.setStyleSheet(
                 f"QPushButton {{ border: 1px solid {theme_color('accent')}; border-radius: 5px; "
@@ -4025,9 +4045,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 return
             new_vis = not item.isVisible()
             item.setVisible(new_vis)
-            # Aplica opacidade 1.0 (visível) ou 0.15 (oculto)
-            effect.setOpacity(1.0 if new_vis else 0.15)
+            effect.setOpacity(1.0 if new_vis else HIDDEN_ICON_OPACITY)
             button.setIcon(_visibility_icon(new_vis))
+            self._dim_hidden_layer_row(button.parentWidget(), not new_vis)
             button.parentWidget()._layer_visual_signature = None
             self.save_snapshot()
 
@@ -4056,8 +4076,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                         else Qt.MouseButton.LeftButton | Qt.MouseButton.RightButton
                     )
                 
-            # Aplica opacidade 1.0 (trancado) ou 0.15 (destrancado)
-            effect.setOpacity(1.0 if new_locked else 0.15)
+            effect.setOpacity(1.0 if new_locked else IDLE_ICON_OPACITY)
             button.setIcon(themed_svg_icon(state_icon_path("lock" if new_locked else "unlock")))
             themed_style(label, "color: @disabled@; font-style: italic;" if new_locked else "")
             button.parentWidget()._layer_visual_signature = None
@@ -4116,7 +4135,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 
                 effect_vis = QGraphicsOpacityEffect()
                 is_visible = item.isVisible()
-                effect_vis.setOpacity(1.0 if is_visible else 0.15)
+                effect_vis.setOpacity(1.0 if is_visible else HIDDEN_ICON_OPACITY)
                 btn_vis.setGraphicsEffect(effect_vis)
                 
                 btn_vis.clicked.connect(lambda checked=False, itm=item, eff=effect_vis, b=btn_vis: toggle_item_visibility(itm, eff, b))
@@ -4197,7 +4216,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     tr("Bloquear ou desbloquear a edição desta camada"))
                 
                 effect_lock = QGraphicsOpacityEffect()
-                effect_lock.setOpacity(1.0 if is_locked else 0.15) # Sincroniza com sua personalização
+                effect_lock.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
                 btn_lock.setGraphicsEffect(effect_lock)
                 
                 btn_lock.clicked.connect(lambda checked=False, itm=item, eff=effect_lock, l=lbl, b=btn_lock: toggle_item_lock(itm, eff, l, b))
@@ -4807,7 +4826,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self.btn_toggle_guides.blockSignals(True)
         self.btn_toggle_guides.setChecked(is_visible)
         self.btn_toggle_guides.setIcon(_visibility_icon(is_visible))
-        self.op_eye.setOpacity(1.0 if is_visible else 0.2)
+        self.op_eye.setOpacity(1.0 if is_visible else HIDDEN_ICON_OPACITY)
         self.btn_toggle_guides.blockSignals(False)
 
         # Restaura o estado do cadeado das guias
@@ -4818,7 +4837,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             state_icon_path("lock" if is_locked else "unlock")
         ))
         self.btn_lock_guides.setText("")
-        self.op_lock.setOpacity(1.0 if is_locked else 0.2)
+        self.op_lock.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
         self.btn_lock_guides.blockSignals(False)
 
         # Reaplica visibilidade e bloqueio globais nos itens recém-criados.

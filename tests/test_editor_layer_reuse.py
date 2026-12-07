@@ -11,6 +11,7 @@ from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QPushButton, QGraphicsRectItem
 from shiboken6 import isValid
 from core.themes import theme_manager
+from core.theme_icons import HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY
 from features.editor.editor_window import ElidedLayerLabel, LayerGroupBadge, _BOARD_LAYER_ROLE
 from features.editor.canvas_items import DesignerBox, RectangleItem
 import test_editor_performance_contracts as contracts
@@ -191,8 +192,13 @@ class LayerReuseTest(unittest.TestCase):
         self.assertIs(self.rows(w)[box], row)
         self.assertIs(w.layer_list.itemWidget(row), widget)
         self.assertEqual(widget.findChildren(ElidedLayerLabel)[0]._full_text, 'Outro nome')
-        self.assertEqual(widget.findChildren(QPushButton)[0].graphicsEffect().opacity(), .15)
+        self.assertEqual(widget.findChildren(QPushButton)[0].graphicsEffect().opacity(), HIDDEN_ICON_OPACITY)
         self.assertEqual(widget.findChildren(QPushButton)[-1].graphicsEffect().opacity(), 1)
+        label = widget.findChildren(ElidedLayerLabel)[0]
+        self.assertEqual(label.graphicsEffect().opacity(), HIDDEN_LAYER_TEXT_OPACITY)
+        box.setVisible(True)
+        w.refresh_layer_list()
+        self.assertIsNone(label.graphicsEffect())
 
     def test_add_delete_keep_unaffected_widgets(self):
         w = self.editor()
@@ -226,7 +232,7 @@ class LayerReuseTest(unittest.TestCase):
         box.setFlag(box.GraphicsItemFlag.ItemIsMovable, True)
         w.refresh_layer_list()
         self.assertEqual(buttons[0].graphicsEffect().opacity(), 1)
-        self.assertEqual(buttons[-1].graphicsEffect().opacity(), .15)
+        self.assertEqual(buttons[-1].graphicsEffect().opacity(), IDLE_ICON_OPACITY)
 
     def test_detached_widget_callback_cannot_modify_removed_object(self):
         w = self.editor()

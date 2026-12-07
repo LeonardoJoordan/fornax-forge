@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QVBoxLayout, QBoxLayout, QLa
 from shiboken6 import isValid
 
 from core.i18n import tr
-from core.resources import state_icon_path, navigation_icon_path
+from core.resources import align_icon_path, state_icon_path, navigation_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import themed_style, theme_color, theme_manager
 
@@ -102,6 +102,7 @@ class FloatingBar(QWidget):
         self._button_labels = {}
         self._menu_target = None
         self.dock_side = 'top'
+        self.compact_layout = False
         self.collapsed = False
         self._dragging = False
         self._dock_targets = {}
@@ -259,6 +260,53 @@ class FloatingBar(QWidget):
             choice.clicked.connect(lambda _=False, m=menu, a=action: (m.close(), a.trigger()))
             action.triggered.connect(lambda _=False, v=value: callback(v))
         return menu
+
+    OBJECT_ALIGN_KEY = 'object_align'
+
+    def object_align_tool(self):
+        """Alinhar o objeto: ícones colados na barra, como os do texto.
+
+        Um objeto ou grupo alinha à página; vários, entre si.
+        """
+        key = self.OBJECT_ALIGN_KEY
+        labels = {
+            'left': tr('Alinhar à esquerda'), 'hcenter': tr('Centralizar na horizontal'),
+            'right': tr('Alinhar à direita'), 'top': tr('Alinhar ao topo'),
+            'vcenter': tr('Centralizar na vertical'), 'bottom': tr('Alinhar à base'),
+        }
+        self.button(key, '', themed_svg_icon(align_icon_path('obj-align-hcenter')), tr('Alinhar na página'))
+        self.choice_menu(key, [
+            (edge, themed_svg_icon(align_icon_path(icon)), labels[edge])
+            for edge, icon, _label in self.controller.window.ALIGN_ACTIONS
+        ], self.align_object)
+        # São comandos, não estados: nenhuma opção fica marcada.
+        for edge, choice in self.alignment_choices[key].items():
+            choice.setCheckable(False)
+            self.actions[key+'_'+edge].setCheckable(False)
+
+    def refresh_object_align(self):
+        button = self.buttons.get(self.OBJECT_ALIGN_KEY)
+        if button is None:
+            return
+        window = self.controller.window
+        # Contagem sem varrer a cena: a barra é atualizada a cada seleção.
+        units = {
+            ('group', group_id) if group_id is not None else ('item', id(root))
+            for root in map(window._group_root, window.scene.selectedItems())
+            for group_id in (getattr(root, 'group_id', None),)
+        }
+        tooltip = tr('Alinhar entre os objetos selecionados') if len(units) > 1 else tr('Alinhar na página')
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tooltip)
+        button.setEnabled(bool(units) and window._active_page_id != 'organogram')
+
+    def align_object(self, edge):
+        item = self.controller.selected()
+        if item is None or self.target_key(item) != self._menu_target:
+            return
+        self.controller.window.align_selected(edge)
+        self.refresh()
+        self.restore_focus()
 
     def set_popup_focus(self, key, widget):
         self._popup_focus[self.alignment_menus[key]] = widget
@@ -419,6 +467,7 @@ class FloatingBar(QWidget):
     def dock_geometries(self, rectangle, available, *, collapsed=None):
         collapsed = self.collapsed if collapsed is None else collapsed
         compact = available.width() < 420
+        self.compact_layout = compact
         key = compact, self.presentation()
         if key not in self._size_cache:
             sizes = []

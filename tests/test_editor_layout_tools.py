@@ -120,20 +120,40 @@ class EditorLayoutToolsTest(unittest.TestCase):
 
     def test_floating_bar_offers_alignment_for_the_selection(self):
         w = self.editor()
-        box = self.boxes(w)[0]
+        a, b = self.boxes(w)[:2]
         page = _document_rect(w.scene)
-        self.select(w, box)
+        self.select(w, a)
         bar = w.object_floating_bar
-        self.assertIn('align', bar.tool_keys())
-        bar.popup(bar.buttons['align'], bar.align_menu)
+        key = bar.OBJECT_ALIGN_KEY
+        self.assertIn(key, bar.tool_keys())
+        self.assertEqual(bar.buttons[key].text(), '')
+        self.assertEqual(bar.buttons[key].toolTip(), 'Alinhar na página')
+        bar.popup(bar.buttons[key], bar.alignment_menus[key])
         self.settle()
-        action = next(action for action in bar.align_menu.actions()
-                      if action.text() == 'Centralizar na horizontal')
-        self.assertTrue(action.isEnabled())
-        action.trigger()
-        bar.align_menu.close()
+        choices = bar.alignment_choices[key]
+        self.assertEqual(list(choices), ['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom'])
+        self.assertTrue(all(choice.text() == '' and choice.toolTip() for choice in choices.values()))
+        choices['hcenter'].click()
         self.settle()
-        self.assertAlmostEqual(w._item_scene_bounds(box).center().x(), page.center().x(), delta=0.01)
+        self.assertFalse(bar.alignment_menus[key].isVisible())
+        self.assertFalse(choices['hcenter'].isChecked())
+        self.assertAlmostEqual(w._item_scene_bounds(a).center().x(), page.center().x(), delta=0.01)
+        self.select(w, a, b)
+        self.assertEqual(bar.buttons[key].toolTip(), 'Alinhar entre os objetos selecionados')
+
+    def test_table_bar_also_aligns_the_table(self):
+        w = self.editor()
+        self.assertTrue(w.table_controller.add_table(2, 2))
+        self.settle()
+        bar = w.table_controller.floating_bar
+        self.assertIn(bar.OBJECT_ALIGN_KEY, bar.tool_keys())
+        table = w.table_controller.selected()
+        page = _document_rect(w.scene)
+        bar.popup(bar.buttons[bar.OBJECT_ALIGN_KEY], bar.alignment_menus[bar.OBJECT_ALIGN_KEY])
+        self.settle()
+        bar.alignment_choices[bar.OBJECT_ALIGN_KEY]['right'].click()
+        self.settle()
+        self.assertAlmostEqual(w._item_scene_bounds(table).right(), page.right(), delta=0.01)
 
     def test_context_menu_selects_the_object_under_the_cursor(self):
         w = self.editor()

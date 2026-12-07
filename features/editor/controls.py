@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from core.custom_widgets import MathDoubleSpinBox
 from core.model_document import DEFAULT_NEW_MODEL_SIZE_MM
 from core.themes import theme_color
+from core.theme_icons import IDLE_ICON_OPACITY
 
 from .canvas_items import BackgroundItem, SelectionTransformFrame, mm_to_px
 from .properties import CaixaDeTextoPanel, EditorDeTextoPanel
@@ -45,7 +46,7 @@ def initialize_editor_controls(window):
     window.btn_lock_guides.toggled.connect(window.toggle_guides_lock)
     window.op_lock = QGraphicsOpacityEffect(window.btn_lock_guides)
     window.btn_lock_guides.setGraphicsEffect(window.op_lock)
-    window.op_lock.setOpacity(0.2)
+    window.op_lock.setOpacity(IDLE_ICON_OPACITY)
 
     window.btn_add = QPushButton(window)
     window.btn_add.clicked.connect(window.add_new_box)

@@ -10,6 +10,7 @@ from shiboken6 import isValid
 from core.i18n import current_locale
 from core.model_document import adapt_model_page
 from core.themes import theme_manager
+from core.theme_icons import HIDDEN_ICON_OPACITY, IDLE_ICON_OPACITY
 from .model_adapter import prepare_scene_page
 from .table_item import TableItem
 
@@ -240,7 +241,8 @@ class PageScenesMixin:
         with QSignalBlocker(self.btn_lock_guides):
             self.btn_lock_guides.setChecked(locked)
             self.btn_lock_guides.setIcon(themed_svg_icon(state_icon_path('lock' if locked else 'unlock')))
-        self.op_eye.setOpacity(1 if visible else .2); self.op_lock.setOpacity(1 if locked else .2)
+        self.op_eye.setOpacity(1 if visible else HIDDEN_ICON_OPACITY)
+        self.op_lock.setOpacity(1 if locked else IDLE_ICON_OPACITY)
         self.lst_placeholders.clear(); self.lst_placeholders.addItems(state['placeholders'])
         self.sync_placeholders_list(); self.refresh_layer_list()
         self._on_physical_size_changed(document_rect=QRectF(self._document_rect))

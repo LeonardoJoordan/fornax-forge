@@ -6,7 +6,7 @@ from shiboken6 import isValid
 
 from core.color_dialog import get_color
 from core.i18n import tr
-from core.resources import action_icon_path, align_icon_path, state_icon_path
+from core.resources import action_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import themed_style
 from .canvas_items import RectangleItem, DesignerBox, ImageItem, SignatureItem, BackgroundItem
@@ -166,9 +166,7 @@ class ObjectFloatingBar(FloatingBar):
         button = self.button('connect', '', themed_svg_icon(action_icon_path('connect')),
                              tr('Conectar a elemento'))
         button.clicked.connect(lambda: self.invoke('connect'))
-        align = self.button('align', '', themed_svg_icon(align_icon_path('obj-align-hcenter')),
-                            tr('Alinhar: com um objeto, na página; com vários, entre si'))
-        self.align_menu = self.menu(align)
+        self.object_align_tool()
         button = self.button('mask_cancel', tr('Cancelar'), themed_svg_icon(action_icon_path('cancel')),
                              tr('Cancelar'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(False))
@@ -244,9 +242,10 @@ class ObjectFloatingBar(FloatingBar):
         return self.view.mapFromScene(bounds).boundingRect() if items else QRect()
 
     def tool_keys(self):
-        return {'shape': ('fill', 'outline', 'opacity', 'mask', 'align'),
-                'text': (*self.text_tools.keys, 'align'), 'image': ('opacity', 'mask', 'align'),
-                'group': ('group', 'align'), 'board': ('connect',),
+        align = self.OBJECT_ALIGN_KEY
+        return {'shape': ('fill', 'outline', 'opacity', 'mask', align),
+                'text': (*self.text_tools.keys, align), 'image': ('opacity', 'mask', align),
+                'group': ('group', align), 'board': ('connect',),
                 'mask_edit': ('mask_cancel', 'mask_finish')}.get(self.kind, ())
 
     def presentation(self):
@@ -310,6 +309,8 @@ class ObjectFloatingBar(FloatingBar):
             self.buttons['group'].setEnabled(source.isEnabled())
         elif self.kind == 'board':
             self.buttons['connect'].setEnabled(self.window.organogram_panel.connect_button.isEnabled())
+        if self.kind in ('shape', 'text', 'image', 'group'):
+            self.refresh_object_align()
         for button in self.buttons.values():
             button.setAccessibleName(button.toolTip())
         self.reposition()
@@ -349,9 +350,8 @@ class ObjectFloatingBar(FloatingBar):
 
     def popup(self, button, menu):
         kind, items = self.selection()
-        if menu is self.align_menu:
+        if menu is self.alignment_menus[self.OBJECT_ALIGN_KEY]:
             if kind in ('shape', 'text', 'image', 'group'):
-                self.window.populate_align_menu(menu)
                 super().popup(button, menu)
             return
         if kind == 'text' and menu in self.text_tools.menus.values():

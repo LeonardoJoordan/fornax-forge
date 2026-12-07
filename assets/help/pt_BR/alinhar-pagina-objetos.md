@@ -15,8 +15,8 @@ elemento na página ou deixar vários elementos na mesma linha.
 
 1. Selecione um objeto ou um grupo para alinhá-lo **à página**.
 2. Selecione dois ou mais objetos para alinhá-los **entre si**.
-3. Clique em **Alinhar** (na barra superior ou na barra flutuante) e escolha
-   a opção. A primeira linha do menu informa
+3. Clique em **Alinhar** e escolha a opção. Na barra flutuante, as opções
+   aparecem como ícones; pare o mouse sobre cada um para ver seu nome. A primeira linha do menu informa
    a referência usada: **a página** ou **os objetos selecionados**.
 
 ## Exemplo de uso
@@ -38,7 +38,11 @@ alinhado à página.
 - O alinhamento é exato e não sofre o efeito de atração das guias.
 - Cada alinhamento pode ser desfeito com **Desfazer** (Ctrl+Z).
 - Na barra flutuante, o botão de **Alinhar** move o objeto; os seletores de
-  alinhamento do texto mudam só a posição das letras dentro da caixa.
+  alinhamento do texto e das células mudam só a posição do conteúdo.
+- Em uma janela muito estreita, a barra da tabela omite **Alinhar** por falta
+  de espaço; use a barra superior ou o botão direito.
+- A assinatura não tem barra flutuante; alinhe-a pela barra superior ou pelo
+  botão direito.
 - No organograma, o comando fica indisponível.
 
 ## Veja também

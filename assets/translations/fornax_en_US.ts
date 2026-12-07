@@ -5531,6 +5531,8 @@ Available blocks: {nomes}</translation>
     <message><source>Referência: os objetos selecionados</source><translation>Reference: the selected objects</translation></message>
     <message><source>Trazer para a frente</source><translation>Bring to front</translation></message>
     <message><source>Zoom</source><translation>Zoom</translation></message>
+    <message><source>Alinhar na página</source><translation>Align to the page</translation></message>
+    <message><source>Alinhar entre os objetos selecionados</source><translation>Align the selected objects to each other</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

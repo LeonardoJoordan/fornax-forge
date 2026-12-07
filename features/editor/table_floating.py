@@ -52,7 +52,16 @@ class TableFloatingBar(FloatingBar):
         self.separator()
         button = self.color_button('fill', tr('Cor do preenchimento das células'))
         button.clicked.connect(self.choose_fill)
+        self.object_align_tool()
         self.finish_setup()
+
+    def tool_keys(self):
+        keys = super().tool_keys()
+        # Na vista estreita a barra da tabela não cabe com o Alinhar; ele
+        # continua na barra superior e no menu do botão direito.
+        if self.compact_layout:
+            keys = tuple(key for key in keys if key != self.OBJECT_ALIGN_KEY)
+        return keys
 
     def collapse_tooltip(self, collapsed):
         return tr('Expandir barra da tabela') if collapsed else tr('Recolher barra da tabela')
@@ -112,5 +121,6 @@ class TableFloatingBar(FloatingBar):
                     else themed_svg_icon(align_icon_path('mixed-align')))
             self.buttons[axis].setIcon(icon)
             self.buttons[axis].setProperty('mixed', selected < 0)
+        self.refresh_object_align()
         self.reposition()
 

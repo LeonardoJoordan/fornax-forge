@@ -4,6 +4,14 @@ from PySide6.QtCore import Qt
 from PySide6.QtSvg import QSvgRenderer
 from core.themes import theme_color
 
+# Opacidade dos ícones em estado "desligado". O olho cortado marca uma camada
+# oculta e precisa continuar legível; os demais (cadeado aberto, proporção
+# livre) são o estado comum e ficam mais discretos.
+HIDDEN_ICON_OPACITY = 0.6
+IDLE_ICON_OPACITY = 0.4
+# Nome e tipo de uma camada oculta ficam atenuados na lista.
+HIDDEN_LAYER_TEXT_OPACITY = 0.5
+
 
 class ThemedSvgIconEngine(QIconEngine):
     """Renderiza um SVG externo usando a cor de ícone do tema atual."""
