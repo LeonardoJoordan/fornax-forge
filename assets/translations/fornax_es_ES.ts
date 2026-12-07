@@ -5533,6 +5533,24 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Zoom</source><translation>Zoom</translation></message>
     <message><source>Alinhar na página</source><translation>Alinear en la página</translation></message>
     <message><source>Alinhar entre os objetos selecionados</source><translation>Alinear los objetos seleccionados entre sí</translation></message>
+    <message><source>Centros</source><translation>Centros</translation></message>
+    <message><source>Cores &amp;recentes</source><translation>Colores &amp;recientes</translation></message>
+    <message><source>Distâncias iguais</source><translation>Distancias iguales</translation></message>
+    <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribuir horizontalmente (3 o más objetos)</translation></message>
+    <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribuir verticalmente (3 o más objetos)</translation></message>
+    <message><source>Encaixar em</source><translation>Ajustar a</translation></message>
+    <message><source>Espaçamento entre letras</source><translation>Espaciado entre letras</translation></message>
+    <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>Este texto no cabe en el espacio reservado en la plantilla y puede quedar cortado o superponerse a otros elementos en el arte final.</translation></message>
+    <message><source>Formas e linhas</source><translation>Formas y líneas</translation></message>
+    <message><source>Imagens e assinaturas</source><translation>Imágenes y firmas</translation></message>
+    <message><source>Magnetismo</source><translation>Magnetismo</translation></message>
+    <message><source>Magnetismo ativado</source><translation>Magnetismo activado</translation></message>
+    <message><source>Magnetismo ativado: clique para escolher onde os objetos encaixam</source><translation>Magnetismo activado: haga clic para elegir dónde se ajustan los objetos</translation></message>
+    <message><source>Magnetismo desativado: clique para ativá-lo</source><translation>Magnetismo desactivado: haga clic para activarlo</translation></message>
+    <message><source>Pontos de encaixe</source><translation>Puntos de ajuste</translation></message>
+    <message><source>⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar a arte final; os campos em vermelho indicam onde.</source><translation>⚠ {quantidade} fila(s) con texto mayor que el espacio de la plantilla. Esto puede afectar el arte final; los campos en rojo indican dónde.</translation></message>
+    <message><source>Tabelas</source><translation>Tablas</translation></message>
+    <message><source>Textos</source><translation>Textos</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

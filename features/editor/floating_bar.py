@@ -269,11 +269,7 @@ class FloatingBar(QWidget):
         Um objeto ou grupo alinha à página; vários, entre si.
         """
         key = self.OBJECT_ALIGN_KEY
-        labels = {
-            'left': tr('Alinhar à esquerda'), 'hcenter': tr('Centralizar na horizontal'),
-            'right': tr('Alinhar à direita'), 'top': tr('Alinhar ao topo'),
-            'vcenter': tr('Centralizar na vertical'), 'bottom': tr('Alinhar à base'),
-        }
+        labels = self.controller.window.align_labels()
         self.button(key, '', themed_svg_icon(align_icon_path('obj-align-hcenter')), tr('Alinhar na página'))
         self.choice_menu(key, [
             (edge, themed_svg_icon(align_icon_path(icon)), labels[edge])
@@ -299,6 +295,8 @@ class FloatingBar(QWidget):
         button.setToolTip(tooltip)
         button.setAccessibleName(tooltip)
         button.setEnabled(bool(units) and window._active_page_id != 'organogram')
+        for edge, choice in self.alignment_choices[self.OBJECT_ALIGN_KEY].items():
+            choice.setEnabled(len(units) >= 3 if edge.endswith('distribute') else bool(units))
 
     def align_object(self, edge):
         item = self.controller.selected()

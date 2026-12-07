@@ -10,6 +10,20 @@ from core.ui_font import resolve_font_family
 ALIGNMENTS = {"left": Qt.AlignLeft, "center": Qt.AlignHCenter, "right": Qt.AlignRight, "justify": Qt.AlignJustify}
 REFERENCE_GLYPHS = "AÇgjpqy|{}"
 PLACEHOLDER_PATTERN = r"\{([\w]+)\}"
+LETTER_SPACING_RANGE = (-50.0, 200.0)
+_LETTER_SPACING_RE = re.compile(r'(?i)letter-spacing\s*:[^;"]+;?')
+
+
+def letter_spacing_percent(box):
+    """Espaçamento entre letras da caixa, em % somado ao normal (0 = normal)."""
+    try:
+        value = float(box.get("letter_spacing", 0) or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    if value != value:  # NaN
+        return 0.0
+    low, high = LETTER_SPACING_RANGE
+    return max(low, min(high, value))
 
 
 def _reference_font_bounds(font, metrics):
@@ -160,6 +174,8 @@ def configure_text_document(doc, box, content):
         cleaned = re.sub(r"(?i)<h[1-6]([^>]*)>", r"<p\1>", cleaned)
         cleaned = re.sub(r"(?i)</h[1-6]>", "</p>", cleaned)
     cleaned = normalize_text_decoration(cleaned)
+    # O espaçamento entre letras pertence à caixa, como a entrelinha.
+    cleaned = _LETTER_SPACING_RE.sub("", cleaned)
     cleaned = re.sub(r"(?i)</?a\b[^>]*>", "", cleaned)
     font = QFont(resolve_font_family(box.get("font_family")), int(box.get("font_size", 16)))
     font.setStyleStrategy(QFont.StyleStrategy.ForceOutline)
@@ -183,6 +199,10 @@ def configure_text_document(doc, box, content):
     cursor.mergeBlockFormat(block)
     outline = QTextCharFormat()
     outline.setTextOutline(outline_pen(box))
+    spacing = letter_spacing_percent(box)
+    if spacing:
+        outline.setFontLetterSpacingType(QFont.SpacingType.PercentageSpacing)
+        outline.setFontLetterSpacing(100.0 + spacing)
     cursor.mergeCharFormat(outline)
     # Ajusta a margem pela API do documento, sem obter o wrapper do quadro
     # raiz: o PySide pode devolvê-lo com um tipo incorreto após recriar itens.

@@ -182,6 +182,98 @@ def panel_heading(text):
     return label
 
 
+def build_snap_button(w):
+    """Botão do magnetismo: liga/desliga e escolhe onde os objetos encaixam."""
+    from PySide6.QtWidgets import QCheckBox, QGraphicsOpacityEffect, QWidgetAction
+    from core.settings import get_app_settings
+    from core.theme_icons import IDLE_ICON_OPACITY
+    from . import smart_guides
+
+    settings = smart_guides.load_settings(get_app_settings())
+    button = QPushButton()
+    button.setObjectName('snapButton')
+    button.setIconSize(QSize(20, 20))
+    button.setFixedSize(44, 30)
+    themed_style(button, 'QPushButton#snapButton { padding: 0 4px; } '
+                         'QPushButton#snapButton::menu-indicator { width: 0; image: none; }')
+    effect = QGraphicsOpacityEffect(button)
+    button.setGraphicsEffect(effect)
+    menu = QMenu(button)
+    menu.setObjectName('snapMenu')
+    panel = QWidget(menu)
+    panel.setObjectName('snapPanel')
+    layout = QVBoxLayout(panel)
+    layout.setContentsMargins(12, 10, 12, 10)
+    layout.setSpacing(5)
+    master = QCheckBox(tr('Magnetismo ativado'))
+    master.setObjectName('snapEnabled')
+    themed_style(master, 'font-weight: 600;')
+    layout.addWidget(master)
+    boxes = {}
+
+    def section(title, options, attribute):
+        heading = QLabel(title)
+        themed_style(heading, 'color: @muted@; font-size: 11px; font-weight: 600; padding-top: 6px;')
+        layout.addWidget(heading)
+        for key, label in options:
+            box = QCheckBox(label)
+            box.setObjectName('snap_' + key)
+            box.setChecked(key in getattr(settings, attribute))
+            box.toggled.connect(lambda checked, k=key, a=attribute: changed(a, k, checked))
+            layout.addWidget(box)
+            boxes[key] = box
+
+    section(tr('Encaixar em'), (
+        ('text', tr('Textos')), ('image', tr('Imagens e assinaturas')), ('shape', tr('Formas e linhas')),
+        ('table', tr('Tabelas')), ('page', tr('Página')), ('guides', tr('Guias')),
+    ), 'kinds')
+    section(tr('Pontos de encaixe'), (
+        ('edges', tr('Bordas')), ('centers', tr('Centros')), ('spacing', tr('Distâncias iguais')),
+    ), 'modes')
+    action = QWidgetAction(menu)
+    action.setDefaultWidget(panel)
+    menu.addAction(action)
+    button.setMenu(menu)
+
+    def refresh():
+        if not isValid(button):
+            return
+        button.setIcon(themed_svg_icon(state_icon_path('magnet')))
+        effect.setOpacity(1.0 if settings.enabled else IDLE_ICON_OPACITY)
+        tooltip = (tr('Magnetismo ativado: clique para escolher onde os objetos encaixam')
+                   if settings.enabled else tr('Magnetismo desativado: clique para ativá-lo'))
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tr('Magnetismo'))
+        with QSignalBlocker(master):
+            master.setChecked(settings.enabled)
+        for box in boxes.values():
+            box.setEnabled(settings.enabled)
+
+    def store():
+        smart_guides.save_settings(get_app_settings())
+        # Os alvos são medidos a cada clique; basta descartar os atuais.
+        scene = getattr(w, 'scene', None)
+        if scene is not None and isValid(scene):
+            smart_guides.reset(scene)
+
+    def changed(attribute, key, checked):
+        values = getattr(settings, attribute)
+        (values.add if checked else values.discard)(key)
+        store()
+
+    def toggle(checked):
+        settings.enabled = bool(checked)
+        store()
+        refresh()
+
+    master.toggled.connect(toggle)
+    refresh()
+    _connect_theme_callback(button, refresh)
+    w.btn_snap = button
+    w.snap_controls = {'enabled': master, **boxes}
+    return button
+
+
 def property_heading(layout, title, *, separated=False):
     """Título comum dos submenus do inspetor, com divisor opcional."""
     separator = None
@@ -766,6 +858,7 @@ def install_frontend(w):
                             'min-height: 28px; max-height: 28px; font-size: 14px; }')
         button.setFixedSize(30, 30)
         tools.addWidget(button)
+    tools.addWidget(build_snap_button(w))
     toolbar_separator()
     # Alinhar: com um objeto, na página; com vários, entre si.
     align_button = QPushButton()
@@ -1507,7 +1600,7 @@ def install_frontend(w):
             text_alpha.setValue(round(color.alphaF()*100))
     t.fontColorChanged.connect(color_changed)
     alignment_heading = property_heading(tl, tr('ALINHAMENTO'), separated=True)
-    for control in (t.spin_lh, t.spin_indent, t.spin_size):
+    for control in (t.spin_lh, t.spin_indent, t.spin_ls, t.spin_size):
         selector = 'QComboBox' if isinstance(control, QComboBox) else 'QAbstractSpinBox'
         themed_style(control, selector + ' { min-height: 18px; max-height: 18px; padding-top: 5px; padding-bottom: 5px; }')
         control.setFixedHeight(30)
@@ -1611,6 +1704,14 @@ def install_frontend(w):
     t.spin_indent.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
     spacing.setStretch(0, 1)
     spacing.setStretch(1, 1)
+    letters = row(
+        tl,
+        icon_value_field('letter-space', tr('Espaçamento entre letras'), t.spin_ls),
+        QWidget(),
+    )
+    letters.setStretch(0, 1)
+    letters.setStretch(1, 1)
+    t.letter_spacing_row = letters
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
@@ -1909,7 +2010,7 @@ def install_frontend(w):
             t.txt_content, t.cbo_font, t.spin_size, t.btn_bold,
             t.btn_italic, t.btn_underline, t.cbo_align, t.cbo_valign,
             *t.alignment_buttons,
-            t.spin_lh, t.spin_indent, t.btn_color, t.color_hex, text_alpha,
+            t.spin_lh, t.spin_indent, t.spin_ls, t.btn_color, t.color_hex, text_alpha,
         )
         previous = [(control, control.blockSignals(True)) for control in controls]
         try:
@@ -1924,6 +2025,7 @@ def install_frontend(w):
             sync_alignment_buttons()
             t.spin_lh.lineEdit().clear()
             t.spin_indent.lineEdit().clear()
+            t.spin_ls.lineEdit().clear()
             t.color_hex.clear()
             text_alpha.lineEdit().clear()
             themed_style(t.btn_color, 'background: @field@; border: 1px solid @border@; border-radius: 5px;')

@@ -51,6 +51,8 @@ class BoardGraphicsView(QGraphicsView):
         self._pointer_generation += 1
         self._pointer_buttons |= event.button()
         self._pointer_position = event.position()
+        from . import smart_guides
+        smart_guides.reset(self.scene())
         self._initial_connector_selection = {
             item for item in self.scene().selectedItems() if isinstance(item, BoardConnectorItem)
         }
@@ -97,6 +99,8 @@ class BoardGraphicsView(QGraphicsView):
         super().mouseReleaseEvent(event)
         self._connector_rubber_band = False
         self._initial_connector_selection.clear()
+        from . import smart_guides
+        smart_guides.reset(self.scene())
 
     def release_pointer(self):
         """Encerra também o arraste interno do Qt quando a soltura se perde."""
@@ -117,6 +121,11 @@ class BoardGraphicsView(QGraphicsView):
                     button, buttons, Qt.KeyboardModifier.NoModifier,
                 )
                 super().mouseReleaseEvent(release)
+
+    def drawForeground(self, painter, rect):
+        super().drawForeground(painter, rect)
+        from . import smart_guides
+        smart_guides.paint_indicators(painter, self.scene())
 
     def drawBackground(self, painter, rect):
         super().drawBackground(painter, rect)

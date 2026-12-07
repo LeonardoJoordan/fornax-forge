@@ -5533,6 +5533,24 @@ Available blocks: {nomes}</translation>
     <message><source>Zoom</source><translation>Zoom</translation></message>
     <message><source>Alinhar na página</source><translation>Align to the page</translation></message>
     <message><source>Alinhar entre os objetos selecionados</source><translation>Align the selected objects to each other</translation></message>
+    <message><source>Centros</source><translation>Centers</translation></message>
+    <message><source>Cores &amp;recentes</source><translation>&amp;Recent colors</translation></message>
+    <message><source>Distâncias iguais</source><translation>Equal spacing</translation></message>
+    <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribute horizontally (3 or more objects)</translation></message>
+    <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribute vertically (3 or more objects)</translation></message>
+    <message><source>Encaixar em</source><translation>Snap to</translation></message>
+    <message><source>Espaçamento entre letras</source><translation>Letter spacing</translation></message>
+    <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>This text does not fit the space reserved in the template and may be cut off or overlap other elements in the final artwork.</translation></message>
+    <message><source>Formas e linhas</source><translation>Shapes and lines</translation></message>
+    <message><source>Imagens e assinaturas</source><translation>Images and signatures</translation></message>
+    <message><source>Magnetismo</source><translation>Snapping</translation></message>
+    <message><source>Magnetismo ativado</source><translation>Snapping on</translation></message>
+    <message><source>Magnetismo ativado: clique para escolher onde os objetos encaixam</source><translation>Snapping on: click to choose where objects snap</translation></message>
+    <message><source>Magnetismo desativado: clique para ativá-lo</source><translation>Snapping off: click to turn it on</translation></message>
+    <message><source>Pontos de encaixe</source><translation>Snap points</translation></message>
+    <message><source>⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar a arte final; os campos em vermelho indicam onde.</source><translation>⚠ {quantidade} row(s) with text larger than the space in the template. This may affect the final artwork; the fields in red show where.</translation></message>
+    <message><source>Tabelas</source><translation>Tables</translation></message>
+    <message><source>Textos</source><translation>Texts</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

@@ -180,6 +180,7 @@ def initialize_editor_controls(window):
     window.editor_texto_panel.verticalAlignChanged.connect(window.update_vertical_align)
     window.editor_texto_panel.indentChanged.connect(window.update_indent)
     window.editor_texto_panel.lineHeightChanged.connect(window.update_line_height)
+    window.editor_texto_panel.letterSpacingChanged.connect(window.update_letter_spacing)
     window.editor_texto_panel.snapshotRequested.connect(window.save_snapshot)
 
     window.btn_save = QPushButton(window)

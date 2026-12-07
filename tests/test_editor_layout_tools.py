@@ -131,7 +131,7 @@ class EditorLayoutToolsTest(unittest.TestCase):
         bar.popup(bar.buttons[key], bar.alignment_menus[key])
         self.settle()
         choices = bar.alignment_choices[key]
-        self.assertEqual(list(choices), ['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom'])
+        self.assertEqual(list(choices), ['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom', 'hdistribute', 'vdistribute'])
         self.assertTrue(all(choice.text() == '' and choice.toolTip() for choice in choices.values()))
         choices['hcenter'].click()
         self.settle()

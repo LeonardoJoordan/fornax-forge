@@ -370,6 +370,7 @@ class EditorDeTextoPanel(QWidget):
     verticalAlignChanged = Signal(str)
     indentChanged = Signal(float)
     lineHeightChanged = Signal(float)
+    letterSpacingChanged = Signal(float)
     snapshotRequested = Signal()
 
     def __init__(self):
@@ -443,6 +444,15 @@ class EditorDeTextoPanel(QWidget):
         self.spin_lh.setSingleStep(0.05)
         self.spin_lh.setValue(1.15)
         self.spin_lh.valueChanged.connect(self.lineHeightChanged.emit)
+        from core.text_layout import LETTER_SPACING_RANGE
+        self.spin_ls = MathDoubleSpinBox(self)
+        self.spin_ls.setRange(*LETTER_SPACING_RANGE)
+        self.spin_ls.setDecimals(0)
+        self.spin_ls.setSingleStep(1)
+        self.spin_ls.setSuffix(' %')
+        self.spin_ls.setValue(0)
+        self.spin_ls.setAccessibleName(tr('Espaçamento entre letras'))
+        self.spin_ls.valueChanged.connect(self.letterSpacingChanged.emit)
 
         self.txt_content.cursorPositionChanged.connect(self.update_buttons_state)
         self.txt_content.editingFinished.connect(self.snapshotRequested.emit)
@@ -455,6 +465,7 @@ class EditorDeTextoPanel(QWidget):
         self.cbo_valign.activated.connect(lambda _: self.snapshotRequested.emit())
         self.spin_indent.editingFinished.connect(self.snapshotRequested.emit)
         self.spin_lh.editingFinished.connect(self.snapshotRequested.emit)
+        self.spin_ls.editingFinished.connect(self.snapshotRequested.emit)
 
     def load_from_item(self, box: DesignerBox):
         self.blockSignals(True)
@@ -505,6 +516,7 @@ class EditorDeTextoPanel(QWidget):
 
         self.spin_indent.setValue(state.indent_px)
         self.spin_lh.setValue(state.line_height)
+        self.spin_ls.setValue(getattr(state, 'letter_spacing', 0.0))
 
         # Refletir o recuo no próprio editor de texto para feedback visual
         cursor_block = QTextCursor(self.txt_content.document())

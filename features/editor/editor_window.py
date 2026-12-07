@@ -2690,6 +2690,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 rect = rect.united(self._item_scene_bounds(item))
             return rect
 
+        if edge in ('hdistribute', 'vdistribute'):
+            return self._distribute_units(units, edge == 'hdistribute', bounds)
         target = (_document_rect(self.scene) if len(units) == 1
                   else bounds([member for unit in units for member in unit]))
         moved = False
@@ -2720,6 +2722,33 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             self.save_snapshot()
         return moved
 
+    def _distribute_units(self, units, horizontal, bounds):
+        """Espaços iguais entre 3 ou mais objetos; os das pontas não se movem."""
+        if len(units) < 3:
+            return False
+        start = (lambda rect: rect.left()) if horizontal else (lambda rect: rect.top())
+        size = (lambda rect: rect.width()) if horizontal else (lambda rect: rect.height())
+        measured = sorted(((bounds(unit), unit) for unit in units), key=lambda pair: start(pair[0]))
+        first, last = measured[0][0], measured[-1][0]
+        span = (start(last) + size(last)) - start(first)
+        gap = (span - sum(size(rect) for rect, _unit in measured)) / (len(measured) - 1)
+        position = start(first) + size(first) + gap
+        moved = False
+        for rect, unit in measured[1:-1]:
+            delta = position - start(rect)
+            position += size(rect) + gap
+            if abs(delta) < 1e-6:
+                continue
+            offset = QPointF(delta, 0) if horizontal else QPointF(0, delta)
+            for member in unit:
+                self._move_for_transform(member, offset)
+            moved = True
+        if moved:
+            self.update_position_ui()
+            self._queue_selection_frame_refresh()
+            self.save_snapshot()
+        return moved
+
     ALIGN_ACTIONS = (
         ('left', 'obj-align-left', 'Alinhar à esquerda'),
         ('hcenter', 'obj-align-hcenter', 'Centralizar na horizontal'),
@@ -2727,7 +2756,19 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         ('top', 'obj-align-top', 'Alinhar ao topo'),
         ('vcenter', 'obj-align-vcenter', 'Centralizar na vertical'),
         ('bottom', 'obj-align-bottom', 'Alinhar à base'),
+        ('hdistribute', 'obj-distribute-h', 'Distribuir na horizontal'),
+        ('vdistribute', 'obj-distribute-v', 'Distribuir na vertical'),
     )
+
+    @staticmethod
+    def align_labels():
+        return {
+            'left': tr('Alinhar à esquerda'), 'hcenter': tr('Centralizar na horizontal'),
+            'right': tr('Alinhar à direita'), 'top': tr('Alinhar ao topo'),
+            'vcenter': tr('Centralizar na vertical'), 'bottom': tr('Alinhar à base'),
+            'hdistribute': tr('Distribuir na horizontal (3 ou mais objetos)'),
+            'vdistribute': tr('Distribuir na vertical (3 ou mais objetos)'),
+        }
 
     def populate_align_menu(self, menu):
         """Opções de alinhamento; com um objeto, a referência é a página."""
@@ -2738,16 +2779,12 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         header = menu.addAction(reference)
         header.setEnabled(False)
         menu.addSeparator()
-        labels = {
-            'left': tr('Alinhar à esquerda'), 'hcenter': tr('Centralizar na horizontal'),
-            'right': tr('Alinhar à direita'), 'top': tr('Alinhar ao topo'),
-            'vcenter': tr('Centralizar na vertical'), 'bottom': tr('Alinhar à base'),
-        }
+        labels = self.align_labels()
         for index, (edge, icon_name, _label) in enumerate(self.ALIGN_ACTIONS):
-            if index == 3:
+            if index in (3, 6):
                 menu.addSeparator()
             action = menu.addAction(themed_svg_icon(align_icon_path(icon_name)), labels[edge])
-            action.setEnabled(bool(units))
+            action.setEnabled(len(units) >= 3 if edge.endswith('distribute') else bool(units))
             action.triggered.connect(lambda _checked=False, value=edge: self.align_selected(value))
 
     def _selection_is_complete_group(self):
@@ -3091,6 +3128,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     def update_indent(self, val):
         box = self._get_selected()
         if isinstance(box, DesignerBox): box.set_block_format(indent=val)
+
+    def update_letter_spacing(self, val):
+        box = self._get_selected()
+        if isinstance(box, DesignerBox):
+            box.set_block_format(letter_spacing=val)
 
     def update_line_height(self, val):
         if self.table_controller.format_text('line_height', val):
@@ -4344,6 +4386,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     "vertical_align": item.state.vertical_align,
                     "indent_px": item.state.indent_px,
                     "line_height": item.state.line_height,
+                    **({'letter_spacing': item.state.letter_spacing} if item.state.letter_spacing else {}),
                     **({'shadow': copy.deepcopy(item.state.shadow)} if item.state.shadow else {}),
                     "layer_id": getattr(item, 'layer_id', None),
                     "group_id": getattr(item, 'group_id', None),
@@ -4619,6 +4662,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             box.state.align = b.get("align", "left")
             box.state.indent_px = b.get("indent_px", 0)
             box.state.line_height = b.get("line_height", 1.15)
+            from core.text_layout import letter_spacing_percent
+            box.state.letter_spacing = letter_spacing_percent(b)
             if 'shadow' in b:
                 from core.text_effects import normalize_shadow
                 box.state.shadow = normalize_shadow(b['shadow'])

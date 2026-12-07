@@ -242,22 +242,9 @@ def _paint_with_mask_clip(item, painter, draw_content):
 
 
 def _snap_targets(scene):
-    vertical_targets = []
-    horizontal_targets = []
-
-    rect = _document_rect(scene)
-    if not rect.isEmpty():
-        vertical_targets.extend((rect.left(), rect.right()))
-        horizontal_targets.extend((rect.top(), rect.bottom()))
-
-    for item in scene.items():
-        if isinstance(item, Guideline):
-            if item.is_vertical:
-                vertical_targets.append(item.x())
-            else:
-                horizontal_targets.append(item.y())
-
-    return vertical_targets, horizontal_targets
+    """Alvos do redimensionamento: guias, página e bordas de outros objetos."""
+    from . import smart_guides
+    return smart_guides.plain_targets(scene)
 
 def _get_dynamic_snap_distance(scene):
     if not scene: 
@@ -346,25 +333,20 @@ def _snap_position_to_guides(item, new_pos, w, h):
         return new_pos + QPointF(getattr(scene, '_group_snap_dx', 0), getattr(scene, '_group_snap_dy', 0))
 
     dynamic_snap = _get_dynamic_snap_distance(scene)
-    vertical_targets, horizontal_targets = _snap_targets(scene)
+    moving_rects = []
 
-    best_dx = 0
-    best_dy = 0
-    min_dist_x = dynamic_snap
-    min_dist_y = dynamic_snap
-
-    # Batch Scan: Analisa todos os itens selecionados contra as guias simultaneamente
+    # Batch Scan: mede todos os itens selecionados na posição pedida.
     for sel_item in sel:
         if sel_item not in scene._drag_start_positions:
             continue
-            
+
         if hasattr(sel_item, 'rect'):
             iw, ih = sel_item.rect().width(), sel_item.rect().height()
         elif hasattr(sel_item, 'pixmap'):
             iw, ih = sel_item.pixmap().width(), sel_item.pixmap().height()
         else:
             continue
-            
+
         cand_pos = scene._drag_start_positions[sel_item] + abs_delta
 
         local_points = [QPointF(0, 0), QPointF(iw, 0), QPointF(iw, ih), QPointF(0, ih)]
@@ -379,26 +361,12 @@ def _snap_position_to_guides(item, new_pos, w, h):
             candidate_anchor = parent.mapToScene(cand_pos)
         scene_shift = candidate_anchor - current_anchor
         scene_points = [sel_item.mapToScene(point) + scene_shift for point in local_points]
-        center = sel_item.mapToScene(QPointF(iw / 2, ih / 2)) + scene_shift
-
         xs = [p.x() for p in scene_points]
         ys = [p.y() for p in scene_points]
-        x_candidates = [min(xs), center.x(), max(xs)]
-        y_candidates = [min(ys), center.y(), max(ys)]
+        moving_rects.append(QRectF(QPointF(min(xs), min(ys)), QPointF(max(xs), max(ys))))
 
-        for target_x in vertical_targets:
-            for x in x_candidates:
-                dist = abs(x - target_x)
-                if dist < min_dist_x:
-                    min_dist_x = dist
-                    best_dx = target_x - x
-
-        for target_y in horizontal_targets:
-            for y in y_candidates:
-                dist = abs(y - target_y)
-                if dist < min_dist_y:
-                    min_dist_y = dist
-                    best_dy = target_y - y
+    from . import smart_guides
+    best_dx, best_dy = smart_guides.snap(scene, moving_rects, dynamic_snap)
 
     # Atualiza o cache do quadro
     scene._group_raw_delta = abs_delta
@@ -1930,9 +1898,10 @@ class DesignerBox(QGraphicsRectItem):
         self.state.shadow = normalize_shadow(value)
         self.text_item.update()
 
-    def set_block_format(self, indent=None, line_height=None):
+    def set_block_format(self, indent=None, line_height=None, letter_spacing=None):
         if indent is not None: self.state.indent_px = indent
         if line_height is not None: self.state.line_height = line_height
+        if letter_spacing is not None: self.state.letter_spacing = float(letter_spacing)
         self.apply_state()
 
     def get_placeholders(self):

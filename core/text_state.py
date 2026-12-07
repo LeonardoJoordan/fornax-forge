@@ -15,6 +15,7 @@ class TextState:
     vertical_align: str = "top"
     indent_px: float = 0.0
     line_height: float = 1.15
+    letter_spacing: float = 0.0
     font_color: str = "#000000"
     has_link: bool = False
     link_key: str = ""

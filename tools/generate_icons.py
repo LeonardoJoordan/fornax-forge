@@ -143,6 +143,12 @@ ICONS = {
     'align/obj-align-top': P('M3 4h18') + R(6, 7, 4, 13, 1.25, True) + R(14, 7, 4, 8, 1.25, True),
     'align/obj-align-vcenter': P('M3 12h18') + R(6, 4.5, 4, 15, 1.25, True) + R(14, 7.5, 4, 9, 1.25, True),
     'align/obj-align-bottom': P('M3 20h18') + R(6, 4, 4, 13, 1.25, True) + R(14, 9, 4, 8, 1.25, True),
+    'align/obj-distribute-h': (P('M3.5 3v18M20.5 3v18', stroke_opacity=FADE)
+                               + R(7, 6, 3.5, 12, 1.25, True) + R(13.5, 8, 3.5, 8, 1.25, True)),
+    'align/obj-distribute-v': (P('M3 3.5h18M3 20.5h18', stroke_opacity=FADE)
+                               + R(6, 7, 12, 3.5, 1.25, True) + R(8, 13.5, 8, 3.5, 1.25, True)),
+    'align/letter-space': (P('M5 15l3.5-10 3.5 10M6.2 11.5h4.6') + P('M14 5l2.75 10L19.5 5')
+                           + P('M3.5 19.5h17M6 17.5l-2.5 2 2.5 2M18 17.5l2.5 2-2.5 2')),
 
     # --- navegação -------------------------------------------------------
     'navigation/arrow_drop_down': SOLID('M7.5 10h9L12 15.5z'),
@@ -198,6 +204,8 @@ ICONS = {
     'state/v.guide': R(3, 5, 18, 14, 2.5, True, stroke_opacity=FADE) + P('M12 2v20', stroke_dasharray='3 2.5'),
     'state/lock': R(5, 10.5, 14, 10.5, 2.5, True) + P('M8 10.5V7.5a4 4 0 0 1 8 0v3') + DOT(12, 15.75, 1.3),
     'state/unlock': R(5, 10.5, 14, 10.5, 2.5, True) + P('M8 10.5V7.5a4 4 0 0 1 7.6-1.75') + DOT(12, 15.75, 1.3),
+    'state/magnet': (T('M4.5 4h5v8.5a2.5 2.5 0 0 0 5 0V4h5v8.5a7.5 7.5 0 0 1-15 0z')
+                     + P('M4.5 8.5h5M14.5 8.5h5')),
     'state/mask': R(3, 3, 18, 18, 3) + C(12, 12, 5.5, True),
     'state/opacity': P('M12 3.5a8.5 8.5 0 0 0 0 17z', fill='currentColor', stroke='none')
         + P('M12 3.5a8.5 8.5 0 0 1 0 17z', fill='currentColor', fill_opacity=TINT, stroke='none')
