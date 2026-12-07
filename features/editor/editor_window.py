@@ -5,7 +5,7 @@ import shutil
 import math
 from contextlib import contextmanager
 from pathlib import Path
-from PySide6.QtWidgets import (QMainWindow, QGraphicsView, QWidget,
+from PySide6.QtWidgets import (QMainWindow, QGraphicsView, QWidget, QMenu,
                                QHBoxLayout, QFrame, QLabel, QPushButton,
                                QMessageBox,
                                QListWidgetItem, QDoubleSpinBox, QComboBox, QGraphicsItem,
@@ -21,7 +21,7 @@ from shiboken6 import isValid
 from .canvas_items import (DesignerBox, Guideline, px_to_mm, mm_to_px, SignatureItem, RectangleItem,
                            ImageItem, BackgroundItem, SelectionTransformFrame, SelectionResizeHandle,
                            _reader_logical_size, _set_resize_handles_visible,
-                           _board_item_center, _board_snap_step)
+                           _board_item_center, _board_snap_step, _document_rect)
 from .properties import CaixaDeTextoPanel
 from .table_item import TableItem
 from .document_session import DocumentSessionMixin
@@ -35,7 +35,8 @@ from core.template_manager import slugify_model_name
 from core.history_manager import HistoryManager
 from core.paths import get_models_dir
 from core.render_cache import ensure_background_proxy, publish_thumbnail_cache
-from core.resources import action_icon_path, app_icon_path, state_icon_path, navigation_icon_path, object_icon_path
+from core.resources import (action_icon_path, align_icon_path, app_icon_path, state_icon_path,
+                            navigation_icon_path, object_icon_path)
 from core.theme_icons import themed_svg_icon
 from core.themes import themed_style, theme_color
 from core.i18n import tr
@@ -212,6 +213,11 @@ class ElidedLayerLabel(QLabel):
 class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     closed = Signal()
     modelSaved = Signal(str, list, str)
+    # Zoom em porcentagem: 100 % mostra o cartão em tamanho real numa tela
+    # de 96 DPI (a cena trabalha em 300 DPI).
+    zoomChanged = Signal(float)
+    ZOOM_REFERENCE_DPI = 96.0
+    ZOOM_STEPS = (10, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400, 600, 800)
 
     def _update_window_title(self):
         name = (self._current_model_name or "").strip()
@@ -324,6 +330,16 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self.shortcut_underline.activated.connect(lambda: self.editor_texto_panel.btn_underline.click() if self.editor_texto_panel.isEnabled() else None)
         self.shortcut_delete = QShortcut(QKeySequence(Qt.Key.Key_Delete), self)
         self.shortcut_delete.activated.connect(self.delete_selected_items)
+        # Zoom: Ctrl + / Ctrl - (também Ctrl =, comum em teclados sem teclado
+        # numérico) e Ctrl 0 para ajustar à janela.
+        self.shortcut_zoom_in = QShortcut(QKeySequence(QKeySequence.StandardKey.ZoomIn), self)
+        self.shortcut_zoom_in.activated.connect(lambda: self.zoom_step(1))
+        self.shortcut_zoom_in_alt = QShortcut(QKeySequence("Ctrl+="), self)
+        self.shortcut_zoom_in_alt.activated.connect(lambda: self.zoom_step(1))
+        self.shortcut_zoom_out = QShortcut(QKeySequence(QKeySequence.StandardKey.ZoomOut), self)
+        self.shortcut_zoom_out.activated.connect(lambda: self.zoom_step(-1))
+        self.shortcut_zoom_fit = QShortcut(QKeySequence("Ctrl+0"), self)
+        self.shortcut_zoom_fit.activated.connect(self._zoom_to_fit)
 
         # --- SISTEMA DE UNDO/REDO ---
         self.history = HistoryManager(max_steps=100, max_bytes=64 * 1024 * 1024)
@@ -788,6 +804,13 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             return False
         # Escuta tanto a view principal quanto o viewport das barras de rolagem
         if source in (self.view, self.view.viewport()):
+            if (event.type() == QEvent.Type.ContextMenu and source is self.view.viewport()
+                    and not self._mask_edit_session
+                    and not getattr(self, '_board_connection_sources', None)
+                    and not (getattr(self, 'canvas_edit', None) and self.canvas_edit.box)
+                    and not (getattr(self, 'table_edit', None) and self.table_edit.item)):
+                self.show_canvas_context_menu(event.pos(), event.globalPos())
+                return True
             # --- 1. Zoom com Ctrl + Scroll ou Mouse (Wayland/X11) ---
             if event.type() == QEvent.Type.Wheel and (event.modifiers() & Qt.KeyboardModifier.ControlModifier):
                 delta = event.angleDelta().y()
@@ -2602,6 +2625,220 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 self._update_board_extent(refresh_panel=False)
             self.save_snapshot()
 
+    # --- Menu do botão direito, ordem e alinhamento --------------------------
+
+    def _arrangeable_objects(self):
+        """Objetos da página, de trás para a frente (mesmo critério das camadas)."""
+        return [
+            item for item in self.scene.items(Qt.SortOrder.AscendingOrder)
+            if isinstance(item, (DesignerBox, ImageItem, SignatureItem, TableItem))
+            and not isinstance(item, BackgroundItem)
+            and not getattr(item, 'is_document_background', False)
+            and not isinstance(item.parentItem(), RectangleItem)
+        ]
+
+    def _selection_units(self):
+        """Grupos de objetos que se movem juntos: um grupo inteiro ou um objeto."""
+        units = {}
+        for root in self._selected_transform_roots():
+            group_id = getattr(root, 'group_id', None)
+            key = ('group', group_id) if group_id is not None else ('item', id(root))
+            if key not in units:
+                units[key] = self._group_members(group_id) if group_id is not None else [root]
+        return list(units.values())
+
+    @staticmethod
+    def _item_scene_bounds(item):
+        local = item.rect() if hasattr(item, 'rect') else item.boundingRect()
+        return item.mapRectToScene(local)
+
+    def can_arrange_selection(self):
+        return self._active_page_id != 'organogram' and bool(self._selected_transform_roots())
+
+    def arrange_selected(self, to_front):
+        """Traz a seleção para a frente ou a envia para trás de tudo."""
+        if not self.can_arrange_selection():
+            return False
+        chosen = {id(member) for unit in self._selection_units() for member in unit}
+        objects = self._arrangeable_objects()
+        selected = [item for item in objects if id(item) in chosen]
+        others = [item for item in objects if id(item) not in chosen]
+        ordered = others + selected if to_front else selected + others
+        if ordered == objects:
+            return False
+        for index, item in enumerate(ordered):
+            item.setZValue(index)
+        self.refresh_layer_list()
+        self.save_snapshot()
+        return True
+
+    def align_selected(self, edge):
+        """Alinha à página (um objeto ou grupo) ou entre si (vários).
+
+        edge: left, hcenter, right, top, vcenter ou bottom.
+        """
+        if self._active_page_id == 'organogram':
+            return False
+        units = self._selection_units()
+        if not units:
+            return False
+
+        def bounds(items):
+            rect = QRectF()
+            for item in items:
+                rect = rect.united(self._item_scene_bounds(item))
+            return rect
+
+        target = (_document_rect(self.scene) if len(units) == 1
+                  else bounds([member for unit in units for member in unit]))
+        moved = False
+        for unit in units:
+            current = bounds(unit)
+            dx = dy = 0.0
+            if edge == 'left':
+                dx = target.left() - current.left()
+            elif edge == 'hcenter':
+                dx = target.center().x() - current.center().x()
+            elif edge == 'right':
+                dx = target.right() - current.right()
+            elif edge == 'top':
+                dy = target.top() - current.top()
+            elif edge == 'vcenter':
+                dy = target.center().y() - current.center().y()
+            elif edge == 'bottom':
+                dy = target.bottom() - current.bottom()
+            if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+                continue
+            for member in unit:
+                # Sem o ímã das guias: o alinhamento precisa ser exato.
+                self._move_for_transform(member, QPointF(dx, dy))
+            moved = True
+        if moved:
+            self.update_position_ui()
+            self._queue_selection_frame_refresh()
+            self.save_snapshot()
+        return moved
+
+    ALIGN_ACTIONS = (
+        ('left', 'obj-align-left', 'Alinhar à esquerda'),
+        ('hcenter', 'obj-align-hcenter', 'Centralizar na horizontal'),
+        ('right', 'obj-align-right', 'Alinhar à direita'),
+        ('top', 'obj-align-top', 'Alinhar ao topo'),
+        ('vcenter', 'obj-align-vcenter', 'Centralizar na vertical'),
+        ('bottom', 'obj-align-bottom', 'Alinhar à base'),
+    )
+
+    def populate_align_menu(self, menu):
+        """Opções de alinhamento; com um objeto, a referência é a página."""
+        menu.clear()
+        units = self._selection_units() if self._active_page_id != 'organogram' else []
+        reference = (tr('Referência: a página') if len(units) <= 1
+                     else tr('Referência: os objetos selecionados'))
+        header = menu.addAction(reference)
+        header.setEnabled(False)
+        menu.addSeparator()
+        labels = {
+            'left': tr('Alinhar à esquerda'), 'hcenter': tr('Centralizar na horizontal'),
+            'right': tr('Alinhar à direita'), 'top': tr('Alinhar ao topo'),
+            'vcenter': tr('Centralizar na vertical'), 'bottom': tr('Alinhar à base'),
+        }
+        for index, (edge, icon_name, _label) in enumerate(self.ALIGN_ACTIONS):
+            if index == 3:
+                menu.addSeparator()
+            action = menu.addAction(themed_svg_icon(align_icon_path(icon_name)), labels[edge])
+            action.setEnabled(bool(units))
+            action.triggered.connect(lambda _checked=False, value=edge: self.align_selected(value))
+
+    def _selection_is_complete_group(self):
+        """Mesmo critério do botão Agrupar/Desagrupar das camadas."""
+        valid = [item for item in self.scene.selectedItems()
+                 if isinstance(item, (DesignerBox, ImageItem, SignatureItem, TableItem))]
+        groups = {getattr(self._group_root(item), 'group_id', None) for item in valid}
+        groups.discard(None)
+        return len(groups) == 1 and bool(valid) and all(
+            getattr(self._group_root(item), 'group_id', None) in groups for item in valid)
+
+    def _item_at_view_position(self, view_position):
+        available = set(self._groupable_items())
+        for item in self.view.items(view_position):
+            candidate = item
+            while candidate is not None and candidate not in available:
+                candidate = candidate.parentItem()
+            if candidate is not None and candidate.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsSelectable:
+                return candidate
+        return None
+
+    def _lock_selected_items(self):
+        roots = [member for unit in self._selection_units() for member in unit]
+        for row in range(self.layer_list.count()):
+            list_item = self.layer_list.item(row)
+            target = list_item.data(Qt.ItemDataRole.UserRole)
+            if target in roots:
+                widget = self.layer_list.itemWidget(list_item)
+                controls = getattr(widget, '_layer_controls', None)
+                if controls and controls[3].isEnabled():
+                    controls[3].click()
+
+    def show_canvas_context_menu(self, view_position, global_position):
+        """Menu do botão direito no canvas, com as ações mais usadas."""
+        menu = self.build_canvas_context_menu(view_position)
+        menu.exec(global_position)
+        menu.deleteLater()
+
+    def build_canvas_context_menu(self, view_position):
+        """Seleciona o objeto sob o cursor (se preciso) e monta o menu."""
+        item = self._item_at_view_position(view_position)
+        if item is not None and not item.isSelected():
+            self.scene.clearSelection()
+            group_id = getattr(self._group_root(item), 'group_id', None)
+            if group_id is not None:
+                self.select_group(group_id)
+            else:
+                item.setSelected(True)
+        has_selection = bool(self._selected_transform_roots())
+        menu = QMenu(self)
+        menu.setObjectName('canvasContextMenu')
+
+        def add(icon, label, callback, enabled=True, shortcut=None):
+            action = menu.addAction(themed_svg_icon(icon) if icon else QIcon(), label)
+            if shortcut:
+                action.setShortcut(QKeySequence(shortcut))
+                action.setShortcutVisibleInContextMenu(True)
+            action.setEnabled(enabled)
+            action.triggered.connect(lambda _checked=False: callback())
+            return action
+
+        if has_selection:
+            add(action_icon_path('duplicate'), tr('Copiar'), self.copy_selected_items, shortcut='Ctrl+C')
+        add(action_icon_path('paste'), tr('Colar'), self.paste_copied_items,
+            enabled=bool(getattr(self, '_object_clipboard', None)), shortcut='Ctrl+V')
+        if has_selection:
+            add(action_icon_path('duplicate'), tr('Duplicar'), self.duplicate_selected, shortcut='Ctrl+D')
+            add(action_icon_path('delete'), tr('Excluir'), self.delete_selected_items, shortcut='Del')
+            menu.addSeparator()
+            arrange = self.can_arrange_selection()
+            add(action_icon_path('bring-front'), tr('Trazer para a frente'),
+                lambda: self.arrange_selected(True), enabled=arrange)
+            add(action_icon_path('send-back'), tr('Enviar para trás'),
+                lambda: self.arrange_selected(False), enabled=arrange)
+            align_menu = menu.addMenu(themed_svg_icon(align_icon_path('obj-align-hcenter')), tr('Alinhar'))
+            self.populate_align_menu(align_menu)
+            menu.addSeparator()
+            grouped = self.btn_group_layer.isEnabled()
+            is_group = self._selection_is_complete_group()
+            add(action_icon_path('lock ratio' if is_group else 'unlock ratio'),
+                tr('Desagrupar') if is_group else tr('Agrupar'), self.toggle_selected_group,
+                enabled=grouped, shortcut='Ctrl+Shift+G' if is_group else 'Ctrl+G')
+            add(state_icon_path('lock'), tr('Bloquear'), self._lock_selected_items)
+            single = len(self._selection_units()) == 1 and len(self._selection_units()[0]) == 1
+            add(action_icon_path('edit'), tr('Renomear camada'),
+                lambda: self.rename_layer() if self.layer_list.currentItem() else None,
+                enabled=single, shortcut='F2')
+        else:
+            add(None, tr('Selecionar tudo'), self.select_all_items, shortcut='Ctrl+A')
+            add(action_icon_path('zoom-fit'), tr('Ajustar à janela'), self._zoom_to_fit, shortcut='Ctrl+0')
+        return menu
+
     def select_all_items(self):
         """Seleciona todas as camadas visíveis e editáveis da página ativa."""
         with self._selection_batch():
@@ -3720,6 +3957,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         themed_style(label, 'color: @disabled@; font-style: italic;' if is_locked else '')
         if widget._layer_link_icon is not None:
             widget._layer_link_icon.setPixmap(themed_svg_icon(navigation_icon_path('layer-child')).pixmap(14, 14))
+        type_icon = getattr(widget, '_layer_type_icon', None)
+        if type_icon is not None:
+            kind_label, kind_icon = self.layer_kind(item)
+            type_icon.setToolTip(kind_label)
+            type_icon.setPixmap(themed_svg_icon(kind_icon, 'muted').pixmap(14, 14))
         visible.setIcon(_visibility_icon(is_visible))
         visible_effect.setOpacity(1.0 if is_visible else 0.15)
         locked.setIcon(themed_svg_icon(state_icon_path('lock' if is_locked else 'unlock')))
@@ -3890,6 +4132,15 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     link_icon.setToolTip(tr('Imagem vinculada a esta máscara'))
                     ly.addWidget(link_icon)
                 
+                # --- Tipo do objeto (texto, imagem, forma...) ---
+                type_icon = QLabel()
+                type_icon.setFixedSize(18, 20)
+                type_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                kind_label, kind_icon = self.layer_kind(item)
+                type_icon.setToolTip(kind_label)
+                type_icon._kind_icon = kind_icon
+                ly.addWidget(type_icon)
+
                 # --- Nome da Camada (CENTRO) ---
                 lbl = ElidedLayerLabel(display_name)
                 is_locked = not bool(item.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
@@ -3960,6 +4211,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     self.layer_list.addItem(list_item)
                 self.layer_list.setItemWidget(list_item, w)
                 w._layer_link_icon = link_icon if is_mask_child else None
+                w._layer_type_icon = type_icon
                 w._layer_structure = structure
                 w._layer_controls = (lbl, btn_vis, effect_vis, btn_lock, effect_lock)
                 self._update_layer_row(list_item, w, item, display_name)
@@ -4824,6 +5076,26 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             self._update_workspace_scene_rect()
             # Atualizar os limites da cena pode mover as barras de rolagem.
             self.view.centerOn(total_rect.center())
+            self.zoomChanged.emit(self.zoom_percent())
+
+    def zoom_percent(self):
+        from .canvas_items import DPI
+        return self.view.transform().m11() * self.ZOOM_REFERENCE_DPI / DPI * 100.0
+
+    def set_zoom_percent(self, percent):
+        current = self.zoom_percent()
+        if percent > 0 and current > 0:
+            self._apply_zoom(percent / current)
+
+    def zoom_step(self, direction):
+        """Vai para o próximo nível da escala comum (10 % ... 800 %)."""
+        current = self.zoom_percent()
+        if direction > 0:
+            target = next((step for step in self.ZOOM_STEPS if step > current + 0.5), None)
+        else:
+            target = next((step for step in reversed(self.ZOOM_STEPS) if step < current - 0.5), None)
+        if target is not None:
+            self.set_zoom_percent(target)
 
     def _apply_zoom(self, zoom_factor):
         """Aplica zoom respeitando os limites mínimo dinâmico e máximo fixo."""
@@ -4853,6 +5125,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         corrected_factor = new_scale / current_scale
         self.view.scale(corrected_factor, corrected_factor)
         self._update_workspace_scene_rect()
+        self.zoomChanged.emit(self.zoom_percent())
 
     def _import_asset(self, source_path: str, model_dir: Path) -> str | None:
         if not source_path: 
@@ -4925,6 +5198,32 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             path_name = Path(getattr(item, '_original_path', '') or '').stem.strip()
             return path_name or ('Assinatura' if isinstance(item, SignatureItem) else 'Imagem')
         return "Objeto"
+
+    def layer_kind(self, item):
+        """Tipo do objeto para a interface: (rótulo, caminho do ícone)."""
+        if getattr(item, 'is_document_background', False) or isinstance(item, BackgroundItem):
+            return tr('Plano de fundo'), object_icon_path('landscape')
+        if isinstance(item, TableItem):
+            return tr('Tabela'), object_icon_path('table')
+        if isinstance(item, DesignerBox):
+            return tr('Texto'), align_icon_path('type')
+        if isinstance(item, SignatureItem):
+            return tr('Assinatura'), object_icon_path('signature')
+        if isinstance(item, RectangleItem):
+            shape = getattr(item, 'shape_type', 'rectangle')
+            icon = {'ellipse': 'circle', 'circle': 'circle', 'line': 'line'}.get(shape, 'square')
+            return tr('Forma'), object_icon_path(icon)
+        if isinstance(item, ImageItem):
+            return tr('Imagem'), object_icon_path('image')
+        return tr('Objeto'), object_icon_path('shapes')
+
+    def describe_item(self, item):
+        """Texto curto para a barra inferior, por exemplo 'Texto · nome'."""
+        kind, _icon = self.layer_kind(item)
+        name = getattr(item, 'custom_name', '') or getattr(item, 'layer_name', '')
+        if getattr(item, 'is_document_background', False):
+            name = ''
+        return f'{kind} · {name}' if name else kind
 
     def _generate_layer_name(self, layer_id, item):
         if hasattr(item, 'custom_name') and item.custom_name:

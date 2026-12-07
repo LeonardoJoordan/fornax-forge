@@ -64,7 +64,8 @@ class TableI18nTest(unittest.TestCase):
                                    'Clique em uma forma no canvas ou em Camadas. Esc cancela.'):
                         self.assertNotEqual(tr(source),source)
                 self.assertEqual(w.action_add_table.text(),table)
-                self.assertTrue(any(label.text()==tr('BORDAS') for label in w.table_panel.findChildren(QLabel)))
+                from features.editor.frontend import sentence_case
+                self.assertTrue(any(label.text()==sentence_case(tr('BORDAS')) for label in w.table_panel.findChildren(QLabel)))
                 self.assertEqual(w.table_controller.floating_bar.buttons['rows'].text(), rows)
                 self.assertEqual(w.table_controller.floating_bar.buttons['merge'].accessibleName(), merge)
                 self.assertEqual(w.table_controller.floating_bar.buttons['vertical_align'].toolTip(),

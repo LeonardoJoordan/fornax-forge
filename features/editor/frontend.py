@@ -94,7 +94,7 @@ QPushButton[squareControl="true"] {
 }
 QPushButton#section { text-align: left; background: @panel@;
  border: none; border-bottom: 1px solid @border@; border-radius: 0;
- padding: 12px; font-weight: 600; }
+ padding: 12px; font-size: 13px; font-weight: 600; }
 QLineEdit, QAbstractSpinBox, QComboBox, QTextEdit { background: @field@;
  border: 1px solid @border@; border-radius: 5px; padding: 5px; min-height: 20px;
  selection-background-color: @selection@; }
@@ -167,6 +167,21 @@ def column():
     return widget, layout
 
 
+def sentence_case(text):
+    """'TIPOGRAFIA' -> 'Tipografia'. Os catálogos guardam vários títulos em
+    maiúsculas; a interface os exibe em letra normal, que é mais legível."""
+    text = str(text).strip()
+    return text[:1].upper() + text[1:].lower() if text.isupper() else text
+
+
+def panel_heading(text):
+    """Título de bloco das laterais (ex.: Adicionar ao modelo, Camadas)."""
+    label = QLabel(sentence_case(text))
+    label.setObjectName('panelHeading')
+    themed_style(label, 'color: @text@; font-size: 12px; font-weight: 600;')
+    return label
+
+
 def property_heading(layout, title, *, separated=False):
     """Título comum dos submenus do inspetor, com divisor opcional."""
     separator = None
@@ -179,10 +194,10 @@ def property_heading(layout, title, *, separated=False):
             'QFrame#propertySectionSeparator { background: @border@; border: none; margin: 0; }',
         )
         layout.addWidget(separator)
-    heading = QLabel(title.upper())
+    heading = QLabel(sentence_case(title))
     heading.setObjectName('propertySectionHeading')
-    heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    themed_style(heading, 'color: @icon@; font-size: 11px; font-weight: 600;')
+    heading.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    themed_style(heading, 'color: @muted@; font-size: 11px; font-weight: 600;')
     heading._section_separator = separator
     layout.addWidget(heading)
     return heading
@@ -433,7 +448,8 @@ def corner_radius_controls(prefix='shape'):
 
 class FooterSaveAlignment(QObject):
     """Alinha salvar ao inspetor e páginas ao centro do canvas."""
-    def __init__(self, window, sidebar, canvas, footer_bar, footer_layout, button, pages):
+    def __init__(self, window, sidebar, canvas, footer_bar, footer_layout, button, pages,
+                 info=None, zoom=None):
         super().__init__(window)
         self.window = window
         self.sidebar = sidebar
@@ -442,6 +458,8 @@ class FooterSaveAlignment(QObject):
         self.footer_layout = footer_layout
         self.button = button
         self.pages = pages
+        self.info = info
+        self.zoom = zoom
         self._update_pending = False
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -480,6 +498,22 @@ class FooterSaveAlignment(QObject):
             round((self.footer_bar.height() - self.pages.height()) / 2),
         )
         self.pages.raise_()
+        # Descrição da seleção na borda esquerda do canvas e zoom na direita.
+        canvas_left = self.footer_bar.mapFromGlobal(self.canvas.mapToGlobal(QPoint(0, 0))).x()
+        canvas_right = canvas_left + self.canvas.width()
+        if self.zoom is not None and isValid(self.zoom):
+            self.zoom.adjustSize()
+            self.zoom.move(
+                round(canvas_right - self.zoom.width() - 12),
+                round((self.footer_bar.height() - self.zoom.height()) / 2),
+            )
+            self.zoom.raise_()
+        if self.info is not None and isValid(self.info):
+            available = max(0, self.pages.x() - canvas_left - 24)
+            self.info.setFixedWidth(available)
+            self.info.setFixedHeight(self.footer_bar.height())
+            self.info.move(round(canvas_left + 12), 0)
+            self.info.raise_()
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.Destroy:
@@ -559,7 +593,7 @@ class Section(QWidget):
 
         def refresh_header(opened):
             from core.theme_icons import themed_svg_icon
-            self.header.setText(title.upper())
+            self.header.setText(sentence_case(title))
             self.header.setIcon(themed_svg_icon(navigation_icon_path(
                 'chevron-up' if opened else 'chevron-down'
             )))
@@ -624,21 +658,7 @@ def install_frontend(w):
     outer.setSpacing(0)
     w.setCentralWidget(root)
 
-    header = QFrame()
-    header.setObjectName('bar')
-    header.setFixedHeight(64)
-    h = QHBoxLayout(header)
-    h.addStretch()
-    model_title = QLabel(w._current_model_name or tr('Novo modelo'))
-    model_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    themed_style(model_title, 'font-size: 16px; font-weight: 600;')
-    w.windowTitleChanged.connect(
-        lambda _, label=model_title: label.setText(w._current_model_name or tr('Novo modelo'))
-    )
-    h.addWidget(model_title)
-    h.addStretch()
     w.btn_save.setObjectName('primary')
-    outer.addWidget(header)
 
     p = w.caixa_texto_panel
     toolbar = QFrame()
@@ -646,11 +666,25 @@ def install_frontend(w):
     tools = QHBoxLayout(toolbar)
     tools.setContentsMargins(14, 8, 14, 8)
     tools.setSpacing(8)
-    selection = QLabel(tr('SELEÇÃO') + '\n' + tr('Nenhum objeto'))
+    # O nome do modelo abre a barra; não há mais uma faixa só para o título.
+    model_title = QLabel()
+    model_title.setObjectName('modelTitle')
+    model_title.setFixedWidth(190)
+    themed_style(model_title, 'font-size: 13px; font-weight: 600;')
+
+    def refresh_model_title(*_):
+        name = w._current_model_name or tr('Novo modelo')
+        model_title.setToolTip(name)
+        model_title.setText(model_title.fontMetrics().elidedText(
+            name, Qt.TextElideMode.ElideRight, model_title.width()))
+
+    w.windowTitleChanged.connect(refresh_model_title)
+    refresh_model_title()
+    tools.addWidget(model_title)
+    # A descrição da seleção fica na barra inferior, à esquerda do canvas.
+    selection = QLabel(tr('Nenhum objeto selecionado'))
     selection.setObjectName('selectionSummary')
-    selection.setFixedWidth(138)
-    themed_style(selection, 'color: @muted@; font-size: 10px;')
-    tools.addWidget(selection)
+    themed_style(selection, 'color: @muted@; font-size: 11px;')
     def toolbar_separator():
         # O layout já fornece 8 px externamente; os 12 px internos completam
         # os 20 px de respiro desejados em cada lado da linha de 1 px.
@@ -666,6 +700,21 @@ def install_frontend(w):
         p.spin_w, p.spin_h, p.chk_proporcao, p.spin_rot, p.spin_opacity,
         p.btn_rot_minus_90, p.btn_rot_plus_90,
     ]
+    toolbar_separator()
+    for button, asset_name, tip in (
+        (w.btn_undo, 'undo', tr('Desfazer (Ctrl+Z)')),
+        (w.btn_redo, 'redo', tr('Refazer (Ctrl+Y)')),
+    ):
+        button.setText('')
+        button.setIcon(themed_svg_icon(action_icon_path(asset_name)))
+        button.setIconSize(QSize(18, 18))
+        button.setToolTip(tip)
+        button.setMinimumSize(0, 0)
+        button.setMaximumSize(16777215, 16777215)
+        themed_style(button, 'padding: 0; font-size: 16px;')
+        button.setFixedSize(30, 30)
+        tools.addWidget(button)
+    toolbar_separator()
     for name, control in [('X', w.spin_pos_x), ('Y', w.spin_pos_y), ('L', p.spin_w), ('A', p.spin_h)]:
         if name == 'L':
             toolbar_separator()
@@ -693,9 +742,6 @@ def install_frontend(w):
         state_icon_path('opacity'), p.spin_opacity, '%', 88, tr('Opacidade')
     ))
     toolbar_separator()
-    guide_label = QLabel(tr('GUIAS'))
-    guide_label.setObjectName('muted')
-    tools.addWidget(guide_label)
     for vertical, label, asset_name in [
         (False, tr('Adicionar guia horizontal'), 'h.guide'),
         (True, tr('Adicionar guia vertical'), 'v.guide'),
@@ -721,24 +767,28 @@ def install_frontend(w):
         button.setFixedSize(30, 30)
         tools.addWidget(button)
     toolbar_separator()
-    for button, asset_name, tip in (
-        (w.btn_undo, 'undo', tr('Desfazer')),
-        (w.btn_redo, 'redo', tr('Refazer')),
-    ):
-        button.setText('')
-        button.setIcon(themed_svg_icon(action_icon_path(asset_name)))
-        button.setIconSize(QSize(18, 18))
-        button.setToolTip(tip)
-        button.setMinimumSize(0, 0)
-        button.setMaximumSize(16777215, 16777215)
-        themed_style(button, 'padding: 0; font-size: 16px;')
-        button.setFixedSize(30, 30)
-        tools.addWidget(button)
+    # Alinhar: com um objeto, na página; com vários, entre si.
+    align_button = QPushButton()
+    align_button.setObjectName('alignButton')
+    align_button.setToolTip(tr('Alinhar: com um objeto, na página; com vários, entre si'))
+    align_button.setAccessibleName(tr('Alinhar'))
+    align_button.setIconSize(QSize(20, 20))
+    align_button.setFixedSize(44, 30)
+    themed_style(align_button, 'QPushButton#alignButton { padding: 0 4px; } '
+                               'QPushButton#alignButton::menu-indicator { width: 0; image: none; }')
+    align_menu = QMenu(align_button)
+    align_menu.aboutToShow.connect(lambda: w.populate_align_menu(align_menu))
+    align_button.setMenu(align_menu)
+
+    def refresh_align_icon():
+        if isValid(align_button):
+            align_button.setIcon(themed_svg_icon(align_icon_path('obj-align-hcenter')))
+
+    refresh_align_icon()
+    _connect_theme_callback(align_button, refresh_align_icon)
+    tools.addWidget(align_button)
+    w.btn_align = align_button
     tools.addStretch()
-    fit = QPushButton(tr('Ajustar à janela'))
-    fit.setFixedSize(116, 34)
-    fit.clicked.connect(w._zoom_to_fit)
-    tools.addWidget(fit)
     scroll = QScrollArea()
     scroll.setWidgetResizable(True)
     scroll.setWidget(toolbar)
@@ -749,7 +799,7 @@ def install_frontend(w):
     outer.addWidget(split, 1)
     left, ll = column()
     left.setMinimumWidth(220)
-    ll.addWidget(QLabel(tr('ADICIONAR AO MODELO')))
+    ll.addWidget(panel_heading(tr('ADICIONAR AO MODELO')))
     forms = QPushButton(tr('Elementos'))
     w.btn_elements = forms
     from .draw_shapes import ShapeDrawing
@@ -826,7 +876,7 @@ def install_frontend(w):
         button.setFixedHeight(50)
         ll.addWidget(button)
     layer_heading = QHBoxLayout()
-    layer_heading.addWidget(QLabel(tr('CAMADAS')), 1)
+    layer_heading.addWidget(panel_heading(tr('CAMADAS')), 1)
     for b, label, asset_name in [
         (w.btn_ren_layer, tr('Renomear'), 'edit'),
         (w.btn_dup_layer, tr('Duplicar'), 'duplicate'),
@@ -1768,9 +1818,70 @@ def install_frontend(w):
 
     w._update_page_controls = rebuild_page_selector
     rebuild_page_selector()
+    selection.setParent(footer_bar)
+    selection.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft)
+
+    zoom_group = QFrame(footer_bar)
+    zoom_group.setObjectName('zoomGroup')
+    zoom_layout = QHBoxLayout(zoom_group)
+    zoom_layout.setContentsMargins(0, 0, 0, 0)
+    zoom_layout.setSpacing(2)
+    zoom_buttons = []
+
+    def zoom_button(asset_name, tooltip, callback):
+        button = QPushButton(zoom_group)
+        button.setObjectName('zoomButton')
+        button.setFixedSize(30, 30)
+        button.setIconSize(QSize(18, 18))
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tooltip)
+        button.clicked.connect(callback)
+        zoom_buttons.append((button, asset_name))
+        zoom_layout.addWidget(button)
+        return button
+
+    zoom_button('zoom-out', tr('Reduzir (Ctrl -)'), lambda: w.zoom_step(-1))
+    zoom_value = QPushButton('100%', zoom_group)
+    zoom_value.setObjectName('zoomValue')
+    zoom_value.setFixedSize(58, 30)
+    zoom_value.setToolTip(tr('Escolher o zoom'))
+    zoom_value.setAccessibleName(tr('Zoom'))
+    zoom_menu = QMenu(zoom_value)
+    for percent in (50, 75, 100, 150, 200, 400):
+        zoom_menu.addAction(f'{percent}%', lambda value=percent: w.set_zoom_percent(value))
+    zoom_menu.addSeparator()
+    zoom_menu.addAction(tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
+    zoom_value.clicked.connect(
+        lambda: zoom_menu.exec(zoom_value.mapToGlobal(QPoint(0, -zoom_menu.sizeHint().height() - 4))))
+    zoom_layout.addWidget(zoom_value)
+    zoom_button('zoom-in', tr('Ampliar (Ctrl +)'), lambda: w.zoom_step(1))
+    zoom_button('zoom-fit', tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
+    themed_style(zoom_group, '''
+        QFrame#zoomGroup { background: transparent; }
+        QPushButton#zoomButton, QPushButton#zoomValue {
+            background: transparent; border: 1px solid transparent; border-radius: 6px;
+            padding: 0; min-height: 0; }
+        QPushButton#zoomButton:hover, QPushButton#zoomValue:hover {
+            background: @hover@; border-color: @border@; }
+        QPushButton#zoomValue { color: @muted@; font-size: 11px; }
+    ''')
+
+    def refresh_zoom_icons():
+        for button, asset_name in zoom_buttons:
+            if isValid(button):
+                button.setIcon(themed_svg_icon(action_icon_path(asset_name)))
+
+    refresh_zoom_icons()
+    _connect_theme_callback(zoom_group, refresh_zoom_icons)
+    w.zoomChanged.connect(lambda value: zoom_value.setText(f'{round(value)}%') if isValid(zoom_value) else None)
+    zoom_value.setText(f'{round(w.zoom_percent())}%')
+    w.zoom_controls = zoom_group
+    w.zoom_value_button = zoom_value
+
     outer.addWidget(footer_bar)
     w._footer_save_alignment = FooterSaveAlignment(
-        w, right, split.widget(1), footer_bar, footer, save_group, page_selector
+        w, right, split.widget(1), footer_bar, footer, save_group, page_selector,
+        info=selection, zoom=zoom_group,
     )
     split.splitterMoved.connect(lambda *_: w._footer_save_alignment.schedule())
     w._footer_save_alignment.schedule()
@@ -1856,6 +1967,10 @@ def install_frontend(w):
                 prop_section.header.setChecked(bool(properties_available))
                 text_section.header.setChecked(bool(text_available))
                 table_section.header.setChecked(current_kind == 'table')
+                # O painel acompanha a seleção: com um objeto escolhido, os
+                # dados da página recolhem para as propriedades dele ficarem
+                # à vista; sem seleção, a página volta a aparecer.
+                document_section.header.setChecked(current_kind == 'none')
                 selection_state['kind'] = current_kind
         from .canvas_items import DesignerBox, RectangleItem, ImageItem, BackgroundItem, SignatureItem
         mask_session = w._mask_edit_session
@@ -1883,6 +1998,14 @@ def install_frontend(w):
                 control.setEnabled(False)
         from .table_item import TableItem
         w.btn_dup_layer.setEnabled(bool(selected) and not background_selected)
+        # Sem varrer a cena: basta um objeto movível entre os selecionados.
+        from .table_item import TableItem as _TableItem
+        from PySide6.QtWidgets import QGraphicsItem as _QGraphicsItem
+        w.btn_align.setEnabled(w._active_page_id != 'organogram' and any(
+            isinstance(item, (DesignerBox, ImageItem, SignatureItem, _TableItem))
+            and not getattr(item, 'is_document_background', False)
+            and bool(item.flags() & _QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
+            for item in selected))
         w.btn_del_layer.setEnabled(bool(selected) and not background_selected)
         shape_controls.setVisible(is_shape)
         restore_controls.setVisible(restore_visible)
@@ -2006,9 +2129,11 @@ def install_frontend(w):
             description = (tr('Conector selecionado') if len(scene_selected) == 1 else
                            tr('{numero} conectores').format(numero=len(scene_selected)))
         else:
-            description = (getattr(inspector_item, 'layer_name', '') or tr('Objeto selecionado')
-                           if inspector_item is not None else tr('Nenhum objeto'))
-        selection.setText(tr('SELEÇÃO') + '\n' + description)
+            description = (w.describe_item(inspector_item)
+                           if inspector_item is not None else
+                           tr('{numero} objetos selecionados').format(numero=len(scene_selected))
+                           if len(scene_selected) > 1 else tr('Nenhum objeto selecionado'))
+        selection.setText(description)
         from .canvas_items import DesignerBox
         if t.isEnabled() and len(selected) == 1 and isinstance(selected[0], DesignerBox):
             color_changed(getattr(selected[0].state, 'font_color', '#000000'))

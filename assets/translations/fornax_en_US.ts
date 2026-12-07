@@ -5505,6 +5505,32 @@ Available blocks: {nomes}</translation>
     <message><source>🛑 Geração cancelada pelo usuário.</source><translation>🛑 Generation cancelled by the user.</translation></message>
     <message><source>Lote grande demais</source><translation>Batch too large</translation></message>
     <message><source>Os dados produzem {itens} itens; o limite por geração é {limite}. Revise a coluna Cópias ou divida os dados em mais de uma geração.</source><translation>The data produces {itens} items; the limit per generation is {limite}. Review the Copies column or split the data into more than one generation.</translation></message>
+    <message><source>Ajustar à janela (Ctrl 0)</source><translation>Fit to window (Ctrl 0)</translation></message>
+    <message><source>Alinhar</source><translation>Align</translation></message>
+    <message><source>Alinhar à base</source><translation>Align bottom</translation></message>
+    <message><source>Alinhar à direita</source><translation>Align right</translation></message>
+    <message><source>Alinhar à esquerda</source><translation>Align left</translation></message>
+    <message><source>Alinhar ao topo</source><translation>Align top</translation></message>
+    <message><source>Alinhar: com um objeto, na página; com vários, entre si</source><translation>Align: one object to the page; several objects to each other</translation></message>
+    <message><source>Ampliar (Ctrl +)</source><translation>Zoom in (Ctrl +)</translation></message>
+    <message><source>Bloquear</source><translation>Lock</translation></message>
+    <message><source>Centralizar na horizontal</source><translation>Center horizontally</translation></message>
+    <message><source>Centralizar na vertical</source><translation>Center vertically</translation></message>
+    <message><source>Colar</source><translation>Paste</translation></message>
+    <message><source>Desagrupar</source><translation>Ungroup</translation></message>
+    <message><source>Desfazer (Ctrl+Z)</source><translation>Undo (Ctrl+Z)</translation></message>
+    <message><source>Enviar para trás</source><translation>Send to back</translation></message>
+    <message><source>Escolher o zoom</source><translation>Choose zoom</translation></message>
+    <message><source>Forma</source><translation>Shape</translation></message>
+    <message><source>Nenhum objeto selecionado</source><translation>No object selected</translation></message>
+    <message><source>{numero} objetos selecionados</source><translation>{numero} objects selected</translation></message>
+    <message><source>Objeto</source><translation>Object</translation></message>
+    <message><source>Reduzir (Ctrl -)</source><translation>Zoom out (Ctrl -)</translation></message>
+    <message><source>Refazer (Ctrl+Y)</source><translation>Redo (Ctrl+Y)</translation></message>
+    <message><source>Referência: a página</source><translation>Reference: the page</translation></message>
+    <message><source>Referência: os objetos selecionados</source><translation>Reference: the selected objects</translation></message>
+    <message><source>Trazer para a frente</source><translation>Bring to front</translation></message>
+    <message><source>Zoom</source><translation>Zoom</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

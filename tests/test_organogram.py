@@ -543,8 +543,9 @@ class OrganogramTest(unittest.TestCase):
         self.assertTrue(panel.appearance.isHidden())
         for container in (panel, panel.properties, panel.output_settings):
             for heading in container.findChildren(QLabel, "propertySectionHeading"):
-                self.assertEqual(heading.text(), heading.text().upper())
-                self.assertEqual(heading.alignment(), Qt.AlignmentFlag.AlignCenter)
+                # Títulos em letra normal, alinhados à esquerda.
+                self.assertNotEqual(heading.text(), heading.text().upper())
+                self.assertTrue(heading.alignment() & Qt.AlignmentFlag.AlignLeft)
                 if heading._section_separator is not None:
                     self.assertEqual(heading._section_separator.height(), 1)
         window.scene.clearSelection()
