@@ -53,3 +53,16 @@
   por causa do GIL) e abertura do programa (~1 s).
 - Próximas etapas discutidas, ainda não aprovadas: comandos de edição do modelo,
   servidor MCP, controle do programa aberto e rotina de testes no GitHub (CI).
+
+## Branch `interface/editor-profissional` — 2026-12-07
+
+- Criada a partir de `seguranca/cli-e-qt`, com liberdade total dada pelo
+  usuário para reajustar a interface; ele testa e pede rollback do que não
+  gostar. Só vai para a `main` depois de tudo concluído.
+- Ícones: conjunto próprio aprovado pelo usuário, gerado por
+  `tools/generate_icons.py` (não usar mais ícones de terceiros).
+- Qt 6.11.3: `QAbstractSpinBox` com folha de estilo e `NoButtons` fica com o
+  campo de 1 px. Usar `hide_spin_buttons` (`core/spinbox_buttons.py`), nunca
+  `ButtonSymbols.NoButtons` direto.
+- Editor: sem faixa de título; nome do modelo na barra superior; seleção e
+  zoom na barra inferior; Alinhar, menu do botão direito e frente/trás.
