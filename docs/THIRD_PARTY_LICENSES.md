@@ -35,18 +35,13 @@ usuários ou redistribui suas assinaturas/modelos.
 
 ## Ícones da interface
 
-Coleções declaradas pelo autor em 22/09/2026:
+Desde 07/12/2026, os ícones em `assets/icons/ui/` são próprios do projeto,
+gerados por `tools/generate_icons.py` e cobertos pela GPL-3.0-only. Não há
+mais ícones de terceiros na interface. Detalhes em `docs/ASSET_PROVENANCE.md`.
 
-- Lucide: ISC, incluindo os avisos MIT de Feather/Cole Bemis presentes no texto
-  oficial completo em `docs/licenses/LUCIDE-LICENSE.txt`.
-- Google Material Icons/Symbols: Apache-2.0, em
-  `docs/licenses/MATERIAL-ICONS-LICENSE.txt`.
-- Bootstrap Icons: MIT, em `docs/licenses/BOOTSTRAP-ICONS-LICENSE.txt`.
-
-Consulte `docs/ASSET_PROVENANCE.md` para o inventário por arquivo e as
-declarações de autoria dos 11 SVGs próprios feitos no Inkscape. Entregar os textos completos e créditos junto
-aos recursos em cada distribuição; a inclusão e validação nos instaladores
-será verificada na Etapa 5. Conferir os avisos de alterações nos SVGs modificados.
+Os textos de licença de Lucide (ISC), Google Material Icons/Symbols
+(Apache-2.0) e Bootstrap Icons (MIT), usados até essa data, continuam em
+`docs/licenses/` como registro histórico.
 
 ## Condições práticas da LGPL v3 para Qt/PySide6
 

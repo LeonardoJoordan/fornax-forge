@@ -13,12 +13,38 @@ Este documento controla a origem e a autorização de redistribuição dos recur
 | Temas | `assets/themes/*.json` | Produzidos no projeto | Configurações próprias do FORNAX; cobertas pela GPL-3.0-only |
 | Integração Linux | `assets/linux/com.leobelisario.FornaxForge.xml` | Produzida no projeto | Metadado técnico próprio do formato `.fornax` |
 | Marca e ícone do aplicativo | `assets/icons/fornax-forge.ico` e `assets/icons/fornax-forge_*.png` | Origem documentada por declaração do autor | Imagem gerada com ChatGPT; Leonardo Joordan Belisário Lima da Silva ajustou o arredondamento das bordas e acrescentou a constelação ao céu de fundo no Photoshop. Geração informada: 13 de setembro, às 01:33; PSD não preservado, PNGs exportados em diversos tamanhos disponíveis no projeto |
-| Ícones funcionais SVG | `assets/icons/ui/**/*.svg` | Procedência registrada; conferir distribuição na Etapa 5 | Em 22/09/2026, o autor informou que os novos arquivos vieram de Lucide, Google Fonts Icons e Bootstrap Icons. Textos oficiais preservados em `docs/licenses/`; os 11 recursos sem identificação externa foram declarados pelo autor como criações próprias no Inkscape. |
+| Ícones funcionais SVG | `assets/icons/ui/**/*.svg` | Produzidos no projeto | Desde 07/12/2026, todos são gerados por `tools/generate_icons.py`, desenhados no projeto com auxílio do Claude (Anthropic) e cobertos pela GPL-3.0-only. Ver “Conjunto próprio de ícones — 07/12/2026”. O inventário de 22/09/2026 abaixo é histórico. |
 | Documentação de ícones | `assets/icons/ui/README.md` e `README.pdf` | Não é recurso da interface | README atualizado na Etapa 6; PDF preservado como histórico. Ambos excluídos da seleção de release |
 
 Metadados `sodipodi:docname` encontrados em alguns SVGs apenas registram nomes de edição. Eles não demonstram autoria nem autorização de redistribuição.
 
-## Coleções declaradas e avisos preservados
+## Conjunto próprio de ícones — 07/12/2026
+
+Por decisão do autor, os ícones funcionais da interface foram redesenhados em
+um conjunto único, para dar ao programa uma identidade visual consistente. As
+coleções usadas antes (Lucide, Google Material e Bootstrap Icons) não cobriam
+tudo o que o programa precisa e misturavam estilos diferentes.
+
+- Os 96 arquivos em `assets/icons/ui/` são gerados por
+  `tools/generate_icons.py`, que descreve cada desenho em coordenadas e define
+  o estilo comum (grade 24×24, traço 1,75 px arredondado, cantos de raio 2,5 e
+  preenchimento leve de 18 %).
+- Os desenhos foram feitos no projeto com auxílio do Claude (Anthropic) e
+  aprovados pelo autor em 07/12/2026. Não foram copiados de coleções externas;
+  formas básicas comuns a qualquer conjunto de ícones (setas, xis, mais,
+  retângulos) foram traçadas com coordenadas próprias.
+- Licença: GPL-3.0-only, como o restante do projeto.
+- Removidos por não serem usados: `align/left-align_2.svg`,
+  `align/center-align_2.svg`, `align/right-align_2.svg`,
+  `align/justify_2.svg`, `state/l.guide.svg` e `state/settings.svg`.
+- `tests/test_ui_icons.py` confere se os arquivos correspondem ao gerador e se
+  todo ícone citado no código existe.
+
+Nenhum SVG atual vem de Lucide, Material ou Bootstrap. Os textos de licença
+dessas coleções continuam em `docs/licenses/` como registro histórico; podem
+ser retirados na próxima revisão de distribuição.
+
+## Coleções declaradas e avisos preservados (histórico)
 
 | Coleção / autoria | Origem oficial | Licença preservada |
 |---|---|---|
@@ -36,7 +62,7 @@ símbolos de cantos e ajuste do viewBox das setas de dropdown. Antes da
 publicação, conferir os avisos de modificação nos arquivos derivados sob
 Apache-2.0 e a presença destes textos no pacote instalado (Etapa 5).
 
-## Inventário dos SVGs presentes
+## Inventário dos SVGs em 22/09/2026 (histórico, substituído)
 
 A declaração do autor identifica as três coleções usadas. Classes SVG permitem
 identificar diretamente Lucide e Bootstrap. A atribuição aos símbolos Google
