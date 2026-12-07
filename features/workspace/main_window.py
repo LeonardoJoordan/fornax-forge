@@ -217,6 +217,13 @@ class MainWindow(QMainWindow):
         )
         self.table_panel.table.model().rowsInserted.connect(self._on_preview_rows_changed)
         self.table_panel.table.model().rowsRemoved.connect(self._on_preview_rows_changed)
+        # Linhas ou valores alterados: refaz a verificação de textos que não cabem.
+        for signal in (self.table_panel.table.itemChanged, self.table_panel.table.dataBatchChanged,
+                       self.table_panel.table.model().rowsInserted,
+                       self.table_panel.table.model().rowsRemoved):
+            signal.connect(self._schedule_text_overflow)
+        self.table_panel.table.model().rowsInserted.connect(self._clear_text_overflow_rows)
+        self.table_panel.table.model().rowsRemoved.connect(self._clear_text_overflow_rows)
         self.table_panel.btn_dynamic_image_dir.clicked.connect(
             self._select_dynamic_image_directory
         )
@@ -1891,6 +1898,7 @@ class MainWindow(QMainWindow):
                     self.cached_model_data = data
                     self.cached_model_document = document
                     self._configure_dynamic_images_for_model(document)
+                    self._setup_text_overflow(document)
                     self.preview_panel.set_page_navigation(len(document["pages"]), 0)
                     self._refresh_imposition_presets()
                     self._refresh_preview_navigation()
@@ -1969,6 +1977,7 @@ class MainWindow(QMainWindow):
             document.get("placeholders", []), document_signatures(document), organogram=document.get("organogram")
         )
         self._configure_dynamic_images_for_model(document)
+        self._setup_text_overflow(document)
         self.preview_panel.set_page_navigation(len(document["pages"]), 0)
         self._refresh_imposition_presets()
         # A inicialização dos presets pode salvar uma nova revisão do pacote.
@@ -2003,7 +2012,88 @@ class MainWindow(QMainWindow):
         # A UI ignora, mas a imagem já ficou salva no disco em background para a próxima vez.
     # --- FIM DO LEGO ---
 
+    # --- Textos que não cabem no modelo -------------------------------------
+    OVERFLOW_SCAN_DELAY_MS = 350
+    OVERFLOW_ROWS_PER_STEP = 40
+
+    def _setup_text_overflow(self, document):
+        from core.text_overflow import TextOverflowChecker
+        try:
+            checker = TextOverflowChecker(document) if document else None
+        except Exception as error:  # Um modelo inesperado não pode impedir o uso da tabela.
+            print(f"[WARN] Verificação de textos indisponível: {error}")
+            checker = None
+        self._overflow_checker = checker if checker is not None and checker.boxes else None
+        self._schedule_text_overflow()
+
+    def _schedule_text_overflow(self, *_args):
+        if not hasattr(self, '_overflow_timer'):
+            self._overflow_timer = QTimer(self)
+            self._overflow_timer.setSingleShot(True)
+            self._overflow_timer.timeout.connect(self._start_text_overflow_scan)
+            self._overflow_step_timer = QTimer(self)
+            self._overflow_step_timer.setSingleShot(True)
+            self._overflow_step_timer.timeout.connect(self._text_overflow_step)
+            self._overflow_scan = None
+        self._overflow_step_timer.stop()
+        self._overflow_scan = None
+        self._overflow_timer.start(self.OVERFLOW_SCAN_DELAY_MS)
+
+    def _publish_text_overflow(self, overflow):
+        # Painéis simplificados (testes, modos sem tabela) não têm o destaque.
+        setter = getattr(self.table_panel.table, 'set_text_overflow', None)
+        if setter is not None:
+            setter(overflow)
+        notice = getattr(self.table_panel, 'show_text_overflow', None)
+        if notice is not None:
+            notice(len(overflow))
+
+    def _clear_text_overflow_rows(self, *_args):
+        # As linhas mudaram de posição: o destaque antigo apontaria a linha errada.
+        setter = getattr(self.table_panel.table, 'set_text_overflow', None)
+        if setter is not None:
+            setter({})
+
+    def _clear_text_overflow(self):
+        self._publish_text_overflow({})
+
+    def _start_text_overflow_scan(self):
+        checker = getattr(self, '_overflow_checker', None)
+        table = self.table_panel.table
+        if checker is None or table.rowCount() == 0:
+            self._clear_text_overflow()
+            return
+        columns = {}
+        for column in range(table.columnCount()):
+            header = table.horizontalHeaderItem(column)
+            if header is not None:
+                columns.setdefault(header.text(), column)
+        self._overflow_scan = {'row': 0, 'result': {}, 'columns': columns}
+        self._overflow_step_timer.start(0)
+
+    def _text_overflow_step(self):
+        scan, checker = self._overflow_scan, getattr(self, '_overflow_checker', None)
+        if scan is None or checker is None:
+            return
+        table = self.table_panel.table
+        end = min(scan['row'] + self.OVERFLOW_ROWS_PER_STEP, table.rowCount())
+        for row in range(scan['row'], end):
+            fields = checker.overflowing_fields(self._get_row_data_rich(row))
+            marked = {scan['columns'][field] for field in fields if field in scan['columns']}
+            if marked:
+                scan['result'][row] = marked
+        if end < table.rowCount():
+            scan['row'] = end
+            self._overflow_step_timer.start(0)
+            return
+        self._overflow_scan = None
+        self._publish_text_overflow(scan['result'])
+
     def _update_table_columns(self, placeholders, signatures=None, *, organogram=None):
+        if hasattr(self, '_overflow_timer'):
+            self._overflow_step_timer.stop()
+            self._overflow_scan = None
+        self._clear_text_overflow()
         self.table_panel.table.clearContents()
         self.table_panel.table.setRowCount(0)
         self.table_panel.table.setColumnCount(0)

@@ -12,6 +12,21 @@ from .headers import is_block_header
 
 
 RICH_TEXT_STYLESHEET = "b, strong { font-weight: 800; }"
+# Destaque discreto: chama a atenção sem cansar a vista.
+OVERFLOW_ROW_ALPHA = 46
+OVERFLOW_CELL_ALPHA = 72
+
+
+def overflow_colors():
+    row, cell = QColor(theme_color('warning')), QColor(theme_color('danger'))
+    row.setAlpha(OVERFLOW_ROW_ALPHA)
+    cell.setAlpha(OVERFLOW_CELL_ALPHA)
+    return row, cell
+
+
+def _overflow_columns(view, index):
+    overflow = getattr(view, 'text_overflow', None)
+    return overflow.get(index.row()) if overflow else None
 
 
 def rich_text_document(html, font, color, *, no_wrap=False):
@@ -155,6 +170,12 @@ class HTMLDelegate(QStyledItemDelegate):
         return super().eventFilter(editor, event)
 
     def helpEvent(self, event, view, option, index):
+        columns = _overflow_columns(view, index)
+        if columns and index.column() in columns:
+            QToolTip.showText(event.globalPos(), tr(
+                'Este texto não cabe no espaço reservado no modelo e pode ficar cortado '
+                'ou sobrepor outros elementos na arte final.'), view, option.rect)
+            return True
         if index.data(Qt.ItemDataRole.CheckStateRole) is not None:
             tooltip = str(index.data(Qt.ItemDataRole.ToolTipRole) or '')
             if tooltip:
@@ -171,6 +192,10 @@ class HTMLDelegate(QStyledItemDelegate):
         return False
 
     def paint(self, painter, option, index):
+        columns = _overflow_columns(self.parent(), index)
+        if columns is not None:
+            row_color, cell_color = overflow_colors()
+            painter.fillRect(option.rect, cell_color if index.column() in columns else row_color)
         options = option
         self.initStyleOption(options, index)
         style = options.widget.style() if options.widget else QApplication.style()

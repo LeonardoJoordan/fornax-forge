@@ -133,6 +133,8 @@ class RichTableWidget(QTableWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.batch_editing = False
+        # {linha: {colunas}} das linhas cujo texto não cabe no modelo.
+        self.text_overflow = {}
         self.block_names = ()
         self._block_press_position = None
         header = DataHeaderView(self)
@@ -153,6 +155,12 @@ class RichTableWidget(QTableWidget):
         self.itemChanged.connect(self._on_item_row_changed)
         self.horizontalHeader().sectionResized.connect(self._queue_all_row_heights)
         self.model().rowsInserted.connect(self._on_rows_inserted)
+
+    def set_text_overflow(self, overflow):
+        overflow = {row: frozenset(columns) for row, columns in (overflow or {}).items()}
+        if overflow != self.text_overflow:
+            self.text_overflow = overflow
+            self.viewport().update()
 
     def _on_item_row_changed(self, item):
         self._queue_row_height_update({item.row()})

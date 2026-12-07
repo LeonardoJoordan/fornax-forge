@@ -228,6 +228,36 @@ def install_frontend(panel):
     hint = QLabel(tr('Selecione uma célula para começar · Cole do Excel ou Google Sheets com Ctrl+V'))
     hint.setObjectName('sheetHint')
     layout.addWidget(hint)
+    overflow_notice = QLabel()
+    overflow_notice.setObjectName('textOverflowNotice')
+    overflow_notice.setWordWrap(True)
+    overflow_notice.setContentsMargins(14, 5, 14, 5)
+    overflow_notice.hide()
+    layout.addWidget(overflow_notice)
+    panel.lbl_text_overflow = overflow_notice
+
+    def refresh_overflow_notice_style():
+        if not isValid(overflow_notice):
+            return
+        from .delegates import overflow_colors
+        row_color, _cell = overflow_colors()
+        overflow_notice.setStyleSheet(
+            'QLabel#textOverflowNotice { background: rgba(%d, %d, %d, %d); color: %s; font-size: 12px; '
+            'border-bottom: 1px solid %s; }' % (
+                row_color.red(), row_color.green(), row_color.blue(), row_color.alpha(),
+                theme_color('text'), theme_color('border')))
+
+    refresh_overflow_notice_style()
+    theme_manager().changed.connect(refresh_overflow_notice_style)
+
+    def show_text_overflow(rows):
+        if rows:
+            overflow_notice.setText(tr(
+                '⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar '
+                'a arte final; os campos em vermelho indicam onde.').format(quantidade=rows))
+        overflow_notice.setVisible(bool(rows))
+
+    panel.show_text_overflow = show_text_overflow
     table = panel.table
     cell_editor.commitRequested.connect(lambda: table.setFocus(Qt.FocusReason.OtherFocusReason))
     table.setObjectName('dataGrid')
