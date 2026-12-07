@@ -22,12 +22,25 @@
 - Atualize estas orientações quando houver uma mudança confirmada que afete
   futuras sessões. Evite transformar este arquivo em transcrição de conversas.
 
-## Último direcionamento do usuário — 2026-11-05
+## Decisões confirmadas pelo usuário
 
-- A conversa anterior sobre o Fornax foi perdida e seu conteúdo não foi recuperado
-  nesta sessão. Este arquivo inicia um registro de continuidade; ele não
-  reconstrói o histórico perdido.
-- Neste momento, o usuário não pretende alterar o Fornax. Seu foco é avaliar a
-  viabilidade de outro projeto, cuja proposta ainda não foi descrita.
-- Não inicie mudanças no aplicativo a partir desse contexto. Aguarde uma nova
-  solicitação de trabalho no Fornax.
+- **A planilha é limpa ao trocar de modelo e nunca é gravada em disco, por
+  decisão de segurança.** O programa é usado em instituições públicas, por
+  exemplo em boletins escolares: sem dados armazenados, não há o que vazar, e
+  outra pessoa não reaproveita dados por acidente. Não tratar isso como defeito
+  e não propor persistência da planilha.
+- **O controle por IA é um recurso opcional.** Cada organização decide se o usa.
+  A automação deve cobrir tudo o que uma pessoa faz na interface.
+- Alterações no código só com pedido explícito. Em revisões, entregar análise e
+  sugestões; escolhas incomuns podem ser intencionais.
+
+## Último direcionamento do usuário — 2026-12-07
+
+- Trabalho autorizado na branch `seguranca/cli-e-qt`: atualização de
+  dependências (Qt 6.11.3, pypdf 6.21.4, cryptography 50.0.2), motor de geração
+  sem janela (`features/generator/job.py`), linha de comando
+  (`features/cli/`, [docs/LINHA_DE_COMANDO.md](docs/LINHA_DE_COMANDO.md)) e
+  execução paralela dos testes (`tests/run_tests.py`).
+- Próximas etapas discutidas, ainda não aprovadas: comandos de edição do modelo,
+  servidor MCP, controle do programa aberto, limite de cópias também na
+  interface e rotina de testes no GitHub (CI).

@@ -9,6 +9,8 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'performance'))  # auxiliares de benchmark
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication
 

@@ -15,6 +15,8 @@ from features.editor.canvas_items import DesignerBox, ImageItem, RectangleItem
 from features.editor.organogram_editor import BoardConnectorItem, BoardGroupItem
 from features.generator.organogram import OrganogramRenderer
 from core.organogram import UNITS_PER_MM
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'performance'))  # auxiliares de benchmark
 from copy_cases import canonical_copy_document
 from paint_cases import PaintCase, PaintSession, image_hash, screen_image, settle
 import test_editor_performance_contracts as contracts

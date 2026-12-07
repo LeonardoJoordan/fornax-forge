@@ -143,10 +143,25 @@ Organogramas antigos com nomes vazios ou repetidos recebem nomes únicos ao abri
 preservando os identificadores internos, posições e conexões. A migração fica em
 memória até salvar; novos modelos continuam rejeitando nomes vazios ou repetidos.
 
-Validação local:
+Validação local (um processo por arquivo de teste, em paralelo; cerca de 1 minuto):
 
 ```bash
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python tests/run_tests.py
+.venv/bin/python tests/run_tests.py cli organogram   # só os arquivos com esses nomes
+```
+
+Rodar tudo em um único processo (`python -m unittest discover -s tests`) ainda
+funciona, mas fica muito lento: janelas criadas pelos testes se acumulam e cada
+troca de tema precisa re-estilizar todas elas.
+
+## Linha de comando e automação
+
+O mesmo executável gera material sem abrir janelas, para automações e
+assistentes de IA. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md).
+
+```bash
+.venv/bin/python main.py --json inspecionar modelo.fornax
+.venv/bin/python main.py --json gerar modelo.fornax --dados dados.csv --saida ~/Saida --formato pdf
 ```
 
 ## Estrutura

@@ -9,6 +9,8 @@ from PySide6.QtWidgets import QGraphicsItem
 from features.editor.canvas_items import DesignerBox,ImageItem,SignatureItem,RectangleItem,Guideline
 from features.editor.organogram_editor import BoardConnectorItem
 from core.history_manager import HistoryManager
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'performance'))  # auxiliares de benchmark
 from copy_cases import canonical_copy_document
 from paint_cases import settle,screen_image,image_hash
 import test_editor_performance_contracts as contracts
