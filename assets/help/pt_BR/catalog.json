@@ -543,6 +543,20 @@
       "status": "published"
     },
     {
+      "id": "UI-18",
+      "title": "Cores recentes no seletor de cor.",
+      "category": "editor-02",
+      "keywords": [
+        "cor",
+        "cores recentes",
+        "paleta",
+        "seletor de cor",
+        "conta-gotas"
+      ],
+      "file": "cores-recentes.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Ajustar à janela.",
       "category": "editor-03",
@@ -1347,6 +1361,20 @@
       "status": "published"
     },
     {
+      "id": "TRA-18",
+      "title": "Distribuir espaçamento entre objetos.",
+      "category": "editor-05",
+      "keywords": [
+        "distribuir",
+        "espaçamento",
+        "espaços iguais",
+        "alinhar",
+        "organizar"
+      ],
+      "file": "distribuir-objetos.md",
+      "status": "published"
+    },
+    {
       "id": "GUI-01",
       "title": "Régua horizontal.",
       "category": "editor-06",
@@ -1702,6 +1730,35 @@
         "impressão"
       ],
       "file": "guia-limite-pagina-elemento-arte.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-22",
+      "title": "Guias inteligentes: encaixe em outros objetos.",
+      "category": "editor-06",
+      "keywords": [
+        "guias inteligentes",
+        "magnetismo",
+        "encaixe",
+        "alinhar",
+        "distância",
+        "linha rosa"
+      ],
+      "file": "guias-inteligentes.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-23",
+      "title": "Botão Magnetismo: ligar, desligar e escolher o encaixe.",
+      "category": "editor-06",
+      "keywords": [
+        "magnetismo",
+        "ímã",
+        "encaixe",
+        "desligar magnetismo",
+        "snap"
+      ],
+      "file": "botao-magnetismo.md",
       "status": "published"
     },
     {
@@ -2309,6 +2366,21 @@
       "status": "published"
     },
     {
+      "id": "TXT-30",
+      "title": "Espaçamento entre letras.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografia",
+        "espaçamento entre letras",
+        "kerning",
+        "tracking",
+        "letras"
+      ],
+      "file": "espacamento-entre-letras.md",
+      "status": "published"
+    },
+    {
       "id": "VAR-01",
       "title": "Placeholder de texto (variável / campo dinâmico / `{campo}`).",
       "category": "editor-09",
@@ -2475,6 +2547,22 @@
         "placeholder layout sem dados"
       ],
       "file": "placeholder-layout-sem-dados.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-14",
+      "title": "Destaque de textos que não cabem no modelo.",
+      "category": "editor-09",
+      "keywords": [
+        "planilha",
+        "tabela de dados",
+        "texto grande",
+        "não cabe",
+        "aviso",
+        "nome longo",
+        "transbordar"
+      ],
+      "file": "aviso-texto-nao-cabe.md",
       "status": "published"
     },
     {

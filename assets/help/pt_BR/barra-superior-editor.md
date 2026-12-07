@@ -19,6 +19,8 @@ essas funções em diferentes partes da interface.
    O campo de opacidade controla sua transparência geral.
 4. Adicione guias horizontais ou verticais e controle sua visibilidade e
    seu bloqueio com os botões de guias.
+   O botão **Magnetismo** (ímã), ao lado, liga ou desliga o encaixe e define
+   onde os objetos encaixam.
 5. Use **Alinhar** para levar o objeto à borda ou ao centro da página.
 6. **Desfazer** (Ctrl+Z) e **Refazer** (Ctrl+Y) ficam logo após o nome.
 
@@ -49,3 +51,4 @@ da página, use os campos de dimensões do painel **Documento**, à direita.
 - [Opacidade geral](help:TRA-12).
 - [Alinhar na página ou entre objetos](help:TRA-17).
 - [Zoom na barra inferior](help:NAV-12).
+- [Botão Magnetismo](help:GUI-23).

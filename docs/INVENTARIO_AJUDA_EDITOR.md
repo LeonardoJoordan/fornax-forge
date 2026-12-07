@@ -60,6 +60,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] UI-15 — Dicas dos controles ao passar o mouse sobre ícones.
 - [x] UI-16 — Aparência dos controles nos temas claro e escuro.
 - [x] UI-17 — Barras flutuantes: atalhos, oito posições de ancoragem e recolhimento.
+- [x] UI-18 — Cores recentes no seletor de cor.
 
 ## 03. Navegação e visualização do desenho
 
@@ -123,6 +124,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] TRA-15 — Cálculos nos campos numéricos que aceitam expressões matemáticas.
 - [x] TRA-16 — Unidades, casas decimais e limites dos campos de transformação.
 - [x] TRA-17 — Alinhar à página ou entre objetos.
+- [x] TRA-18 — Distribuir espaçamento entre objetos.
 
 ## 06. Réguas, guias e magnetismo
 
@@ -147,6 +149,8 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] GUI-19 — Passo de 5 mm para blocos e de 2,5 mm para textos no organograma.
 - [x] GUI-20 — Ancoragem pelo centro dos elementos no organograma.
 - [x] GUI-21 — Diferença entre guia de edição, limite da página e elemento da arte.
+- [x] GUI-22 — Guias inteligentes: encaixe em outros objetos.
+- [x] GUI-23 — Botão Magnetismo: ligar, desligar e escolher o encaixe.
 
 ## 07. Camadas e ordem visual
 
@@ -201,6 +205,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] TXT-27 — Colagem de texto externo e tratamento da formatação recebida.
 - [x] TXT-28 — Desfazer e refazer durante a edição de texto.
 - [x] TXT-29 — Disponibilidade de fontes e fidelidade entre editor, prévia e arquivo gerado.
+- [x] TXT-30 — Espaçamento entre letras.
 
 ## 09. Campos variáveis e trechos opcionais
 
@@ -217,6 +222,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] VAR-11 — Campos de texto, de link e de imagem variável na lista do documento.
 - [x] VAR-12 — Relação dos campos do modelo com as colunas da tabela de dados.
 - [x] VAR-13 — Placeholders visíveis no desenho sem dados preenchidos.
+- [x] VAR-14 — Destaque de textos que não cabem no modelo.
 
 ## 10. Formas, preenchimento e contorno
 

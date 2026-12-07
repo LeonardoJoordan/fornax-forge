@@ -1,8 +1,9 @@
 ## O que é
 
 O **magnetismo nas páginas comuns** aproxima o posicionamento dos objetos
-às guias existentes e aos limites do documento durante o arraste.
-O encaixe considera referências externas e centrais do objeto.
+às guias, à página e aos outros objetos durante o arraste. O botão
+**Magnetismo** (ímã), na barra superior, liga ou desliga o recurso e define
+onde os objetos encaixam.
 
 ## Para que serve
 
@@ -24,12 +25,14 @@ do nome, aproxime seu centro da linha para alinhar os dois elementos.
 
 ## Dica de uso
 
-O centro da página não é uma referência automática de arraste de objetos
-nesse fluxo. Crie uma guia central pelo botão para usar esse alinhamento.
+Com **Centros** marcado no botão Magnetismo, o centro da página também atrai
+o centro do objeto. Para uma referência fixa em outra posição, crie uma guia.
 
 ## Particularidades e limites
 
-- Os limites da página são referências mesmo sem guias criadas.
+- Os limites e o centro da página são referências mesmo sem guias criadas,
+  enquanto **Página** estiver marcada no botão Magnetismo.
+- Uma guia atrai as laterais e o centro do objeto.
 - Guias ocultas e bloqueadas continuam disponíveis ao magnetismo nas páginas comuns.
 - A tolerância de aproximação depende do tamanho do documento e do zoom.
 - Em objetos girados, o encaixe considera referências do objeto na cena;
@@ -46,3 +49,5 @@ nesse fluxo. Crie uma guia central pelo botão para usar esse alinhamento.
 - [Magnetismo de seleções múltiplas](help:GUI-17).
 - [Grade do organograma](help:GUI-18).
 - [Exibir e ocultar guias](help:GUI-10).
+- [Guias inteligentes](help:GUI-22).
+- [Botão Magnetismo](help:GUI-23).

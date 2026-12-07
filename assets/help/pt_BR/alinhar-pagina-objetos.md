@@ -36,6 +36,8 @@ alinhado à página.
 - Entre vários objetos, a referência é o retângulo que envolve toda a seleção:
   **Alinhar à esquerda** leva todos até a borda do objeto mais à esquerda.
 - O alinhamento é exato e não sofre o efeito de atração das guias.
+- O mesmo menu traz **Distribuir na horizontal** e **Distribuir na vertical**,
+  para deixar iguais os espaços entre três ou mais objetos.
 - Cada alinhamento pode ser desfeito com **Desfazer** (Ctrl+Z).
 - Na barra flutuante, o botão de **Alinhar** move o objeto; os seletores de
   alinhamento do texto e das células mudam só a posição do conteúdo.
@@ -51,3 +53,4 @@ alinhado à página.
 - [Referência das coordenadas](help:TRA-03).
 - [Agrupar objetos](help:OBJ-19).
 - [Menu do botão direito no canvas](help:OBJ-25).
+- [Distribuir espaçamento entre objetos](help:TRA-18).

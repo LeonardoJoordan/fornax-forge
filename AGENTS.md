@@ -66,3 +66,9 @@
   `ButtonSymbols.NoButtons` direto.
 - Editor: sem faixa de título; nome do modelo na barra superior; seleção e
   zoom na barra inferior; Alinhar, menu do botão direito e frente/trás.
+- Aprovados e feitos: espaçamento entre letras, Distribuir, guias
+  inteligentes com botão Magnetismo (preferência do programa, não do modelo),
+  cores recentes e destaque na tabela de dados de textos que não cabem no
+  modelo (calculado em memória, nunca gravado). Rejeitados pelo usuário:
+  QR code gerado, maiúsculas/minúsculas automáticas, ponta de seta,
+  degradê e espelhar imagem.

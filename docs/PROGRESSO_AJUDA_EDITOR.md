@@ -3,7 +3,7 @@
 ## Etapa atual
 
 Padrão de conteúdo aprovado pelo usuário. Execução contínua concluída:
-os **421 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
+os **427 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
 Cada recurso é conferido na implementação antes da redação. Controles
 complementares podem compartilhar um artigo, conforme previsto no inventário.
 O trabalho completou o conteúdo da ajuda, seu acompanhamento e as verificações
@@ -842,3 +842,11 @@ frente/trás. Revisados UI-01, UI-02, UI-03, NAV-01 e CAM-01. Adicionados
 objetos), **CAM-19** (trazer para a frente/enviar para trás) e **NAV-12**
 (zoom na barra inferior). O catálogo possui **421 tópicos públicos em 227
 artigos**.
+
+## Ferramentas de produtividade — 07/12/2026
+
+Adicionados **UI-18** (cores recentes), **TRA-18** (distribuir), **GUI-22**
+(guias inteligentes), **GUI-23** (botão Magnetismo), **TXT-30** (espaçamento
+entre letras) e **VAR-14** (destaque de textos que não cabem na tabela de
+dados). GUI-15 passou a citar o botão Magnetismo e o centro da página. O
+catálogo possui **427 tópicos públicos em 233 artigos**.
