@@ -9,12 +9,12 @@ reais e o relatório Nuitka devem ser comparados em cada release.
 
 | Componente | Versão validada / origem | Licença e evidência |
 |---|---|---|
-| PySide6 Essentials e Shiboken6 | 6.11.0 | Metadados LGPL-3.0-only ou alternativas GPL; opção LGPL para os componentes elegíveis. Addons/metapacote removidos do conjunto solicitado. Textos GPL em `LICENSE` e LGPL em `docs/licenses/LGPL-3.0-only.txt`; avisos e arquivos de atribuição extraídos dos fontes oficiais em `docs/licenses/qt-6.11.0/`; a correspondência exata com o artefato deve ser revisada. |
-| Qt | Bibliotecas trazidas por Essentials 6.11.0 | Copyright The Qt Company Ltd. e colaboradores. Módulos importados pelo programa: Core, Gui, Widgets, Network e Svg. Dependências nativas/plugins adicionais devem ser conferidos no relatório Nuitka. Não generalizar a licença de todos os arquivos Qt. |
+| PySide6 Essentials e Shiboken6 | 6.11.3 | Metadados LGPL-3.0-only ou alternativas GPL; opção LGPL para os componentes elegíveis. Addons/metapacote removidos do conjunto solicitado. Textos GPL em `LICENSE` e LGPL em `docs/licenses/LGPL-3.0-only.txt`; avisos e arquivos de atribuição extraídos dos fontes oficiais em `docs/licenses/qt-6.11.3/`; a correspondência exata com o artefato deve ser revisada. |
+| Qt | Bibliotecas trazidas por Essentials 6.11.3 | Copyright The Qt Company Ltd. e colaboradores. Módulos importados pelo programa: Core, Gui, Widgets, Network e Svg. Dependências nativas/plugins adicionais devem ser conferidos no relatório Nuitka. Não generalizar a licença de todos os arquivos Qt. |
 | Python | 3.13.11 no ambiente local | PSF e avisos históricos em `docs/licenses/PYTHON-3.13.11-LICENSE.txt`; substituir pelo texto do runtime efetivamente distribuído se mudar a versão. |
-| pypdf | 6.16.1 | BSD-3-Clause; aviso copiado do pacote exato em `docs/licenses/packages/pypdf-6.16.1/`. Atualizado após os avisos de segurança da 6.14.2. |
-| cryptography | 50.0.1 | Apache-2.0 ou BSD-3-Clause; textos e SBOM upstream em `docs/licenses/packages/cryptography-50.0.1/`. |
-| OpenSSL incorporado a cryptography | 4.0.2 no wheel Linux examinado | Apache-2.0; `docs/licenses/OPENSSL-4.0.2-LICENSE.txt` e SBOM upstream. Não inferir que todos os wheels/Qt usam a mesma versão. |
+| pypdf | 6.21.4 | BSD-3-Clause; aviso copiado do pacote exato em `docs/licenses/packages/pypdf-6.21.4/`. Atualizado após os avisos de segurança corrigidos na 6.19.0. |
+| cryptography | 50.0.2 | Apache-2.0 ou BSD-3-Clause; textos e SBOM upstream em `docs/licenses/packages/cryptography-50.0.2/`. |
+| OpenSSL incorporado a cryptography | 4.0.3 no wheel Linux examinado | Apache-2.0; `docs/licenses/OPENSSL-4.0.3-LICENSE.txt` e SBOM upstream. Não inferir que todos os wheels/Qt usam a mesma versão. |
 | Crates Rust incorporados a cryptography | 39 entradas no SBOM upstream | Incluem alternativas MIT/Apache/BSD, Unicode-3.0 e Apache-2.0 WITH LLVM-exception. SBOM preservado; 32 crates externas baixadas com checksums do crates.io e 62 arquivos de aviso em `docs/licenses/cryptography-rust/`. Sete crates internas seguem os avisos de cryptography. Revisar a correspondência ao artefato. |
 | cffi | 2.1.1 | MIT-0 (não MIT tradicional); texto copiado dos metadados. Inventariar libffi nativo se incluído. |
 | pycparser | 3.0 | BSD-3-Clause; texto copiado dos metadados. |
@@ -26,7 +26,7 @@ reais e o relatório Nuitka devem ser comparados em cada release.
 PySide/Qt não fornecem todos os avisos de terceiros nos metadados do wheel.
 `packages/packages.json` (sob `docs/licenses`) explicita a ausência de avisos nos
 metadados dos wheels. Os avisos Qt foram complementados pelos fontes oficiais
-verificados por SHA-256, com manifesto em `docs/licenses/qt-6.11.0/sources.json`.
+verificados por SHA-256, com manifesto em `docs/licenses/qt-6.11.3/sources.json`.
 Essa coleta não substitui a revisão das condições de cada componente nativo. Bibliotecas de sistema trazidas pelo standalone
 (por exemplo, X11, compressão, imagens, SQLite e runtime C/C++) também precisam
 da correspondência arquivo/versão/licença. Windows exige conferir os termos dos

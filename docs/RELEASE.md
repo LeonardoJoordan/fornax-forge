@@ -105,7 +105,7 @@ não substituem essa validação do instalador Windows.
   nativos revisado. Não publicar relatórios com caminhos privados sem revisão.
 - `python scripts/fetch_qt_sources.py build/corresponding-sources` baixa os
   fontes oficiais de QtBase, QtSvg, QtWayland, QtImageFormats e PySide/Shiboken
-  6.11.0, verifica cada SHA-256 oficial e grava `qt-sources.json`. Esses arquivos
+  6.11.3, verifica cada SHA-256 oficial e grava `qt-sources.json`. Esses arquivos
   precisam acompanhar a publicação pelo meio escolhido; estarem no computador
   do desenvolvedor não significa que foram entregues aos destinatários.
 - `scripts/extract_qt_notices.py` preserva os avisos dos fontes Qt verificados;

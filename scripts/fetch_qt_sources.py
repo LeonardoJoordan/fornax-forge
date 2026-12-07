@@ -7,7 +7,7 @@ import sys
 
 from release_tools import sha256
 
-VERSION='6.11.0'
+VERSION='6.11.3'
 BASE=f'https://download.qt.io/official_releases/qt/6.11/{VERSION}/submodules/'
 SOURCES={f'{name}-everywhere-src-{VERSION}.tar.xz':BASE
          for name in ('qtbase','qtsvg','qtwayland','qtimageformats')}
