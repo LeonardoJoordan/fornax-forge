@@ -1,8 +1,8 @@
 ## O que é
 
 O comando **Alinhar** move a seleção até uma borda ou até o centro de uma
-referência. Ele fica no fim da barra superior e também no menu do botão
-direito, com seis opções: **Alinhar à esquerda**, **Centralizar na
+referência. Ele fica no fim da barra superior, na barra flutuante do objeto
+selecionado e no menu do botão direito, com seis opções: **Alinhar à esquerda**, **Centralizar na
 horizontal**, **Alinhar à direita**, **Alinhar ao topo**, **Centralizar na
 vertical** e **Alinhar à base**.
 
@@ -15,7 +15,8 @@ elemento na página ou deixar vários elementos na mesma linha.
 
 1. Selecione um objeto ou um grupo para alinhá-lo **à página**.
 2. Selecione dois ou mais objetos para alinhá-los **entre si**.
-3. Clique em **Alinhar** e escolha a opção. A primeira linha do menu informa
+3. Clique em **Alinhar** (na barra superior ou na barra flutuante) e escolha
+   a opção. A primeira linha do menu informa
    a referência usada: **a página** ou **os objetos selecionados**.
 
 ## Exemplo de uso
@@ -36,6 +37,8 @@ alinhado à página.
   **Alinhar à esquerda** leva todos até a borda do objeto mais à esquerda.
 - O alinhamento é exato e não sofre o efeito de atração das guias.
 - Cada alinhamento pode ser desfeito com **Desfazer** (Ctrl+Z).
+- Na barra flutuante, o botão de **Alinhar** move o objeto; os seletores de
+  alinhamento do texto mudam só a posição das letras dentro da caixa.
 - No organograma, o comando fica indisponível.
 
 ## Veja também

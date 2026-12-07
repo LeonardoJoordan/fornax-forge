@@ -44,7 +44,7 @@ class ImageFloatingOpacityTest(unittest.TestCase):
         self.select(window, self.image(window))
         bar = window.object_floating_bar
         self.assertTrue(bar.isVisible())
-        self.assertEqual(self.tools(bar), {'opacity', 'mask'})
+        self.assertEqual(self.tools(bar), {'opacity', 'mask', 'align'})
         for side in ('top', 'bottom', 'left', 'right', 'right_far'):
             bar.dock_side = side
             bar.reposition()
@@ -55,7 +55,7 @@ class ImageFloatingOpacityTest(unittest.TestCase):
             self.assertFalse(bar.buttons['opacity'].isVisible())
             bar.collapsed = False
             bar.reposition()
-            self.assertEqual(self.tools(bar), {'opacity', 'mask'})
+            self.assertEqual(self.tools(bar), {'opacity', 'mask', 'align'})
 
     def test_arrow_steps_preview_immediately_and_enter_creates_one_undo_for_each_object_type(self):
         for kind in ('shape', 'image', 'text'):
@@ -176,7 +176,7 @@ class ImageFloatingOpacityTest(unittest.TestCase):
         self.click_through_window(bar.buttons['mask_finish'])
         self.assertEqual(bar.kind, 'image')
         self.select(window, self.image(window))
-        self.assertEqual(self.tools(bar), {'opacity', 'mask'})
+        self.assertEqual(self.tools(bar), {'opacity', 'mask', 'align'})
         self.assertTrue(bar.buttons['mask'].isChecked())
         self.choose_menu_action(bar, 1)
         self.assertIsNone(self.image(window).parentItem())

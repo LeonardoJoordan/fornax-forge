@@ -118,6 +118,23 @@ class EditorLayoutToolsTest(unittest.TestCase):
         self.assertAlmostEqual(w._item_scene_bounds(a).left(), left, delta=0.01)
         self.assertAlmostEqual(w._item_scene_bounds(b).left(), left, delta=0.01)
 
+    def test_floating_bar_offers_alignment_for_the_selection(self):
+        w = self.editor()
+        box = self.boxes(w)[0]
+        page = _document_rect(w.scene)
+        self.select(w, box)
+        bar = w.object_floating_bar
+        self.assertIn('align', bar.tool_keys())
+        bar.popup(bar.buttons['align'], bar.align_menu)
+        self.settle()
+        action = next(action for action in bar.align_menu.actions()
+                      if action.text() == 'Centralizar na horizontal')
+        self.assertTrue(action.isEnabled())
+        action.trigger()
+        bar.align_menu.close()
+        self.settle()
+        self.assertAlmostEqual(w._item_scene_bounds(box).center().x(), page.center().x(), delta=0.01)
+
     def test_context_menu_selects_the_object_under_the_cursor(self):
         w = self.editor()
         box = self.boxes(w)[-1]

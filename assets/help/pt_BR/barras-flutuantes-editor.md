@@ -18,6 +18,11 @@ mantendo o acesso aos controles completos dos painéis.
    - **Tabela:** linhas, colunas, mesclar/separar, alinhamentos e preenchimento das células.
    - **Seleção agrupável ou grupo:** agrupar ou desagrupar, conforme o estado atual.
    - **Blocos do organograma:** conectar a um elemento superior.
+
+   Texto, imagem comum, retângulo, elipse e grupo também têm **Alinhar**,
+   no fim da barra: um objeto ou grupo vai para a borda ou o centro da página;
+   vários objetos se alinham entre si. Não confunda com o alinhamento do texto
+   dentro da caixa, que fica nos seletores de alinhamento.
 2. Arraste pela alça de pontinhos, à direita na barra horizontal ou embaixo na vertical.
 3. Solte em um destino destacado. Há **oito posições**: duas acima, duas abaixo e duas em cada lateral.
 4. Use **−** para recolher e **+** para expandir. Recolhida, a barra conserva apenas esse botão e a alça; a extremidade direita ou inferior fica ancorada.
@@ -61,3 +66,4 @@ usa opacidade das letras; a de imagem ou forma usa opacidade geral do objeto.
 - [Selecionar células e editar tabelas](help:TBL-02).
 - [Usar como máscara / Aplicar máscara](help:MAS-01).
 - [Conectar blocos a um superior](help:HIE-08).
+- [Alinhar à página ou entre objetos](help:TRA-17).

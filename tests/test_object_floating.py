@@ -104,16 +104,16 @@ class ObjectFloatingTest(unittest.TestCase):
         for identifier in (1, 2):
             self.select(w, self.shape(w, identifier))
             self.assertTrue(bar.isVisible())
-            self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask'})
+            self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask', 'align'})
             self.assertFalse(w.table_controller.floating_bar.isVisible())
         text = next(item for item in w.scene.items() if isinstance(item, DesignerBox))
         self.select(w, text)
         self.assertTrue(bar.isVisible())
-        self.assertEqual(self.tools(bar), set(bar.text_tools.keys))
+        self.assertEqual(self.tools(bar), {*bar.text_tools.keys, 'align'})
         image = next(item for item in w.scene.items() if w._is_mask_image(item))
         self.select(w, image)
         self.assertTrue(bar.isVisible())
-        self.assertEqual(self.tools(bar), {'opacity', 'mask'})
+        self.assertEqual(self.tools(bar), {'opacity', 'mask', 'align'})
         excluded = [item for item in w.scene.items() if isinstance(item, SignatureItem)
                     or getattr(item, 'is_document_background', False)]
         excluded.append(self.shape(w, 3))
@@ -203,7 +203,7 @@ class ObjectFloatingTest(unittest.TestCase):
     def test_group_shortcut_uses_group_rule_and_is_undoable(self):
         w = self.editor(); first, second = self.shape(w), self.shape(w, 2)
         self.select(w, first, second); bar = w.object_floating_bar
-        self.assertEqual(self.tools(bar), {'group'})
+        self.assertEqual(self.tools(bar), {'group', 'align'})
         QTest.mouseClick(bar.buttons['group'], Qt.MouseButton.LeftButton); self.drain()
         self.assertIsNotNone(first.group_id); self.assertEqual(first.group_id, second.group_id)
         self.assertIn('Desagrupar', bar.buttons['group'].toolTip())
@@ -311,7 +311,7 @@ class ObjectFloatingTest(unittest.TestCase):
         self.assertEqual(w.history._current_index, index)
         self.click_through_window(bar.buttons['mask_finish'])
         self.assertIsNone(w._mask_edit_session)
-        self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask'})
+        self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask', 'align'})
         self.assertTrue(shape.isSelected()); self.assertTrue(bar.grip.isVisible())
         self.assertEqual(w.history._current_index, index+1)
         w.undo(); self.drain(); self.assertFalse(self.shape(w).masked_images())
@@ -341,7 +341,7 @@ class ObjectFloatingTest(unittest.TestCase):
                 self.assertEqual({**after, 'pages': [upgrade_layers(page) for page in after['pages']]},
                                  {**before, 'pages': [upgrade_layers(page) for page in before['pages']]})
                 self.assertEqual(w.history._current_index, index)
-                self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask'})
+                self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask', 'align'})
                 self.assertTrue(self.shape(w).isSelected())
 
     def test_floating_mask_actions_keep_shape_anchor_and_ignore_collapsed_preference(self):
@@ -367,7 +367,7 @@ class ObjectFloatingTest(unittest.TestCase):
         self.assertTrue(bar.grip.isVisible()); self.assertTrue(bar.collapse_button.isVisible())
         self.assertEqual(self.tools(bar), set())
         bar.toggle_collapsed(); self.drain()
-        self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask'})
+        self.assertEqual(self.tools(bar), {'fill', 'outline', 'opacity', 'mask', 'align'})
 
     def test_dynamic_image_shortcut_uses_existing_fields_history_and_removal(self):
         w = self.editor(); shape = self.shape(w); self.select(w, shape)

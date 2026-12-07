@@ -6,7 +6,7 @@ from shiboken6 import isValid
 
 from core.color_dialog import get_color
 from core.i18n import tr
-from core.resources import action_icon_path, state_icon_path
+from core.resources import action_icon_path, align_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import themed_style
 from .canvas_items import RectangleItem, DesignerBox, ImageItem, SignatureItem, BackgroundItem
@@ -166,6 +166,9 @@ class ObjectFloatingBar(FloatingBar):
         button = self.button('connect', '', themed_svg_icon(action_icon_path('connect')),
                              tr('Conectar a elemento'))
         button.clicked.connect(lambda: self.invoke('connect'))
+        align = self.button('align', '', themed_svg_icon(align_icon_path('obj-align-hcenter')),
+                            tr('Alinhar: com um objeto, na página; com vários, entre si'))
+        self.align_menu = self.menu(align)
         button = self.button('mask_cancel', tr('Cancelar'), themed_svg_icon(action_icon_path('cancel')),
                              tr('Cancelar'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(False))
@@ -241,9 +244,9 @@ class ObjectFloatingBar(FloatingBar):
         return self.view.mapFromScene(bounds).boundingRect() if items else QRect()
 
     def tool_keys(self):
-        return {'shape': ('fill', 'outline', 'opacity', 'mask'),
-                'text': self.text_tools.keys, 'image': ('opacity', 'mask'),
-                'group': ('group',), 'board': ('connect',),
+        return {'shape': ('fill', 'outline', 'opacity', 'mask', 'align'),
+                'text': (*self.text_tools.keys, 'align'), 'image': ('opacity', 'mask', 'align'),
+                'group': ('group', 'align'), 'board': ('connect',),
                 'mask_edit': ('mask_cancel', 'mask_finish')}.get(self.kind, ())
 
     def presentation(self):
@@ -346,6 +349,11 @@ class ObjectFloatingBar(FloatingBar):
 
     def popup(self, button, menu):
         kind, items = self.selection()
+        if menu is self.align_menu:
+            if kind in ('shape', 'text', 'image', 'group'):
+                self.window.populate_align_menu(menu)
+                super().popup(button, menu)
+            return
         if kind == 'text' and menu in self.text_tools.menus.values():
             self.text_tools.popup(button, menu)
             return
