@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import unicodedata
 
+from core.macos import native_shortcut_text
 from core.resources import HELP_DIR
 
 
@@ -90,8 +91,8 @@ def read_catalog(path: Path) -> HelpCatalog:
             article = (path.parent / entry["file"]).resolve()
             if not article.is_relative_to(path.parent.resolve()) or article.suffix != ".md":
                 raise ValueError("Arquivo de ajuda fora do catálogo")
-            markdown = article.read_text(encoding="utf-8")
-        topics.append(HelpTopic(identifier, entry["title"], entry["category"],
+            markdown = native_shortcut_text(article.read_text(encoding="utf-8"))
+        topics.append(HelpTopic(identifier, native_shortcut_text(entry["title"]), entry["category"],
                                 tuple(entry.get("keywords", [])), markdown))
     return HelpCatalog(categories, topics)
 

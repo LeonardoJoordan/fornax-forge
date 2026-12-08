@@ -1,0 +1,16 @@
+# yamllint disable rule:line-length
+# Configuração extra do Nuitka para o pacote .app do macOS (script_nuitka.py).
+#
+# No macOS o Nuitka só copia bibliotecas que estejam dentro da instalação do
+# Python. O Python do pyenv e o do Homebrew usam OpenSSL e xz do Homebrew
+# (/opt/homebrew/opt/...), fora dela: sem esta configuração a compilação para
+# com "problem with dependency scan of _hashlib". O Python do python.org traz
+# essas bibliotecas consigo e não precisa disto (a opção é inofensiva nele).
+---
+- module-name: '_hashlib'
+  import-hacks:
+    - package-system-dlls: 'yes'
+
+- module-name: '_lzma'
+  import-hacks:
+    - package-system-dlls: 'yes'

@@ -15,6 +15,8 @@ reais e o relatório Nuitka devem ser comparados em cada release.
 | pypdf | 6.21.4 | BSD-3-Clause; aviso copiado do pacote exato em `docs/licenses/packages/pypdf-6.21.4/`. Atualizado após os avisos de segurança corrigidos na 6.19.0. |
 | cryptography | 50.0.2 | Apache-2.0 ou BSD-3-Clause; textos e SBOM upstream em `docs/licenses/packages/cryptography-50.0.2/`. |
 | OpenSSL incorporado a cryptography | 4.0.3 no wheel Linux examinado | Apache-2.0; `docs/licenses/OPENSSL-4.0.3-LICENSE.txt` e SBOM upstream. Não inferir que todos os wheels/Qt usam a mesma versão. |
+| OpenSSL (libcrypto) no pacote macOS | 3.6.2, do Homebrew, usado por `_hashlib` do Python | Apache-2.0, o mesmo texto de `docs/licenses/OPENSSL-4.0.3-LICENSE.txt`. Entra só no `.app` do macOS montado com Python do pyenv/Homebrew (ver `docs/MACOS.md`). |
+| liblzma (xz) no pacote macOS | 5.8.3, do Homebrew, usado por `_lzma` do Python | 0BSD (biblioteca liblzma). Entra só no `.app` do macOS montado com Python do pyenv/Homebrew. |
 | Crates Rust incorporados a cryptography | 39 entradas no SBOM upstream | Incluem alternativas MIT/Apache/BSD, Unicode-3.0 e Apache-2.0 WITH LLVM-exception. SBOM preservado; 32 crates externas baixadas com checksums do crates.io e 62 arquivos de aviso em `docs/licenses/cryptography-rust/`. Sete crates internas seguem os avisos de cryptography. Revisar a correspondência ao artefato. |
 | cffi | 2.1.1 | MIT-0 (não MIT tradicional); texto copiado dos metadados. Inventariar libffi nativo se incluído. |
 | pycparser | 3.0 | BSD-3-Clause; texto copiado dos metadados. |

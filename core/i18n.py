@@ -2,6 +2,7 @@
 
 from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QTranslator
 
+from core.macos import native_shortcut_text
 from core.resources import translation_path
 
 
@@ -20,7 +21,8 @@ _current_locale = DEFAULT_LOCALE
 
 def tr(source: str, disambiguation=None, n: int = -1) -> str:
     # Funções globais `tr()` são catalogadas pelo lupdate no contexto vazio.
-    return QCoreApplication.translate("", source, disambiguation, n)
+    # No macOS, "Ctrl+V" dos textos aparece como "⌘V".
+    return native_shortcut_text(QCoreApplication.translate("", source, disambiguation, n))
 
 
 def current_locale() -> str:

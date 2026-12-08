@@ -14,6 +14,7 @@ from core.resources import action_icon_path, align_icon_path
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr
+from core.macos import native_shortcut_text
 
 INDENT_MAX_MM = 42.33  # 500 px a 300 DPI, o limite anterior
 
@@ -409,7 +410,7 @@ class EditorDeTextoPanel(QWidget):
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
             button.setIconSize(QSize(14, 14))
             button.setCheckable(True)
-            button.setToolTip(tooltip)
+            button.setToolTip(native_shortcut_text(tooltip))
         self.btn_bold.clicked.connect(lambda: self.set_format_attribute("bold"))
         self.btn_italic.clicked.connect(lambda: self.set_format_attribute("italic"))
         self.btn_underline.clicked.connect(lambda: self.set_format_attribute("underline"))

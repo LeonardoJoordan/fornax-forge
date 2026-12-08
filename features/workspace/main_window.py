@@ -107,6 +107,14 @@ from core.organogram import (BLOCK_DESTINATION_KEY, DISABLED_ROW_KEY, block_name
 
 
 
+def _same_file(first: Path, second: Path) -> bool:
+    """Diz se dois caminhos levam ao mesmo arquivo (links e maiúsculas incluídos)."""
+    try:
+        return first.samefile(second)
+    except OSError:
+        return first.resolve() == second.resolve()
+
+
 class MainWindow(QMainWindow):
     SYSTEM_IMPOSITION_PRESET = SYSTEM_IMPOSITION_PRESET
 
@@ -1021,7 +1029,12 @@ class MainWindow(QMainWindow):
         library_model = self._current_library_entry()
         if library_model is not None and library_model.is_fornax:
             new_path = get_models_dir() / f"{slugify_model_name(new_name)}.fornax"
-            if new_path != library_model.path and new_path.exists():
+            # Comparar o arquivo, não o texto do caminho: com a pasta de dados
+            # atrás de um link (/var → /private/var no macOS, /home no
+            # Silverblue) ou em disco que ignora maiúsculas (APFS, NTFS), o
+            # próprio modelo pareceria "outro" e seria recusado ou apagado.
+            same_file = _same_file(new_path, library_model.path)
+            if not same_file and new_path.exists():
                 QMessageBox.warning(self, tr("Erro"), tr("Já existe um modelo com esse nome."))
                 return
             try:
@@ -1050,7 +1063,7 @@ class MainWindow(QMainWindow):
                     )
                     if descriptor.mode == FULL_MODE:
                         self._remember_protected_model_name(descriptor.model_id, new_name)
-                if new_path != library_model.path:
+                if not same_file:
                     library_model.path.unlink()
                     self._fornax_sessions.forget(library_model.path)
                 # A gravação muda a revisão até quando só acentos/maiúsculas
@@ -1066,7 +1079,7 @@ class MainWindow(QMainWindow):
                 )
                 self._reload_models_from_disk(select_name=new_name)
             except Exception as error:
-                if new_path != library_model.path and library_model.path.exists():
+                if not same_file and library_model.path.exists():
                     # Uma falha posterior ao rename não pode apagar a única cópia.
                     new_path.unlink(missing_ok=True)
                 QMessageBox.critical(

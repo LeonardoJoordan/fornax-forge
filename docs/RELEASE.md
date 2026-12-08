@@ -35,7 +35,8 @@ As entradas `main.py`, `features/workspace/main.py` e `features/editor/main.py`
 configuram o Qt por `core/qt_bootstrap.py`, antes de importar PySide6. No Windows,
 o padrão é `QT_QPA_PLATFORM=windows:fontengine=freetype`. Uma variável já definida
 pelo usuário ou pelo ambiente é preservada, incluindo `offscreen` nos testes.
-Linux e macOS mantêm suas configurações de plataforma.
+Linux e macOS mantêm suas configurações de plataforma (no macOS, o FreeType
+não corrige o peso das fontes; ver [MACOS.md](MACOS.md)).
 
 O FreeType vale para todo o processo, incluindo editor, prévia e geração.
 Validar texto, quebras de linha, PNG/PDF e escalas 100%, 125% e 150% no Windows.
@@ -46,8 +47,11 @@ iniciar um processo com `QT_QPA_PLATFORM=windows` explicitamente definido.
 ## Ícone e apresentação do aplicativo
 
 Os arquivos em `assets/icons/fornax-forge*` são a revisão fornecida pelo autor
-em 11/10/2026. Usar o ICO no executável/instalador Windows, o ICNS no bundle
-macOS e os PNGs na interface e no AppImage. O SVG também é instalado no tema
+em 11/10/2026, exceto o ICNS e o `fornax-forge-macos_1024.png`, gerados do SVG
+por `tools/generate_macos_icon.py` na grade de ícones da Apple (ver
+[MACOS.md](MACOS.md)). Usar o ICO no executável/instalador Windows, o ICNS no
+bundle macOS, o `fornax-forge-macos_1024.png` no Dock ao rodar pelo código e os
+PNGs na interface e no AppImage. O SVG também é instalado no tema
 hicolor escalável pelo Flatpak e pela integração Linux por usuário. SVG e ICNS
 fazem parte da seleção explícita dos recursos de release.
 
@@ -64,7 +68,7 @@ em Linux não substituem essa validação.
 
 ## Versão e atualização
 
-A versão do produto é `1.3.2`, definida em `core/version.py`. Manter o
+A versão do produto é `1.3.3`, definida em `core/version.py`. Manter o
 `AppVersion` de `instalador.iss` sincronizado; a tela Sobre, os pontos de entrada
 Qt e os metadados Nuitka usam a constante Python. Essa versão não é a versão do
 formato dos documentos: não alterar o schema apenas por lançar uma release.

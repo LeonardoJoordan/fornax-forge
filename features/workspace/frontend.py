@@ -463,7 +463,7 @@ def install_frontend(window):
         tr('Abrir biblioteca de modelos'),
         lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(get_models_dir())))
     )
-    arquivo.addAction(tr('Sair'), window.close)
+    quit_action = arquivo.addAction(tr('Sair'), window.close)
 
     exibir = menu.addMenu(tr('Exibir'))
     fixed_data = exibir.addAction(tr('Fixar tabela de dados'))
@@ -550,7 +550,7 @@ def install_frontend(window):
     )
     add_help_action(ajuda, window)
     ajuda.addSeparator()
-    ajuda.addAction(tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
+    about_action = ajuda.addAction(tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
         window, tr('Sobre o FORNAX Forge'),
         tr('<b>FORNAX Forge</b><br>Geração de material personalizado em lote.<br><br>'
            'Desenvolvido por Leonardo Joordan Belisário Lima da Silva.<br>'
@@ -563,6 +563,15 @@ def install_frontend(window):
         tr('Este programa utiliza Qt for Python (PySide6), disponibilizado sob opções de licença LGPLv3/GPLv3 ou comercial. '
            'Os componentes de terceiros permanecem sob suas próprias licenças. Consulte os avisos incluídos no pacote de distribuição.')
     ))
+    # No macOS o Qt leva ao menu do aplicativo itens cujo texto lembra
+    # "Config…"/"Sobre"/"Sair" em inglês: "Configurar saída…" sumiria do
+    # menu Arquivo. Só Sair e Sobre vão para o lugar nativo (⌘Q no menu
+    # "FORNAX Forge"); nas outras plataformas os papéis não mudam nada.
+    for action in menu.findChildren(QAction):
+        action.setMenuRole(QAction.MenuRole.NoRole)
+    quit_action.setMenuRole(QAction.MenuRole.QuitRole)
+    about_action.setMenuRole(QAction.MenuRole.AboutRole)
+    window._quit_action = quit_action
     # Mantém wrappers Python vivos durante toda a janela (necessário no PySide).
     window._workspace_menus = (
         arquivo, idioma, language_group, exibir, sort_menu, sort_group,

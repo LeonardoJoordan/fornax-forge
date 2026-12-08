@@ -3,6 +3,7 @@ import os
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from copy import deepcopy
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -428,6 +429,7 @@ class TableRenderTest(unittest.TestCase):
         painted=image_for(layout)
         self.assertFalse(any(painted.pixelColor(x,y)==QColor('red') for x in range(40) for y in range(40)))
 
+    @unittest.skipUnless(shutil.which('pdftoppm'), 'Poppler não disponível para conferir os pixels do PDF')
     def test_vector_pdf_has_real_text_correct_page_size_no_raster_and_matches_png_positions(self):
         renderer=NativeRenderer(adapt_model_page(document()))
         path=self.root/'vector.pdf';vector_pdf(renderer,path,{'nome':'Ana','nota':'9'})

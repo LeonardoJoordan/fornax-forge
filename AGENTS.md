@@ -95,6 +95,31 @@
 - Build Windows: venv limpo `.venv-windows-build` com
   `requirements/windows-py313-build.lock`, MSVC 14.5 e Inno Setup 6.
 
+## Versão 1.3.3 — macOS — 2026-12-08
+
+- A branch `plataforma/macos` foi para a `main` como **1.3.3**, com release no
+  GitHub só com o `.dmg` do macOS (Apple Silicon, macOS 14.6+). Pedido do
+  usuário: Windows e Linux continuam nos pacotes da 1.3.2 até ele gerá-los de
+  novo.
+
+## Branch `plataforma/macos` — 2026-12-08
+
+- Pedido do usuário: o programa deve rodar nativamente no Linux, no Windows e
+  no macOS; no Mac, o ícone do Dock deve ter o tamanho dos outros e parecer
+  nativo. Detalhes e motivos em [docs/MACOS.md](docs/MACOS.md).
+- Ícone do macOS gerado do SVG por `tools/generate_macos_icon.py` (grade da
+  Apple); `application_icon_path` escolhe o ícone por plataforma. O `.icns`
+  fornecido pelo autor foi substituído pelo gerado.
+- `core/macos.py`: nome "FORNAX Forge" na barra de menus e atalhos escritos
+  com ⌘ (aplicado em `tr()` e na ajuda). Sair e Sobre com papel nativo; os
+  outros itens de menu em `NoRole`.
+- Testes: `FORNAX_SETTINGS_DIR` isola as preferências (no Mac e no Windows as
+  nativas ignoram HOME/APPDATA e eram as reais) e `TMPDIR` fica no caminho real.
+- Renomear modelo compara arquivos com `samefile` (links e discos que ignoram
+  maiúsculas). Memória disponível no macOS pela API Mach.
+- Limitação conhecida: o CoreText registra a Inter ExtraBold como 900; só o
+  negrito da planilha muda no Mac, e o material gerado é igual.
+
 ## Branch `interface/editor-profissional` — 2026-12-07
 
 - Criada a partir de `seguranca/cli-e-qt`, com liberdade total dada pelo

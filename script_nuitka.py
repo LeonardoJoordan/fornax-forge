@@ -114,6 +114,12 @@ def build_app():
         if not icon_path.is_file():
             raise FileNotFoundError(f"Ícone do macOS ausente: {icon_path}")
         cmd.append(f"--macos-app-icon={icon_path}")
+        # OpenSSL/xz fora do Python (pyenv, Homebrew): ver o próprio arquivo.
+        cmd.append(f"--user-package-configuration-file={base_dir / 'scripts' / 'nuitka-macos.config.yml'}")
+        # O programa não acessa a rede; o ssl só chega por módulos da biblioteca
+        # padrão que o tratam como opcional. Sem ele, o libssl do Homebrew não
+        # precisa entrar no pacote (o Nuitka não aceita configurar o _ssl).
+        cmd.append("--nofollow-import-to=ssl,_ssl")
         print("🎨 Ícone nativo do macOS (.icns) detectado e adicionado.")
     
     cmd.append(str(main_file))

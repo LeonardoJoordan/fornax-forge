@@ -135,7 +135,11 @@ class TextFloatingTest(unittest.TestCase):
         combo = bar.text_tools.font
         self.click_through_window(combo, QPoint(combo.width()-10, combo.height()//2))
         self.assertTrue(combo.view().isVisible())
-        index = combo.model().index(combo.findText('DejaVu Serif'), 0)
+        # Uma serifada presente no sistema: DejaVu no Linux; Georgia/Times no
+        # macOS e no Windows, que não trazem a DejaVu.
+        family = next(name for name in ('DejaVu Serif', 'Georgia', 'Times New Roman', 'Times')
+                      if combo.findText(name) >= 0)
+        index = combo.model().index(combo.findText(family), 0)
         self.assertTrue(index.isValid())
         # Percorrer a lista real também cobre o uso sem mouse.
         QTest.keyClick(combo.view(), Qt.Key.Key_Home)
@@ -143,8 +147,8 @@ class TextFloatingTest(unittest.TestCase):
             QTest.keyClick(combo.view(), Qt.Key.Key_Down)
         QTest.keyClick(combo.view(), Qt.Key.Key_Return)
         self.drain()
-        self.assertIn('DejaVu Serif', box.text_item.document().find('Primeiro').charFormat().fontFamilies())
-        self.assertNotIn('DejaVu Serif', box.text_item.document().find('segundo').charFormat().fontFamilies() or ())
+        self.assertIn(family, box.text_item.document().find('Primeiro').charFormat().fontFamilies())
+        self.assertNotIn(family, box.text_item.document().find('segundo').charFormat().fontFamilies() or ())
         self.assertFalse(bar.text_tools.menus['text_font'].isVisible())
         self.assertIs(w.scene.focusItem(), box.text_item)
 

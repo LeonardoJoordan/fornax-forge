@@ -14,6 +14,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QIcon, QImage
 from core.branding import APP_DISPLAY_NAME
 from core.i18n import initialize_i18n, tr
+from core import resources
 from core.resources import PROJECT_ROOT, app_icon_path
 from script_nuitka import configure_macos_bundle
 import script_nuitka
@@ -68,20 +69,40 @@ class AppPresentationTest(unittest.TestCase):
         data = (PROJECT_ROOT / 'assets/icons/fornax-forge.icns').read_bytes()
         self.assertEqual(data[:4], b'icns')
         self.assertEqual(struct.unpack('>I', data[4:8])[0], len(data))
-        offset, sizes = 8, set()
+        offset, sizes = 8, {}
         while offset < len(data):
             length = struct.unpack('>I', data[offset + 4:offset + 8])[0]
             self.assertGreaterEqual(length, 8)
             self.assertLessEqual(offset + length, len(data))
-            tag = data[offset:offset + 4]
-            if tag in (b'ic07', b'ic08', b'ic09', b'ic10'):
-                image = QImage.fromData(data[offset + 8:offset + length])
-                self.assertFalse(image.isNull())
-                self.assertEqual(image, QImage(str(app_icon_path(image.width()))))
-                sizes.add(image.width())
+            image = QImage.fromData(data[offset + 8:offset + length])
+            self.assertFalse(image.isNull(), data[offset:offset + 4])
+            sizes[data[offset:offset + 4]] = image.width()
             offset += length
         self.assertEqual(offset, len(data))
-        self.assertTrue({128, 256, 512}.issubset(sizes))
+        # Todos os tamanhos do macOS, inclusive os de tela Retina (ic11–ic14).
+        self.assertEqual(sizes, {b'icp4': 16, b'icp5': 32, b'icp6': 64, b'ic07': 128,
+                                 b'ic08': 256, b'ic09': 512, b'ic10': 1024, b'ic11': 32,
+                                 b'ic12': 64, b'ic13': 256, b'ic14': 512})
+
+    def test_macos_icon_follows_the_apple_grid_and_is_used_only_on_macos(self):
+        dock = PROJECT_ROOT / 'assets/icons/fornax-forge-macos_1024.png'
+        image = QImage(str(dock))
+        self.assertEqual((image.width(), image.height()), (1024, 1024))
+        # Margem da grade (824 px de desenho em 1024): bordas e cantos vazios,
+        # centro opaco. O ícone de tela cheia ficava maior que os do Dock.
+        for x, y in ((0, 0), (512, 40), (40, 512), (984, 512), (140, 140)):
+            self.assertLess(image.pixelColor(x, y).alpha(), 40, (x, y))
+        for x, y in ((512, 512), (512, 110), (110, 512), (913, 512)):
+            self.assertEqual(image.pixelColor(x, y).alpha(), 255, (x, y))
+        data = (PROJECT_ROOT / 'assets/icons/fornax-forge.icns').read_bytes()
+        start = data.index(b'ic10') + 8
+        length = struct.unpack('>I', data[start - 4:start])[0] - 8
+        self.assertEqual(QImage.fromData(data[start:start + length]), image)
+        with patch.object(resources.sys, 'platform', 'darwin'):
+            self.assertEqual(resources.application_icon_path(), dock)
+        for platform in ('linux', 'win32'):
+            with patch.object(resources.sys, 'platform', platform):
+                self.assertEqual(resources.application_icon_path(), app_icon_path())
 
     def test_mac_bundle_names_change_without_changing_identity_or_icon(self):
         bundle = self.root / 'FORNAX_Forge.app'

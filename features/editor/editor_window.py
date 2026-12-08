@@ -35,7 +35,7 @@ from core.template_manager import slugify_model_name
 from core.history_manager import HistoryManager
 from core.paths import get_models_dir
 from core.render_cache import ensure_background_proxy, publish_thumbnail_cache
-from core.resources import (action_icon_path, align_icon_path, app_icon_path, state_icon_path,
+from core.resources import (action_icon_path, align_icon_path, application_icon_path, state_icon_path,
                             navigation_icon_path, object_icon_path)
 from core.theme_icons import (HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY,
                                themed_svg_icon)
@@ -280,7 +280,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._page_scene_budget = 64 * 1024 * 1024
         self._page_font_epoch = 0
         self._update_window_title()
-        self.setWindowIcon(QIcon(str(app_icon_path())))
+        self.setWindowIcon(QIcon(str(application_icon_path())))
         self.resize(1200, 800)
 
         initialize_editor_controls(self)

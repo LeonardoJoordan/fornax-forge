@@ -12,8 +12,10 @@ troca de tema passa a re-estilizar dezenas de milhares de widgets, levando a
 suíte de poucos minutos para mais de 40. Processos separados eliminam esse
 acúmulo, impedem que um teste dependa de outro e usam todos os núcleos.
 
-Cada processo recebe pastas pessoais temporárias (HOME/XDG): os testes nunca
-leem nem alteram a biblioteca, as preferências ou os logs reais do usuário.
+Cada processo recebe pastas pessoais temporárias (HOME/XDG/APPDATA, TMPDIR e
+FORNAX_SETTINGS_DIR): os testes nunca leem nem alteram a biblioteca, as
+preferências ou os logs reais do usuário, inclusive no macOS e no Windows, onde
+as preferências nativas ficam fora da pasta pessoal.
 """
 
 from __future__ import annotations
@@ -35,6 +37,16 @@ def _isolated_environment(home: Path) -> dict:
     env = dict(os.environ)
     env.setdefault("QT_QPA_PLATFORM", "offscreen")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Preferências em .ini dentro da pasta temporária: no macOS e no Windows as
+    # nativas (plist e registro) ignoram HOME/APPDATA e seriam as reais.
+    env["FORNAX_SETTINGS_DIR"] = str(home / "settings")
+    # Temporários dentro da pasta isolada e pelo caminho real: no macOS /var é
+    # um link para /private/var, e caminhos resolvidos pelo programa não
+    # bateriam com os montados pelos testes.
+    temporary = home / "tmp"
+    temporary.mkdir(exist_ok=True)
+    for name in ("TMPDIR", "TEMP", "TMP"):
+        env[name] = str(temporary)
     if sys.platform != "win32":
         env["HOME"] = str(home)
         env["XDG_CONFIG_HOME"] = str(home / ".config")
@@ -49,6 +61,7 @@ def _isolated_environment(home: Path) -> dict:
 def run_module(path: Path, timeout: int) -> tuple[str, int, float, str]:
     start = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="fornax-test-") as home:
+        home = os.path.realpath(home)
         command = [sys.executable, "-m", "unittest", "discover", "-s", str(TESTS_DIR),
                    "-t", str(TESTS_DIR), "-p", path.name]
         try:

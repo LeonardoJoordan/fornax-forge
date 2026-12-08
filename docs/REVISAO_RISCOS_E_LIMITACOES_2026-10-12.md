@@ -161,7 +161,7 @@ Há dois comportamentos locais distintos:
 
 - O pós-processamento de PDF clona o documento com pypdf. Em `memory_only`, serializa o PDF completo em `BytesIO` e depois o regrava. Esse custo depende do arquivo e do lote, não apenas dos MP de uma página.
 - O modo híbrido de PDF agrupado mantém PNGs temporários antes da montagem. O código examinado não faz uma estimativa prévia do espaço livre necessário para o trabalho inteiro.
-- Em macOS, `available_memory_bytes` não consulta a memória disponível: usa-se o orçamento nominal do perfil. Em Linux/Windows há consulta e redução para 70% quando a API funciona.
+- Em macOS, `available_memory_bytes` não consulta a memória disponível: usa-se o orçamento nominal do perfil. Em Linux/Windows há consulta e redução para 70% quando a API funciona. *(Resolvido em 2026-12-08: consulta pela API Mach; ver [MACOS.md](MACOS.md).)*
 - Cancelamento/fechamento espera workers terminarem. Há checagens entre etapas, mas uma codificação, renderização ou reescrita em curso pode demorar a devolver o controle. Não foi constatado deadlock; existe possibilidade de espera longa.
 
 **Impacto.** Um lote com páginas individualmente permitidas ainda pode pressionar RAM ou disco. “Até 600 MP” não significa que qualquer lote desse tamanho caberá em qualquer computador.

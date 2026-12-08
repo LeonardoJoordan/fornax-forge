@@ -25,9 +25,46 @@ def available_memory_bytes():
             status.length = ctypes.sizeof(status)
             if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
                 return int(status.available)
+        elif sys.platform == 'darwin':
+            return _macos_available_memory()
     except (OSError, ValueError, AttributeError, IndexError):
         pass
     return None
+
+
+def _macos_available_memory():
+    """Memória livre + inativa (critério do psutil), pela API Mach do sistema."""
+    import ctypes
+    import ctypes.util
+    natural, u64 = ctypes.c_uint32, ctypes.c_uint64
+
+    class VMStatistics64(ctypes.Structure):
+        # struct vm_statistics64 de <mach/vm_statistics.h>
+        _fields_ = [('free_count', natural), ('active_count', natural),
+                    ('inactive_count', natural), ('wire_count', natural),
+                    *[(name, u64) for name in ('zero_fill_count', 'reactivations', 'pageins',
+                                               'pageouts', 'faults', 'cow_faults', 'lookups',
+                                               'hits', 'purges')],
+                    ('purgeable_count', natural), ('speculative_count', natural),
+                    *[(name, u64) for name in ('decompressions', 'compressions',
+                                               'swapins', 'swapouts')],
+                    *[(name, natural) for name in ('compressor_page_count', 'throttled_count',
+                                                   'external_page_count', 'internal_page_count')],
+                    ('total_uncompressed_pages_in_compressor', u64)]
+
+    libc = ctypes.CDLL(ctypes.util.find_library('c'))
+    libc.mach_host_self.restype = natural
+    host = libc.mach_host_self()
+    page_size = ctypes.c_size_t()
+    if libc.host_page_size(host, ctypes.byref(page_size)) != 0:
+        return None
+    stats = VMStatistics64()
+    count = natural(ctypes.sizeof(stats) // ctypes.sizeof(natural))
+    host_vm_info64 = 4
+    if libc.host_statistics64(host, host_vm_info64, ctypes.byref(stats), ctypes.byref(count)) != 0:
+        return None
+    free_pages = max(0, stats.free_count - stats.speculative_count)
+    return int((free_pages + stats.inactive_count) * page_size.value)
 
 PIXEL_LIMITS = (40, 80, 150, 300, 600)
 LEGACY_PIXEL_LIMITS = {12: 40, 20: 40, 36: 40, 72: 80}

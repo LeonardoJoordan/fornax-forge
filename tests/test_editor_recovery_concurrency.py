@@ -54,7 +54,14 @@ class RecoveryConcurrencyTest(RecoveryBehaviorTest):
             w._write_fornax_recovery(); self.wait_stage(reached)
             task = w._recovery_task
             calls = []; timer = QTimer(); timer.setInterval(1); timer.timeout.connect(lambda: calls.append(1)); timer.start()
-            QTest.qWait(25); timer.stop(); self.assertGreaterEqual(len(calls), 2)
+            # A gravação segue travada até release: qualquer espera prova que a
+            # interface responde. Prazo folgado porque o macOS agrupa timers de
+            # processos em segundo plano (um intervalo fixo curto falhava às vezes).
+            for _ in range(100):
+                if len(calls) >= 2:
+                    break
+                QTest.qWait(10)
+            timer.stop(); self.assertGreaterEqual(len(calls), 2)
             box.state.html_content = '<p>A versão mais nova</p>'; box.apply_state()
             release.set(); self.wait_recovery(w)
         recovered = s.read_recovery(w.fornax_recovery_path(path), path=path).document()

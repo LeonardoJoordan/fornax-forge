@@ -19,13 +19,18 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-No Linux:
+No Linux e no macOS:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python main.py
 ```
+
+No macOS o programa se apresenta como aplicativo nativo também pelo código:
+nome "FORNAX Forge" na barra de menus, ícone do Dock na grade da Apple,
+"Sair" e "Sobre" no menu do aplicativo (⌘Q) e atalhos escritos com ⌘. Detalhes
+em [docs/MACOS.md](docs/MACOS.md).
 
 No editor, **Esc** encerra uma seleção ou um arraste preso, mantendo os
 movimentos e redimensionamentos já feitos. Ao perder o foco ou detectar que o

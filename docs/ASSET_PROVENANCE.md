@@ -246,6 +246,24 @@ PNG correspondentes. O ICNS fornecido contém tamanhos até 512 px.
 | `assets/icons/fornax-forge_512.png` | `0acf03f035a283c943a8ff63e961fad92b1c63e9f272c79385bd7b3196401e1d` |
 | `assets/icons/fornax-forge_64.png` | `d521a2aaa39c70310246b2d0844f9b013576729eaebb34daa70837869091f72f` |
 
+O hash do ICNS acima é o do arquivo fornecido nesta revisão; ele foi
+substituído em 08/12/2026 (seção seguinte).
+
+## Ícone do macOS derivado do SVG — 08/12/2026
+
+A pedido do autor, o ícone ficou com o tamanho dos outros ícones do Dock: o
+fornecido ocupava a tela inteira, e no macOS o desenho deve caber na grade da
+Apple (824 de 1024 px, cantos contínuos e sombra). `tools/generate_macos_icon.py`
+rasteriza o SVG do autor sem alterar o desenho, recorta-o na superelipse, refaz
+a borda do SVG no novo contorno e acrescenta a sombra. O ICNS fornecido foi
+substituído pelo gerado, que tem todos os tamanhos de 16 a 1024 px, inclusive
+os Retina. ICO, SVG e PNGs não mudaram. Detalhes em [MACOS.md](MACOS.md).
+
+| Arquivo | SHA-256 |
+|---|---|
+| `assets/icons/fornax-forge.icns` | `fc21b70538bc70f522cebf22cf4fa120a6bd3296bc3d52f5e00ad25b3a9a152e` |
+| `assets/icons/fornax-forge-macos_1024.png` | `4c427caa3516defc6fa17559daed76ba2424efa4f08ff4e3dae765b2c05debea` |
+
 ## Como encerrar uma pendência
 
 Para recurso criado por Leonardo Joordan Belisário Lima da Silva, registrar uma declaração simples com data aproximada e confirmar que não contém partes copiadas de outro conjunto sem autorização.

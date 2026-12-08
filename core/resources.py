@@ -1,5 +1,6 @@
 """Localização centralizada dos recursos distribuídos com o aplicativo."""
 
+import sys
 from pathlib import Path
 
 
@@ -14,6 +15,20 @@ def app_icon_path(size: int = 256) -> Path:
     available = (32, 48, 64, 128, 256, 512, 1024)
     selected = min(available, key=lambda candidate: (abs(candidate - size), candidate < size))
     return ICONS_DIR / f"fornax-forge_{selected}.png"
+
+
+def application_icon_path() -> Path:
+    """Ícone do programa (Dock, barra de tarefas e janelas) nesta plataforma.
+
+    No macOS o ícone segue a grade da Apple, com margem e cantos próprios
+    (gerado por tools/generate_macos_icon.py); o de tela cheia ficaria maior
+    que os outros ícones do Dock.
+    """
+    if sys.platform == "darwin":
+        macos = ICONS_DIR / "fornax-forge-macos_1024.png"
+        if macos.is_file():
+            return macos
+    return app_icon_path()
 
 
 def windows_icon_path() -> Path:

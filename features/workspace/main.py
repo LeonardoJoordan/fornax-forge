@@ -22,7 +22,7 @@ from core.paths import APP_ID
 from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
 from core.settings import SETTINGS_APPLICATION, SETTINGS_ORGANIZATION
-from core.resources import app_icon_path
+from core.resources import application_icon_path
 from core.ui_font import install_ui_font
 from core.wheel_focus import install_wheel_focus_guard
 from core.i18n import initialize_i18n, tr
@@ -88,7 +88,7 @@ def main():
     app.setApplicationVersion(APP_VERSION)
     app.setApplicationDisplayName(APP_DISPLAY_NAME)
     app.setDesktopFileName(APP_ID)
-    app.setWindowIcon(QIcon(str(app_icon_path())))
+    app.setWindowIcon(QIcon(str(application_icon_path())))
     app.setStyle('Fusion')
     install_ui_font(app)
     install_wheel_focus_guard(app)
