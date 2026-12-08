@@ -24,12 +24,18 @@ def set_process_name(name: str) -> bool:
     """
     if not IS_MACOS:
         return False
-    try:
-        objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library("objc"))
-        ctypes.cdll.LoadLibrary(ctypes.util.find_library("Foundation"))
-    except (OSError, TypeError):
+    objc_path = ctypes.util.find_library("objc")
+    foundation_path = ctypes.util.find_library("Foundation")
+    # Sem as bibliotecas, LoadLibrary(None) carregaria o próprio processo (no
+    # Linux) em vez de falhar; os testes simulam o macOS em outras plataformas.
+    if not objc_path or not foundation_path:
         return False
-    objc.objc_getClass.restype = ctypes.c_void_p
+    try:
+        objc = ctypes.cdll.LoadLibrary(objc_path)
+        ctypes.cdll.LoadLibrary(foundation_path)
+        objc.objc_getClass.restype = ctypes.c_void_p
+    except (OSError, TypeError, AttributeError):
+        return False
     objc.objc_getClass.argtypes = [ctypes.c_char_p]
     objc.sel_registerName.restype = ctypes.c_void_p
     objc.sel_registerName.argtypes = [ctypes.c_char_p]
