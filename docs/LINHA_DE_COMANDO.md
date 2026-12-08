@@ -183,8 +183,17 @@ main.py --json gerar "Cartão de aniversário" --dados aniversariantes.csv \
 No executável do Windows, a saída da linha de comando aparece quando ele é
 chamado de um terminal (Prompt ou PowerShell). O build usa
 `--windows-console-mode=attach`: aberto pelo menu ou por duplo clique, continua
-sem janela de console. **Esse comportamento ainda precisa ser validado em um
-build Windows.**
+sem janela de console.
+
+Entrada e saída padrão usam sempre **UTF-8**, também no Windows (desde a
+1.3.2). Antes, com a saída redirecionada, o Windows usava cp1252 e os acentos
+chegavam corrompidos ao MCP, a `--ops -`, a `--senha-stdin` e à resposta
+`--json`. A entrada aceita a marca BOM.
+
+Validado no build 1.3.2 (Windows 11, x64), com a entrada e a saída
+redirecionadas: `--json` em UTF-8, `criar`, `previa`, `gerar` (PDF com nomes
+acentuados) e o servidor MCP. A interface abre sem console. Falta conferir a
+saída do `.exe` digitado diretamente num terminal interativo.
 
 ## Desenvolvimento
 

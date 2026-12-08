@@ -78,6 +78,22 @@
   controle por IA; canal local restrito ao usuário. A planilha continua só em
   memória. Documentação: `docs/CONTROLE_POR_IA.md`; ajuda UI-20.
 
+## Versão 1.3.2 — correção do Windows — 2026-12-08
+
+- Ao validar o build Windows da 1.3.1, o MCP corrompia acentos: com stdio
+  redirecionado, o Python do Windows usa cp1252. A CLI agora fixa UTF-8 na
+  entrada e na saída (`_use_utf8_stdio` em `features/cli/app.py`). O usuário
+  pediu para lançar como **1.3.2**. O instalador Windows saiu primeiro; os
+  pacotes Linux 1.3.2 serão refeitos depois.
+- No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`, que não tem
+  banco de fontes: PDFs vetoriais saem sem texto extraível e algumas
+  comparações de imagem falham. Com a plataforma real
+  (`windows:fontengine=freetype`), passam. Também falham por ambiente:
+  "DejaVu Serif" ausente, `pdftoppm`, symlink sem privilégio e a integração
+  Linux. Esses testes ainda não foram adaptados.
+- Build Windows: venv limpo `.venv-windows-build` com
+  `requirements/windows-py313-build.lock`, MSVC 14.5 e Inno Setup 6.
+
 ## Branch `interface/editor-profissional` — 2026-12-07
 
 - Criada a partir de `seguranca/cli-e-qt`, com liberdade total dada pelo

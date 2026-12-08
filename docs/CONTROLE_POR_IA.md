@@ -65,7 +65,7 @@ Outras formas de chamar o mesmo servidor:
 | Código-fonte | `.venv/bin/python main.py mcp` |
 | AppImage | `FORNAX_Forge.AppImage mcp` |
 | Flatpak | `flatpak run com.leobelisario.FornaxForge mcp` |
-| Windows | `"C:\Program Files\FORNAX Forge\FORNAX_Forge.exe" mcp` (a validar no build Windows) |
+| Windows | `"C:\Program Files\FORNAX Forge\FORNAX_Forge.exe" mcp` (validado na 1.3.2) |
 
 Para um modelo protegido, defina a senha numa variável de ambiente do
 servidor (`"env": {"FORNAX_SENHA": "…"}` na configuração) e passe
