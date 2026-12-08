@@ -5,6 +5,7 @@ sdk: org.gnome.Sdk
 command: fornax-forge
 
 finish-args:
+  - --share=ipc
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
@@ -73,6 +74,21 @@ modules:
     sources:
       - type: dir
         path: .
+        # Só o código e os recursos entram; ambientes e saídas locais somam GBs.
+        skip:
+          - .git
+          - .flatpak-builder
+          - .venv
+          - .venv-appimage
+          - .venv-deps-novas
+          - build
+          - build-dir
+          - repo
+          - FORNAX_Forge.AppDir
+          - FORNAX_Forge.AppImage
+          - FORNAX_Forge.flatpak
+          - appimagetool
+          - tests
 
 # Assim que a instalação terminar, você pode retomar a sequência de compilação normalmente:
 #    flatpak-builder --repo=repo --force-clean build-dir com.leobelisario.FornaxForge.yaml

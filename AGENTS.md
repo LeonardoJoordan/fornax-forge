@@ -54,6 +54,14 @@
 - Próximas etapas discutidas, ainda não aprovadas: comandos de edição do modelo,
   servidor MCP, controle do programa aberto e rotina de testes no GitHub (CI).
 
+## Versão 1.3.0 — 2026-12-08
+
+- As branches `seguranca/cli-e-qt` e `interface/editor-profissional` foram
+  levadas à `main` como versão **1.3.0** (`core/version.py` e `instalador.iss`).
+- Manifesto Flatpak: `skip` dos ambientes e saídas locais na cópia do projeto e
+  `--share=ipc` (recomendado com X11). `docs/LINHA_DE_COMANDO.md` entra nos
+  pacotes.
+
 ## Branch `interface/editor-profissional` — 2026-12-07
 
 - Criada a partir de `seguranca/cli-e-qt`, com liberdade total dada pelo
