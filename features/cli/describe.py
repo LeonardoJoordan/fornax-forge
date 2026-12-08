@@ -24,6 +24,8 @@ _COLLECTIONS = (
     ("signatures", "assinatura"),
 )
 _PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
+_ALIGN_NAMES = {"left": "esquerda", "center": "centro", "right": "direita", "justify": "justificado"}
+_VERTICAL_NAMES = {"top": "topo", "center": "meio", "bottom": "base"}
 
 
 def _plain_text(html_text: str, limit: int = 160) -> str:
@@ -52,6 +54,7 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
         "rotacao": item.get("rotation", 0),
         "visivel": item.get("visible", True),
         "bloqueado": item.get("locked", False),
+        "opacidade": round(float(item.get("opacity", 1.0)) * 100, 1),
     }
     if kind == "texto":
         text = _plain_text(item.get("html", ""))
@@ -59,10 +62,24 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
         layer["campos"] = list(dict.fromkeys(_PLACEHOLDER.findall(text)))
         layer["fonte"] = item.get("font_family")
         layer["tamanho_fonte"] = item.get("font_size")
+        layer["cor"] = item.get("font_color")
+        layer["alinhamento"] = _ALIGN_NAMES.get(item.get("align"), item.get("align"))
+        layer["vertical"] = _VERTICAL_NAMES.get(item.get("vertical_align"), item.get("vertical_align"))
+        layer["entrelinha"] = item.get("line_height")
+        if item.get("letter_spacing"):
+            layer["espacamento_letras"] = item["letter_spacing"]
+        if (item.get("shadow") or {}).get("enabled"):
+            layer["sombra"] = True
     if kind == "forma":
         layer["forma"] = item.get("shape_type")
+        layer["cor_preenchimento"] = item.get("fill_color")
+        if item.get("outline_enabled"):
+            layer["contorno"] = {"cor": item.get("outline_color"),
+                                 "espessura_mm": _round(float(item.get("outline_width") or 0) * sx)}
         if item.get("dynamic_image_field"):
             layer["campo_imagem"] = item["dynamic_image_field"]
+    if kind == "imagem" and item.get("mask_shape_id"):
+        layer["mascara"] = item["mask_shape_id"]
     if kind == "tabela":
         from core.table_model import table_fields
         try:
@@ -118,5 +135,7 @@ def describe_model(model) -> dict:
             "modo_padrao": restored_export_mode(front),
             "padrao_nome_arquivo": front.get("output_suffix") or "{modelo}",
             "modos": modes,
+            "imposicao": document.get("imposition_settings"),
+            "ladrilhos": document.get("tiling_settings"),
         },
     }

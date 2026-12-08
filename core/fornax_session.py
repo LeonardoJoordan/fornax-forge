@@ -381,6 +381,21 @@ class FornaxSessionManager:
         session.discard_authorization(AccessState.EXTERNAL_CHANGED)
         return True
 
+    def reload_if_changed(self, path: str | Path) -> bool:
+        """Renova a sessão de um arquivo alterado fora do programa (por exemplo, pela CLI).
+
+        Modelos protegidos voltam bloqueados: a senha é pedida novamente.
+        """
+        self._ensure_open()
+        selected = Path(path).resolve()
+        session = self._sessions.get(selected)
+        if session is None or not self._changed_on_disk(session):
+            return False
+        active = self._active_path
+        self.reload(selected)
+        self._active_path = active
+        return True
+
     def reload(self, path: str | Path, *, temporary: bool | None = None) -> SessionStatus:
         self._ensure_open()
         selected = Path(path).resolve()

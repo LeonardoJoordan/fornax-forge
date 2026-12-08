@@ -156,12 +156,16 @@ troca de tema precisa re-estilizar todas elas.
 
 ## Linha de comando e automação
 
-O mesmo executável gera material sem abrir janelas, para automações e
-assistentes de IA. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md).
+O mesmo executável cria e edita modelos e gera material sem abrir janelas,
+para automações e assistentes de IA. Inclui um servidor MCP e o controle do
+programa aberto, desligado por padrão. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md)
+e [Controle por IA](docs/CONTROLE_POR_IA.md).
 
 ```bash
 .venv/bin/python main.py --json inspecionar modelo.fornax
+.venv/bin/python main.py --json editar modelo.fornax --ops '[{"op": "alterar", "alvo": "text:2", "tamanho": 30}]'
 .venv/bin/python main.py --json gerar modelo.fornax --dados dados.csv --saida ~/Saida --formato pdf
+.venv/bin/python main.py mcp   # servidor MCP via stdio
 ```
 
 ## Estrutura

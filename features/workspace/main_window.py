@@ -238,6 +238,38 @@ class MainWindow(QMainWindow):
         if last_output:
             self.txt_output_path.setText(str(last_output))
 
+        from features.workspace.live_control import LiveControlServer
+        self.live_control = LiveControlServer(self)
+        if self.live_control_enabled():
+            self._set_live_control(True, remember=False)
+
+    def live_control_enabled(self) -> bool:
+        from features.workspace.live_control import SETTINGS_KEY
+        return str(self.settings.value(SETTINGS_KEY, "false")).casefold() in ("true", "1")
+
+    def _set_live_control(self, enabled: bool, *, remember: bool = True) -> bool:
+        """Liga ou desliga o controle por IA do programa aberto (desligado por padrão)."""
+        from features.workspace.live_control import SETTINGS_KEY
+        if enabled:
+            started = self.live_control.start()
+            if started:
+                self.log_panel.append(tr("🤖 Controle por IA ativo neste computador."))
+            else:
+                self.log_panel.append(tr("AVISO: o controle por IA já está ativo em outra janela do FORNAX."))
+        else:
+            if self.live_control.active:
+                self.log_panel.append(tr("Controle por IA desativado."))
+            self.live_control.stop()
+        if remember:
+            self.settings.setValue(SETTINGS_KEY, bool(enabled))
+            self.settings.sync()
+        action = getattr(self, "live_control_action", None)
+        if action is not None:
+            action.blockSignals(True)
+            action.setChecked(bool(enabled))
+            action.blockSignals(False)
+        return self.live_control.active
+
     def _ensure_starter_pack(self):
         from core.initial_library import ensure_initial_library
         try:
@@ -263,6 +295,9 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         """Salva a posição, tamanho e estado do splitter ao fechar o programa."""
         self._session_maintenance_timer.stop()
+        live_control = getattr(self, "live_control", None)
+        if live_control is not None:
+            live_control.stop()
         cache = getattr(self, '_starter_preview_cache', None)
         if cache is not None:
             cache.clear()
@@ -3080,6 +3115,9 @@ class MainWindow(QMainWindow):
         )
         if not directory:
             return
+        self._apply_dynamic_image_directory(directory)
+
+    def _apply_dynamic_image_directory(self, directory):
         self.settings.setValue(self._dynamic_image_settings_key(), directory)
         self.settings.sync()
         self.table_panel.txt_dynamic_image_dir.setText(directory)
@@ -3190,6 +3228,9 @@ class MainWindow(QMainWindow):
         if not current_name:
             self.log_panel.append(tr("ERRO: nenhum modelo selecionado."))
             return
+        # O controle por IA confirma os avisos antes de pedir a geração (ação gerar).
+        auto_confirm = getattr(self, "_auto_confirm_generation", False)
+        self._auto_confirm_generation = False
 
         try:
             check_item_count(len(rows_plain))
@@ -3197,7 +3238,7 @@ class MainWindow(QMainWindow):
             if not problem.needs_confirmation:
                 QMessageBox.warning(self, problem.title, problem.message)
                 return
-            answer = QMessageBox.question(
+            answer = QMessageBox.StandardButton.Yes if auto_confirm else QMessageBox.question(
                 self, problem.title, problem.message,
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
@@ -3218,7 +3259,7 @@ class MainWindow(QMainWindow):
         try:
             check_links_in_raster(self.cached_model_document or {}, mode)
         except GenerationProblem as problem:
-            resp = QMessageBox.question(
+            resp = QMessageBox.StandardButton.Yes if auto_confirm else QMessageBox.question(
                 self,
                 problem.title,
                 problem.message,
@@ -3330,6 +3371,7 @@ class MainWindow(QMainWindow):
         self.manager.finished_process.connect(self._on_generation_finished)
 
         self.start_time = time.time()
+        self._generation_running = True
         self.manager.start()
 
     @preview_update
@@ -3390,6 +3432,7 @@ class MainWindow(QMainWindow):
         self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
         self.progress_bar.setValue(0)
         self.start_time = time.time()
+        self._generation_running = True
         self.log_panel.append(tr("📂 Salvando em: {pasta}").format(pasta=output_dir.name))
         worker.start()
 
@@ -3435,6 +3478,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr('Não foi possível gerar o material'), message)
 
     def _on_generation_finished(self):
+        self._generation_running = False
         self._update_model_controls()
         self.btn_generate_cards.setText(tr("Gerar material"))
         end_time = time.time()

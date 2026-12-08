@@ -5559,6 +5559,11 @@ Available blocks: {nomes}</translation>
     <message><source>Espaçamento interno</source><translation>Inner padding</translation></message>
     <message><source>Espaçamento interno das células</source><translation>Cell inner padding</translation></message>
     <message><source>Arraste para ajustar</source><translation>Drag to adjust</translation></message>
+    <message><source>🤖 Controle por IA ativo neste computador.</source><translation>🤖 AI control is active on this computer.</translation></message>
+    <message><source>AVISO: o controle por IA já está ativo em outra janela do FORNAX.</source><translation>WARNING: AI control is already active in another FORNAX window.</translation></message>
+    <message><source>Controle por IA desativado.</source><translation>AI control turned off.</translation></message>
+    <message><source>Permitir controle por IA</source><translation>Allow AI control</translation></message>
+    <message><source>Permite que automações e assistentes de IA deste computador controlem o programa aberto.</source><translation>Lets automations and AI assistants on this computer control the open program.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

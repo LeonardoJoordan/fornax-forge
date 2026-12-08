@@ -497,6 +497,13 @@ def install_frontend(window):
     configuracoes = menu.addMenu(tr('Configurações'))
     configuracoes.addAction(tr('Tema da interface…'), window._open_theme_dialog)
     configuracoes.addAction(tr('Limite de exportação…'), window._open_performance_dialog)
+    live_control_action = configuracoes.addAction(tr('Permitir controle por IA'))
+    live_control_action.setCheckable(True)
+    live_control_action.setToolTip(tr(
+        'Permite que automações e assistentes de IA deste computador controlem o programa aberto.'
+    ))
+    live_control_action.toggled.connect(lambda checked: window._set_live_control(checked))
+    window.live_control_action = live_control_action
     idioma = configuracoes.addMenu(tr('Idioma'))
     language_group = QActionGroup(idioma)
     language_group.setExclusive(True)

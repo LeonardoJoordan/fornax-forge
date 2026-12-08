@@ -1,9 +1,12 @@
 # Linha de comando do FORNAX Forge
 
-A linha de comando faz, sem abrir janelas, o que a tela principal faz: gerar
-material em lote, descrever um modelo e criar uma prévia. Ela serve para
-automações e para assistentes de IA. A tela e a linha de comando usam o mesmo
-motor de geração (`features/generator/job.py`), então o resultado é o mesmo.
+A linha de comando faz, sem abrir janelas, o que o programa faz: criar e
+editar modelos, gerar material em lote, descrever um modelo e criar prévias.
+Ela também controla o programa aberto (comando `app`) e serve de base ao
+servidor MCP (`mcp`). Ela serve para automações e para assistentes de IA. A
+tela e a linha de comando usam o mesmo motor de geração
+(`features/generator/job.py`), então o resultado é o mesmo. Visão geral,
+segurança e MCP: [Controle por IA](CONTROLE_POR_IA.md).
 
 O uso de IA é opcional. Cada organização decide se quer usá-la, de acordo com o
 sigilo dos dados que trata.
@@ -91,6 +94,41 @@ como na interface.
 | `--max-itens` | Limite de segurança, padrão 10.000 itens depois das cópias. |
 | `--simular` | Valida tudo e informa a quantidade de itens, sem criar arquivos. |
 
+### Criar e editar modelos
+
+| Comando | Uso |
+|---|---|
+| `exemplos` | Lista os exemplos prontos (os mesmos de "Novo modelo"). |
+| `criar NOME` | Cria um modelo na biblioteca: em branco (`--largura-mm`, `--altura-mm`, `--cor-fundo`), de um exemplo (`--exemplo ID`) ou como cópia (`--base MODELO`). Aceita `--ops` e `--saida arquivo.fornax`. |
+| `editar MODELO --ops OPERACOES` | Aplica operações de edição em mm (ver [Controle por IA](CONTROLE_POR_IA.md#editar-modelos)). `--simular` não grava; `--previa arquivo.png` devolve a imagem; `--saida` grava em outro arquivo. |
+| `operacoes` | Descreve todas as operações e seus parâmetros. |
+| `desfazer MODELO` | Volta à versão anterior (cada gravação guarda uma em `.bak`). Repetir refaz. |
+| `documento MODELO` | Exporta o JSON interno do modelo (`--saida`, `--imagens PASTA`). |
+| `aplicar MODELO --documento JSON` | Grava um JSON interno alterado. |
+| `importar ARQUIVO.fornax` | Copia para a biblioteca com identidade nova (`--nome`, `--com-assinaturas`). |
+| `excluir MODELO --confirmar` | Exclui um modelo da biblioteca. |
+| `fontes` | Lista as famílias de fontes disponíveis (`--filtro`). |
+
+`--ops`, `--documento` e `--parametros` aceitam um arquivo JSON, `-` (entrada
+padrão) ou o próprio JSON no argumento. A resposta de `criar` e `editar` traz
+a descrição completa do modelo resultante, como `inspecionar`.
+
+Sem `--saida`, `editar` regrava o próprio arquivo e preserva a identidade do
+modelo. Um modelo protegido só é regravado com a senha, no mesmo modo de
+proteção.
+
+### `app ACAO`
+
+Envia uma ação ao FORNAX aberto, quando **Configurações → Permitir controle
+por IA** está marcado: `estado`, `selecionar_modelo`, `planilha_definir`,
+`gerar`, `captura` e outras. Parâmetros em `--parametros '{…}'`. Lista
+completa: [Controle por IA](CONTROLE_POR_IA.md#controle-do-programa-aberto).
+
+### `mcp`
+
+Inicia o servidor MCP via stdio, com uma ferramenta para cada comando.
+Configuração: [Controle por IA](CONTROLE_POR_IA.md#servidor-mcp).
+
 ## Arquivo de dados
 
 Aceita **CSV** (vírgula ou ponto e vírgula, UTF-8 ou Windows-1252, como o Excel
@@ -148,8 +186,10 @@ chamado de um terminal (Prompt ou PowerShell). O build usa
 sem janela de console. **Esse comportamento ainda precisa ser validado em um
 build Windows.**
 
-## Próximos passos planejados
+## Desenvolvimento
 
-- Comandos de edição do modelo (camadas, textos, estilos), com desfazer.
-- Servidor MCP sobre esses mesmos comandos, para IAs que o suportam.
-- Controle do programa aberto, para acompanhar as alterações ao vivo.
+- Edição: `features/cli/editing.py` (operações) e `features/cli/authoring.py`
+  (comandos); gravação com as regras de proteção em `features/cli/saving.py`.
+- Servidor MCP: `features/cli/mcp_server.py`.
+- Controle do programa aberto: `features/workspace/live_control.py`.
+- Testes: `tests/test_cli.py` e `tests/test_ai_control.py`.

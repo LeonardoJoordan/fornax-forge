@@ -11,7 +11,7 @@ modelo da biblioteca. Modelos protegidos seguem as mesmas regras da interface:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
@@ -49,6 +49,9 @@ class LoadedModel:
     snapshot: Any = None
     model_dir: Path | None = None
     notice: str = ""
+    model_id: str | None = None
+    # Mantida só em memória, para regravar um modelo protegido editado pela CLI.
+    password: str | None = field(default=None, repr=False)
 
     @property
     def slug(self) -> str:
@@ -72,10 +75,13 @@ def library_models():
 
 def _find_in_library(reference: str):
     wanted = reference.strip().casefold()
+    # Modelos integralmente protegidos não revelam o nome: vale o nome do arquivo.
+    slug = slugify_model_name(reference.strip()).casefold()
     matches = [
         model for model in library_models()
         if wanted in (model.display_name.casefold(), model.key.casefold(),
                       model.path.stem.casefold(), model.path.name.casefold())
+        or slug == model.path.stem.casefold()
     ]
     if len(matches) > 1:
         names = ", ".join(str(model.path) for model in matches)
@@ -124,6 +130,7 @@ def _load_fornax(path: Path, password: str | None) -> LoadedModel:
             name=str(document.get("name") or path.stem), path=path, kind="fornax",
             protection=descriptor.mode, unlocked=True, document=document,
             asset_provider=snapshot.asset, snapshot=snapshot,
+            model_id=descriptor.model_id, password=password,
         )
     if descriptor.mode == FULL_MODE:
         raise PasswordRequired(
@@ -138,5 +145,5 @@ def _load_fornax(path: Path, password: str | None) -> LoadedModel:
     return LoadedModel(
         name=str(document.get("name") or path.stem), path=path, kind="fornax",
         protection=descriptor.mode, unlocked=False, document=document,
-        asset_provider=opened.asset, notice=notice,
+        asset_provider=opened.asset, notice=notice, model_id=descriptor.model_id,
     )

@@ -234,7 +234,9 @@ class CommandLineTest(unittest.TestCase):
     def test_command_catalog_and_main_dispatch(self):
         code, result = run_cli("comandos")
         self.assertEqual(code, 0)
-        self.assertEqual({c["comando"] for c in result["comandos"]}, set(cli.COMMANDS))
+        # "mcp" é o servidor de protocolo, não um comando de resposta única.
+        self.assertEqual({c["comando"] for c in result["comandos"]}, set(cli.COMMANDS) - {"mcp"})
+        self.assertIn("adicionar_texto", result["operacoes_de_edicao"])
         self.assertTrue(cli.is_cli_invocation(["main.py", "gerar"]))
         self.assertTrue(cli.is_cli_invocation(["main.py", "--json", "listar"]))
         self.assertFalse(cli.is_cli_invocation(["main.py"]))

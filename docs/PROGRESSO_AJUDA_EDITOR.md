@@ -3,7 +3,7 @@
 ## Etapa atual
 
 Padrão de conteúdo aprovado pelo usuário. Execução contínua concluída:
-os **428 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
+os **429 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
 Cada recurso é conferido na implementação antes da redação. Controles
 complementares podem compartilhar um artigo, conforme previsto no inventário.
 O trabalho completou o conteúdo da ajuda, seu acompanhamento e as verificações
@@ -857,3 +857,7 @@ catálogo possui **428 tópicos públicos em 234 artigos**.
 
 UI-19 atualizado para a faixa de arraste abaixo dos campos (Shift = ajuste
 fino); TXT-23 cita o recuo com uma casa decimal e a linha de três campos.
+
+Adicionado **UI-20** (controle por IA: opção do menu Configurações, desligada
+por padrão, com a planilha sempre só em memória). O catálogo possui **429
+tópicos públicos em 235 artigos**.

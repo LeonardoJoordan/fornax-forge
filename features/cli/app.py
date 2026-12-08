@@ -186,39 +186,45 @@ def _preview_row(args, model):
     return plain, rich
 
 
+def _render_preview(model, output: Path, *, plain=None, rich=None, page_number=1, max_side=1600,
+                    image_dir=""):
+    output = Path(output).expanduser()
+    if output.suffix.lower() != ".png":
+        raise CliError("invalid_output", "A prévia é salva em PNG: use um nome terminado em .png.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if model.document.get("organogram") is not None:
+        from features.generator.organogram import OrganogramRenderer
+        renderer = OrganogramRenderer(
+            model.document, plain or [], rich or [], asset_provider=model.asset_provider,
+            dynamic_image_dir=image_dir, layout_preview=not plain,
+        )
+        image = renderer.preview(max_side=max_side)
+    else:
+        from features.generator.renderer import renderers_for_document
+        renderers = renderers_for_document(model.document, image_dir,
+                                           asset_provider=model.asset_provider)
+        page = page_number - 1
+        if not 0 <= page < len(renderers):
+            raise CliError("invalid_page", f"Página {page_number} inexistente; o modelo tem "
+                           f"{len(renderers)} página(s).")
+        image = renderers[page].render_preview_image(rich[0] if rich else None, max_side)
+    if not image.save(str(output), "PNG"):
+        raise CliError("write_failed", f"Não foi possível salvar a prévia em {output}.")
+    return {"arquivo": str(output.resolve()), "largura_px": image.width(), "altura_px": image.height()}
+
+
 def cmd_previa(args):
     _ensure_qt_application()
     model = _open_model(args)
     try:
-        output = Path(args.saida).expanduser()
-        if output.suffix.lower() != ".png":
-            raise CliError("invalid_output", "A prévia é salva em PNG: use um nome terminado em .png.")
-        output.parent.mkdir(parents=True, exist_ok=True)
         plain, rich = _preview_row(args, model)
-        directory = args.pasta_imagens or ""
-        if model.document.get("organogram") is not None:
-            from features.generator.organogram import OrganogramRenderer
-            renderer = OrganogramRenderer(
-                model.document, plain or [], rich or [], asset_provider=model.asset_provider,
-                dynamic_image_dir=directory, layout_preview=not plain,
-            )
-            image = renderer.preview(max_side=args.lado_max)
-        else:
-            from features.generator.renderer import renderers_for_document
-            renderers = renderers_for_document(model.document, directory,
-                                               asset_provider=model.asset_provider)
-            page = args.pagina - 1
-            if not 0 <= page < len(renderers):
-                raise CliError("invalid_page", f"Página {args.pagina} inexistente; o modelo tem "
-                               f"{len(renderers)} página(s).")
-            image = renderers[page].render_preview_image(rich[0] if rich else None, args.lado_max)
-        if not image.save(str(output), "PNG"):
-            raise CliError("write_failed", f"Não foi possível salvar a prévia em {output}.")
+        result = _render_preview(model, Path(args.saida), plain=plain, rich=rich,
+                                 page_number=args.pagina, max_side=args.lado_max,
+                                 image_dir=args.pasta_imagens or "")
     finally:
         model.close()
-    result = {"arquivo": str(output.resolve()), "largura_px": image.width(), "altura_px": image.height()}
     if not args.json:
-        print(f"Prévia salva em {result['arquivo']} ({image.width()} × {image.height()} px)")
+        print(f"Prévia salva em {result['arquivo']} ({result['largura_px']} × {result['altura_px']} px)")
     return result
 
 
@@ -383,7 +389,9 @@ def cmd_comandos(args, parser):
             })
         commands.append({"comando": name, "descricao": subparser.description or "",
                          "parametros": params})
-    result = {"comandos": commands, "codigos_de_saida": {
+    from .editing import OPERATION_HELP
+    result = {"comandos": commands, "operacoes_de_edicao": OPERATION_HELP,
+              "servidor_mcp": "fornax-forge mcp (ou python main.py mcp)", "codigos_de_saida": {
         "0": "sucesso", "1": "falha na geração", "2": "problema de entrada",
         "3": "confirmação necessária", "4": "senha necessária ou incorreta"}}
     if not args.json:
@@ -408,7 +416,8 @@ def _add_password_options(parser):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fornax",
-        description="FORNAX Forge sem janela: gerar materiais, inspecionar modelos e criar prévias.",
+        description="FORNAX Forge sem janela: criar e editar modelos, gerar materiais, prévias e "
+                    "controlar o programa aberto.",
     )
     parser.add_argument("--json", action="store_true",
                         help="Responde com uma linha JSON no stdout (recomendado para automações).")
@@ -453,12 +462,17 @@ def build_parser() -> argparse.ArgumentParser:
     _add_password_options(p)
     p.set_defaults(handler=cmd_gerar)
 
+    from .authoring import add_parsers
+    add_parsers(sub, _add_password_options)
+
     p = sub.add_parser("comandos", description="Lista comandos e parâmetros (use com --json).")
     p.set_defaults(handler=None)
     return parser
 
 
-COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos"))
+COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos", "exemplos", "criar",
+                      "editar", "desfazer", "operacoes", "documento", "aplicar", "importar", "excluir", "fontes",
+                      "app", "mcp"))
 
 
 def is_cli_invocation(argv) -> bool:
@@ -467,6 +481,10 @@ def is_cli_invocation(argv) -> bool:
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["mcp"]:
+        from .mcp_server import main as mcp_main
+        return mcp_main()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

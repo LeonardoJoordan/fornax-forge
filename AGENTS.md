@@ -51,8 +51,8 @@
 - Avaliado e mantido como está: troca de tema (~0,5 s, quase todo dentro do
   Qt), montagem do PDF agrupado (sequencial; leitura antecipada não ganhou nada
   por causa do GIL) e abertura do programa (~1 s).
-- Próximas etapas discutidas, ainda não aprovadas: comandos de edição do modelo,
-  servidor MCP, controle do programa aberto e rotina de testes no GitHub (CI).
+- Próxima etapa discutida, ainda não aprovada: rotina de testes no GitHub (CI).
+  Edição de modelos, MCP e controle do programa aberto entraram na 1.3.1.
 
 ## Versão 1.3.0 — 2026-12-08
 
@@ -61,6 +61,22 @@
 - Manifesto Flatpak: `skip` dos ambientes e saídas locais na cópia do projeto e
   `--share=ipc` (recomendado com X11). `docs/LINHA_DE_COMANDO.md` entra nos
   pacotes.
+
+## Versão 1.3.1 — controle por IA — 2026-12-08
+
+- Pedido do usuário: "liberdade total para agentes de IA", com tudo testado,
+  pacotes AppImage/Flatpak e release no GitHub. O build Windows fica com ele.
+- Linha de comando ganhou criação e edição de modelos em mm
+  (`features/cli/editing.py`, `authoring.py`, `saving.py`): `criar`, `editar`,
+  `desfazer` (restaura o `.bak` de cada gravação), `documento`/`aplicar`
+  (JSON interno), `importar`, `excluir --confirmar`, `exemplos`, `fontes`,
+  `operacoes`. Modelo protegido só é regravado com a senha e no mesmo modo.
+- Servidor MCP via stdio (`main.py mcp`, `features/cli/mcp_server.py`), com
+  ferramentas geradas do parser da CLI; senha só por variável de ambiente.
+- Controle do programa aberto (`features/workspace/live_control.py`, comando
+  `app`): **desligado por padrão**, ligado em Configurações → Permitir
+  controle por IA; canal local restrito ao usuário. A planilha continua só em
+  memória. Documentação: `docs/CONTROLE_POR_IA.md`; ajuda UI-20.
 
 ## Branch `interface/editor-profissional` — 2026-12-07
 

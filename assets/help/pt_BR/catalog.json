@@ -574,6 +574,22 @@
       "status": "published"
     },
     {
+      "id": "UI-20",
+      "title": "Controle por IA: permitir que assistentes operem o programa aberto.",
+      "category": "editor-02",
+      "keywords": [
+        "inteligência artificial",
+        "ia",
+        "assistente",
+        "automação",
+        "mcp",
+        "linha de comando",
+        "controle"
+      ],
+      "file": "controle-por-ia.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Ajustar à janela.",
       "category": "editor-03",
