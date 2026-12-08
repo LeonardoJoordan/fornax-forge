@@ -11,10 +11,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from PySide6.QtCore import QPoint, QRectF, QSettings, Qt
-from PySide6.QtGui import QColor, QFont, QTextCursor
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSettings, Qt
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QTextCursor
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QAbstractSpinBox, QColorDialog, QFrame, QLabel, QTableWidgetItem
+from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QColorDialog, QFrame, QLabel, QTableWidgetItem
 
 import test_editor_layout_tools as layout
 import test_signature_preview as workspace
@@ -180,23 +180,39 @@ class ProEditorToolsTest(unittest.TestCase):
         self.assertNotIn('px', units)
         self.assertTrue({'mm', '%', 'pt'} <= units)
 
-    def test_dragging_the_icon_scrubs_and_records_one_step(self):
+    @staticmethod
+    def drag(strip, offsets, modifiers=Qt.KeyboardModifier.NoModifier):
+        def send(kind, x, buttons):
+            local = QPointF(20, 4)
+            glob = QPointF(strip.mapToGlobal(QPoint(20, 4))) + QPointF(x, 0)
+            event = QMouseEvent(kind, local, glob, Qt.MouseButton.LeftButton, buttons, modifiers)
+            QApplication.sendEvent(strip, event)
+        send(QEvent.Type.MouseButtonPress, 0, Qt.MouseButton.LeftButton)
+        for x in offsets:
+            send(QEvent.Type.MouseMove, x, Qt.MouseButton.LeftButton)
+        send(QEvent.Type.MouseButtonRelease, offsets[-1] if offsets else 0, Qt.MouseButton.NoButton)
+
+    def test_dragging_the_strip_scrubs_and_records_one_step(self):
         w = self.editor()
         box = self.boxes(w)[0]
         self.select(w, box)
         spin = w.editor_texto_panel.spin_ls
-        lead = spin.value_frame.value_lead
+        strip = spin.value_frame.value_strip
+        self.assertEqual(strip.toolTip(), 'Arraste para ajustar')
+        # O ícone só identifica o campo; arrastar é na faixa.
+        self.assertEqual(spin.value_frame.value_lead.toolTip(), 'Espaçamento entre letras')
         finished = []
         spin.editingFinished.connect(lambda: finished.append(spin.value()))
         start = spin.value()
-        QTest.mousePress(lead, Qt.MouseButton.LeftButton, pos=QPoint(4, 10))
-        for x in range(8, 48, 4):
-            QTest.mouseMove(lead, QPoint(x, 10))
-        QTest.mouseRelease(lead, Qt.MouseButton.LeftButton, pos=QPoint(44, 10))
+        self.drag(strip, [4, 8, 12, 16, 20])
         self.settle()
-        self.assertGreater(spin.value(), start)
+        self.assertEqual(spin.value(), start + 5)
         self.assertEqual(finished, [spin.value()])
         self.assertEqual(box.state.letter_spacing, spin.value())
+        # Shift no arraste: 10x mais lento (40 px por passo).
+        value = spin.value()
+        self.drag(strip, list(range(4, 84, 4)), Qt.KeyboardModifier.ShiftModifier)
+        self.assertEqual(spin.value(), value + 2)
         # Shift nas setas do teclado multiplica o passo por 10.
         value = spin.value()
         spin.setFocus()
@@ -204,6 +220,31 @@ class ProEditorToolsTest(unittest.TestCase):
         self.assertEqual(spin.value(), value + 10)
         QTest.keyClick(spin, Qt.Key.Key_Down)
         self.assertEqual(spin.value(), value + 9)
+
+    def test_strip_dims_the_side_that_reached_the_limit(self):
+        w = self.editor()
+        spin = w.editor_texto_panel.spin_ls
+        strip = spin.value_frame.value_strip
+        spin.setValue(spin.maximum())
+        self.assertEqual(strip.at_limit(), (False, True))
+        spin.setValue(spin.minimum())
+        self.assertEqual(strip.at_limit(), (True, False))
+        spin.setValue(0)
+        self.assertEqual(strip.at_limit(), (False, False))
+
+    def test_text_panel_layout_aligns_value_columns(self):
+        w = self.editor()
+        self.select(w, self.boxes(w)[0])
+        self.settle()
+        t = w.editor_texto_panel
+        size, alpha = t.spin_size.value_field, t.text_alpha.value_field
+        # Tamanho e opacidade formam a mesma coluna, com a mesma largura.
+        self.assertEqual(t.font_size_field.maximumWidth(), alpha.maximumWidth())
+        self.assertTrue(size.isVisibleTo(t.font_size_field))
+        self.assertFalse(t.spin_size.value_frame.value_lead.pixmap().isNull())
+        holders = [t.text_spacing_row.itemAt(i).widget() for i in range(t.text_spacing_row.count())]
+        self.assertEqual(holders, [s.value_field for s in (t.spin_lh, t.spin_indent, t.spin_ls)])
+        self.assertEqual(t.spin_indent.decimals(), 1)
 
     def test_paragraph_indent_is_shown_in_mm(self):
         w = self.editor()

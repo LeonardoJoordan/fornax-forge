@@ -441,7 +441,7 @@ class EditorDeTextoPanel(QWidget):
         # Recuo exibido em mm; o modelo continua guardando indent_px.
         self.spin_indent = MathDoubleSpinBox(self)
         self.spin_indent.setRange(0, INDENT_MAX_MM)
-        self.spin_indent.setDecimals(2)
+        self.spin_indent.setDecimals(1)  # Passo de 0,5 mm; cabe na linha de três campos.
         self.spin_indent.setSingleStep(0.5)
         self.spin_indent.valueChanged.connect(self._on_indent_changed)
         self.spin_lh = MathDoubleSpinBox(self)
@@ -558,7 +558,7 @@ class EditorDeTextoPanel(QWidget):
         if hasattr(self, 'table_size'):
             for control, visible in ((self.spin_size, not enabled), (self.table_size, enabled)):
                 control.setVisible(visible)
-                frame = getattr(control, 'value_frame', None)
+                frame = getattr(control, 'value_field', None)
                 if frame is not None:
                     frame.setVisible(visible)
             self.spin_indent.setEnabled(not enabled)

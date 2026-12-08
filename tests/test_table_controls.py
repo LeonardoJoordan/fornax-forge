@@ -302,7 +302,7 @@ class TableControlsTest(unittest.TestCase):
         # Setas escondidas pelo estilo (ver core/spinbox_buttons.py).
         self.assertTrue(panel.edge_opacity.property('hiddenSpinButtons'))
         self.assertGreater(panel.edge_opacity.lineEdit().width(),0)
-        self.assertIs(panel.edge.parentWidget(),panel.edge_opacity.parentWidget().parentWidget())
+        self.assertIs(panel.edge.parentWidget(),panel.edge_opacity.value_field.parentWidget())
 
     def test_partial_updates_and_unchanged_topology_paste_match_renderer_exactly(self):
         w,item = self.editor();self.select(item,1,0,1,0)

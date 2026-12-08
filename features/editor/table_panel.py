@@ -31,7 +31,7 @@ def swatch_style(button, template):
 class TablePanel(QWidget):
     def __init__(self, window):
         super().__init__()
-        from .frontend import column, property_heading, field, row, square_control, compact
+        from .frontend import column, property_heading, field, row, square_control, compact, VALUE_SIDE_WIDTH
         self.window = window
         self._syncing = False
         body, layout = column()
@@ -74,7 +74,7 @@ class TablePanel(QWidget):
                              lambda value: self.dispatch('cell_style', {'fill_opacity': value/100}))
         self.fill_opacity.editingFinished.connect(self.window.save_snapshot)
         fill_row = row(layout, self.fill_button, self.fill, compact(
-            state_icon_path('opacity'), self.fill_opacity, '%', 85, tr('Opacidade do preenchimento')))
+            state_icon_path('opacity'), self.fill_opacity, '%', VALUE_SIDE_WIDTH, tr('Opacidade do preenchimento')))
         fill_row.setStretch(1, 1)
         property_heading(layout, tr('BORDAS'), separated=True)
         self.edge = QLineEdit()
@@ -95,7 +95,7 @@ class TablePanel(QWidget):
         self.edge_opacity.editingFinished.connect(self.window.save_snapshot)
         layout.addWidget(field(tr('Espessura'), compact('', self.edge_width, 'mm', None)))
         edge_row = row(layout, self.edge_button, self.edge, compact(
-            state_icon_path('opacity'), self.edge_opacity, '%', 85, tr('Opacidade das bordas')))
+            state_icon_path('opacity'), self.edge_opacity, '%', VALUE_SIDE_WIDTH, tr('Opacidade das bordas')))
         edge_row.setStretch(1, 1)
         self.message = QLabel('')
         self.message.setObjectName('tableStatus')

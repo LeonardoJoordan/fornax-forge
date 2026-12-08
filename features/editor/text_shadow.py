@@ -17,7 +17,7 @@ from .shadow_direction import ShadowDirectionDial
 class TextShadowControls(QWidget):
     def __init__(self, window, kind='text'):
         super().__init__()
-        from .frontend import property_heading, centered_toggle_button, column, row, field, compact, square_control
+        from .frontend import property_heading, centered_toggle_button, column, row, field, compact, square_control, VALUE_SIDE_WIDTH
         self.window = window
         self.kind = kind
         self.setObjectName(f'{kind}ShadowControls')
@@ -40,7 +40,7 @@ class TextShadowControls(QWidget):
         square_control(self.swatch)
         self.opacity = self.spin('textShadowOpacity', 100, 0, tr('Opacidade da sombra'))
         colors = row(body, self.swatch, self.color, compact(
-            state_icon_path('opacity'), self.opacity, '%', 85, tr('Opacidade da sombra')))
+            state_icon_path('opacity'), self.opacity, '%', VALUE_SIDE_WIDTH, tr('Opacidade da sombra')))
         colors.setStretch(1, 1)
         self.angle = ShadowDirectionDial()
         self.light_angle = self.spin('textShadowLightAngle', 360, 1, tr('Ângulo da luz'))

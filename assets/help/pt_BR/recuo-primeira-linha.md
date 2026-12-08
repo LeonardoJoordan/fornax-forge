@@ -22,7 +22,8 @@ Use recuo para parágrafos, não espaços repetidos: a posição continua consis
 
 ## Particularidades e limites
 
-- O campo usa milímetros, de 0 a 42,33 mm, com passo de 0,5 mm nas setas do teclado e no arraste do ícone.
+- O campo usa milímetros, com uma casa decimal, de 0 a 42,3 mm. O passo é de 0,5 mm nas setas do teclado e na faixa de arraste.
+- Entrelinha, recuo e espaçamento entre letras ficam lado a lado, abaixo dos botões de alinhamento.
 - O recuo não desloca a caixa nem cria uma margem para todas as linhas.
 
 ## Veja também

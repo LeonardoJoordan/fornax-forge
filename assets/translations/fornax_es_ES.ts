@@ -5558,6 +5558,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Tamanho da fonte</source><translation>Tamaño de fuente</translation></message>
     <message><source>Espaçamento interno</source><translation>Espaciado interno</translation></message>
     <message><source>Espaçamento interno das células</source><translation>Espaciado interno de las celdas</translation></message>
+    <message><source>Arraste para ajustar</source><translation>Arrastre para ajustar</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

@@ -854,3 +854,6 @@ catálogo possui **427 tópicos públicos em 233 artigos**.
 Adicionado **UI-19** (campos numéricos: digitar, arrastar o ícone, Shift ×10).
 O recuo da primeira linha passou a ser exibido em milímetros (TXT-23). O
 catálogo possui **428 tópicos públicos em 234 artigos**.
+
+UI-19 atualizado para a faixa de arraste abaixo dos campos (Shift = ajuste
+fino); TXT-23 cita o recuo com uma casa decimal e a linha de três campos.

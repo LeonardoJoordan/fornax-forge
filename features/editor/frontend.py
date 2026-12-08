@@ -380,7 +380,8 @@ def row(layout, *widgets):
     line = QHBoxLayout()
     line.setSpacing(8)
     for widget in widgets:
-        line.addWidget(widget)
+        # Pelo topo: a faixa de arraste dos campos fica abaixo da linha.
+        line.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
     layout.addLayout(line)
     return line
 
@@ -397,22 +398,30 @@ def field(name, control):
     return widget
 
 
-def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=None):
-    """Campo numérico limpo: ícone ou letra discreta, valor e unidade em cinza.
+VALUE_SIDE_WIDTH = 92  # Coluna da direita: tamanho da fonte e opacidades.
 
-    Sem setinhas. Arrastar o ícone (ou a unidade, quando não há ícone) ajusta
-    o valor; rodinha, setas do teclado e digitação continuam valendo, e Shift
-    multiplica o passo por 10. Medidas sempre em mm, nunca em px.
+
+def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=None, centered=False):
+    """Campo numérico limpo: ícone ou letra discreta, valor e unidade em cinza,
+    com a faixa de arraste logo abaixo da caixa.
+
+    Sem setinhas. Onde há faixa, dá para arrastar (Shift = ajuste fino); a
+    rodinha, as setas do teclado (Shift = passo x10) e a digitação continuam
+    valendo. Medidas sempre em mm, nunca em px. ``centered`` reserva o mesmo
+    espaço acima da caixa, para alinhá-la a botões numa barra (barra superior).
     """
-    from core.value_scrub import install_scrubber
+    from core.value_scrub import STRIP_HEIGHT, ScrubStrip, install_scrubber
+    holder = QWidget()
+    holder.setObjectName('valueField')
+    holder_layout = QVBoxLayout(holder)
+    holder_layout.setContentsMargins(0, 0, 0, 0)
+    holder_layout.setSpacing(0)
     widget = QFrame()
     widget.setObjectName('compact')
     widget.setFixedHeight(30)
-    if width is not None:
-        widget.setFixedWidth(width)
     layout = QHBoxLayout(widget)
-    layout.setContentsMargins(8, 0, 8, 0)
-    layout.setSpacing(6)
+    layout.setContentsMargins(7, 0, 7, 0)
+    layout.setSpacing(5)
     if hasattr(control, 'setSuffix'):
         if not suffix and control.suffix().strip():
             suffix = control.suffix().strip()
@@ -432,7 +441,9 @@ def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=N
         label.setObjectName('compactLead')
     if label is not None:
         layout.addWidget(label)
-    control.setMinimumWidth(0)
+    # Mínimo explícito: o sugerido pelo Qt reserva espaço para o maior valor
+    # possível e impediria três campos lado a lado no painel.
+    control.setMinimumWidth(24)
     control.setMaximumWidth(16777215)
     hide_spin_buttons(control)
     control.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
@@ -447,15 +458,31 @@ def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=N
         unit = QLabel(suffix)
         unit.setObjectName('compactUnit')
         layout.addWidget(unit)
+    # O ícone identifica o campo; a faixa é o único lugar de arrastar.
     hint = control.toolTip() or readable
-    for handle in (label, unit):
-        if handle is not None and hint:
-            handle.setToolTip(hint)
-    install_scrubber(control, (label,) if label is not None else (unit,), widget)
+    if label is not None and hint:
+        label.setToolTip(hint)
+    strip = ScrubStrip(control)
+
+    def repaint_strip():
+        if isValid(strip):
+            strip.update()
+    _connect_theme_callback(strip, repaint_strip)
+    if centered:
+        holder_layout.addSpacing(STRIP_HEIGHT)
+    holder_layout.addWidget(widget)
+    holder_layout.addWidget(strip)
+    holder.setFixedHeight(30 + STRIP_HEIGHT * (2 if centered else 1))
+    if width is not None:
+        holder.setFixedWidth(width)
+    install_scrubber(control, strip, widget, holder)
     widget.value_lead = label
     widget.value_unit = unit
+    widget.value_strip = strip
+    holder.value_frame = widget
     control.value_frame = widget
-    return widget
+    control.value_field = holder
+    return holder
 
 
 def configure_editor_combo(combo):
@@ -504,7 +531,7 @@ def outline_controls(prefix='shapeOutline'):
     thickness_row.setStretch(0, 1)
     thickness_row.setStretch(1, 1)
     color_row = row(layout, controls.swatch, controls.color, compact(
-        state_icon_path('opacity'), controls.alpha, '%', 85, tr('Opacidade do contorno')))
+        state_icon_path('opacity'), controls.alpha, '%', VALUE_SIDE_WIDTH, tr('Opacidade do contorno')))
     color_row.setStretch(1, 1)
     controls.join, join_layout = column()
     join_layout.setContentsMargins(0, 0, 0, 0)
@@ -592,9 +619,9 @@ def corner_radius_controls(prefix='shape'):
         is_left = key.endswith('left')
         if is_left:
             corner_grid.addWidget(value_box, row_index, 0)
-            corner_grid.addWidget(icon_label, row_index, 1)
+            corner_grid.addWidget(icon_label, row_index, 1, Qt.AlignmentFlag.AlignTop)
         else:
-            corner_grid.addWidget(icon_label, row_index, 3)
+            corner_grid.addWidget(icon_label, row_index, 3, Qt.AlignmentFlag.AlignTop)
             corner_grid.addWidget(value_box, row_index, 4)
         corner_spins[key] = spin
         corner_icon_labels.append((icon_label, asset_name))
@@ -832,7 +859,9 @@ def install_frontend(w):
     toolbar = QFrame()
     toolbar.setObjectName('bar')
     tools = QHBoxLayout(toolbar)
-    tools.setContentsMargins(14, 8, 14, 8)
+    # Os campos da barra (30 px + faixa de arraste acima e abaixo) ocupam a
+    # altura toda; botões de 30 px seguem centralizados como antes.
+    tools.setContentsMargins(14, 0, 14, 0)
     tools.setSpacing(8)
     # O nome do modelo abre a barra; não há mais uma faixa só para o título.
     model_title = QLabel()
@@ -886,7 +915,7 @@ def install_frontend(w):
     for name, control in [('X', w.spin_pos_x), ('Y', w.spin_pos_y), ('L', p.spin_w), ('A', p.spin_h)]:
         if name == 'L':
             toolbar_separator()
-        tools.addWidget(compact(name, control, 'mm'))
+        tools.addWidget(compact(name, control, 'mm', centered=True))
     p.chk_proporcao.setText('')
     p.chk_proporcao.setToolTip(tr('Manter proporção ao redimensionar'))
     p.chk_proporcao.setFixedSize(30, 30)
@@ -905,9 +934,9 @@ def install_frontend(w):
         themed_style(button, 'padding: 0;')
         button.setFixedSize(30, 30)
         tools.addWidget(button)
-    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 78))
+    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 78, centered=True))
     tools.addWidget(compact(
-        state_icon_path('opacity'), p.spin_opacity, '%', 88, tr('Opacidade')
+        state_icon_path('opacity'), p.spin_opacity, '%', 88, tr('Opacidade'), centered=True
     ))
     toolbar_separator()
     for vertical, label, asset_name in [
@@ -1106,7 +1135,7 @@ def install_frontend(w):
     fill_layout.setContentsMargins(0, 0, 0, 0)
     fill_heading = property_heading(fill_layout, tr('PREENCHIMENTO'))
     fill_row = row(fill_layout, shape_swatch, shape_color, compact(
-        state_icon_path('opacity'), fill_alpha, '%', 85, tr('Opacidade do preenchimento')
+        state_icon_path('opacity'), fill_alpha, '%', VALUE_SIDE_WIDTH, tr('Opacidade do preenchimento')
     ))
     fill_row.setStretch(1, 1)
     shape_layout.addWidget(fill_controls)
@@ -1603,6 +1632,9 @@ def install_frontend(w):
     il.addWidget(prop_section)
     t = w.editor_texto_panel
     t.cbo_font.setToolTip(tr('Selecionar a família da fonte'))
+    # A lista de fontes cede espaço para a coluna de tamanho/opacidade.
+    t.cbo_font.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+    t.cbo_font.setMinimumContentsLength(8)
     t.spin_size.setToolTip(tr('Alterar o tamanho da fonte'))
     t.btn_bold.setToolTip(tr('Negrito (Ctrl+B)'))
     t.btn_italic.setToolTip(tr('Itálico (Ctrl+I)'))
@@ -1625,12 +1657,20 @@ def install_frontend(w):
     t.table_size.setKeyboardTracking(False)
     t.table_size.setToolTip(tr('Tamanho da fonte das células, em pontos'))
     t.table_size.valueChanged.connect(lambda value: w.table_controller.format_text('size', value))
-    size_layout.addWidget(compact('', t.spin_size, 'pt', None, tr('Tamanho da fonte')))
-    size_layout.addWidget(compact('', t.table_size, 'pt', None, tr('Tamanho da fonte')))
-    t.table_size.value_frame.hide()
-    font_row = row(tl, field(tr('Fonte'), t.cbo_font), field(tr('Tamanho'), size_container))
-    font_row.setStretch(0, 3)
-    font_row.setStretch(1, 1)
+    size_icon = align_icon_path('type')
+    size_layout.addWidget(compact(size_icon, t.spin_size, 'pt', None, tr('Tamanho da fonte')))
+    size_layout.addWidget(compact(size_icon, t.table_size, 'pt', None, tr('Tamanho da fonte')))
+    t.table_size.value_field.hide()
+    # Tamanho e opacidade do texto formam a mesma coluna à direita.
+    size_field = field(tr('Tamanho'), size_container)
+    size_field.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+    size_field.setFixedWidth(VALUE_SIDE_WIDTH)
+    t.font_size_field = size_field
+    font_field = field(tr('Fonte'), t.cbo_font)
+    font_field.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+    font_row = row(tl, font_field, size_field)
+    font_row.setStretch(0, 1)
+    font_row.setStretch(1, 0)
     styles = row(tl, t.btn_bold, t.btn_italic, t.btn_underline)
     styles.setSpacing(6)
     for button in (t.btn_bold, t.btn_italic, t.btn_underline):
@@ -1651,7 +1691,7 @@ def install_frontend(w):
     color_row, color_layout = column()
     color_layout.setContentsMargins(0, 0, 0, 0)
     text_color_row = row(color_layout, t.btn_color, t.color_hex, compact(
-        state_icon_path('opacity'), text_alpha, '%', 85, tr('Opacidade do texto')
+        state_icon_path('opacity'), text_alpha, '%', VALUE_SIDE_WIDTH, tr('Opacidade do texto')
     ))
     text_color_row.setStretch(1, 1)
     tl.addWidget(field(tr('Cor'), color_row))
@@ -1753,21 +1793,17 @@ def install_frontend(w):
     def icon_value_field(asset_name, tooltip, control, unit=''):
         return compact(align_icon_path(asset_name), control, unit, None, tooltip, tooltip)
 
+    # Entrelinha, recuo e espaçamento entre letras numa única linha.
     spacing = row(
         tl,
         icon_value_field('line-space', tr('Entrelinha'), t.spin_lh),
         icon_value_field('paragraph', tr('Recuo da primeira linha'), t.spin_indent, 'mm'),
-    )
-    spacing.setStretch(0, 1)
-    spacing.setStretch(1, 1)
-    letters = row(
-        tl,
         icon_value_field('letter-space', tr('Espaçamento entre letras'), t.spin_ls),
-        QWidget(),
     )
-    letters.setStretch(0, 1)
-    letters.setStretch(1, 1)
-    t.letter_spacing_row = letters
+    spacing.setSpacing(6)
+    for index in range(3):
+        spacing.setStretch(index, 1)
+    t.text_spacing_row = spacing
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))

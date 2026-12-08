@@ -75,5 +75,10 @@
 - **Medidas sempre em mm, nunca em px** (decisão do usuário): o programa é para
   impressão e para iniciantes. Tamanho de fonte segue em pt; % e ° valem.
 - Campos numéricos do editor: `compact()` em `features/editor/frontend.py`
-  (valor à esquerda, unidade em cinza, sem setinhas; arrastar o ícone ajusta,
-  Shift ×10, via `core/value_scrub.py`). Não criar campos com setinhas.
+  (valor à esquerda, unidade em cinza, sem setinhas) com a faixa serrilhada de
+  arraste abaixo (`core/value_scrub.py`): onde há faixa, dá para arrastar;
+  4 setas por lado; dica padrão "Arraste para ajustar"; Shift no arraste =
+  10x mais lento, Shift nas setas do teclado = passo x10; o cursor some e
+  volta ao ponto de partida (arraste além da tela; no Wayland para na borda).
+  O usuário preferiu a faixa sem bolinha (slider com marcador descartado).
+  Não criar campos com setinhas.
