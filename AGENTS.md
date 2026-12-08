@@ -98,9 +98,13 @@
 ## Versão 1.3.3 — macOS — 2026-12-08
 
 - A branch `plataforma/macos` foi para a `main` como **1.3.3**, com release no
-  GitHub só com o `.dmg` do macOS (Apple Silicon, macOS 14.6+). Pedido do
-  usuário: Windows e Linux continuam nos pacotes da 1.3.2 até ele gerá-los de
-  novo.
+  GitHub só com o `.dmg` do macOS (Apple Silicon, macOS 14.6+).
+- Decisão do usuário: **não haverá pacotes 1.3.3 para Windows e Linux.** Fora
+  do Mac, a 1.3.3 só corrige um caso raro de renomear modelo no Windows e o
+  isolamento dos testes; a 1.3.2 funciona igual. Os pacotes dessas plataformas
+  voltam na próxima versão com mudança para elas. As notas da release dizem isso.
+- Depois da tag, `183804c` corrigiu `set_process_name` (`core/macos.py`), que
+  quebrava `test_qt_bootstrap` no Linux; o programa instalado não era afetado.
 
 ## Branch `plataforma/macos` — 2026-12-08
 
