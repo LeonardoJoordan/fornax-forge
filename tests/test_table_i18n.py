@@ -35,7 +35,7 @@ class TableI18nTest(unittest.TestCase):
                      'features/editor/floating_bar.py', 'features/editor/object_floating.py',
                      'features/editor/text_floating.py', 'features/editor/table_selectors.py',
                      'features/editor/table_edit.py','core/table_warnings.py','core/table_model.py','core/table_clipboard.py'):
-            for node in ast.walk(ast.parse((PROJECT_ROOT/name).read_text())):
+            for node in ast.walk(ast.parse((PROJECT_ROOT/name).read_text(encoding='utf-8'))):
                 if (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
                     and node.func.id in ('tr','_fail','TableValidationError') and node.args
                     and isinstance(node.args[0],ast.Constant) and isinstance(node.args[0].value,str)):

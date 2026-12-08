@@ -333,6 +333,28 @@ class McpServerTest(Base):
         server.serve(incoming, outgoing)
         self.assertEqual(json.loads(outgoing.getvalue()), {"jsonrpc": "2.0", "id": 7, "result": {}})
 
+    def test_stdio_is_utf8_even_with_a_legacy_code_page(self):
+        # No Windows, com stdio redirecionado, o Python usa cp1252; PYTHONIOENCODING
+        # reproduz isso em qualquer sistema. Clientes MCP e automações falam UTF-8.
+        import subprocess
+        import sys
+        model = self.root / "Coração.fornax"
+        model.write_bytes(BIRTHDAY.read_bytes())
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252", "QT_QPA_PLATFORM": "offscreen"}
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                   "params": {"name": "fornax_inspecionar", "arguments": {"modelo": str(model)}}}
+        process = subprocess.run([sys.executable, "main.py", "mcp"], cwd=ROOT, env=env, timeout=120,
+                                 input=(json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8"),
+                                 capture_output=True)
+        reply = json.loads(process.stdout.decode("utf-8"))["result"]
+        self.assertFalse(reply["isError"], reply)
+        self.assertEqual(Path(reply["structuredContent"]["modelo"]["caminho"]), model)
+
+        process = subprocess.run([sys.executable, "main.py", "--json", "exemplos"], cwd=ROOT, env=env,
+                                 timeout=120, capture_output=True)
+        titles = [item["titulo"] for item in json.loads(process.stdout.decode("utf-8"))["exemplos"]]
+        self.assertTrue(any("ã" in title for title in titles), titles)
+
 
 class LiveControlTest(Base):
     def window(self):

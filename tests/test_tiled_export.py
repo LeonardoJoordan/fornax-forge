@@ -475,7 +475,7 @@ class TiledExportTest(unittest.TestCase):
             window._generate_organogram(snapshot.document(), plain, rich, self.root,
                                        snapshot.asset, snapshot)
         self.assertEqual(window.manager.dpi, 300)
-        for _ in range(300):
+        for _ in range(3000):  # até 30 s: PCs com Windows são mais lentos
             if not window.manager.isRunning():
                 break
             QTest.qWait(10)

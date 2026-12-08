@@ -24,13 +24,13 @@ from scripts.release_tools import selected_files
 class HelpCatalogTest(unittest.TestCase):
     def test_catalog_matches_inventory_and_is_packaged(self):
         catalog = help_catalog()
-        inventory = (PROJECT_ROOT / "docs/INVENTARIO_AJUDA_EDITOR.md").read_text()
+        inventory = (PROJECT_ROOT / "docs/INVENTARIO_AJUDA_EDITOR.md").read_text(encoding="utf-8")
         expected = set(re.findall(r"^- \[[ x]\] ([A-Z]+-\d+) — ", inventory, re.M))
         self.assertEqual(set(catalog.by_id), expected - {"REV-01", "REV-02"})
         self.assertEqual(len(catalog.topics), 429)
         packaged = set(selected_files())
         self.assertIn(HELP_DIR / "pt_BR/catalog.json", packaged)
-        entries = json.loads((HELP_DIR / "pt_BR/catalog.json").read_text())["topics"]
+        entries = json.loads((HELP_DIR / "pt_BR/catalog.json").read_text(encoding="utf-8"))["topics"]
         public_entries = [entry for entry in entries if entry.get("status") != "review"]
         self.assertEqual(len(public_entries), 429)
         for entry in public_entries:

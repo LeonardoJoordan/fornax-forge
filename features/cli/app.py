@@ -480,8 +480,28 @@ def is_cli_invocation(argv) -> bool:
     return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso"))
 
 
+def _use_utf8_stdio() -> None:
+    """Fixa UTF-8 na entrada e na saída padrão, em qualquer sistema.
+
+    Com entrada ou saída redirecionada, o Python do Windows usa a página de
+    código local (cp1252): acentos vindos de um cliente MCP, de ``--ops -`` ou
+    de ``--senha-stdin`` chegariam corrompidos, e a resposta ``--json`` sairia
+    ilegível para quem lê em UTF-8. No Linux e no macOS isso já é o padrão.
+    O ``-sig`` aceita a marca BOM que alguns programas do Windows enviam.
+    """
+    for stream, encoding in ((sys.stdin, "utf-8-sig"), (sys.stdout, "utf-8"), (sys.stderr, "utf-8")):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding=encoding)
+        except (OSError, ValueError):
+            pass
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    _use_utf8_stdio()
     if argv[:1] == ["mcp"]:
         from .mcp_server import main as mcp_main
         return mcp_main()

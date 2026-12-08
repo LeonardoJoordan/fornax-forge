@@ -35,7 +35,7 @@ def interface_sources():
                     and isinstance(node.args[0].value, str)):
                 sources.add(node.args[0].value)
     # A galeria e a lista de papéis traduzem valores carregados dinamicamente.
-    catalog = json.loads((PROJECT_ROOT / 'assets/templates/catalog.json').read_text())
+    catalog = json.loads((PROJECT_ROOT / 'assets/templates/catalog.json').read_text(encoding='utf-8'))
     for template in catalog['templates']:
         sources.update((template['title'], template['description']))
     sources.update(('Carta', 'Personalizado', 'Definição do Modelo'))
