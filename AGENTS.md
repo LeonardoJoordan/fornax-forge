@@ -84,7 +84,8 @@
   redirecionado, o Python do Windows usa cp1252. A CLI agora fixa UTF-8 na
   entrada e na saída (`_use_utf8_stdio` em `features/cli/app.py`). O usuário
   pediu para lançar como **1.3.2**. O instalador Windows saiu primeiro; os
-  pacotes Linux 1.3.2 serão refeitos depois.
+  pacotes Linux 1.3.2 (AppImage e Flatpak, da tag v1.3.2) foram anexados à
+  mesma release em 2026-12-08, após a suíte completa passar no Linux.
 - No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`, que não tem
   banco de fontes: PDFs vetoriais saem sem texto extraível e algumas
   comparações de imagem falham. Com a plataforma real
