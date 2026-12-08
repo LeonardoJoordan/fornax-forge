@@ -1367,7 +1367,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             FULL_MODE: tr("Proteger modelo inteiro"),
         }
         if hasattr(self, "btn_save_security"):
-            self.btn_save_security.setIcon(themed_svg_icon(state_icon_path(icons[mode])))
+            # O escudo fica sobre a cor de destaque: usa a mesma cor do texto
+            # "Salvar modelo" (on_accent), legível em todos os temas.
+            self.btn_save_security.setIcon(themed_svg_icon(state_icon_path(icons[mode]), 'on_accent'))
             self.btn_save_security.setToolTip(labels[mode])
         if hasattr(self, "protection_actions"):
             for action_mode, action in self.protection_actions.items():

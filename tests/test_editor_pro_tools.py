@@ -252,6 +252,21 @@ class ProEditorToolsTest(unittest.TestCase):
         pulls, total = column._pulls()
         self.assertGreaterEqual(total, SEPARATOR_PULL)
 
+    def test_save_shield_uses_text_on_accent_color_in_every_theme(self):
+        from core.themes import theme_color, theme_manager
+        w = self.editor()
+        button = w.btn_save_security
+        previous = theme_manager().theme_id
+        self.addCleanup(theme_manager().select, previous)
+        for theme in ('graphite', 'dark', 'carbon', 'light', 'rose'):
+            with self.subTest(theme=theme):
+                theme_manager().select(theme)
+                w.refresh_protection_control()
+                image = button.icon().pixmap(32, 32).toImage()
+                colors = {image.pixelColor(x, y).name() for x in range(image.width())
+                          for y in range(image.height()) if image.pixelColor(x, y).alpha() == 255}
+                self.assertEqual(colors, {QColor(theme_color('on_accent')).name()})
+
     def test_paragraph_indent_is_shown_in_mm(self):
         w = self.editor()
         box = self.boxes(w)[0]
