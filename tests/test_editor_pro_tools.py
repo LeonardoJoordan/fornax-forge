@@ -245,6 +245,12 @@ class ProEditorToolsTest(unittest.TestCase):
         holders = [t.text_spacing_row.itemAt(i).widget() for i in range(t.text_spacing_row.count())]
         self.assertEqual(holders, [s.value_field for s in (t.spin_lh, t.spin_indent, t.spin_ls)])
         self.assertEqual(t.spin_indent.decimals(), 1)
+        # O divisor da sombra sobe para perto da faixa de arraste da linha acima.
+        from features.editor.frontend import SEPARATOR_PULL, PanelColumnLayout
+        column = t.text_spacing_row.parent()
+        self.assertIsInstance(column, PanelColumnLayout)
+        pulls, total = column._pulls()
+        self.assertGreaterEqual(total, SEPARATOR_PULL)
 
     def test_paragraph_indent_is_shown_in_mm(self):
         w = self.editor()

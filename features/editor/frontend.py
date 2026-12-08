@@ -10,7 +10,7 @@ from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr, current_locale
 from PySide6.QtCore import (
-    Qt, QSize, QObject, QEvent, QPoint, QTimer, QPropertyAnimation, QEasingCurve,
+    Qt, QSize, QObject, QEvent, QPoint, QMargins, QTimer, QPropertyAnimation, QEasingCurve,
     QAbstractAnimation, QSignalBlocker,
 )
 from PySide6.QtGui import QColor, QIcon, QPixmap
@@ -66,6 +66,7 @@ QMenu#shapeMenu::icon { left: 10px; }
 
 QLabel#muted { color: @muted@; }
 QFrame#bar { background: @panel@; border-bottom: 1px solid @border@; }
+QWidget#valueField, QWidget#scrubStrip { background: transparent; }
 QFrame#compact { background: @field@; border: 1px solid @border@; border-radius: 6px; }
 QFrame#compact:hover { border-color: @border_strong@; }
 QFrame#compact[focused="true"] { border-color: @accent@; }
@@ -162,9 +163,93 @@ def _connect_theme_callback(owner, callback):
     owner.destroyed.connect(disconnect)
 
 
+SEPARATOR_PULL = 8  # Quanto o divisor sobe quando há faixa de arraste logo acima.
+
+
+def _visible_items(layout):
+    return [layout.itemAt(i) for i in range(layout.count()) if not layout.itemAt(i).isEmpty()]
+
+
+def _item_layout(item):
+    widget = item.widget()
+    if widget is not None:
+        return widget.layout()
+    return item.layout()
+
+
+def _ends_with_strip(item):
+    """O item termina numa faixa de arraste (campo numérico na base)?"""
+    widget = item.widget()
+    if widget is not None and widget.objectName() == 'valueField':
+        return True
+    layout = _item_layout(item)
+    if layout is None:
+        return False
+    items = _visible_items(layout)
+    if not items:
+        return False
+    if isinstance(layout, QHBoxLayout):
+        # A base da linha é dada pelo item mais alto.
+        tallest = max(items, key=lambda child: child.sizeHint().height())
+        return _ends_with_strip(tallest)
+    if isinstance(layout, QVBoxLayout):
+        return _ends_with_strip(items[-1])
+    return False
+
+
+def _starts_with_separator(item):
+    widget = item.widget()
+    if widget is not None and widget.objectName() == 'propertySectionSeparator':
+        return True
+    layout = _item_layout(item)
+    if isinstance(layout, QVBoxLayout):
+        items = _visible_items(layout)
+        return bool(items) and _starts_with_separator(items[0])
+    return False
+
+
+class PanelColumnLayout(QVBoxLayout):
+    """Coluna do inspetor. Quando um divisor de seção vem logo depois de uma
+    faixa de arraste, ele sobe um pouco: a faixa já dá o respiro, e sem esse
+    ajuste ela parece colada à caixa e longe do divisor (como na barra de cima)."""
+
+    def _pulls(self):
+        pulls, total, previous = [], 0, None
+        for index in range(self.count()):
+            item = self.itemAt(index)
+            if not item.isEmpty():
+                if previous is not None and _ends_with_strip(previous) and _starts_with_separator(item):
+                    total += SEPARATOR_PULL
+                previous = item
+            pulls.append(total)
+        return pulls, total
+
+    def sizeHint(self):
+        size = super().sizeHint()
+        return size.shrunkBy(QMargins(0, 0, 0, self._pulls()[1]))
+
+    def minimumSize(self):
+        size = super().minimumSize()
+        return size.shrunkBy(QMargins(0, 0, 0, self._pulls()[1]))
+
+    def heightForWidth(self, width):
+        height = super().heightForWidth(width)
+        return height - self._pulls()[1] if height >= 0 else height
+
+    def setGeometry(self, rect):
+        pulls, total = self._pulls()
+        super().setGeometry(rect.adjusted(0, 0, 0, total))
+        if not total:
+            return
+        for index, pull in enumerate(pulls):
+            if pull:
+                item = self.itemAt(index)
+                item.setGeometry(item.geometry().translated(0, -pull))
+
+
 def column():
     widget = QWidget()
-    layout = QVBoxLayout(widget)
+    layout = PanelColumnLayout(widget)
     layout.setContentsMargins(12, 12, 12, 12)
     layout.setSpacing(10)
     return widget, layout
