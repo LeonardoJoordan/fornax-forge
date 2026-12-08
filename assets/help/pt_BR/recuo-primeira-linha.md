@@ -22,7 +22,7 @@ Use recuo para parágrafos, não espaços repetidos: a posição continua consis
 
 ## Particularidades e limites
 
-- O campo aceita de 0 a 500 e usa a medida interna do texto, sem indicação em milímetros.
+- O campo usa milímetros, de 0 a 42,33 mm, com passo de 0,5 mm nas setas do teclado e no arraste do ícone.
 - O recuo não desloca a caixa nem cria uma margem para todas as linhas.
 
 ## Veja também
@@ -30,3 +30,4 @@ Use recuo para parágrafos, não espaços repetidos: a posição continua consis
 - [Entrelinha (espaçamento entre linhas)](help:TXT-22).
 - [Quebras de linha e parágrafos](help:TXT-24).
 - [Alinhar texto à esquerda](help:TXT-15).
+- [Campos numéricos: digitar, arrastar e Shift](help:UI-19).

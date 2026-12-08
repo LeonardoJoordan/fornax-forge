@@ -5554,6 +5554,10 @@ Available blocks: {nomes}</translation>
     <message><source>Magnetismo ativado: clique para desativar</source><translation>Snapping on: click to turn it off</translation></message>
     <message><source>Escolher onde os objetos encaixam</source><translation>Choose where objects snap</translation></message>
     <message><source>Opções do magnetismo</source><translation>Snapping options</translation></message>
+    <message><source>Valor</source><translation>Value</translation></message>
+    <message><source>Tamanho da fonte</source><translation>Font size</translation></message>
+    <message><source>Espaçamento interno</source><translation>Inner padding</translation></message>
+    <message><source>Espaçamento interno das células</source><translation>Cell inner padding</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

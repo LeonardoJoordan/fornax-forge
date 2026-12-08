@@ -42,7 +42,8 @@ começa em **0 mm**, preservando a aparência dos modelos anteriores.
 **Expansão** ajusta a espessura da sombra, engrossando sua silhueta antes do desfoque,
 sem engrossar as letras. Use um valor pequeno para dar mais presença à sombra
 de uma fonte fina. O desfoque suaviza as bordas; a distância afasta a sombra.
-As setas dos campos aumentam ou diminuem **0,05 mm** por vez;
+Cada passo, pelas setas do teclado, pela rodinha ou arrastando o campo, aumenta
+ou diminui **0,05 mm**;
 sombras já configuradas mantêm seus valores.
 O ajuste acompanha a substituição dos placeholders sem mover as letras nem
 alterar as quebras de linha. A prévia dos controles é imediata e a confirmação
@@ -86,3 +87,4 @@ Para afastar uma caixa de outra, mova as caixas: são ajustes diferentes.
 - [Alinhar ao meio da caixa](help:TXT-20).
 - [Sombra de imagens e formas no painel Propriedades](help:UI-08).
 - [Sombra da tabela inteira](help:TBL-12).
+- [Campos numéricos: digitar, arrastar e Shift](help:UI-19).

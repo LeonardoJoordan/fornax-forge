@@ -72,3 +72,8 @@
   modelo (calculado em memória, nunca gravado). Rejeitados pelo usuário:
   QR code gerado, maiúsculas/minúsculas automáticas, ponta de seta,
   degradê e espelhar imagem.
+- **Medidas sempre em mm, nunca em px** (decisão do usuário): o programa é para
+  impressão e para iniciantes. Tamanho de fonte segue em pt; % e ° valem.
+- Campos numéricos do editor: `compact()` em `features/editor/frontend.py`
+  (valor à esquerda, unidade em cinza, sem setinhas; arrastar o ícone ajusta,
+  Shift ×10, via `core/value_scrub.py`). Não criar campos com setinhas.

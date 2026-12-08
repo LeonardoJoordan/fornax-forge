@@ -1,5 +1,5 @@
-"""Espaçamento entre letras, distribuir, guias inteligentes, cores recentes e
-textos que não cabem no modelo."""
+"""Espaçamento entre letras, distribuir, guias inteligentes, cores recentes,
+textos que não cabem no modelo e campos numéricos limpos (em mm)."""
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
@@ -11,10 +11,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from PySide6.QtCore import QRectF, QSettings
+from PySide6.QtCore import QPoint, QRectF, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QTextCursor
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QColorDialog, QTableWidgetItem
+from PySide6.QtWidgets import QAbstractSpinBox, QColorDialog, QFrame, QLabel, QTableWidgetItem
 
 import test_editor_layout_tools as layout
 import test_signature_preview as workspace
@@ -22,7 +22,7 @@ from core.model_document import normalize_model_document
 from core.text_layout import build_document
 from core.text_overflow import TextOverflowChecker
 from features.editor import smart_guides
-from features.editor.canvas_items import DesignerBox
+from features.editor.canvas_items import DesignerBox, mm_to_px
 
 
 def find_dicts(value, key):
@@ -165,6 +165,59 @@ class ProEditorToolsTest(unittest.TestCase):
         smart_guides.load_settings(QSettings(str(path), QSettings.Format.IniFormat))
         self.assertNotIn('spacing', smart_guides.CURRENT.modes)
         w.snap_controls['spacing'].setChecked(True)
+
+    def test_numeric_fields_are_clean_and_never_in_px(self):
+        w = self.editor()
+        spins = w.findChildren(QAbstractSpinBox)
+        self.assertTrue(spins)
+        for spin in spins:
+            with self.subTest(spin=spin.objectName() or spin.toolTip()):
+                self.assertTrue(spin.property('hiddenSpinButtons'))
+                if hasattr(spin, 'suffix'):
+                    self.assertNotIn('px', spin.suffix())
+        units = {label.text() for frame in w.findChildren(QFrame, 'compact')
+                 for label in frame.findChildren(QLabel, 'compactUnit')}
+        self.assertNotIn('px', units)
+        self.assertTrue({'mm', '%', 'pt'} <= units)
+
+    def test_dragging_the_icon_scrubs_and_records_one_step(self):
+        w = self.editor()
+        box = self.boxes(w)[0]
+        self.select(w, box)
+        spin = w.editor_texto_panel.spin_ls
+        lead = spin.value_frame.value_lead
+        finished = []
+        spin.editingFinished.connect(lambda: finished.append(spin.value()))
+        start = spin.value()
+        QTest.mousePress(lead, Qt.MouseButton.LeftButton, pos=QPoint(4, 10))
+        for x in range(8, 48, 4):
+            QTest.mouseMove(lead, QPoint(x, 10))
+        QTest.mouseRelease(lead, Qt.MouseButton.LeftButton, pos=QPoint(44, 10))
+        self.settle()
+        self.assertGreater(spin.value(), start)
+        self.assertEqual(finished, [spin.value()])
+        self.assertEqual(box.state.letter_spacing, spin.value())
+        # Shift nas setas do teclado multiplica o passo por 10.
+        value = spin.value()
+        spin.setFocus()
+        QTest.keyClick(spin, Qt.Key.Key_Up, Qt.KeyboardModifier.ShiftModifier)
+        self.assertEqual(spin.value(), value + 10)
+        QTest.keyClick(spin, Qt.Key.Key_Down)
+        self.assertEqual(spin.value(), value + 9)
+
+    def test_paragraph_indent_is_shown_in_mm(self):
+        w = self.editor()
+        box = self.boxes(w)[0]
+        self.select(w, box)
+        panel = w.editor_texto_panel
+        self.assertEqual(panel.spin_indent.value_frame.value_unit.text(), 'mm')
+        panel.spin_indent.setValue(5)
+        panel.spin_indent.editingFinished.emit()
+        self.settle()
+        self.assertAlmostEqual(box.state.indent_px, mm_to_px(5), places=3)
+        self.select(w, self.boxes(w)[1])
+        self.select(w, box)
+        self.assertAlmostEqual(panel.spin_indent.value(), 5, places=2)
 
 
 class RecentColorsTest(unittest.TestCase):

@@ -40,11 +40,10 @@ class TextFloatingTools(QObject):
         self.size = QSpinBox(picker)
         self.size.setRange(self.panel.spin_size.minimum(), self.panel.spin_size.maximum())
         self.size.setKeyboardTracking(False)
-        self.size.setSuffix(' pt')
-        self.size.setAccessibleName(tr('Tamanho'))
         self.size.installEventFilter(self)
         self.size.lineEdit().installEventFilter(self)
-        layout.addWidget(self.size)
+        from .frontend import compact
+        layout.addWidget(compact('', self.size, 'pt', 88, tr('Tamanho')))
         bar.set_popup_focus('text_size', self.size)
         self.size.editingFinished.connect(self.apply_size)
 

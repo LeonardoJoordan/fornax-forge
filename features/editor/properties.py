@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal, QMimeData, QSize, QSignalBlocker
 from PySide6.QtGui import QFont, QTextCursor, QTextBlockFormat, QTextCharFormat, QIcon
 import re
 
-from .canvas_items import DesignerBox, ImageItem, BackgroundItem, px_to_mm
+from .canvas_items import DesignerBox, ImageItem, BackgroundItem, px_to_mm, mm_to_px
 from core.custom_widgets import MathDoubleSpinBox
 from core.html_utils import normalize_text_decoration
 from core.text_layout import PLACEHOLDER_PATTERN
@@ -14,6 +14,8 @@ from core.resources import action_icon_path, align_icon_path
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr
+
+INDENT_MAX_MM = 42.33  # 500 px a 300 DPI, o limite anterior
 
 
 class CleanTextEdit(QTextEdit):
@@ -436,8 +438,11 @@ class EditorDeTextoPanel(QWidget):
             lambda idx: self.verticalAlignChanged.emit(self._valign_map[idx]) if idx >= 0 else None
         )
 
+        # Recuo exibido em mm; o modelo continua guardando indent_px.
         self.spin_indent = MathDoubleSpinBox(self)
-        self.spin_indent.setRange(0, 500)
+        self.spin_indent.setRange(0, INDENT_MAX_MM)
+        self.spin_indent.setDecimals(2)
+        self.spin_indent.setSingleStep(0.5)
         self.spin_indent.valueChanged.connect(self._on_indent_changed)
         self.spin_lh = MathDoubleSpinBox(self)
         self.spin_lh.setRange(0.5, 5.0)
@@ -514,7 +519,7 @@ class EditorDeTextoPanel(QWidget):
         elif state.vertical_align == "bottom": self.cbo_valign.setCurrentIndex(2)
         else: self.cbo_valign.setCurrentIndex(0)
 
-        self.spin_indent.setValue(state.indent_px)
+        self.spin_indent.setValue(px_to_mm(state.indent_px))
         self.spin_lh.setValue(state.line_height)
         self.spin_ls.setValue(getattr(state, 'letter_spacing', 0.0))
 
@@ -551,8 +556,11 @@ class EditorDeTextoPanel(QWidget):
     def set_table_mode(self, enabled):
         self._table_mode = enabled
         if hasattr(self, 'table_size'):
-            self.spin_size.setVisible(not enabled)
-            self.table_size.setVisible(enabled)
+            for control, visible in ((self.spin_size, not enabled), (self.table_size, enabled)):
+                control.setVisible(visible)
+                frame = getattr(control, 'value_frame', None)
+                if frame is not None:
+                    frame.setVisible(visible)
             self.spin_indent.setEnabled(not enabled)
             self.alignment_buttons[3].setVisible(not enabled)
 
@@ -605,6 +613,7 @@ class EditorDeTextoPanel(QWidget):
                 self.txt_content.setFocus()
 
     def _on_indent_changed(self, val):
+        val = mm_to_px(val)
         self.indentChanged.emit(val)
         # Atualiza o feedback visual do espaçamento em tempo real enquanto digita
         cursor = QTextCursor(self.txt_content.document())

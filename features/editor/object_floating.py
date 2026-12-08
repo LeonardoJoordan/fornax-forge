@@ -146,9 +146,9 @@ class ObjectFloatingBar(FloatingBar):
         picker, layout = self.picker('opacity')
         self.opacity_spin = QDoubleSpinBox(picker)
         self.opacity_spin.setRange(0, 100); self.opacity_spin.setDecimals(0)
-        self.opacity_spin.setSuffix(' %'); self.opacity_spin.setKeyboardTracking(False)
-        self.opacity_spin.setAccessibleName(tr('Opacidade'))
-        layout.addWidget(self.opacity_spin)
+        self.opacity_spin.setKeyboardTracking(False)
+        from .frontend import compact
+        layout.addWidget(compact('', self.opacity_spin, '%', 88, tr('Opacidade')))
         self.set_popup_focus('opacity', self.opacity_spin)
         self._opacity_session = None
         self.opacity_spin.valueChanged.connect(self.preview_opacity)

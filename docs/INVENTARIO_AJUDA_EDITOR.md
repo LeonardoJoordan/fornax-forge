@@ -61,6 +61,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] UI-16 — Aparência dos controles nos temas claro e escuro.
 - [x] UI-17 — Barras flutuantes: atalhos, oito posições de ancoragem e recolhimento.
 - [x] UI-18 — Cores recentes no seletor de cor.
+- [x] UI-19 — Campos numéricos: digitar, arrastar e Shift.
 
 ## 03. Navegação e visualização do desenho
 

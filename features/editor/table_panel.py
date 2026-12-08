@@ -47,14 +47,15 @@ class TablePanel(QWidget):
         self.column_width = self.spin('tableColumnWidth', .09, 5000)
         self.row_height.setToolTip(tr('Altura das linhas selecionadas, em milímetros'))
         self.column_width.setToolTip(tr('Largura das colunas selecionadas, em milímetros'))
-        row(layout, field(tr('Linhas (mm)'), self.row_height),
-            field(tr('Colunas (mm)'), self.column_width))
+        row(layout, field(tr('Linhas'), compact('', self.row_height, 'mm', None)),
+            field(tr('Colunas'), compact('', self.column_width, 'mm', None)))
         self.row_height.valueChanged.connect(lambda value: self.dispatch('track', 'row', value))
         self.column_width.valueChanged.connect(lambda value: self.dispatch('track', 'column', value))
         property_heading(layout, tr('CÉLULAS'), separated=True)
         self.padding = self.spin('tablePadding', 0, 42.33)
         self.padding.valueChanged.connect(lambda value: self.dispatch('cell_style', {'padding': value*300/25.4}))
-        layout.addWidget(field(tr('Espaçamento interno (mm)'), self.padding))
+        layout.addWidget(field(tr('Espaçamento interno'), compact(
+            '', self.padding, 'mm', None, tr('Espaçamento interno das células'))))
         self.wrap = QCheckBox(tr('Quebrar texto automaticamente'))
         self.wrap.setTristate(True)
         self.wrap.clicked.connect(lambda checked: self.dispatch('cell_style', {'wrap': bool(checked)}))
@@ -92,7 +93,7 @@ class TablePanel(QWidget):
         connect_live_opacity(self.window, self.edge_opacity, lambda value: self.dispatch(
             'edge_style', {'opacity': value/100, 'visible': True}))
         self.edge_opacity.editingFinished.connect(self.window.save_snapshot)
-        layout.addWidget(field(tr('Espessura'), compact('', self.edge_width, 'mm')))
+        layout.addWidget(field(tr('Espessura'), compact('', self.edge_width, 'mm', None)))
         edge_row = row(layout, self.edge_button, self.edge, compact(
             state_icon_path('opacity'), self.edge_opacity, '%', 85, tr('Opacidade das bordas')))
         edge_row.setStretch(1, 1)

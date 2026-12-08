@@ -5554,6 +5554,10 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Magnetismo ativado: clique para desativar</source><translation>Magnetismo activado: haga clic para desactivarlo</translation></message>
     <message><source>Escolher onde os objetos encaixam</source><translation>Elegir dónde se ajustan los objetos</translation></message>
     <message><source>Opções do magnetismo</source><translation>Opciones del magnetismo</translation></message>
+    <message><source>Valor</source><translation>Valor</translation></message>
+    <message><source>Tamanho da fonte</source><translation>Tamaño de fuente</translation></message>
+    <message><source>Espaçamento interno</source><translation>Espaciado interno</translation></message>
+    <message><source>Espaçamento interno das células</source><translation>Espaciado interno de las celdas</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

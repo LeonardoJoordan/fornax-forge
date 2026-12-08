@@ -67,8 +67,11 @@ QMenu#shapeMenu::icon { left: 10px; }
 QLabel#muted { color: @muted@; }
 QFrame#bar { background: @panel@; border-bottom: 1px solid @border@; }
 QFrame#compact { background: @field@; border: 1px solid @border@; border-radius: 6px; }
-QFrame#compact QAbstractSpinBox { border: none; background: transparent; padding: 0; min-height: 0; font-size: 11px; }
-QFrame#compact QLabel { color: @disabled@; font-size: 10px; }
+QFrame#compact:hover { border-color: @border_strong@; }
+QFrame#compact[focused="true"] { border-color: @accent@; }
+QFrame#compact QAbstractSpinBox { border: none; background: transparent; padding: 0; min-height: 0; font-size: 12px; }
+QFrame#compact QLabel { color: @muted@; font-size: 11px; }
+QFrame#compact:disabled QLabel, QFrame#compact QAbstractSpinBox:disabled { color: @disabled@; }
 QPushButton { background: @button@; border: 1px solid @border@;
  border-radius: 6px; padding: 6px 10px; min-height: 20px; }
 QPushButton:hover { background: @hover@; border-color: @border_strong@; }
@@ -394,34 +397,64 @@ def field(name, control):
     return widget
 
 
-def compact(name, control, suffix='', width=100, accessible_name=None):
+def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=None):
+    """Campo numérico limpo: ícone ou letra discreta, valor e unidade em cinza.
+
+    Sem setinhas. Arrastar o ícone (ou a unidade, quando não há ícone) ajusta
+    o valor; rodinha, setas do teclado e digitação continuam valendo, e Shift
+    multiplica o passo por 10. Medidas sempre em mm, nunca em px.
+    """
+    from core.value_scrub import install_scrubber
     widget = QFrame()
     widget.setObjectName('compact')
     widget.setFixedHeight(30)
     if width is not None:
         widget.setFixedWidth(width)
     layout = QHBoxLayout(widget)
-    layout.setContentsMargins(8, 0, 7, 0)
-    layout.setSpacing(5)
+    layout.setContentsMargins(8, 0, 8, 0)
+    layout.setSpacing(6)
+    if hasattr(control, 'setSuffix'):
+        if not suffix and control.suffix().strip():
+            suffix = control.suffix().strip()
+        control.setSuffix('')
+    label = None
     if isinstance(name, Path):
         label = QLabel()
-        label.setFixedSize(16, 20)
+        label.setObjectName('compactLead')
+        label.setFixedSize(16, 28)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         def refresh_icon():
-            label.setPixmap(themed_svg_icon(name).pixmap(14, 14))
+            label.setPixmap(themed_svg_icon(name, 'muted').pixmap(16, 16))
         refresh_icon()
         _connect_theme_callback(label, refresh_icon)
-    else:
+    elif name:
         label = QLabel(name)
-    layout.addWidget(label)
+        label.setObjectName('compactLead')
+    if label is not None:
+        layout.addWidget(label)
     control.setMinimumWidth(0)
     control.setMaximumWidth(16777215)
     hide_spin_buttons(control)
-    control.setAlignment(Qt.AlignmentFlag.AlignRight)
-    control.setAccessibleName(accessible_name or (name if isinstance(name, str) else 'Valor'))
+    control.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    readable = accessible_name or tooltip or (name if isinstance(name, str) and name else '')
+    if readable or not control.accessibleName():
+        control.setAccessibleName(readable or tr('Valor'))
+    if tooltip:
+        control.setToolTip(tooltip)
     layout.addWidget(control, 1)
+    unit = None
     if suffix:
-        layout.addWidget(QLabel(suffix))
+        unit = QLabel(suffix)
+        unit.setObjectName('compactUnit')
+        layout.addWidget(unit)
+    hint = control.toolTip() or readable
+    for handle in (label, unit):
+        if handle is not None and hint:
+            handle.setToolTip(hint)
+    install_scrubber(control, (label,) if label is not None else (unit,), widget)
+    widget.value_lead = label
+    widget.value_unit = unit
+    control.value_frame = widget
     return widget
 
 
@@ -1592,9 +1625,9 @@ def install_frontend(w):
     t.table_size.setKeyboardTracking(False)
     t.table_size.setToolTip(tr('Tamanho da fonte das células, em pontos'))
     t.table_size.valueChanged.connect(lambda value: w.table_controller.format_text('size', value))
-    size_layout.addWidget(t.spin_size)
-    size_layout.addWidget(t.table_size)
-    t.table_size.hide()
+    size_layout.addWidget(compact('', t.spin_size, 'pt', None, tr('Tamanho da fonte')))
+    size_layout.addWidget(compact('', t.table_size, 'pt', None, tr('Tamanho da fonte')))
+    t.table_size.value_frame.hide()
     font_row = row(tl, field(tr('Fonte'), t.cbo_font), field(tr('Tamanho'), size_container))
     font_row.setStretch(0, 3)
     font_row.setStretch(1, 1)
@@ -1643,11 +1676,6 @@ def install_frontend(w):
             text_alpha.setValue(round(color.alphaF()*100))
     t.fontColorChanged.connect(color_changed)
     alignment_heading = property_heading(tl, tr('ALINHAMENTO'), separated=True)
-    for control in (t.spin_lh, t.spin_indent, t.spin_ls, t.spin_size):
-        selector = 'QComboBox' if isinstance(control, QComboBox) else 'QAbstractSpinBox'
-        themed_style(control, selector + ' { min-height: 18px; max-height: 18px; padding-top: 5px; padding-bottom: 5px; }')
-        control.setFixedHeight(30)
-        control.setMinimumWidth(0)
     t.cbo_align.hide()
     t.cbo_valign.hide()
     alignment_widget = QWidget()
@@ -1669,7 +1697,6 @@ def install_frontend(w):
     vertical_group.setExclusive(True)
     t.alignment_buttons = []
     alignment_icon_specs = []
-    alignment_value_icons = []
 
     def alignment_button(asset_name, tooltip, group, combo, index, target_layout):
         button = QPushButton()
@@ -1723,28 +1750,14 @@ def install_frontend(w):
     sync_alignment_buttons()
     tl.addWidget(alignment_widget)
 
-    def icon_value_field(asset_name, tooltip, control):
-        widget = QWidget()
-        layout = QHBoxLayout(widget)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(7)
-        icon_label = QLabel()
-        icon_label.setPixmap(themed_svg_icon(align_icon_path(asset_name)).pixmap(20, 20))
-        icon_label.setFixedSize(22, 30)
-        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        icon_label.setToolTip(tooltip)
-        control.setToolTip(tooltip)
-        alignment_value_icons.append((icon_label, asset_name))
-        layout.addWidget(icon_label)
-        layout.addWidget(control, 1)
-        return widget
+    def icon_value_field(asset_name, tooltip, control, unit=''):
+        return compact(align_icon_path(asset_name), control, unit, None, tooltip, tooltip)
 
     spacing = row(
         tl,
         icon_value_field('line-space', tr('Entrelinha'), t.spin_lh),
-        icon_value_field('paragraph', tr('Recuo da primeira linha'), t.spin_indent),
+        icon_value_field('paragraph', tr('Recuo da primeira linha'), t.spin_indent, 'mm'),
     )
-    t.spin_indent.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
     spacing.setStretch(0, 1)
     spacing.setStretch(1, 1)
     letters = row(
@@ -1758,8 +1771,6 @@ def install_frontend(w):
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
-        for label, asset_name in alignment_value_icons:
-            label.setPixmap(themed_svg_icon(align_icon_path(asset_name)).pixmap(20, 20))
     _connect_theme_callback(text_body, refresh_alignment_icons)
     from .text_shadow import TextShadowControls
     w.text_shadow_controls = TextShadowControls(w)

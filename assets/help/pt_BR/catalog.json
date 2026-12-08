@@ -557,6 +557,23 @@
       "status": "published"
     },
     {
+      "id": "UI-19",
+      "title": "Campos numéricos: digitar, arrastar e Shift.",
+      "category": "editor-02",
+      "keywords": [
+        "campo numérico",
+        "valor",
+        "arrastar",
+        "setas",
+        "shift",
+        "milímetros",
+        "unidade",
+        "rodinha"
+      ],
+      "file": "campos-numericos.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Ajustar à janela.",
       "category": "editor-03",
