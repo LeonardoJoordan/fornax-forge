@@ -48,6 +48,22 @@ Importação, exportação e geração intermediária usam uma pasta temporária
 
 A limpeza se limita à área temporária pertencente ao FORNAX. Modelos, backups, recuperações, arquivos gerados e outras pastas do usuário não são removidos por essa rotina. O programa não afirma realizar apagamento seguro dos blocos físicos do disco.
 
+## Controle por IA
+
+O controle por IA é opcional. A linha de comando e o servidor MCP (`mcp`) só
+executam o que um programa do próprio computador pede, e não abrem portas de
+rede. O controle do programa aberto vem desligado; quando a pessoa marca
+Configurações → Permitir controle por IA, o FORNAX escuta um canal local
+restrito à conta do usuário (soquete em `$XDG_RUNTIME_DIR` no Linux, *named
+pipe* no Windows). A escolha fica nas configurações da interface.
+
+Esse canal permite ler e preencher a tabela aberta, sempre em memória: o
+FORNAX continua sem gravar a planilha em disco. O FORNAX não envia nada à
+internet. Porém, o assistente de IA conectado a ele pode enviar o que lê,
+inclusive dados da tabela e capturas de tela, ao serviço que o opera. Cabe à
+instituição decidir se usa o recurso e com qual assistente. Detalhes:
+`docs/CONTROLE_POR_IA.md`.
+
 ## Responsabilidade do usuário e da instituição
 
 O acesso aos dados segue as permissões da conta do sistema operacional. A instituição deve controlar acesso ao computador, às pastas de saída, aos backups e às senhas utilizadas. Ao compartilhar um modelo ou documento final, o usuário deve conferir quais assinaturas e dados foram incluídos.
