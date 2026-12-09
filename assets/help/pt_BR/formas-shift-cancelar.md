@@ -1,6 +1,6 @@
 ## O que é
 
-Shift restringe o gesto de desenho: iguala os lados de retângulos e elipses e ajusta linhas a ângulos em passos de 45°. Esc cancela o desenho em andamento.
+Shift restringe o gesto de desenho: iguala os lados de retângulos e elipses e ajusta linhas a ângulos em passos de 15°. Esc cancela o desenho em andamento.
 
 ## Para que serve
 
@@ -23,6 +23,8 @@ A restrição ajuda na criação; depois você ainda pode informar medidas e rot
 ## Particularidades e limites
 
 - Shift atua durante o desenho, não cria uma trava permanente de proporção.
+- Os passos de 15° incluem 0°, 45° e 90°. O mesmo vale ao arrastar a ponta de
+  uma linha com Shift e ao girar um objeto pelo canto com Shift.
 - Esc cancela a forma que ainda está sendo desenhada, não apaga uma forma já confirmada.
 - Perder o foco ou perder o botão pressionado também interrompe o gesto.
 

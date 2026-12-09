@@ -32,8 +32,8 @@ pequena, use diretamente o campo de ângulo, em vez desses botões.
 - Para um objeto comum, a rotação ocorre em torno de seu centro.
 - Em um grupo gráfico selecionado, os integrantes giram como composição em
   torno do centro dos limites conjuntos.
-- Objetos selecionados sem agrupamento recebem o ângulo nos próprios centros;
-  não se tornam uma composição girando em torno de um pivô comum.
+- Vários objetos selecionados sem grupo também giram como composição, em
+  torno do centro da seleção, como no giro pelo canto.
 - O giro não troca largura e altura locais nem altera o tamanho do documento.
 - Linhas têm convenção própria de ângulo; confira visualmente a orientação final.
 - Blocos, conectores e o plano de fundo não usam essa transformação comum.

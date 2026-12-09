@@ -14,6 +14,7 @@ from .canvas_items import (
     Guideline, ResizeHandle, BleedTextItem, MaskOutlineOverlay,
     SelectionResizeHandle, SelectionTransformFrame,
 )
+from .rotation_drag import RotationZone
 from .organogram_editor import BoardGroupItem, BoardConnectorItem
 from .table_item import TableItem
 
@@ -40,7 +41,7 @@ def _freeze(value, depth=0):
 # Referências nativas, relações de UI e caches de desenho não são estado salvo.
 # Geometria, parentagem e conteúdo de texto nativos são lidos separadamente.
 _NATIVE_FIELDS = {
-    "text_item", "resize_handles", "handle_br", "_proxy_pixmap", "_mask_overlay",
+    "text_item", "resize_handles", "rotation_zones", "handle_br", "_proxy_pixmap", "_mask_overlay",
     "window", "preview", "_shape_cache", "_clip_cache", "_board_cutout_owner",
 }
 _TRANSIENT_FIELDS = {
@@ -49,7 +50,7 @@ _TRANSIENT_FIELDS = {
 }
 _IGNORED_TYPES = (
     ResizeHandle, BleedTextItem, MaskOutlineOverlay,
-    SelectionResizeHandle, SelectionTransformFrame,
+    SelectionResizeHandle, SelectionTransformFrame, RotationZone,
 )
 _CONTENT_TYPES = (
     DesignerBox, ImageItem, RectangleItem, SignatureItem, BackgroundItem,
@@ -87,7 +88,7 @@ def history_inputs(window):
                          'selection_anchor', 'selection_cursor', 'editing_cell', '_selecting_cells',
                          '_is_mouse_dragging', 'overlays_enabled', 'custom_name', 'layer_id', 'group_id',
                          'board_behind', 'keep_proportion', '_drag_start', '_resizing_from_handle',
-                         '_board_cutout_owner', 'resize_handles', 'handle_br',
+                         '_board_cutout_owner', 'resize_handles', 'rotation_zones', 'handle_br',
                          '_pending_cell', '_overlays_enabled', '_selected_cell_ids', '_ctrl_cell_selection',
                          '_ctrl_cell_drag', '_ctrl_cell_grabbed', '_shadow_token'}
                 if set(vars(item)) - known:

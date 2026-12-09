@@ -31,8 +31,8 @@ Confira se os limites visíveis continuam dentro da área de geração.
 - Um objeto comum gira pelo próprio centro.
 - Um grupo gráfico selecionado gira como composição, preservando a disposição
   relativa de seus integrantes em torno do centro conjunto.
-- Uma seleção temporária sem grupo aplica o ângulo aos objetos nos próprios
-  centros, sem girar sua disposição como um grupo.
+- Vários objetos selecionados sem grupo também giram como composição, em
+  torno do centro da seleção, como no giro pelo canto.
 - O ângulo dá a volta ao passar de uma rotação completa.
 - Linhas têm referência própria de ângulo; revise a direção visual após a ação.
 - O plano de fundo e a estrutura de blocos e conectores não são girados por

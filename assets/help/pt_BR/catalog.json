@@ -1293,7 +1293,11 @@
         "rotação",
         "graus",
         "inclinar",
-        "girar"
+        "girar",
+        "girar pelo canto",
+        "seta curva",
+        "rotacionar com o mouse",
+        "girar arrastando"
       ],
       "file": "angulo-rotacao-graus.md",
       "status": "published"

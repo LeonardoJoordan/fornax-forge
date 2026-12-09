@@ -20,9 +20,12 @@ from shiboken6 import isValid
 
 from .canvas_items import (DesignerBox, Guideline, px_to_mm, mm_to_px, SignatureItem, RectangleItem,
                            ImageItem, BackgroundItem, SelectionTransformFrame, SelectionResizeHandle,
-                           _reader_logical_size, _set_resize_handles_visible,
+                           ResizeHandle, _reader_logical_size, _set_resize_handles_visible,
                            _board_item_center, _board_snap_step, _document_rect)
 from .properties import CaixaDeTextoPanel
+from .rotation_drag import (RotationAngleLabel, RotationZone, direction_from, resolve_angle, rotation_cursor,
+                            rotation_zone_at, scene_center)
+from . import smart_guides
 from .table_item import TableItem
 from .document_session import DocumentSessionMixin
 from .organogram_editor import OrganogramEditorMixin, BoardGroupItem
@@ -273,6 +276,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._changing_group_selection = False
         self._selecting_from_layer_list = False
         self._group_resize_session = None
+        self._rotation_session = None
+        self._rotation_pivot_memory = None
+        self.zoomChanged.connect(self._refresh_rotation_zones)
         self._layer_group_drop_indicator = None
         self._active_scene_baseline = None
         self._inactive_page_scene = None
@@ -765,6 +771,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 active = True
                 self.end_group_resize()
                 self._refresh_selection_frame()
+            if self._rotation_session:
+                active = True
+                self.end_rotation_drag(save=False)
+            # O cursor de giro vale para o aplicativo: não pode sobrar num diálogo.
+            self._clear_rotation_cursor()
             # Como na soltura normal, mantenha as referências aos itens do
             # último arraste. Alguns itens Qt dependem delas para preservar a
             # subclasse Python; as posições são substituídas no próximo press.
@@ -805,6 +816,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             return False
         # Escuta tanto a view principal quanto o viewport das barras de rolagem
         if source in (self.view, self.view.viewport()):
+            if source is self.view.viewport():
+                self._rotation_zone_event(event)
             if (event.type() == QEvent.Type.ContextMenu and source is self.view.viewport()
                     and not self._mask_edit_session
                     and not getattr(self, '_board_connection_sources', None)
@@ -853,7 +866,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
 
             if (event.type() == QEvent.Type.ShortcutOverride
                     and event.key() == Qt.Key.Key_Escape
-                    and (self.view._pointer_buttons or getattr(self, '_is_middle_panning', False)
+                    and (self.view._pointer_buttons or self._rotation_session
+                         or getattr(self, '_is_middle_panning', False)
                          or self.view.dragMode() == QGraphicsView.DragMode.ScrollHandDrag)):
                 event.accept()
                 return True
@@ -889,6 +903,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 key = event.key()
 
                 if key == Qt.Key.Key_Escape:
+                    if self._rotation_session:
+                        # Esc desfaz o giro em andamento; o resto da limpeza segue igual.
+                        self.end_rotation_drag(cancel=True)
                     self._finish_canvas_pointer_interaction(leave_pan=True)
                     return True
                 
@@ -2284,6 +2301,206 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._refresh_selection_frame()
         self.save_snapshot()
 
+    # --- Girar pelo canto -------------------------------------------------
+
+    def _rotation_leader(self, members):
+        """Objeto cujo ângulo o campo de rotação mostra: o primeiro selecionado."""
+        first = self._get_selected()
+        first = self._group_root(first) if first is not None else None
+        return first if first in members else members[0]
+
+    def _rotate_items_about(self, states, pivot, delta):
+        """Gira cada item por ``delta`` graus em volta de ``pivot`` (cena).
+
+        ``states`` guarda o centro e o ângulo de partida de cada item, para o
+        conjunto não "escorregar" a cada passo.
+        """
+        radians = math.radians(delta)
+        cos_a, sin_a = math.cos(radians), math.sin(radians)
+        for item, (center, rotation) in states.items():
+            if item.scene() is not self.scene:
+                continue
+            vector = center - pivot
+            desired = pivot + QPointF(vector.x() * cos_a - vector.y() * sin_a,
+                                      vector.x() * sin_a + vector.y() * cos_a)
+            item.setRotation((rotation + delta) % 360.0)
+            self._move_for_transform(item, desired - scene_center(item))
+
+    def _show_rotation_value(self, leader, rotation):
+        """Atualiza o campo de rotação sem aplicar de novo o valor."""
+        panel = getattr(self, 'caixa_texto_panel', None)
+        if panel is None:
+            return 0.0
+        shown = -rotation if getattr(leader, 'shape_type', '') == 'line' else rotation
+        shown = panel._normalize_rotation(shown)
+        with QSignalBlocker(panel), QSignalBlocker(panel.spin_rot):
+            panel.spin_rot.setValue(shown)
+        return shown
+
+    def _rotation_selection_bounds(self, members):
+        bounds = QRectF()
+        for item in members:
+            rect = item.sceneBoundingRect()
+            bounds = rect if bounds.isNull() else bounds.united(rect)
+        return bounds
+
+    def begin_rotation_drag(self, zone, scene_pos):
+        if self._rotation_session:
+            return False
+        frame = getattr(self, '_selection_frame', None)
+        if frame is not None and zone.parentItem() is frame:
+            members = self._selected_transform_roots()
+            if len(members) < 2:
+                return False
+            pivot = self._rotation_selection_bounds(members).center()
+        else:
+            owner = zone.parentItem()
+            if owner is None:
+                return False
+            members = [owner]
+            pivot = scene_center(owner)
+        self.table_edit.finish()
+        leader = self._rotation_leader(members)
+        start = scene_pos - pivot
+        start_angle = math.degrees(math.atan2(start.y(), start.x()))
+        self._rotation_session = {
+            'members': members,
+            'leader': leader,
+            'pivot': QPointF(pivot),
+            'start_angle': start_angle,
+            'initial': float(leader.rotation()),
+            'states': {item: (scene_center(item), float(item.rotation())) for item in members},
+            'shown': self._show_rotation_value(leader, float(leader.rotation())),
+            'changed': False,
+        }
+        self._rotation_pivot_memory = None
+        self._set_rotation_cursor(start_angle)
+        self._update_rotation_label(scene_pos)
+        return True
+
+    def update_rotation_drag(self, scene_pos, shift=False):
+        session = self._rotation_session
+        if not session:
+            return
+        vector = scene_pos - session['pivot']
+        if vector.x() == 0 and vector.y() == 0:
+            return
+        current = math.degrees(math.atan2(vector.y(), vector.x()))
+        target = resolve_angle(session['initial'] + current - session['start_angle'],
+                               shift=shift, magnet=smart_guides.CURRENT.enabled)
+        delta = target - session['initial']
+        self._rotate_items_about(session['states'], session['pivot'], delta)
+        session['changed'] = session['changed'] or abs(delta) > 1e-9
+        session['shown'] = self._show_rotation_value(session['leader'], target)
+        self._set_rotation_cursor(current)
+        if len(session['members']) >= 2:
+            self._refresh_selection_frame()
+        self._update_rotation_label(scene_pos)
+
+    def _update_rotation_label(self, scene_pos):
+        session = self._rotation_session
+        if not session:
+            return
+        label = getattr(self, '_rotation_label', None)
+        if label is None or not isValid(label):
+            label = self._rotation_label = RotationAngleLabel(self.view.viewport())
+        label.show_angle(session['shown'], self.view.mapFromScene(scene_pos))
+
+    def end_rotation_drag(self, *, cancel=False, save=True):
+        session, self._rotation_session = self._rotation_session, None
+        if not session:
+            return
+        if cancel:
+            self._rotate_items_about(session['states'], session['pivot'], 0.0)
+            self._show_rotation_value(session['leader'], session['initial'])
+        self._clear_rotation_cursor()
+        for zone in self._visible_rotation_zones():
+            if zone.scene() is not None and zone.scene().mouseGrabberItem() is zone:
+                zone.ungrabMouse()
+        label = getattr(self, '_rotation_label', None)
+        if label is not None and isValid(label):
+            label.hide()
+        if len(session['members']) >= 2:
+            self._refresh_selection_frame()
+        self.update_position_ui()
+        if save and not cancel and session['changed']:
+            self.save_snapshot()
+
+    def _visible_rotation_zones(self):
+        zones = []
+        frame = getattr(self, '_selection_frame', None)
+        if frame is not None and isValid(frame) and frame.isVisible():
+            zones.extend(frame.rotation_zones)
+        try:
+            selected = self.scene.selectedItems()
+        except RuntimeError:
+            return zones
+        for item in selected:
+            zones.extend(zone for zone in getattr(item, 'rotation_zones', ()) if zone.isVisible())
+        return zones
+
+    def _set_rotation_cursor(self, direction):
+        # Um cursor do aplicativo: os objetos sob o mouse não o trocam.
+        cursor = rotation_cursor(direction)
+        if getattr(self, '_rotation_cursor_active', False):
+            QApplication.changeOverrideCursor(cursor)
+        else:
+            QApplication.setOverrideCursor(cursor)
+            self._rotation_cursor_active = True
+
+    def _clear_rotation_cursor(self):
+        if getattr(self, '_rotation_cursor_active', False):
+            self._rotation_cursor_active = False
+            QApplication.restoreOverrideCursor()
+
+    def _rotation_zone_event(self, event):
+        """Cursor e clique na área de giro, antes dos objetos sob ela.
+
+        A área é filha do objeto selecionado e ficaria debaixo de um vizinho
+        mais à frente. Aqui ela ganha deles; as alças verdes ganham dela.
+        """
+        kind = event.type()
+        if kind in (QEvent.Type.Leave, QEvent.Type.FocusOut):
+            if not self._rotation_session:
+                self._clear_rotation_cursor()
+            return
+        if kind not in (QEvent.Type.MouseMove, QEvent.Type.MouseButtonPress,
+                        QEvent.Type.MouseButtonDblClick) or self._rotation_session:
+            return
+        idle = (self.view.dragMode() != QGraphicsView.DragMode.ScrollHandDrag
+                and not getattr(self, '_is_middle_panning', False)
+                and not getattr(self, '_board_connection_sources', None)
+                and not getattr(getattr(self, 'shape_drawing', None), 'kind', None))
+        pressing = kind != QEvent.Type.MouseMove
+        if pressing and event.button() != Qt.MouseButton.LeftButton:
+            return
+        if not pressing and event.buttons() != Qt.MouseButton.NoButton:
+            return
+        point = event.position().toPoint()
+        zone = rotation_zone_at(self.view, point, self._visible_rotation_zones(),
+                                (ResizeHandle, SelectionResizeHandle)) if idle else None
+        if zone is None:
+            self._clear_rotation_cursor()
+            return
+        scene_pos = self.view.mapToScene(point)
+        if not pressing:
+            self._set_rotation_cursor(direction_from(zone.pivot(), scene_pos))
+            return
+        if self.begin_rotation_drag(zone, scene_pos):
+            # O clique segue o caminho normal da view, mas vai para a área de giro.
+            zone.grabMouse()
+
+    def _refresh_rotation_zones(self, *_):
+        """A área de giro tem tamanho fixo na tela: acompanha o zoom."""
+        try:
+            selected = self.scene.selectedItems()
+        except RuntimeError:
+            return
+        for item in selected:
+            for zone in getattr(item, 'rotation_zones', ()):
+                if zone.isVisible():
+                    zone.refresh_geometry()
+
     def duplicate_selected(self):
         if self.duplicate_board_selection():
             return
@@ -3023,35 +3240,43 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             self.update_position_ui()
 
     def update_rotation(self, angle):
-        items = self._get_selected_items()
-        group_ids = {getattr(self._group_root(item), 'group_id', None) for item in items}
-        group_ids.discard(None)
-        if len(group_ids) == 1 and len(items) >= 2:
-            leader = items[0]
+        if self._rotation_session:
+            return  # o giro pelo canto já atualiza o campo
+        members = self._selected_transform_roots()
+        if len(members) >= 2:
+            # Vários objetos (soltos ou em grupo) giram juntos em volta do
+            # centro da seleção, como no giro pelo canto. O campo mostra o
+            # ângulo do primeiro selecionado; os outros giram a mesma diferença.
+            leader = self._rotation_leader(members)
             requested = -angle if getattr(leader, 'shape_type', '') == 'line' else angle
-            delta_angle = requested - leader.rotation()
-            bounds = QRectF()
-            for item in items:
-                bounds = bounds.united(item.sceneBoundingRect()) if not bounds.isNull() else item.sceneBoundingRect()
-            center = bounds.center()
-            radians = math.radians(delta_angle)
-            cos_a, sin_a = math.cos(radians), math.sin(radians)
-            for item in items:
-                item_center = item.mapToScene(item.transformOriginPoint())
-                vector = item_center - center
-                desired_center = center + QPointF(
-                    vector.x() * cos_a - vector.y() * sin_a,
-                    vector.x() * sin_a + vector.y() * cos_a,
-                )
-                item.setRotation(item.rotation() + delta_angle)
-                current_center = item.mapToScene(item.transformOriginPoint())
-                movement = desired_center - current_center
-                self._move_for_transform(item, movement)
+            delta = (requested - leader.rotation() + 180.0) % 360.0 - 180.0
+            if abs(delta) < 1e-9:
+                return
+            key = tuple(sorted(id(item) for item in members))
+            memory = self._rotation_pivot_memory
+            if memory and memory[0] == key and memory[2] == self._rotation_signature(members):
+                # Ajustes seguidos usam o mesmo centro: a caixa que envolve a
+                # seleção muda de tamanho ao girar e faria o conjunto andar.
+                pivot = memory[1]
+            else:
+                pivot = self._rotation_selection_bounds(members).center()
+            states = {item: (scene_center(item), float(item.rotation())) for item in members}
+            self._rotate_items_about(states, pivot, delta)
+            self._rotation_pivot_memory = (key, pivot, self._rotation_signature(members))
+            self._refresh_selection_frame()
+            self.update_position_ui()
             return
-        for item in items:
+        for item in self._get_selected_items():
             if hasattr(item, 'update_center'):
                 item.update_center()
             item.setRotation(-angle if getattr(item, 'shape_type', '') == 'line' else angle)
+
+    @staticmethod
+    def _rotation_signature(members):
+        return tuple(sorted(
+            (id(item), round(item.pos().x(), 4), round(item.pos().y(), 4), round(item.rotation(), 6))
+            for item in members
+        ))
 
     def update_proportion_lock(self, locked):
         item = self._get_selected()
@@ -5098,7 +5323,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             # auxiliares dos filhos. A área de navegação mantém seus limites.
             if (for_fit and (not item.isVisible() or item in children)):
                 continue
-            if (isinstance(item, Guideline)
+            if (isinstance(item, (Guideline, RotationZone))
                     or item == getattr(self, 'fallback_bg', None)
                     or getattr(item, '_is_selection_overlay', False)):
                 continue

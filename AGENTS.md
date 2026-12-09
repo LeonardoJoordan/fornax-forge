@@ -111,6 +111,19 @@
 - A branch `interface/temas` foi para a `main` como **1.3.4**, com release no
   GitHub com AppImage e Flatpak. O Windows (build do usuário) e o macOS ficam
   na 1.3.2 e na 1.3.3 até serem compilados; as notas dizem isso.
+- Girar pelo canto (pedido do usuário em 2026-12-09, entrou na mesma 1.3.4:
+  tag e pacotes refeitos, release editada): fora dos cantos do objeto
+  selecionado, depois da alça verde, o cursor vira seta curva e arrastar gira
+  em volta do centro (`features/editor/rotation_drag.py`). Decisões do
+  usuário: **Shift no objeto prende de 15° em 15°; no campo, Shift continua
+  fino** (no canvas Shift restringe; nos campos muda a precisão). A ponta e o
+  desenho de linha com Shift passaram de 45° para 15°. Giro livre (duas
+  casas, as do campo); com Magnetismo, gruda em 0/90/180/270° a até 2°; Esc
+  desfaz o giro. **Vários objetos giram como conjunto** em volta do centro da
+  seleção, também pelo campo e pelos botões de 90° (antes cada um girava no
+  lugar). Ângulo discreto ao lado do cursor durante o giro. A área é filha
+  do objeto, mas o editor decide o clique e o cursor antes dos objetos
+  (`_rotation_zone_event`), para um vizinho à frente não a cobrir.
 - **Formato das notas de release** (decisão do usuário): o que a X.Y.Z
   corrige; resumo das correções X.Y.Z anteriores; principais novidades da X.Y
   e resumo das X.(Y-1) até X.0; por último, visão geral da versão X. Não
