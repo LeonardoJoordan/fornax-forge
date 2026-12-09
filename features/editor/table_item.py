@@ -14,7 +14,8 @@ from core.text_effects import normalize_shadow, object_shadow_bounds, active_sha
 from core.themes import theme_color
 from .canvas_items import (_snap_position_to_guides, _invalidate_board_text_cutouts,
     _queue_selection_frame_refresh, _init_resize_handles, _update_resize_handles,
-    _set_resize_handles_visible, _invalidate_resize_handle_areas, _item_shadow_cache)
+    _set_resize_handles_visible, _invalidate_resize_handle_areas, _item_shadow_cache,
+    _HANDLE_TRANSFORM_CHANGES)
 
 
 class TableItem(QGraphicsRectItem):
@@ -357,6 +358,8 @@ class TableItem(QGraphicsRectItem):
         super().mouseDoubleClickEvent(event)
 
     def itemChange(self, change, value):
+        if change in _HANDLE_TRANSFORM_CHANGES:
+            _invalidate_resize_handle_areas(self)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange:
             _invalidate_resize_handle_areas(self)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():

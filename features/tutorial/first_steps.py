@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QTextDocument
 from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit, QMessageBox
 
 from core.i18n import tr
-from core.themes import theme_color
+from core.themes import readable_on, theme_color
 from features.spreadsheet.headers import table_column_key
 from .coach_marks import CoachMark, Spotlight
 
@@ -250,7 +250,7 @@ class FirstStepsTutorial(QObject):
         marker.setRed((marker.red() + base.red()) // 2)
         marker.setGreen((marker.green() + base.green()) // 2)
         marker.setBlue((marker.blue() + base.blue()) // 2)
-        foreground = "#111111" if marker.lightness() >= 135 else "#ffffff"
+        foreground = readable_on(marker, ("#111111", theme_color("text")))
         style = (
             f"background-color:{marker.name()}; color:{foreground}; "
             "font-weight:700; padding:1px 3px;"

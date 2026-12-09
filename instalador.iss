@@ -1,6 +1,6 @@
 #define AppName "FORNAX Forge"
 #define AppDescription "Geração de material personalizado em lote"
-#define AppVersion "1.3.3"
+#define AppVersion "1.3.4"
 #define AppExeName "FORNAX_Forge.exe"
 #define AppPublisher "Leonardo Joordan Belisário Lima da Silva"
 

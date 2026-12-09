@@ -192,7 +192,7 @@ class TileMap(QWidget):
             painter.restore()
         for index, (paper, name) in enumerate(self.paper_rects()):
             rect = self.map_rect(paper)
-            pen = QPen(QColor(theme_color('accent') if index == self.selected else '#596575'), 1)
+            pen = QPen(QColor(theme_color('accent' if index == self.selected else 'border_strong')), 1)
             pen.setStyle(Qt.PenStyle.DashLine)
             painter.setPen(pen)
             painter.drawRect(rect)

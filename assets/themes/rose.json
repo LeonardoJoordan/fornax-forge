@@ -8,7 +8,7 @@
     "border": "#c8aca4", "border_strong": "#8a6a63", "grid": "#e0cbc4",
     "text": "#382828", "muted": "#6d5552", "disabled": "#a28c88",
     "icon": "#694b4a", "accent": "#9a4862", "accent_hover": "#843a52",
-    "on_accent": "#ffffff", "danger": "#a8323c", "success": "#3c7653",
+    "on_accent": "#ffffff", "danger": "#a8323c", "danger_background": "#a8323c", "on_danger": "#ffffff", "success": "#3c7653",
     "warning": "#8f5c1c", "scroll_track": "#eee2dc", "scroll_handle": "#c5a59d",
     "scroll_hover": "#a3827a", "canvas": "#dccac3", "canvas_selection": "#9a4862",
     "canvas_outline": "#a48a84", "handle": "#4d8665", "guide": "#3c8689"

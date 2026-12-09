@@ -106,6 +106,36 @@
 - Depois da tag, `183804c` corrigiu `set_process_name` (`core/macos.py`), que
   quebrava `test_qt_bootstrap` no Linux; o programa instalado não era afetado.
 
+## Versão 1.3.4 — temas e editor — 2026-12-09
+
+- A branch `interface/temas` foi para a `main` como **1.3.4**, com release no
+  GitHub com AppImage e Flatpak. O Windows (build do usuário) e o macOS ficam
+  na 1.3.2 e na 1.3.3 até serem compilados; as notas dizem isso.
+- **Formato das notas de release** (decisão do usuário): o que a X.Y.Z
+  corrige; resumo das correções X.Y.Z anteriores; principais novidades da X.Y
+  e resumo das X.(Y-1) até X.0; por último, visão geral da versão X. Não
+  focar só na última versão. Detalhes em [docs/RELEASE.md](docs/RELEASE.md).
+
+## Branch `interface/temas` — 2026-12-08
+
+- Pedido do usuário: temas mais fiéis, editar e excluir temas criados e troca
+  de tema mais rápida. Aprovou o plano inteiro; vai testar e pedir ajustes.
+- Desempenho: **não usar `QApplication.setStyleSheet`**. Trocar a folha do
+  aplicativo refazia o estilo de todos os widgets e depois os de folha própria
+  de novo (0,70 s por troca com o editor aberto). As regras comuns
+  (`WINDOW_TEMPLATE` em `core/themes.py`) vão na folha de cada janela
+  principal via `themed_window`; a troca caiu para ~0,19 s. Usar `palette()`
+  no QSS não serve: o Qt congela essas cores ao aplicar o estilo.
+- Texto sobre cor (`on_accent`, `on_danger`) é escolhido pelo contraste da
+  WCAG (`readable_on`), não pela claridade HSL, que punha texto branco no
+  dourado do Marinho (2,2:1). `on_accent` só vale sobre `accent`.
+- Os temas do programa definem todas as 32 cores (antes herdavam as de
+  "excluir" do Marinho). O editor (`features/workspace/theme_dialogs.py`)
+  mostra todas, agrupadas por onde aparecem, com cores calculadas
+  (`DERIVED_COLORS`), botão Automático e avisos de contraste. Temas do
+  programa não são editáveis nem apagáveis; os criados podem ser editados,
+  renomeados e excluídos.
+
 ## Branch `plataforma/macos` — 2026-12-08
 
 - Pedido do usuário: o programa deve rodar nativamente no Linux, no Windows e
@@ -148,7 +178,10 @@
   (valor à esquerda, unidade em cinza, sem setinhas) com a faixa serrilhada de
   arraste abaixo (`core/value_scrub.py`): onde há faixa, dá para arrastar;
   4 setas por lado; dica padrão "Arraste para ajustar"; Shift no arraste =
-  10x mais lento, Shift nas setas do teclado = passo x10; o cursor some e
+  10x mais lento, Shift nas setas do teclado = passo x10; um campo pode ter
+  passo próprio de arraste (`scrubStep`): a rotação anda 0,5° e, com Shift,
+  0,05° (pedido do usuário em 2026-12-08; antes pulava de 1° em 1°), com duas
+  casas e a largura de X/Y/L/A, como a opacidade ao lado; o cursor some e
   volta ao ponto de partida (arraste além da tela; no Wayland para na borda).
   O usuário preferiu a faixa sem bolinha (slider com marcador descartado).
   Não criar campos com setinhas.

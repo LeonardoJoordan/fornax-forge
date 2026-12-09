@@ -5,6 +5,11 @@ onde há faixa, dá para clicar e arrastar. Para a direita aumenta, para a
 esquerda diminui. Shift deixa o ajuste 10 vezes mais lento (ajuste fino); nas
 setas do teclado, Shift continua multiplicando o passo por 10.
 
+Um campo pode definir o próprio passo do arraste com a propriedade
+``scrubStep`` (ex.: rotação, 0,5° por passo). Nele, o Shift deixa cada passo
+10 vezes menor (0,05°) em vez de exigir 10 vezes mais movimento: o passo do
+teclado (``singleStep``) não limita a precisão do arraste.
+
 Durante o arraste o cursor some e volta discretamente ao ponto de partida, de
 modo que o gesto não esbarra na borda da tela (como no Blender). Onde o sistema
 não permite reposicionar o cursor (Wayland), o arraste funciona até a borda.
@@ -155,22 +160,40 @@ class SpinScrubber(QObject):
         if not self._dragged and self._warp:
             self.strip.setCursor(Qt.CursorShape.BlankCursor)
         fine = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
-        if fine:
+        scrub_step = self.spin.property('scrubStep')
+        if fine and not scrub_step:
             delta /= FINE_FACTOR
-        elif abs(delta) > ACCELERATION_START:
+        elif abs(delta) > ACCELERATION_START and not fine:
             delta *= min(MAX_ACCELERATION, abs(delta) / ACCELERATION_START)
         self._dragged = True
         self._remainder += delta
         steps = int((self._remainder + (1e-6 if self._remainder > 0 else -1e-6)) / PIXELS_PER_STEP)
         if steps:
             self._remainder -= steps * PIXELS_PER_STEP
-            self.spin.stepBy(steps)
+            if scrub_step:
+                self._step_value(steps * float(scrub_step) / (FINE_FACTOR if fine else 1))
+            else:
+                self.spin.stepBy(steps)
             self.strip.set_direction(1 if steps > 0 else -1)
         if self._warp and self._anchor is not None:
             # Volta o cursor (invisível) ao ponto de partida: sem borda de tela.
             QCursor.setPos(self._anchor)
             self._last = self._anchor.x()
         return True
+
+    def _step_value(self, amount):
+        """Soma ``amount`` ao valor, dando a volta nos campos com ``wrapping``."""
+        spin = self.spin
+        low, high = spin.minimum(), spin.maximum()
+        decimals = spin.decimals() if hasattr(spin, 'decimals') else 0
+        # Arredondar antes de dar a volta: 359,95 + 0,05 dá 359,99999… em ponto
+        # flutuante e precisa virar 0, não 359,99.
+        value = round(spin.value() + amount, decimals)
+        if spin.wrapping():
+            # Na rotação (0 a 359,99), 359,95 + 0,1 vira 0,05.
+            span = round(high - low + 10 ** -decimals, decimals)
+            value = round(low + (value - low) % span, decimals)
+        spin.setValue(min(max(value, low), high))
 
     def _release(self):
         if self._last is None:

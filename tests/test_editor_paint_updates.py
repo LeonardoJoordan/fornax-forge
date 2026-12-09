@@ -122,6 +122,47 @@ class PaintBehaviorTest(unittest.TestCase):
         w.redo()
         self.record(w, 'page-redo')
 
+    def test_rotating_a_selected_object_leaves_no_handle_trails(self):
+        """As alças ficam metade para fora do objeto e, num giro rápido, pulam
+        mais que o próprio tamanho; o Qt não repintava a posição antiga."""
+        from PySide6.QtCore import QPoint
+        from PySide6.QtGui import QMouseEvent
+        from PySide6.QtWidgets import QApplication
+        session = self.session(PaintCase('page', 'rotate', 'mixed', 60))
+        w = session.window
+        shape = next(i for i in w.scene.items() if isinstance(i, RectangleItem)
+                     and not getattr(i, 'is_document_background', False) and i.isVisible())
+        # Sem contorno externo: ele cobriria as alças e esconderia os rastros.
+        shape.prepareGeometryChange()
+        shape.outline_width = 0
+        shape.resize_custom(1000, 1700)
+        w.view.resetTransform()
+        w.view.scale(.3, .3)
+        w.view.centerOn(shape)
+        w.scene.clearSelection()
+        shape.setSelected(True)
+        self.assertTrue(all(h.isVisible() for h in shape.resize_handles.values()))
+        self.record(w, 'handles-select')
+        for _ in range(3):
+            w.caixa_texto_panel.btn_rot_plus_90.click()
+            settle(self.app)
+        self.record(w, 'handles-rotate-90')
+        strip = w.caixa_texto_panel.spin_rot.value_frame.value_strip
+
+        def send(kind, x, buttons):
+            position = QPointF(strip.mapToGlobal(QPoint(20, 4))) + QPointF(x, 0)
+            QApplication.sendEvent(strip, QMouseEvent(
+                kind, QPointF(20, 4), position, Qt.MouseButton.LeftButton, buttons,
+                Qt.KeyboardModifier.NoModifier))
+        # Arraste rápido: a aceleração gira alguns graus por evento.
+        send(QEvent.Type.MouseButtonPress, 0, Qt.MouseButton.LeftButton)
+        for step in range(1, 41):
+            send(QEvent.Type.MouseMove, step * 12, Qt.MouseButton.LeftButton)
+            self.app.processEvents()
+        send(QEvent.Type.MouseButtonRelease, 480, Qt.MouseButton.NoButton)
+        self.assertNotEqual(shape.rotation() % 360, 270)
+        self.record(w, 'handles-scrub')
+
     def test_connections_borders_cutouts_and_group_history(self):
         session = self.session(PaintCase('board', 'select', 'connected', 10))
         w = session.window

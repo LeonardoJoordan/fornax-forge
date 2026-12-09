@@ -517,7 +517,11 @@
         "aparência",
         "claro",
         "escuro",
-        "contraste"
+        "contraste",
+        "criar tema",
+        "editar tema",
+        "excluir tema",
+        "cores da interface"
       ],
       "file": "temas-controles-editor.md",
       "status": "published"

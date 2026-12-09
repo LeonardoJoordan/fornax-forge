@@ -13,7 +13,9 @@ imagem ou definir um ângulo específico para uma composição.
 
 1. Selecione o objeto ou grupo gráfico.
 2. Localize o campo de ângulo, junto dos botões de rotação.
-3. Informe o ângulo desejado, em graus, e confirme a edição.
+3. Informe o ângulo desejado, em graus, e confirme a edição. Também dá para
+   arrastar a faixa abaixo do campo: cada passo gira 0,5°; segurando
+   **Shift**, 0,05°, para acertar o detalhe.
 4. Confira a orientação e os limites visíveis no canvas.
 5. Para voltar à orientação sem giro de um objeto comum, informe **0°**.
 
@@ -29,7 +31,9 @@ somada a cada confirmação. Os botões de 90° alteram esse valor em passos.
 
 ## Particularidades e limites
 
-- O campo mostra uma casa decimal, de 0° a 359,9°.
+- O campo mostra duas casas decimais, de 0° a 359,99°. Ao passar de 359,99°
+  no arraste, o valor continua a partir de 0°.
+- As setas do teclado giram 1° por vez (10° com Shift).
 - Um grupo selecionado usa um integrante de referência para calcular a variação
   de ângulo; essa variação gira os integrantes e suas posições como composição.
 - Na seleção sem grupo, o ângulo informado é aplicado a cada objeto compatível,

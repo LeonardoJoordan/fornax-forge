@@ -68,7 +68,7 @@ em Linux não substituem essa validação.
 
 ## Versão e atualização
 
-A versão do produto é `1.3.3`, definida em `core/version.py`. Manter o
+A versão do produto é `1.3.4`, definida em `core/version.py`. Manter o
 `AppVersion` de `instalador.iss` sincronizado; a tela Sobre, os pontos de entrada
 Qt e os metadados Nuitka usam a constante Python. Essa versão não é a versão do
 formato dos documentos: não alterar o schema apenas por lançar uma release.
@@ -170,6 +170,26 @@ verificação, ou informar expressamente que o release não está assinado.
 Antes de enviar código, executar uma varredura de segredos. Resultados não devem
 expor os segredos encontrados. Se houver credencial real, revogar/rotacionar antes
 de limpar o histórico. Não reescrever o histórico automaticamente.
+
+## Número da versão e notas da release
+
+Decisão do autor (2026-12-09). Na versão `X.Y.Z`:
+
+- **X** é o projeto. Mudar o X é uma reformulação, quase um programa novo.
+- **Y** traz ferramentas ou funcionalidades novas, que acrescentam opções.
+- **Z** traz pequenas correções e ajustes: o programa mantém a mesma cara e as
+  mesmas funcionalidades.
+
+As notas de cada release seguem esta ordem, em vez de falar só da última
+versão:
+
+1. O que esta versão `X.Y.Z` muda ou corrige.
+2. Resumo curto das correções das versões `X.Y.1` até `X.Y.(Z-1)`.
+3. Principais novidades da `X.Y` e um resumo das versões `X.(Y-1)` até `X.0`.
+4. Explicação geral da versão `X`: o que é o programa e seus recursos.
+
+Depois vêm downloads, instalação, verificações, fontes, hashes e licença.
+Quando um sistema ficar numa versão anterior, dizer qual e por quê.
 
 ## AppImage Linux — preparação local
 

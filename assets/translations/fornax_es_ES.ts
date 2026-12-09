@@ -454,11 +454,6 @@
       <translation>Crear tema</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="33" />
-      <source>Criar tema personalizado</source>
-      <translation>Crear tema personalizado</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="476" />
       <source>Círculo</source>
       <translation>Círculo</translation>
@@ -487,11 +482,6 @@
       <location filename="../../features/editor/frontend.py" line="419" />
       <source>Desfazer</source>
       <translation>Deshacer</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="54" />
-      <source>Destaque</source>
-      <translation>Resalte</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="196" />
@@ -909,11 +899,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <translation>Foto, logo o QR</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="54" />
-      <source>Fundo principal</source>
-      <translation>Fondo principal</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="390" />
       <source>GUIAS</source>
       <translation>GUÍAS</translation>
@@ -1041,11 +1026,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <location filename="../../features/editor/frontend.py" line="677" />
       <source>Inf. esquerdo</source>
       <translation>Inf. izquierda</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="98" />
-      <source>Informe um nome para o perfil.</source>
-      <translation>Indique un nombre para el perfil.</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="635" />
@@ -1231,11 +1211,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <location filename="../../features/editor/editor_window.py" line="1027" />
       <source>Nome do modelo:</source>
       <translation>Nombre de la plantilla:</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="49" />
-      <source>Nome do perfil</source>
-      <translation>Nombre del perfil</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="514" />
@@ -1575,11 +1550,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <translation>Guardar plantilla</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="72" />
-      <source>Salvar perfil</source>
-      <translation>Guardar perfil</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="1031" />
       <source>Segure e arraste para ajustar a ordem</source>
       <translation>Mantenga pulsado y arrastre para ajustar el orden</translation>
@@ -1779,11 +1749,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <translation>Tema no disponible</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="44" />
-      <source>Tema personalizado</source>
-      <translation>Tema personalizado</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="404" />
       <source>Temas…</source>
       <translation>Temas…</translation>
@@ -1809,11 +1774,6 @@ Los enlaces funcionan únicamente en PDF. ¿Desea continuar y generar las imáge
       <location filename="../../features/editor/properties.py" line="925" />
       <source>Um trecho opcional precisa conter pelo menos uma variável válida (ex.: {Nome}) para funcionar.</source>
       <translation>Un fragmento opcional debe contener al menos una variable válida (ej.: {Nome}) para funcionar.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="47" />
-      <source>Use o tema atual como base e salve um novo perfil.</source>
-      <translation>Utilice el tema actual como base y guarde un nuevo perfil.</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="84" />
@@ -5564,6 +5524,81 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Controle por IA desativado.</source><translation>Control por IA desactivado.</translation></message>
     <message><source>Permitir controle por IA</source><translation>Permitir control por IA</translation></message>
     <message><source>Permite que automações e assistentes de IA deste computador controlem o programa aberto.</source><translation>Permite que automatizaciones y asistentes de IA de este equipo controlen el programa abierto.</translation></message>
+    <message><source>Acompanha "{cor}" até você escolher outra.</source><translation>Sigue a "{cor}" hasta que elija otro.</translation></message>
+    <message><source>Alças</source><translation>Tiradores</translation></message>
+    <message><source>As cores mudam na interface na hora, para você conferir. Cancelar volta ao tema anterior.</source><translation>Los colores cambian en la interfaz al instante para que pueda comprobarlos. Cancelar vuelve al tema anterior.</translation></message>
+    <message><source>Automático</source><translation>Automático</translation></message>
+    <message><source>Avisos</source><translation>Avisos</translation></message>
+    <message><source>Avisos e textos que não cabem no modelo.</source><translation>Advertencias y textos que no caben en la plantilla.</translation></message>
+    <message><source>Barra de menus, rodapé e contorno da janela.</source><translation>Barra de menús, pie y contorno de la ventana.</translation></message>
+    <message><source>Barra de rolagem</source><translation>Barra de desplazamiento</translation></message>
+    <message><source>Barra de rolagem quando o mouse passa por cima.</source><translation>Barra de desplazamiento cuando el ratón pasa por encima.</translation></message>
+    <message><source>Barra de rolagem sob o mouse</source><translation>Barra de desplazamiento bajo el ratón</translation></message>
+    <message><source>Bordas e rolagem</source><translation>Bordes y desplazamiento</translation></message>
+    <message><source>Bordas em destaque</source><translation>Bordes destacados</translation></message>
+    <message><source>Botão comum quando o mouse passa por cima.</source><translation>Botón común cuando el ratón pasa por encima.</translation></message>
+    <message><source>Botão principal</source><translation>Botón principal</translation></message>
+    <message><source>Botão principal quando o mouse passa por cima.</source><translation>Botón principal cuando el ratón pasa por encima.</translation></message>
+    <message><source>Botão principal sob o mouse</source><translation>Botón principal bajo el ratón</translation></message>
+    <message><source>Botão sob o mouse</source><translation>Botón bajo el ratón</translation></message>
+    <message><source>Botões</source><translation>Botones</translation></message>
+    <message><source>Botões comuns, menus e listas de opções.</source><translation>Botones comunes, menús y listas de opciones.</translation></message>
+    <message><source>Botões e menus</source><translation>Botones y menús</translation></message>
+    <message><source>Cabeçalho da tabela</source><translation>Encabezado de la tabla</translation></message>
+    <message><source>Caixas de texto, listas e tabela de dados.</source><translation>Cajas de texto, listas y tabla de datos.</translation></message>
+    <message><source>Cancelar e excluir sob o mouse</source><translation>Cancelar y eliminar bajo el ratón</translation></message>
+    <message><source>Concluído</source><translation>Completado</translation></message>
+    <message><source>Contorno das caixas de texto</source><translation>Contorno de las cajas de texto</translation></message>
+    <message><source>Contorno de botões, campos e painéis.</source><translation>Contorno de botones, campos y paneles.</translation></message>
+    <message><source>Contorno do objeto selecionado.</source><translation>Contorno del objeto seleccionado.</translation></message>
+    <message><source>Contorno pontilhado das caixas de texto não selecionadas.</source><translation>Contorno punteado de las cajas de texto no seleccionadas.</translation></message>
+    <message><source>Cria um tema novo a partir do tema escolhido acima.</source><translation>Crea un tema nuevo a partir del tema elegido arriba.</translation></message>
+    <message><source>Divisórias</source><translation>Divisores</translation></message>
+    <message><source>Editar</source><translation>Editar</translation></message>
+    <message><source>Editar tema</source><translation>Editar tema</translation></message>
+    <message><source>Em volta da página, no editor e na prévia.</source><translation>Alrededor de la página, en el editor y en la vista previa.</translation></message>
+    <message><source>Excluir tema</source><translation>Eliminar tema</translation></message>
+    <message><source>Fundo da janela</source><translation>Fondo de la ventana</translation></message>
+    <message><source>Fundo das barras de rolagem.</source><translation>Fondo de las barras de desplazamiento.</translation></message>
+    <message><source>Fundo de Cancelar e dos itens de excluir quando o mouse passa por cima.</source><translation>Fondo de Cancelar y de los elementos de eliminar cuando el ratón pasa por encima.</translation></message>
+    <message><source>Fundo geral</source><translation>Fondo general</translation></message>
+    <message><source>Fundos</source><translation>Fondos</translation></message>
+    <message><source>Gerar, Salvar, caixas marcadas e barra de progresso.</source><translation>Generar, Guardar, casillas marcadas y barra de progreso.</translation></message>
+    <message><source>Há cores com pouco contraste: o texto pode ficar difícil de ler. Veja os avisos abaixo.</source><translation>Hay colores con poco contraste: el texto puede ser difícil de leer. Vea los avisos abajo.</translation></message>
+    <message><source>Informe um nome para o tema.</source><translation>Introduzca un nombre para el tema.</translation></message>
+    <message><source>Item selecionado e botão pressionado.</source><translation>Elemento seleccionado y botón pulsado.</translation></message>
+    <message><source>Janelas de diálogo e áreas de controles.</source><translation>Ventanas de diálogo y áreas de controles.</translation></message>
+    <message><source>Linhas alternadas</source><translation>Filas alternas</translation></message>
+    <message><source>Linhas entre painéis e grade da tabela.</source><translation>Líneas entre paneles y cuadrícula de la tabla.</translation></message>
+    <message><source>Linhas-guia do editor.</source><translation>Líneas guía del editor.</translation></message>
+    <message><source>Mensagens de erro e ações que apagam algo.</source><translation>Mensajes de error y acciones que borran algo.</translation></message>
+    <message><source>Mensagens de sucesso.</source><translation>Mensajes de éxito.</translation></message>
+    <message><source>Menus, caixas de marcação e contornos sob o mouse.</source><translation>Menús, casillas y contornos bajo el ratón.</translation></message>
+    <message><source>Nome do tema</source><translation>Nombre del tema</translation></message>
+    <message><source>Não foi possível excluir</source><translation>No fue posible eliminar</translation></message>
+    <message><source>O novo tema parte do tema atual. As cores mudam na interface na hora, para você conferir.</source><translation>El nuevo tema parte del tema actual. Los colores cambian en la interfaz al instante para que pueda comprobarlos.</translation></message>
+    <message><source>Opções indisponíveis no momento.</source><translation>Opciones no disponibles en este momento.</translation></message>
+    <message><source>Os temas do programa não podem ser alterados. Use "Criar tema" para fazer um a partir deste.</source><translation>Los temas del programa no se pueden modificar. Use "Crear tema" para hacer uno a partir de este.</translation></message>
+    <message><source>Painéis laterais, réguas e dicas.</source><translation>Paneles laterales, reglas y sugerencias.</translation></message>
+    <message><source>Parte que se arrasta para rolar.</source><translation>Parte que se arrastra para desplazarse.</translation></message>
+    <message><source>Pontos para redimensionar objetos.</source><translation>Puntos para cambiar el tamaño de los objetos.</translation></message>
+    <message><source>Pouco contraste entre "{texto}" e "{fundo}" ({contraste}).</source><translation>Poco contraste entre "{texto}" y "{fundo}" ({contraste}).</translation></message>
+    <message><source>Rótulos, legendas e informações complementares.</source><translation>Etiquetas, leyendas e información complementaria.</translation></message>
+    <message><source>Salvar tema</source><translation>Guardar tema</translation></message>
+    <message><source>Texto de cancelar e excluir</source><translation>Texto de cancelar y eliminar</translation></message>
+    <message><source>Texto desativado</source><translation>Texto desactivado</translation></message>
+    <message><source>Texto do botão principal</source><translation>Texto del botón principal</translation></message>
+    <message><source>Texto e marcas sobre o botão principal.</source><translation>Texto y marcas sobre el botón principal.</translation></message>
+    <message><source>Texto principal de toda a interface.</source><translation>Texto principal de toda la interfaz.</translation></message>
+    <message><source>Texto sobre o fundo de Cancelar e excluir.</source><translation>Texto sobre el fondo de Cancelar y eliminar.</translation></message>
+    <message><source>Textos e ícones</source><translation>Textos e iconos</translation></message>
+    <message><source>Trilho de rolagem</source><translation>Carril de desplazamiento</translation></message>
+    <message><source>Títulos das colunas da tabela de dados.</source><translation>Títulos de las columnas de la tabla de datos.</translation></message>
+    <message><source>Uma linha sim, outra não, nas tabelas.</source><translation>Una fila sí y otra no en las tablas.</translation></message>
+    <message><source>Voltar a calcular esta cor a partir de "{cor}".</source><translation>Volver a calcular este color a partir de "{cor}".</translation></message>
+    <message><source>Área de trabalho</source><translation>Área de trabajo</translation></message>
+    <message><source>Ícones</source><translation>Iconos</translation></message>
+    <message><source>Ícones das ferramentas e títulos das colunas.</source><translation>Iconos de las herramientas y títulos de las columnas.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

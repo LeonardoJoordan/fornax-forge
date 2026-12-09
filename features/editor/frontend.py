@@ -1,5 +1,5 @@
 from core.spinbox_buttons import hide_spin_buttons
-from core.themes import themed_style, theme_color, theme_manager
+from core.themes import themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
 from pathlib import Path
 from core.resources import (
@@ -930,7 +930,7 @@ class Section(QWidget):
 
 def install_frontend(w):
     # A janela fornece diretamente a cena e os controles funcionais usados aqui.
-    themed_style(w, STYLE)
+    themed_window(w, STYLE)
     w.resize(1500, 930)
     root, outer = column()
     root.setObjectName('root')
@@ -1019,9 +1019,10 @@ def install_frontend(w):
         themed_style(button, 'padding: 0;')
         button.setFixedSize(30, 30)
         tools.addWidget(button)
-    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 78, centered=True))
+    # Mesma largura de X, Y, L e A: a rotação tem duas casas decimais (0,05°).
+    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 100, centered=True))
     tools.addWidget(compact(
-        state_icon_path('opacity'), p.spin_opacity, '%', 88, tr('Opacidade'), centered=True
+        state_icon_path('opacity'), p.spin_opacity, '%', 100, tr('Opacidade'), centered=True
     ))
     toolbar_separator()
     for vertical, label, asset_name in [
