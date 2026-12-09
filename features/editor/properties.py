@@ -107,9 +107,12 @@ class CaixaDeTextoPanel(QWidget):
         self.btn_restore.clicked.connect(self.restoreRequested.emit)
 
         self.spin_rot = MathDoubleSpinBox(self)
-        self.spin_rot.setRange(0.0, 359.9)
-        self.spin_rot.setDecimals(1)
+        self.spin_rot.setRange(0.0, 359.99)
+        self.spin_rot.setDecimals(2)
         self.spin_rot.setWrapping(True)
+        # Arraste: 0,5° por passo; com Shift, 0,05° (core/value_scrub.py).
+        # As setas do teclado continuam de 1° (10° com Shift).
+        self.spin_rot.setProperty('scrubStep', 0.5)
         self.spin_rot.valueChanged.connect(self.rotationChanged.emit)
 
         self.btn_rot_minus_90 = self._make_tool_button("", "Gira o objeto 90° anti-horário.")
@@ -188,7 +191,7 @@ class CaixaDeTextoPanel(QWidget):
         return btn
 
     def _normalize_rotation(self, value):
-        return round(value % 360.0, 1)
+        return round(value % 360.0, 2) % 360.0
 
     def _apply_rotation_delta(self, delta):
         self.spin_rot.setValue(self._normalize_rotation(self.spin_rot.value() + delta))

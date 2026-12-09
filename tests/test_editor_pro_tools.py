@@ -221,6 +221,38 @@ class ProEditorToolsTest(unittest.TestCase):
         QTest.keyClick(spin, Qt.Key.Key_Down)
         self.assertEqual(spin.value(), value + 9)
 
+    def test_rotation_scrubs_half_degree_and_shift_twentieth_with_wrapping(self):
+        w = self.editor()
+        box = self.boxes(w)[0]
+        self.select(w, box)
+        spin = w.caixa_texto_panel.spin_rot
+        strip = spin.value_frame.value_strip
+        spin.setValue(10)
+        # Arraste: 0,5° a cada 4 px, em vez de 1° (passo do teclado).
+        self.drag(strip, [4, 8, 12, 16, 20])
+        self.settle()
+        self.assertAlmostEqual(spin.value(), 12.5)
+        self.assertAlmostEqual(box.rotation() % 360, 12.5)
+        # Shift: passos 10x menores (0,05°), na mesma distância.
+        self.drag(strip, [4, 8, 12], Qt.KeyboardModifier.ShiftModifier)
+        self.assertAlmostEqual(spin.value(), 12.65)
+        # A volta completa não para em 359,99.
+        spin.setValue(359.95)
+        self.drag(strip, [4], Qt.KeyboardModifier.ShiftModifier)
+        self.assertEqual(spin.value(), 0.0)
+        self.drag(strip, [-4])
+        self.assertAlmostEqual(spin.value(), 359.5)
+        # O teclado continua de 1° (10° com Shift).
+        spin.setValue(20)
+        spin.setFocus()
+        QTest.keyClick(spin, Qt.Key.Key_Up)
+        self.assertAlmostEqual(spin.value(), 21)
+        # Rotação e opacidade com a largura dos campos X, Y, L e A.
+        widths = {control.value_field.width() for control in
+                  (w.spin_pos_x, w.spin_pos_y, w.caixa_texto_panel.spin_w, w.caixa_texto_panel.spin_h,
+                   spin, w.caixa_texto_panel.spin_opacity)}
+        self.assertEqual(widths, {100})
+
     def test_strip_dims_the_side_that_reached_the_limit(self):
         w = self.editor()
         spin = w.editor_texto_panel.spin_ls

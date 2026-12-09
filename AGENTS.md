@@ -168,7 +168,10 @@
   (valor à esquerda, unidade em cinza, sem setinhas) com a faixa serrilhada de
   arraste abaixo (`core/value_scrub.py`): onde há faixa, dá para arrastar;
   4 setas por lado; dica padrão "Arraste para ajustar"; Shift no arraste =
-  10x mais lento, Shift nas setas do teclado = passo x10; o cursor some e
+  10x mais lento, Shift nas setas do teclado = passo x10; um campo pode ter
+  passo próprio de arraste (`scrubStep`): a rotação anda 0,5° e, com Shift,
+  0,05° (pedido do usuário em 2026-12-08; antes pulava de 1° em 1°), com duas
+  casas e a largura de X/Y/L/A, como a opacidade ao lado; o cursor some e
   volta ao ponto de partida (arraste além da tela; no Wayland para na borda).
   O usuário preferiu a faixa sem bolinha (slider com marcador descartado).
   Não criar campos com setinhas.

@@ -1019,9 +1019,10 @@ def install_frontend(w):
         themed_style(button, 'padding: 0;')
         button.setFixedSize(30, 30)
         tools.addWidget(button)
-    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 78, centered=True))
+    # Mesma largura de X, Y, L e A: a rotação tem duas casas decimais (0,05°).
+    tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 100, centered=True))
     tools.addWidget(compact(
-        state_icon_path('opacity'), p.spin_opacity, '%', 88, tr('Opacidade'), centered=True
+        state_icon_path('opacity'), p.spin_opacity, '%', 100, tr('Opacidade'), centered=True
     ))
     toolbar_separator()
     for vertical, label, asset_name in [

@@ -20,6 +20,7 @@ acompanhando o resultado no modelo.
   mudando mesmo que o mouse chegue à borda da tela.
 - **Ajuste fino:** segure **Shift** durante o arraste: o valor anda 10 vezes
   mais devagar. Solte o Shift para voltar à velocidade normal, sem saltos.
+  No ângulo de rotação, o arraste anda 0,5° por passo e, com Shift, 0,05°.
 - **Digitar:** clique no número, digite o valor e confirme com Enter.
   Contas simples, como `10+2,5`, também funcionam nos campos de medida.
 - **Teclado:** com o campo selecionado, as setas para cima e para baixo
