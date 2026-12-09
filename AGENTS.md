@@ -106,6 +106,16 @@
 - Depois da tag, `183804c` corrigiu `set_process_name` (`core/macos.py`), que
   quebrava `test_qt_bootstrap` no Linux; o programa instalado não era afetado.
 
+## Versão 1.3.4 — temas e editor — 2026-12-09
+
+- A branch `interface/temas` foi para a `main` como **1.3.4**, com release no
+  GitHub com AppImage e Flatpak. O Windows (build do usuário) e o macOS ficam
+  na 1.3.2 e na 1.3.3 até serem compilados; as notas dizem isso.
+- **Formato das notas de release** (decisão do usuário): o que a X.Y.Z
+  corrige; resumo das correções X.Y.Z anteriores; principais novidades da X.Y
+  e resumo das X.(Y-1) até X.0; por último, visão geral da versão X. Não
+  focar só na última versão. Detalhes em [docs/RELEASE.md](docs/RELEASE.md).
+
 ## Branch `interface/temas` — 2026-12-08
 
 - Pedido do usuário: temas mais fiéis, editar e excluir temas criados e troca
