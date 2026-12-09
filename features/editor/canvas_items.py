@@ -999,18 +999,34 @@ def _init_resize_handles(item):
     _update_resize_handles(item)
 
 
-def _invalidate_resize_handle_areas(item):
-    """Inclui as alças antigas antes de mover um item com seleção individual.
+# Mudanças de transformação que movem as alças junto com o objeto.
+_HANDLE_TRANSFORM_CHANGES = frozenset((
+    QGraphicsItem.GraphicsItemChange.ItemRotationChange,
+    QGraphicsItem.GraphicsItemChange.ItemScaleChange,
+    QGraphicsItem.GraphicsItemChange.ItemTransformChange,
+    QGraphicsItem.GraphicsItemChange.ItemTransformOriginPointChange,
+))
 
-    Seu tamanho acompanha o zoom e pode mudar durante a pintura. A região
-    antiga calculada pelo Qt para o pai pode não incluir essa área ampliada.
+
+def _invalidate_resize_handle_areas(item):
+    """Inclui as alças antigas antes de mover ou girar um item selecionado.
+
+    As alças ficam metade para fora do objeto. Quando o pai gira ou anda, o Qt
+    nem sempre repinta a posição antiga delas: num giro rápido (arraste
+    acelerado da rotação, botões de 90°) elas pulam mais que o próprio tamanho
+    e deixavam rastros fora do objeto. Também cobre as alças de um item filho,
+    como a imagem dentro de uma máscara.
     """
     scene = item.scene()
     if scene is None:
         return
-    for handle in getattr(item, 'resize_handles', {}).values():
-        if handle.isVisible():
-            scene.update(handle.sceneBoundingRect())
+    pending = [item]
+    while pending:
+        current = pending.pop()
+        for handle in getattr(current, 'resize_handles', {}).values():
+            if handle.isVisible():
+                scene.update(handle.sceneBoundingRect())
+        pending.extend(child for child in current.childItems() if hasattr(child, 'resize_handles'))
 
 
 def _update_resize_handles(item):
@@ -1214,6 +1230,8 @@ class ImageItem(QGraphicsPixmapItem):
             )
             _set_resize_handles_visible(self, can_resize)
 
+        if change in _HANDLE_TRANSFORM_CHANGES and self.scene():
+            _invalidate_resize_handle_areas(self)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
             _invalidate_resize_handle_areas(self)
             new_pos = value
@@ -1599,6 +1617,8 @@ class SignatureItem(QGraphicsPixmapItem):
             )
             _set_resize_handles_visible(self, can_resize)
 
+        if change in _HANDLE_TRANSFORM_CHANGES and self.scene():
+            _invalidate_resize_handle_areas(self)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
             _invalidate_resize_handle_areas(self)
             new_pos = value
@@ -1844,6 +1864,8 @@ class DesignerBox(QGraphicsRectItem):
             )
             _set_resize_handles_visible(self, can_resize)
 
+        if change in _HANDLE_TRANSFORM_CHANGES and self.scene():
+            _invalidate_resize_handle_areas(self)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
             _invalidate_resize_handle_areas(self)
             new_pos = value
