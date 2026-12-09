@@ -1,5 +1,5 @@
 from core.spinbox_buttons import hide_spin_buttons
-from core.themes import themed_style, theme_color, theme_manager
+from core.themes import themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
 from pathlib import Path
 from core.resources import (
@@ -930,7 +930,7 @@ class Section(QWidget):
 
 def install_frontend(w):
     # A janela fornece diretamente a cena e os controles funcionais usados aqui.
-    themed_style(w, STYLE)
+    themed_window(w, STYLE)
     w.resize(1500, 930)
     root, outer = column()
     root.setObjectName('root')

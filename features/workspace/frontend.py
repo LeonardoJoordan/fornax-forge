@@ -1,4 +1,4 @@
-from core.themes import themed_style, theme_color, theme_manager
+from core.themes import themed_style, themed_window, theme_color, theme_manager
 """Identidade visual do workspace, compartilhando o padrão do editor."""
 import os
 import re
@@ -75,7 +75,7 @@ QToolButton#dataRailToggle {
     background: @alternate@; color: @muted@; border: none;
     border-right: 1px solid @grid@; border-radius: 0; padding: 0; font-size: 15px;
 }
-QToolButton#dataRailToggle:hover { background: @selection@; color: @on_accent@; border-right-color: @accent@; }
+QToolButton#dataRailToggle:hover { background: @selection@; color: @text@; border-right-color: @accent@; }
 QFrame#modelBar, QFrame#logHeader { background: @panel@; border-bottom: 1px solid @grid@; }
 QWidget#outputControls { background: transparent; }
 QLabel#contextLabel { color: @muted@; font-size: 10px; font-weight: 600; }
@@ -158,7 +158,7 @@ QListView#workspaceComboOptions::item:hover {
 QTableWidget {
     background: @field@; alternate-background-color: @alternate@; color: @text@;
     border: 1px solid @border@; border-radius: 6px; gridline-color: @grid@;
-    selection-background-color: @selection@; selection-color: @on_accent@;
+    selection-background-color: @selection@; selection-color: @text@;
 }
 QHeaderView::section {
     background: @button@; color: @text@; border: none;
@@ -596,7 +596,7 @@ def install_frontend(window):
         fixed_data.setChecked(True)
     elif window.settings.value('workspaceDataPanelCollapsed', False, type=bool):
         set_data_panel_collapsed(True)
-    themed_style(window, STYLE)
+    themed_window(window, STYLE)
     # Reaplica as dimensões depois do QSS: no Qt, padding e borda podem alterar
     # as restrições calculadas durante o polimento do estilo.
     window.txt_output_path.setFixedHeight(34)

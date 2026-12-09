@@ -22,6 +22,8 @@
     "accent_hover": "#3182D3",
     "on_accent": "#FFFFFF",
     "danger": "#D84652",
+    "danger_background": "#A3343E",
+    "on_danger": "#FFFFFF",
     "success": "#3CAA73",
     "warning": "#D89531",
     "scroll_track": "#121316",

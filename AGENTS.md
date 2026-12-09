@@ -106,6 +106,26 @@
 - Depois da tag, `183804c` corrigiu `set_process_name` (`core/macos.py`), que
   quebrava `test_qt_bootstrap` no Linux; o programa instalado não era afetado.
 
+## Branch `interface/temas` — 2026-12-08
+
+- Pedido do usuário: temas mais fiéis, editar e excluir temas criados e troca
+  de tema mais rápida. Aprovou o plano inteiro; vai testar e pedir ajustes.
+- Desempenho: **não usar `QApplication.setStyleSheet`**. Trocar a folha do
+  aplicativo refazia o estilo de todos os widgets e depois os de folha própria
+  de novo (0,70 s por troca com o editor aberto). As regras comuns
+  (`WINDOW_TEMPLATE` em `core/themes.py`) vão na folha de cada janela
+  principal via `themed_window`; a troca caiu para ~0,19 s. Usar `palette()`
+  no QSS não serve: o Qt congela essas cores ao aplicar o estilo.
+- Texto sobre cor (`on_accent`, `on_danger`) é escolhido pelo contraste da
+  WCAG (`readable_on`), não pela claridade HSL, que punha texto branco no
+  dourado do Marinho (2,2:1). `on_accent` só vale sobre `accent`.
+- Os temas do programa definem todas as 32 cores (antes herdavam as de
+  "excluir" do Marinho). O editor (`features/workspace/theme_dialogs.py`)
+  mostra todas, agrupadas por onde aparecem, com cores calculadas
+  (`DERIVED_COLORS`), botão Automático e avisos de contraste. Temas do
+  programa não são editáveis nem apagáveis; os criados podem ser editados,
+  renomeados e excluídos.
+
 ## Branch `plataforma/macos` — 2026-12-08
 
 - Pedido do usuário: o programa deve rodar nativamente no Linux, no Windows e

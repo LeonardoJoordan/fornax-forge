@@ -16,6 +16,104 @@ from core.resources import PROJECT_ROOT, navigation_icon_path
 
 TOKEN = re.compile(r"@([a-z][a-z0-9_]*)@")
 DEFAULT_THEME_ID = 'graphite'
+BUILTIN_THEME_IDS = ('carbon', 'dark', 'graphite', 'rose', 'light')
+CUSTOM_THEME_ID = re.compile(r'custom-[0-9a-f]{32}')
+THEME_NAME_LIMIT = 60
+# Contraste mínimo para texto comum (WCAG AA).
+READABLE_CONTRAST = 4.5
+
+# Regras comuns a todas as janelas. Ficam na folha de cada janela principal
+# (themed_window), não na do aplicativo: trocar a folha do aplicativo obriga o
+# Qt a refazer o estilo de todos os widgets de uma vez, e depois os widgets com
+# folha própria eram refeitos de novo. Com o editor aberto a troca de tema
+# levava ~0,7 s numa máquina rápida; assim, ~0,2 s. Janelas sem pai e sem folha
+# (avisos antes da janela principal) seguem a paleta, que também é do tema.
+WINDOW_TEMPLATE = '''
+    QDialog { background: @surface@; color: @text@; }
+    QMenu { background: @button@; color: @text@; border: 1px solid @border@; }
+    QMenu::item:selected { background: @selection@; }
+    QToolTip { background: @button@; color: @text@; border: 1px solid @border@; }
+    QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid @border_strong@;
+        border-radius: 3px; background: @field@; }
+    QCheckBox::indicator:hover { border: 1px solid @accent@; background: @hover@; }
+    QCheckBox::indicator:checked, QCheckBox::indicator:indeterminate {
+        background: @accent@; border: 1px solid @accent@; }
+    QCheckBox::indicator:checked { image: url(@check@); }
+    QCheckBox::indicator:indeterminate { image: url(@partial@); }
+    QCheckBox::indicator:disabled { background: @button@; border: 1px solid @disabled@; }
+    QCheckBox::indicator:checked:disabled, QCheckBox::indicator:indeterminate:disabled {
+        background: @disabled@; }
+    QRadioButton::indicator { width: 14px; height: 14px; border-radius: 8px;
+        border: 1px solid @border_strong@; background: @field@; }
+    QRadioButton::indicator:hover { border: 1px solid @accent@; background: @hover@; }
+    QRadioButton::indicator:checked { background: @accent@; border: 1px solid @accent@;
+        image: url(@radio_dot@); }
+    QRadioButton::indicator:disabled { border: 1px solid @disabled@; background: @button@; }
+    QRadioButton::indicator:checked:disabled { background: @disabled@; }
+'''
+
+# Cores calculadas a partir de outra enquanto a pessoa não as escolhe à mão.
+DERIVED_COLORS = {
+    'accent_hover': 'accent', 'on_accent': 'accent', 'hover': 'button',
+    'scroll_hover': 'scroll_handle', 'on_danger': 'danger_background',
+}
+
+
+def relative_luminance(color):
+    """Luminância relativa da WCAG 2 (0 = preto, 1 = branco)."""
+    color = QColor(color)
+
+    def channel(value):
+        value /= 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * channel(color.red()) + 0.7152 * channel(color.green()) + 0.0722 * channel(color.blue())
+
+
+def contrast_ratio(first, second):
+    """Contraste da WCAG 2, de 1:1 (iguais) a 21:1 (preto e branco)."""
+    lighter, darker = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def readable_on(background, preferred=()):
+    """Cor de texto legível sobre ``background``.
+
+    Usa a mais contrastante das cores do próprio tema (``preferred``) quando ela
+    atinge o contraste mínimo; senão, branco ou preto. Escolher pela claridade
+    (HSL) errava em cores como o dourado do Marinho: claridade média, mas
+    luminância alta, e o texto saía branco com contraste 2,2:1.
+    """
+    candidates = [QColor(color).name() for color in preferred]
+    if candidates:
+        best = max(candidates, key=lambda color: contrast_ratio(color, background))
+        if contrast_ratio(best, background) >= READABLE_CONTRAST:
+            return best
+    return max(('#ffffff', '#000000'), key=lambda color: contrast_ratio(color, background))
+
+
+def is_light_theme(colors):
+    return relative_luminance(colors['surface']) > 0.4
+
+
+def derived_color(colors, role):
+    """Valor automático de uma cor de ``DERIVED_COLORS`` a partir da sua origem."""
+    source = QColor(colors[DERIVED_COLORS[role]])
+    if role.startswith('on_'):
+        return readable_on(source, (colors['field'], colors['text']))
+    light = is_light_theme(colors)
+    factor = {'accent_hover': (115, 112), 'hover': (106, 135), 'scroll_hover': (115, 130)}[role]
+    return (source.darker(factor[0]) if light else source.lighter(factor[1])).name()
+
+
+def apply_color(colors, role, value, manual=()):
+    """Troca uma cor e recalcula as que dependem dela (exceto as escolhidas à mão)."""
+    colors = dict(colors)
+    colors[role] = QColor(value).name()
+    for derived, source in DERIVED_COLORS.items():
+        if source == role and derived not in manual:
+            colors[derived] = derived_color(colors, derived)
+    return colors
 
 
 def load_theme(path, fallback=None):
@@ -46,7 +144,8 @@ class ThemeManager(QObject):
         self.dark = load_theme(PROJECT_ROOT / 'assets/themes/dark.json')
         self.light = load_theme(PROJECT_ROOT / 'assets/themes/light.json', self.dark['colors'])
         self.builtins = {}
-        for theme_id in ('carbon', 'dark', 'graphite', 'rose', 'light'):
+        self._applied = False
+        for theme_id in BUILTIN_THEME_IDS:
             self.builtins[theme_id] = load_theme(
                 PROJECT_ROOT / 'assets/themes' / (theme_id + '.json'), self.dark['colors'])
         self.current = self.builtins[DEFAULT_THEME_ID]
@@ -86,12 +185,17 @@ class ThemeManager(QObject):
     def resolve(self, template):
         return TOKEN.sub(lambda match: self._icon_paths[match[1]] if match[1] in self._icon_paths else self.color(match[1]), template)
 
-    def style(self, widget, template):
+    def style(self, widget, template, window=False):
+        if window:
+            widget.setProperty('fornaxThemeWindow', True)
         self.styles[widget] = template
         widget.setStyleSheet(self._widget_style(widget, template))
 
     def _widget_style(self, widget, template):
         css = self.resolve(template)
+        if widget.property('fornaxThemeWindow'):
+            # Antes das regras da janela: elas prevalecem nos empates.
+            css = self.resolve(WINDOW_TEMPLATE) + css
         if widget.property('hiddenSpinButtons'):
             # Ver core/spinbox_buttons.py: as setas escondidas fazem parte
             # do estilo do próprio campo e não podem se perder na troca de tema.
@@ -104,11 +208,14 @@ class ThemeManager(QObject):
             if theme_id in self.builtins:
                 data = self.builtins[theme_id]
             else:
-                if not re.fullmatch(r'custom-[0-9a-f]{32}', theme_id):
-                    raise ValueError('Identificador de tema inválido')
-                data = load_theme(get_app_data_dir() / 'themes' / (theme_id + '.json'), self.dark['colors'])
+                data = load_theme(self.custom_path(theme_id), self.dark['colors'])
         data = validate_theme(data, self.dark['colors'])
+        if self._applied and data == self.current and theme_id == self.theme_id:
+            # Reaplicar o mesmo tema refaria o estilo de toda a interface à toa
+            # (por exemplo, ao cancelar a janela de temas sem ter mudado nada).
+            return
         self.current, self.theme_id = data, theme_id
+        self._applied = True
         self._prepare_icons()
         app = QApplication.instance()
         if app:
@@ -123,29 +230,6 @@ class ThemeManager(QObject):
             for role in (QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText, QPalette.ColorRole.WindowText):
                 palette.setColor(QPalette.ColorGroup.Disabled, role, QColor(self.color('disabled')))
             app.setPalette(palette)
-            app.setStyleSheet(self.resolve('''
-                QDialog { background: @surface@; color: @text@; }
-                QMenu { background: @button@; color: @text@; border: 1px solid @border@; }
-                QMenu::item:selected { background: @selection@; }
-                QToolTip { background: @button@; color: @text@; border: 1px solid @border@; }
-                QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid @border_strong@;
-                    border-radius: 3px; background: @field@; }
-                QCheckBox::indicator:hover { border: 1px solid @accent@; background: @hover@; }
-                QCheckBox::indicator:checked, QCheckBox::indicator:indeterminate {
-                    background: @accent@; border: 1px solid @accent@; }
-                QCheckBox::indicator:checked { image: url(@check@); }
-                QCheckBox::indicator:indeterminate { image: url(@partial@); }
-                QCheckBox::indicator:disabled { background: @button@; border: 1px solid @disabled@; }
-                QCheckBox::indicator:checked:disabled, QCheckBox::indicator:indeterminate:disabled {
-                    background: @disabled@; }
-                QRadioButton::indicator { width: 14px; height: 14px; border-radius: 8px;
-                    border: 1px solid @border_strong@; background: @field@; }
-                QRadioButton::indicator:hover { border: 1px solid @accent@; background: @hover@; }
-                QRadioButton::indicator:checked { background: @accent@; border: 1px solid @accent@;
-                    image: url(@radio_dot@); }
-                QRadioButton::indicator:disabled { border: 1px solid @disabled@; background: @button@; }
-                QRadioButton::indicator:checked:disabled { background: @disabled@; }
-            '''))
         for widget, template in list(self.styles.items()):
             if isValid(widget):
                 widget.setStyleSheet(self._widget_style(widget, template))
@@ -166,19 +250,53 @@ class ThemeManager(QObject):
         except (OSError, ValueError, TypeError):
             self.select(default)
 
-    def save_custom(self, name, colors):
-        theme_id = 'custom-' + uuid.uuid4().hex
-        folder = get_app_data_dir() / 'themes'
-        folder.mkdir(parents=True, exist_ok=True)
+    @staticmethod
+    def custom_path(theme_id):
+        if not isinstance(theme_id, str) or not CUSTOM_THEME_ID.fullmatch(theme_id):
+            raise ValueError('Identificador de tema inválido')
+        return get_app_data_dir() / 'themes' / (theme_id + '.json')
+
+    @staticmethod
+    def is_custom(theme_id):
+        return isinstance(theme_id, str) and bool(CUSTOM_THEME_ID.fullmatch(theme_id))
+
+    def custom_themes(self):
+        """Temas criados pela pessoa, em ordem alfabética: [(id, tema)]."""
+        themes = []
+        for path in (get_app_data_dir() / 'themes').glob('custom-*.json'):
+            if not CUSTOM_THEME_ID.fullmatch(path.stem):
+                continue
+            try:
+                themes.append((path.stem, load_theme(path, self.dark['colors'])))
+            except (OSError, ValueError, TypeError):
+                continue
+        return sorted(themes, key=lambda item: (item[1]['name'].casefold(), item[0]))
+
+    def save_custom(self, name, colors, theme_id=None):
+        """Grava um tema novo, ou regrava ``theme_id``, e o aplica."""
+        name = ' '.join(str(name).split())[:THEME_NAME_LIMIT]
+        if not name:
+            raise ValueError('Informe um nome para o tema.')
+        theme_id = theme_id or 'custom-' + uuid.uuid4().hex
+        path = self.custom_path(theme_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
         data = validate_theme({'version': 1, 'name': name, 'colors': colors}, self.dark['colors'])
-        target = QSaveFile(str(folder / (theme_id + '.json')))
+        target = QSaveFile(str(path))
         if not target.open(QIODevice.OpenModeFlag.WriteOnly):
             raise OSError(target.errorString())
         encoded = json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8')
         if target.write(encoded) != len(encoded) or not target.commit():
             raise OSError(target.errorString())
-        self.select(theme_id)
+        self.select(theme_id, data)
         return theme_id
+
+    def delete_custom(self, theme_id):
+        """Apaga um tema criado pela pessoa; os do programa não podem ser apagados."""
+        self.custom_path(theme_id).unlink(missing_ok=True)
+        if self.settings is not None and self.settings.value('theme/id') == theme_id:
+            # A preferência não pode apontar para um arquivo que não existe mais.
+            self.settings.setValue('theme/id', DEFAULT_THEME_ID)
+            self.settings.sync()
 
     def persist(self):
         if self.settings is not None:
@@ -198,6 +316,11 @@ def theme_manager():
 
 def themed_style(widget, template):
     theme_manager().style(widget, template)
+
+
+def themed_window(widget, template):
+    """Estilo de uma janela principal, com as regras comuns a todas as janelas."""
+    theme_manager().style(widget, template, window=True)
 
 
 def theme_color(role):

@@ -101,7 +101,7 @@ QPushButton {
     font-weight: 600;
 }
 QPushButton:hover { background: @accent_hover@; border-color: @accent_hover@; }
-QPushButton:pressed { background: @selection@; border-color: @accent@; }
+QPushButton:pressed { background: @accent@; border-color: @border_strong@; }
 QPushButton:disabled {
     background: @surface@;
     color: @disabled@;
@@ -125,9 +125,9 @@ QPushButton:hover {
     border-color: @danger@;
 }
 QPushButton:pressed {
-    background: @danger@;
+    background: @danger_background@;
     color: @on_danger@;
-    border-color: @danger@;
+    border-color: @border_strong@;
 }
 QPushButton:disabled {
     background: @surface@;
