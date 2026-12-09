@@ -37,7 +37,7 @@ class ShapeDrawing(QObject):
         if shift:
             if self.kind == 'line':
                 length = math.hypot(delta.x(), delta.y())
-                angle = round(math.atan2(delta.y(), delta.x()) / (math.pi/4)) * math.pi/4
+                angle = round(math.atan2(delta.y(), delta.x()) / (math.pi/12)) * math.pi/12
                 delta = QPointF(length * math.cos(angle), length * math.sin(angle))
             else:
                 side = max(abs(delta.x()), abs(delta.y()))

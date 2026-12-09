@@ -14,6 +14,10 @@ from PySide6.QtGui import (QPen, QBrush, QColor, QTextCursor, QGuiApplication,
                            QImageIOHandler)
 from core.text_layout import configure_text_document, text_geometry, variables_in_html
 from core.text_state import TextState
+from .rotation_drag import (
+    CORNERS as _ROTATION_CORNERS, RotationZone, init_rotation_zones, place_rotation_zones,
+    set_rotation_zones_visible,
+)
 from core.text_effects import (active_shadow, normalize_shadow, shadow_bounds, paint_text_shadow,
     new_shadow_cache, object_shadow_bounds, paint_image_shadow)
 
@@ -778,7 +782,8 @@ class ResizeHandle(QGraphicsRectItem):
                             + scene_delta.y() * direction.y(),
                         )
                     if self._shift_proportion:
-                        angle = round(angle / (math.pi / 4)) * math.pi / 4
+                        # Shift prende de 15° em 15°, como o giro pelo canto.
+                        angle = round(angle / (math.pi / 12)) * math.pi / 12
                     endpoint = anchor_scene + QPointF(length * math.cos(angle), length * math.sin(angle))
                     center = (anchor_scene + endpoint) / 2
                     parent.resize_custom(length, self._initial_h)
@@ -924,6 +929,11 @@ class SelectionTransformFrame(QGraphicsRectItem):
             SelectionResizeHandle(self, x_dir, y_dir, cursor)
             for x_dir, y_dir, cursor in self.HANDLE_SPECS
         ]
+        # Fora dos cantos da moldura, arrastar gira a seleção inteira.
+        self.rotation_zones = [
+            RotationZone(self, x_dir, y_dir, screen_space=True)
+            for x_dir, y_dir in _ROTATION_CORNERS
+        ]
         self.hide()
 
     def update_bounds(self, bounds):
@@ -938,6 +948,9 @@ class SelectionTransformFrame(QGraphicsRectItem):
             QPointF(right, cy), QPointF(right, bottom), QPointF(cx, bottom),
             QPointF(left, bottom), QPointF(left, cy),
         )
+        for zone in self.rotation_zones:
+            zone.setPos(QPointF(right if zone.x_dir > 0 else left,
+                                bottom if zone.y_dir > 0 else top))
         for handle, position in zip(self.handles, positions):
             if handle.pos() == position and self.isVisible():
                 continue
@@ -996,6 +1009,7 @@ def _init_resize_handles(item):
         handle.hide()
         item.resize_handles[name] = handle
     item.handle_br = item.resize_handles["bottom_right"]
+    init_rotation_zones(item)
     _update_resize_handles(item)
 
 
@@ -1036,6 +1050,7 @@ def _update_resize_handles(item):
     for name, handle in item.resize_handles.items():
         handle.update_handle_size()
         handle.setPos(_handle_position(name, w, h))
+    place_rotation_zones(item, w, h)
 
 
 def _set_resize_handles_visible(item, visible):
@@ -1055,6 +1070,7 @@ def _set_resize_handles_visible(item, visible):
             visible = False
     for handle in item.resize_handles.values():
         handle.setVisible(visible)
+    set_rotation_zones_visible(item, visible)
 
 
 class Guideline(QGraphicsLineItem):
