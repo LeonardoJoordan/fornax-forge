@@ -50,6 +50,9 @@ class LoadedModel:
     model_dir: Path | None = None
     notice: str = ""
     model_id: str | None = None
+    # Formato gravado no arquivo, antes da conversão na memória: decide a cópia
+    # do original no primeiro salvamento (core/text_units.py).
+    source_schema_version: int | None = None
     # Mantida só em memória, para regravar um modelo protegido editado pela CLI.
     password: str | None = field(default=None, repr=False)
 
@@ -131,6 +134,7 @@ def _load_fornax(path: Path, password: str | None) -> LoadedModel:
             protection=descriptor.mode, unlocked=True, document=document,
             asset_provider=snapshot.asset, snapshot=snapshot,
             model_id=descriptor.model_id, password=password,
+            source_schema_version=opened.source_schema_version,
         )
     if descriptor.mode == FULL_MODE:
         raise PasswordRequired(
@@ -146,4 +150,5 @@ def _load_fornax(path: Path, password: str | None) -> LoadedModel:
         name=str(document.get("name") or path.stem), path=path, kind="fornax",
         protection=descriptor.mode, unlocked=False, document=document,
         asset_provider=opened.asset, notice=notice, model_id=descriptor.model_id,
+        source_schema_version=opened.source_schema_version,
     )

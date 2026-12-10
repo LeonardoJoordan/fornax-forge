@@ -19,7 +19,36 @@ O contêiner versão 1 continua sendo usado para modelos públicos sem assinatur
 para os modos protegidos. O contêiner versão 2 identifica especificamente um
 modelo público com assinaturas. Essa distinção permite que versões anteriores do
 programa recusem a capacidade desconhecida, em vez de interpretar o arquivo como
-corrompido. O documento gráfico interno permanece no schema v4.
+corrompido. O documento gráfico interno usa o formato 7 desde a versão 1.4.0
+(veja abaixo).
+
+## Tamanho da fonte em pt (formato 7, versão 1.4.0)
+
+Até a 1.3.x, o tamanho das caixas de texto era desenhado como se o canvas
+tivesse 96 pixels por polegada, mas ele tem 300: um "12" saía com 3,84 pt, e o
+12 pt do Word equivalia a 37,5 no programa. As células de tabela já usavam o pt
+de verdade, então o mesmo número dava tamanhos diferentes. Desde a 1.4.0, o
+tamanho é o pt de verdade em todo lugar, aceita decimais (12,16) e anda de 0,5
+em 0,5 nas setas e no arraste. Caixas novas começam com 12 pt.
+
+- **Modelos antigos** (formato 6 ou menor) são convertidos ao abrir, na memória:
+  os tamanhos da caixa e dos trechos do texto formatado são multiplicados por
+  0,32 (38 vira 12,16). O texto impresso sai idêntico, pixel a pixel; a suíte
+  de testes compara o desenho antigo e o novo (`tests/test_text_points.py`).
+  Exceção: margens de parágrafo em px diferentes de zero, que o Qt só guarda
+  como inteiros, podem variar até 0,13 mm (só em HTML escrito à mão ou colado
+  em versões antigas; o editor grava margens 0).
+- **O arquivo só muda quando a pessoa salva.** Na primeira gravação, o arquivo
+  como estava fica ao lado, em `modelo.fornax.antes-1.4.bak`, uma vez só (não
+  aparece na biblioteca e nunca é sobrescrito). Com a regra do `.bak`: se a
+  gravação aumenta a proteção ou troca a senha, essa cópia não é criada, e a
+  que existir é apagada, para não deixar ao lado uma versão aberta ou com a
+  senha antiga.
+- **Versões anteriores não abrem modelos salvos na 1.4.0**: elas recusam o
+  formato 7 ("Versão de modelo não suportada"), em vez de mostrar o texto três
+  vezes menor. Atualize todos os computadores que compartilham modelos.
+- O arquivo registra a versão do programa que o gravou (`saved_with_version`),
+  só como informação; quem decide conversões é o número do formato.
 
 Use **Arquivo > Importar modelos…** e **Arquivo > Exportar modelos…** para transportar modelos.
 Ao abrir um `.fornax` externo, o programa oferece adicioná-lo à biblioteca.
@@ -155,6 +184,8 @@ do conjunto antes de investigar. Não substitua nem exclua arquivos às cegas:
 
 - `modelo.fornax`: arquivo principal;
 - `modelo.fornax.bak`: backup, quando criado pelo salvamento;
+- `modelo.fornax.antes-1.4.bak`: o arquivo como estava antes da primeira
+  gravação na 1.4.0 (formato anterior ao 7);
 - `.modelo.fornax.autosave.fornax`: recuperação do editor, quando disponível;
 - diários e arquivos temporários da transação: podem ser necessários à retomada.
 

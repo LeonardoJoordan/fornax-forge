@@ -7,7 +7,7 @@ from PySide6.QtGui import QFont, QTextCursor, QTextBlockFormat, QTextCharFormat,
 import re
 
 from .canvas_items import DesignerBox, ImageItem, BackgroundItem, px_to_mm, mm_to_px
-from core.custom_widgets import MathDoubleSpinBox
+from core.custom_widgets import FontSizeSpinBox, MathDoubleSpinBox
 from core.html_utils import normalize_text_decoration
 from core.text_layout import PLACEHOLDER_PATTERN, PARAGRAPH_SPACING_RANGE
 from core.text_flow import MAX_MARGIN_MM
@@ -370,7 +370,7 @@ class CaixaDeTextoPanel(QWidget):
 class EditorDeTextoPanel(QWidget):
     htmlChanged = Signal(str)
     fontFamilyChanged = Signal(QFont)
-    fontSizeChanged = Signal(int)
+    fontSizeChanged = Signal(float)
     fontColorChanged = Signal(str)
     boldChanged = Signal(bool) 
     alignChanged = Signal(str)
@@ -400,8 +400,7 @@ class EditorDeTextoPanel(QWidget):
         self.cbo_font.setToolTip(tr("Selecionar a família da fonte"))
         self.cbo_font.currentFontChanged.connect(self.set_font_family)
 
-        self.spin_size = QSpinBox(self)
-        self.spin_size.setRange(1, 999)
+        self.spin_size = FontSizeSpinBox(self)
         self.spin_size.setToolTip(tr("Alterar o tamanho da fonte"))
         self.spin_size.valueChanged.connect(self.set_font_size)
 
@@ -615,8 +614,19 @@ class EditorDeTextoPanel(QWidget):
                     frame.setVisible(visible)
             self.spin_indent.setEnabled(not enabled)
             self.alignment_buttons[3].setVisible(not enabled)
-            for widget in getattr(self, 'text_only_widgets', ()):
-                widget.setVisible(not enabled)
+            self._refresh_text_only_widgets()
+
+    def set_flow_allowed(self, allowed):
+        """Texto corrido só aparece nos modelos de textos longos."""
+        self._flow_allowed = bool(allowed)
+        self._refresh_text_only_widgets()
+
+    def _refresh_text_only_widgets(self):
+        table = getattr(self, '_table_mode', False)
+        flow_widgets = getattr(self, 'flow_widgets', ())
+        flow = getattr(self, '_flow_allowed', True)
+        for widget in getattr(self, 'text_only_widgets', ()):
+            widget.setVisible(not table and (flow or widget not in flow_widgets))
 
     def set_font_size(self, size):
         self.fontSizeChanged.emit(size)

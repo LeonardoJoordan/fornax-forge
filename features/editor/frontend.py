@@ -9,6 +9,7 @@ from core.resources import (
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr, current_locale
+from core.model_types import allows_text_flow, allows_back_page, allows_organogram
 from PySide6.QtCore import (
     Qt, QSize, QObject, QEvent, QPoint, QMargins, QTimer, QPropertyAnimation, QEasingCurve,
     QAbstractAnimation, QSignalBlocker,
@@ -943,10 +944,13 @@ def install_frontend(w):
     p = w.caixa_texto_panel
     toolbar = QFrame()
     toolbar.setObjectName('bar')
-    tools = QHBoxLayout(toolbar)
-    # Os campos da barra (30 px + faixa de arraste acima e abaixo) ocupam a
-    # altura toda; botões de 30 px seguem centralizados como antes.
-    tools.setContentsMargins(14, 0, 14, 0)
+    w.editor_toolbar = toolbar
+    # Sem rolagem: se faltar largura, a barra quebra em mais linhas.
+    from .toolbar_flow import BREAK_PROPERTY, WrappingToolbarLayout
+    tools = WrappingToolbarLayout(toolbar)
+    # Os campos da barra (30 px + faixa de arraste acima e abaixo) e 4 px em
+    # cima e embaixo: 54 px numa linha, como antes; botões ficam centralizados.
+    tools.setContentsMargins(14, 4, 14, 4)
     tools.setSpacing(8)
     # O nome do modelo abre a barra; não há mais uma faixa só para o título.
     model_title = QLabel()
@@ -971,6 +975,7 @@ def install_frontend(w):
         # O layout já fornece 8 px externamente; os 12 px internos completam
         # os 20 px de respiro desejados em cada lado da linha de 1 px.
         spacing = QWidget()
+        spacing.setProperty(BREAK_PROPERTY, True)  # A barra pode quebrar aqui.
         spacing.setFixedSize(25, 24)
         themed_style(spacing, 'background: transparent;')
         separator = QFrame(spacing)
@@ -1072,12 +1077,10 @@ def install_frontend(w):
     _connect_theme_callback(align_button, refresh_align_icon)
     tools.addWidget(align_button)
     w.btn_align = align_button
-    tools.addStretch()
-    scroll = QScrollArea()
-    scroll.setWidgetResizable(True)
-    scroll.setWidget(toolbar)
-    scroll.setFixedHeight(54)
-    outer.addWidget(scroll)
+    policy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+    policy.setHeightForWidth(True)
+    toolbar.setSizePolicy(policy)
+    outer.addWidget(toolbar)
 
     split = QSplitter(Qt.Orientation.Horizontal)
     outer.addWidget(split, 1)
@@ -1879,24 +1882,25 @@ def install_frontend(w):
     def icon_value_field(asset_name, tooltip, control, unit=''):
         return compact(align_icon_path(asset_name), control, unit, None, tooltip, tooltip)
 
-    # Entrelinha, recuo e espaçamento entre letras numa única linha.
-    spacing = row(
+    # Dois por linha: em cima os espaços verticais (entrelinha e entre
+    # parágrafos), embaixo os horizontais (recuo e entre letras).
+    paragraph_field = icon_value_field('paragraph-space', tr('Espaço entre parágrafos (em linhas)'), t.spin_ps)
+    # Em tabelas o espaço entre parágrafos some; a entrelinha mantém a largura.
+    policy = paragraph_field.sizePolicy()
+    policy.setRetainSizeWhenHidden(True)
+    paragraph_field.setSizePolicy(policy)
+    spacing = row(tl, icon_value_field('line-space', tr('Entrelinha'), t.spin_lh), paragraph_field)
+    horizontal = row(
         tl,
-        icon_value_field('line-space', tr('Entrelinha'), t.spin_lh),
         icon_value_field('paragraph', tr('Recuo da primeira linha'), t.spin_indent, 'mm'),
         icon_value_field('letter-space', tr('Espaçamento entre letras'), t.spin_ls),
     )
-    spacing.setSpacing(6)
-    for index in range(3):
-        spacing.setStretch(index, 1)
+    for line in (spacing, horizontal):
+        line.setSpacing(6)
+        line.setStretch(0, 1)
+        line.setStretch(1, 1)
     t.text_spacing_row = spacing
-    # Espaço entre parágrafos com a mesma largura dos campos de cima.
-    paragraph_field = icon_value_field('paragraph-space', tr('Espaço entre parágrafos (em linhas)'), t.spin_ps)
-    paragraph_spacers = [QWidget(), QWidget()]
-    paragraph_row = row(tl, paragraph_field, *paragraph_spacers)
-    paragraph_row.setSpacing(6)
-    for index in range(3):
-        paragraph_row.setStretch(index, 1)
+    t.text_spacing_rows = (spacing, horizontal)
     flow_heading = property_heading(tl, tr('TEXTO CORRIDO'), separated=True)
     tl.addWidget(t.chk_flow)
     flow_top = icon_value_field('margin-top', tr('Margem de cima das folhas seguintes'), t.spin_flow_top, 'mm')
@@ -1905,8 +1909,8 @@ def install_frontend(w):
     flow_row.setSpacing(6)
     flow_row.setStretch(0, 1)
     flow_row.setStretch(1, 1)
-    t.text_only_widgets = (paragraph_field, flow_heading, flow_heading._section_separator,
-                           t.chk_flow, flow_top, flow_bottom)
+    t.flow_widgets = (flow_heading, flow_heading._section_separator, t.chk_flow, flow_top, flow_bottom)
+    t.text_only_widgets = (paragraph_field, *t.flow_widgets)
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
@@ -2047,6 +2051,10 @@ def install_frontend(w):
             page_ids.append('organogram')
         signature = (tuple(page_ids), w._active_page_id, current_locale(), QApplication.font().key(),
                      tuple(sorted(theme_manager().current['colors'].items())))
+        kind = w.model_kind()
+        # Cada tipo mostra só as próprias ferramentas.
+        w.editor_texto_panel.set_flow_allowed(allows_text_flow(kind))
+        signature += (kind,)
         if signature == page_selector_signature:
             return
         while page_layout.count():
@@ -2082,21 +2090,29 @@ def install_frontend(w):
             group_layout.addWidget(main)
             group_layout.addWidget(more)
             page_layout.addWidget(group)
-        if len(page_ids) < 2:
+        add_actions = []
+        if len(page_ids) < 2 and allows_back_page(kind):
+            add_actions.append((tr('Adicionar página'), w.add_model_page))
+        if len(page_ids) < 2 and allows_organogram(kind):
+            add_actions.append((tr('Adicionar organograma'), w.add_model_organogram))
+        if add_actions:
             add_page = QPushButton(page_selector)
             add_page.setObjectName('pageAdd')
             add_page.setFixedSize(34, 34)
             add_page.setIcon(themed_svg_icon(navigation_icon_path('plus')))
             add_page.setIconSize(QSize(20, 20))
-            add_page.setToolTip(tr('Adicionar página ou organograma'))
-            add_page.setAccessibleName(tr('Adicionar página ou organograma'))
-            add_menu = QMenu(add_page)
-            add_menu.addAction(tr('Adicionar página'), w.add_model_page)
-            add_menu.addAction(tr('Adicionar organograma'), w.add_model_organogram)
-            def show_add_menu(_checked=False, anchor=add_page, menu=add_menu):
-                menu.ensurePolished()
-                menu.popup(anchor.mapToGlobal(QPoint(0, -menu.sizeHint().height())))
-            add_page.clicked.connect(show_add_menu)
+            add_page.setToolTip(add_actions[0][0])
+            add_page.setAccessibleName(add_actions[0][0])
+            if len(add_actions) == 1:
+                add_page.clicked.connect(lambda _checked=False, action=add_actions[0][1]: action())
+            else:
+                add_menu = QMenu(add_page)
+                for text, action in add_actions:
+                    add_menu.addAction(text, action)
+                def show_add_menu(_checked=False, anchor=add_page, menu=add_menu):
+                    menu.ensurePolished()
+                    menu.popup(anchor.mapToGlobal(QPoint(0, -menu.sizeHint().height())))
+                add_page.clicked.connect(show_add_menu)
             page_layout.addWidget(add_page)
         page_layout.invalidate()
         page_layout.activate()

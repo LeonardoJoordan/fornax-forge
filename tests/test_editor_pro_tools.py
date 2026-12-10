@@ -274,8 +274,9 @@ class ProEditorToolsTest(unittest.TestCase):
         self.assertEqual(t.font_size_field.maximumWidth(), alpha.maximumWidth())
         self.assertTrue(size.isVisibleTo(t.font_size_field))
         self.assertFalse(t.spin_size.value_frame.value_lead.pixmap().isNull())
-        holders = [t.text_spacing_row.itemAt(i).widget() for i in range(t.text_spacing_row.count())]
-        self.assertEqual(holders, [s.value_field for s in (t.spin_lh, t.spin_indent, t.spin_ls)])
+        holders = [[line.itemAt(i).widget() for i in range(line.count())] for line in t.text_spacing_rows]
+        self.assertEqual(holders, [[t.spin_lh.value_field, t.spin_ps.value_field],
+                                   [t.spin_indent.value_field, t.spin_ls.value_field]])
         self.assertEqual(t.spin_indent.decimals(), 1)
         # O divisor da sombra sobe para perto da faixa de arraste da linha acima.
         from features.editor.frontend import SEPARATOR_PULL, PanelColumnLayout

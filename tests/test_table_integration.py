@@ -127,7 +127,7 @@ class TableIntegrationTest(unittest.TestCase):
         w,item=self.editor(add_blank_back_page(canvas.sample()));self.select_root(w,item)
         original=deepcopy(self.doc(w)['pages'][0]['tables']);w.copy_selected_items()
         w.switch_model_page('back');w.paste_copied_items()
-        result=self.doc(w);self.assertEqual(result['schema_version'],6)
+        result=self.doc(w);self.assertEqual(result["schema_version"],7)
         self.assertEqual(result['pages'][0]['tables'],original)
         self.assertEqual(len(result['pages'][1]['tables']),1)
         self.assertNotEqual(result['pages'][1]['tables'][0]['object_id'],original[0]['object_id'])

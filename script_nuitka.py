@@ -4,7 +4,8 @@ import platform
 import os
 import plistlib
 import tempfile
-from scripts.release_tools import stage, inventory, collect_notices, remove_unused_pdf_plugin
+from scripts.release_tools import (stage, inventory, collect_notices, remove_unused_pdf_plugin,
+                                   remove_unavailable_input_plugins, qt_plugin_families)
 from pathlib import Path
 from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
@@ -68,7 +69,9 @@ def build_app():
         f"--report-template=LicenseReport:{build_dir / 'nuitka-licenses.rst'}",
         f"--output-dir={build_dir}",
         "--plugin-enable=pyside6",
-        "--include-qt-plugins=imageformats,platforms",
+        # No Linux, entram também os métodos de entrada (compose e IBus): sem
+        # eles, as teclas mortas não formam acentos (´ + a = á).
+        f"--include-qt-plugins={qt_plugin_families(platform.system())}",
         "--include-module=encodings",
         "--include-module=sqlite3",
         "--include-package=features",
@@ -129,6 +132,7 @@ def build_app():
         subprocess.run(cmd, check=True, cwd=stage_dir)
         standalone = build_dir / ('main.app' if sistema == 'Darwin' else 'main.dist')
         remove_unused_pdf_plugin(standalone)
+        remove_unavailable_input_plugins(standalone)
         if sistema != 'Darwin':
             inventory(standalone, build_dir / 'release-inventory', build_dir / 'compilation-report.xml')
         print(f"\n✅ Compilação Nuitka concluída! O executável base está na pasta 'build'.")

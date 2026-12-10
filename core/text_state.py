@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 
+from core.text_units import DEFAULT_FONT_SIZE
 from core.ui_font import DOCUMENT_FONT_FAMILY
 
 @dataclass
@@ -10,7 +11,7 @@ class TextState:
     """
     html_content: str = "Placeholder"
     font_family: str = DOCUMENT_FONT_FAMILY
-    font_size: int = 16
+    font_size: float = DEFAULT_FONT_SIZE  # pt de verdade (core/text_units.py)
     align: str = "left"
     vertical_align: str = "top"
     indent_px: float = 0.0

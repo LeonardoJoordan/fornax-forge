@@ -174,7 +174,7 @@ class TableRecoveryProductTest(unittest.TestCase):
         self.assertNotEqual(status.model_id,s.status(path).descriptor.model_id)
         reopened=unlock_fornax(status,'nova-local-sintetica').document()
         self.assertTrue(reopened['pages'][0]['tables']==expected['pages'][0]['tables'])
-        self.assertEqual(reopened['schema_version'],6)
+        self.assertEqual(reopened['schema_version'],7)
         self.assertEqual(len(reopened['pages'][0]['signatures']),len(expected['pages'][0]['signatures']))
         self.assertTrue(path.read_bytes()==original)
 

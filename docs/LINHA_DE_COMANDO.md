@@ -98,8 +98,8 @@ como na interface.
 
 | Comando | Uso |
 |---|---|
-| `exemplos` | Lista os exemplos prontos (os mesmos de "Novo modelo"). |
-| `criar NOME` | Cria um modelo na biblioteca: em branco (`--largura-mm`, `--altura-mm`, `--cor-fundo`), de um exemplo (`--exemplo ID`) ou como cópia (`--base MODELO`). Aceita `--ops` e `--saida arquivo.fornax`. |
+| `exemplos` | Lista os exemplos prontos (os mesmos de "Novo modelo"), com o tipo de cada um. |
+| `criar NOME` | Cria um modelo na biblioteca: em branco (`--tipo`, `--largura-mm`, `--altura-mm`, `--cor-fundo`), de um exemplo (`--exemplo ID`) ou como cópia (`--base MODELO`). Aceita `--ops` e `--saida arquivo.fornax`. |
 | `editar MODELO --ops OPERACOES` | Aplica operações de edição em mm (ver [Controle por IA](CONTROLE_POR_IA.md#editar-modelos)). `--simular` não grava; `--previa arquivo.png` devolve a imagem; `--saida` grava em outro arquivo. |
 | `operacoes` | Descreve todas as operações e seus parâmetros. |
 | `desfazer MODELO` | Volta à versão anterior (cada gravação guarda uma em `.bak`). Repetir refaz. |
@@ -113,9 +113,30 @@ como na interface.
 padrão) ou o próprio JSON no argumento. A resposta de `criar` e `editar` traz
 a descrição completa do modelo resultante, como `inspecionar`.
 
+Cada modelo tem um **tipo**, que não muda depois de criado (como em "Novo
+modelo"): `cartoes` (cartões, certificados e diplomas; o padrão), `textos-longos`
+(referências elogiosas, declarações; folha A4 em pé quando em branco) e
+`organograma`. O texto corrido (`texto_corrido`) só existe em `textos-longos`,
+o verso só em `cartoes` e o organograma só em `organograma`; uma operação fora
+do tipo é recusada e nada é gravado. Com `--exemplo` ou `--base`, o tipo vem
+deles, e um `--tipo` diferente é recusado (`type_locked`). `inspecionar`
+informa o tipo em `tipo_de_modelo`. Modelos anteriores aos tipos são
+classificados pela estrutura: com organograma, `organograma`; com caixa
+adaptativa, `textos-longos`; os demais, `cartoes`.
+
 Sem `--saida`, `editar` regrava o próprio arquivo e preserva a identidade do
 modelo. Um modelo protegido só é regravado com a senha, no mesmo modo de
 proteção.
+
+**Tamanho da fonte em pt de verdade (desde a 1.4.0).** `tamanho` em
+`adicionar_texto` e `alterar` e `tamanho_fonte` em `inspecionar` usam o pt
+do Word: 12 é 12 pt impresso. Aceita decimais (12.5, 12.16). Até a 1.3.x, as
+caixas de texto usavam uma escala três vezes menor (o 12 do Word era 37,5);
+modelos dessas versões são convertidos ao abrir, sem mudar o impresso, e o
+JSON de `documento` sai no formato atual (`schema_version` 7). Um JSON enviado
+a `aplicar` com `schema_version` 6 ou menor é tratado como antigo e convertido.
+Na primeira gravação de um modelo antigo, o arquivo como estava fica ao lado,
+em `modelo.fornax.antes-1.4.bak` (ver [Modelos .fornax](GUIA_MODELOS_FORNAX.md)).
 
 ### `app ACAO`
 

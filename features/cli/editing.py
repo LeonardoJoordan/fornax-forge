@@ -26,6 +26,7 @@ from core.model_document import (
 )
 from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLACEHOLDER_PATTERN
 from core.text_flow import MAX_MARGIN_MM
+from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
 DPI = 300.0
 COLLECTIONS = ("boxes", "images", "shapes", "tables", "signatures")
@@ -229,7 +230,7 @@ def _rewrite_html(box: dict, *, text=None, family=None, size=None, color=None,
         if not box.get("html"):
             base = QTextCharFormat()
             base.setFontFamilies([box.get("font_family") or "Inter 18pt"])
-            base.setFontPointSize(float(box.get("font_size") or 16))
+            base.setFontPointSize(float(box.get("font_size") or DEFAULT_FONT_SIZE))
             base.setForeground(QColor(box.get("font_color") or "#000000"))
         cursor.select(QTextCursor.SelectionType.Document)
         cursor.insertText(str(text), base)
@@ -263,7 +264,7 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     family = op.get("fonte")
     if family is not None and (not isinstance(family, str) or not family.strip()):
         raise EditError("invalid_value", "'fonte' deve ser o nome de uma família de fonte.")
-    size = _number(op, "tamanho", minimum=1, maximum=999)
+    size = _number(op, "tamanho", minimum=FONT_SIZE_MIN, maximum=FONT_SIZE_MAX)
     color = _color(op.get("cor"), "cor")
     flags = {}
     for key, name in (("negrito", "bold"), ("italico", "italic"), ("sublinhado", "underline")):
@@ -280,7 +281,7 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     if family:
         box["font_family"] = family
     if size is not None:
-        box["font_size"] = int(round(size))
+        box["font_size"] = clean_size(size)
     if color:
         box["font_color"] = color
     if "alinhamento" in op:
@@ -501,7 +502,7 @@ def _op_add_text(document, op, units, context):
         "id": "", "html": "", "rich_text_version": 1,
         "visible": True, "opacity": 1.0, "locked": False,
         "x": 0.0, "y": 0.0, "w": units.x(60), "h": units.y(10), "rotation": 0.0,
-        "font_family": "Inter 18pt", "font_size": 16, "font_color": "#000000",
+        "font_family": "Inter 18pt", "font_size": DEFAULT_FONT_SIZE, "font_color": "#000000",
         "has_link": False, "link_key": "", "align": "left", "vertical_align": "top",
         "indent_px": 0.0, "line_height": 1.15, "group_id": None, "keep_proportion": False,
         "z_value": 0.0,
@@ -772,7 +773,7 @@ OPERATIONS = {
 
 OPERATION_HELP = {
     "adicionar_texto": "texto (obrigatório; {campo} para dados), x_mm, y_mm, largura_mm, altura_mm "
-                       "(sem ela, ajusta ao texto), fonte, tamanho (pt), cor, negrito, italico, sublinhado, "
+                       "(sem ela, ajusta ao texto), fonte, tamanho (pt de verdade, como no Word; aceita decimais, ex.: 12.5), cor, negrito, italico, sublinhado, "
                        "alinhamento (esquerda|centro|direita|justificado), vertical (topo|meio|base), "
                        "entrelinha, recuo_mm, espacamento_letras (%), espaco_paragrafos (linhas), "
                        "texto_corrido (true: o texto continua em novas folhas e o que está abaixo da caixa "
@@ -808,6 +809,10 @@ def apply_operations(document: dict, operations, *, base_dir: Path | None = None
     except ModelDocumentError as error:
         raise EditError("invalid_document", str(error)) from error
     working.pop("__source_schema_version", None)
+    # O tipo fica gravado antes das operações: elas não podem trocá-lo
+    # (texto corrido só em textos longos, verso só em cartões).
+    from core.model_types import TYPE_KEY, model_type
+    working.setdefault(TYPE_KEY, model_type(working))
     context = {"base_dir": base_dir, "new_files": []}
     report = []
     for index, op in enumerate(operations):

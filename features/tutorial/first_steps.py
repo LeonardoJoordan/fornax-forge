@@ -585,9 +585,9 @@ class FirstStepsTutorial(QObject):
         elif self.step == 14:
             spin = e.editor_texto_panel.spin_size
             self._show(e, target=spin, wait=True,
-                       action=tr("Defina o tamanho da fonte como 45"),
+                       action=tr("Defina o tamanho da fonte como 14"),
                        title=tr("Aumente a legibilidade"), body=tr(
-                "Altere o tamanho para 45 para criar um cartão fácil de ler."))
+                "Altere o tamanho para 14 para criar um cartão fácil de ler."))
             self._connect(spin.valueChanged, self._font_size_changed)
         elif self.step == 15:
             if self._phase == 0:
@@ -713,7 +713,7 @@ class FirstStepsTutorial(QObject):
             self._advance(12)
 
     def _font_size_changed(self, value):
-        if self.step != 14 or abs(float(value) - 45.0) > 0.01:
+        if self.step != 14 or abs(float(value) - 14.0) > 0.01:
             return
         self._advance(14)
 

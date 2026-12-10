@@ -173,6 +173,19 @@ def install_frontend(panel):
     actions.addWidget(separator)
     actions.addWidget(panel.btn_duplicate_row)
     actions.addWidget(panel.btn_delete_rows)
+    # Textos longos têm uma linha só: no lugar dos botões de linhas, "Limpar".
+    panel.btn_clear_data = QPushButton(tr('Limpar'))
+    panel.btn_clear_data.setObjectName('sheetLineAction')
+    panel.btn_clear_data.setToolTip(tr('Apagar todos os dados digitados'))
+    panel.btn_clear_data.setAccessibleName(tr('Apagar todos os dados digitados'))
+    panel.btn_clear_data.setIcon(themed_svg_icon(action_icon_path('delete')))
+    panel.btn_clear_data.setIconSize(QSize(16, 16))
+    panel.btn_clear_data.hide()
+    actions.addWidget(panel.btn_clear_data)
+    panel.row_tools = (panel.spin_add_rows, panel.btn_add_rows, separator,
+                       panel.btn_duplicate_row, panel.btn_delete_rows)
+    panel.lbl_line_tools = line_tools_title
+    panel.lbl_row_count = count
     actions.addStretch()
     panel.btn_toggle_wrap.setText(tr('Exibir conteúdo completo'))
     panel.btn_toggle_wrap.setToolTip(

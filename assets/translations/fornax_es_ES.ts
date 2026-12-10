@@ -2,6 +2,31 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Limpar</source><translation>Limpiar</translation></message>
+    <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>
+    <message><source>DADOS</source><translation>DATOS</translation></message>
+    <message><source>Texto do campo {campo}</source><translation>Texto del campo {campo}</translation></message>
+    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Escribe o pega aquí el texto de {campo}. Enter comienza un nuevo párrafo.</translation></message>
+    <message><source>Texto não gerado</source><translation>Texto no generado</translation></message>
+    <message><source>O texto digitado ainda não foi gerado.</source><translation>El texto escrito todavía no se ha generado.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si continúas, el texto se descartará.</translation></message>
+    <message><source>Descartar</source><translation>Descartar</translation></message>
+    <message><source>Limpar dados</source><translation>Limpiar datos</translation></message>
+    <message><source>Apagar todos os dados digitados?</source><translation>¿Borrar todos los datos escritos?</translation></message>
+    <message><source>Cartões, certificados e diplomas</source><translation>Tarjetas, certificados y diplomas</translation></message>
+    <message><source>Textos longos</source><translation>Textos largos</translation></message>
+    <message><source>Organogramas</source><translation>Organigramas</translation></message>
+    <message><source>Crachás, convites, certificados e diplomas. Cada linha da tabela vira um item, de um em um ou centenas de uma vez.</source><translation>Credenciales, invitaciones, certificados y diplomas. Cada fila de la tabla se convierte en un elemento, de uno en uno o cientos a la vez.</translation></message>
+    <message><source>Referências elogiosas, declarações, ofícios e cartas. O texto continua sozinho em quantas folhas precisar, e o que vem abaixo dele acompanha o fim.</source><translation>Menciones elogiosas, declaraciones, oficios y cartas. El texto continúa solo en tantas hojas como necesite, y lo que está debajo acompaña su final.</translation></message>
+    <message><source>Carômetros, quadros de pessoal, salas de aula e equipes, montados a partir de um cartão.</source><translation>Paneles de fotos, cuadros de personal, aulas y equipos, armados a partir de una tarjeta.</translation></message>
+    <message><source>Que tipo de modelo você vai criar?</source><translation>¿Qué tipo de plantilla vas a crear?</translation></message>
+    <message><source>Cada tipo abre um editor com as ferramentas da sua finalidade. O tipo não muda depois.</source><translation>Cada tipo abre un editor con las herramientas para su finalidad. El tipo no cambia después.</translation></message>
+    <message><source>Voltar à escolha do tipo de modelo</source><translation>Volver a la elección del tipo de plantilla</translation></message>
+    <message><source>Novo modelo — {tipo}</source><translation>Nueva plantilla — {tipo}</translation></message>
+    <message><source>Escreva aqui o texto do documento.</source><translation>Escribe aquí el texto del documento.</translation></message>
+    <message><source>Texto do documento</source><translation>Texto del documento</translation></message>
+    <message><source>Referência elogiosa</source><translation>Mención elogiosa</translation></message>
+    <message><source>Referência elogiosa em A4, com o texto e a data personalizáveis. O texto continua em novas folhas quando precisa, e a assinatura acompanha o fim.</source><translation>Mención elogiosa en A4, con el texto y la fecha personalizables. El texto continúa en nuevas hojas cuando hace falta, y la firma acompaña su final.</translation></message>
     <message><source>Geração de material personalizado em lote</source><translation>Generación de material personalizado por lotes</translation></message>
     <message><source>Editor de modelos</source><translation>Editor de plantillas</translation></message>
     <message><source>Versão {version}</source><translation>Versión {version}</translation></message>
@@ -3075,8 +3100,8 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
       <translation>Este es el menú Texto de la barra lateral derecha. Aquí ajustas fuente, tamaño, color, estilo, alineación, interlineado y sangría.</translation>
     </message>
     <message>
-      <source>Altere o tamanho para 45 para criar um cartão fácil de ler.</source>
-      <translation>Cambie el tamaño a 45 para crear una tarjeta fácil de leer.</translation>
+      <source>Altere o tamanho para 14 para criar um cartão fácil de ler.</source>
+      <translation>Cambie el tamaño a 14 para crear una tarjeta fácil de leer.</translation>
     </message>
     <message>
       <source>Arraste um marcador novamente até que o conteúdo fique bem distribuído e legível.</source>
@@ -3155,8 +3180,8 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
       <translation>Ctrl+A selecciona todas las filas. El botón Eliminar quita las filas seleccionadas y también puede usarse con una o varias filas.</translation>
     </message>
     <message>
-      <source>Defina o tamanho da fonte como 45</source>
-      <translation>Defina el tamaño de fuente en 45</translation>
+      <source>Defina o tamanho da fonte como 14</source>
+      <translation>Defina el tamaño de fuente en 14</translation>
     </message>
     <message>
       <source>Dê dois cliques, pressione Ctrl+A e depois Ctrl+V</source>

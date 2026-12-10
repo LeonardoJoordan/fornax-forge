@@ -111,13 +111,13 @@ def _finish(args, model, document, report, saved_path, *, simulated=False):
 # ---------------------------------------------------------------------------
 
 def blank_document(name: str, width_mm: float, height_mm: float, background: str = "#ffffff") -> dict:
-    from core.model_document import _blank_page, normalize_model_document
+    from core.model_document import CURRENT_SCHEMA_VERSION, _blank_page, normalize_model_document
     from .editing import DPI
     if not 5 <= width_mm <= 10_000 or not 5 <= height_mm <= 10_000:
         raise CliError("invalid_value", "Largura e altura devem estar entre 5 e 10.000 mm.")
     canvas = {"w": round(width_mm * DPI / 25.4), "h": round(height_mm * DPI / 25.4)}
     document = {
-        "schema_version": 4, "name": name, "canvas_size": canvas,
+        "schema_version": CURRENT_SCHEMA_VERSION, "name": name, "canvas_size": canvas,
         "target_w_mm": float(width_mm), "target_h_mm": float(height_mm),
         "doc_aspect_ratio": width_mm / height_mm, "doc_proportion_locked": False,
         "document_size_preset": "custom", "guidelines_visible": True, "guidelines_locked": False,
@@ -129,21 +129,33 @@ def blank_document(name: str, width_mm: float, height_mm: float, background: str
 
 
 def cmd_exemplos(args):
+    from core.model_types import CLI_NAMES
     from core.starter_templates import starter_catalog
-    examples = [{"id": item.id, "titulo": item.title, "descricao": item.description}
+    examples = [{"id": item.id, "tipo": CLI_NAMES[item.model_type], "titulo": item.title,
+                 "descricao": item.description}
                 for item in starter_catalog("model")]
     if not args.json:
         for item in examples:
-            print(f"{item['id']}: {item['titulo']} — {item['descricao']}")
+            print(f"{item['id']} ({item['tipo']}): {item['titulo']} — {item['descricao']}")
     return {"exemplos": examples}
 
 
+def _type_conflict(chosen, actual, origin):
+    from core.model_types import CLI_NAMES
+    if chosen is not None and chosen != actual:
+        raise CliError("type_locked", f"{origin} é do tipo '{CLI_NAMES[actual]}', não "
+                       f"'{CLI_NAMES[chosen]}'. O tipo de um modelo não muda.")
+
+
 def cmd_criar(args):
+    from core.model_types import (CARDS, LONG_TEXT, ORGANOGRAM, FROM_CLI_NAME, TYPE_KEY, model_type,
+                                  with_model_type)
     from .saving import library_destination
     _ensure_qt_application()
     source = None
     if args.base and args.exemplo:
         raise CliError("invalid_arguments", "Use --base ou --exemplo, não os dois.")
+    chosen = FROM_CLI_NAME[args.tipo] if args.tipo else None
     try:
         if args.exemplo:
             from core.starter_templates import model_from_starter, starter_catalog
@@ -151,8 +163,10 @@ def cmd_criar(args):
             if template is None:
                 raise CliError("example_not_found", f"Exemplo '{args.exemplo}' não encontrado. "
                                "Use 'exemplos' para ver a lista.")
+            _type_conflict(chosen, template.model_type, f"O exemplo '{template.id}'")
             document, provider = model_from_starter(template)
             document.pop("__model_dir", None)
+            document[TYPE_KEY] = template.model_type
             source = SimpleNamespace(kind="exemplo", path=template.path, protection="none",
                                      unlocked=False, asset_provider=provider, model_dir=None,
                                      model_id=None, password=None, name="", notice="",
@@ -162,8 +176,20 @@ def cmd_criar(args):
                                                  senha_stdin=args.senha_stdin))
             document = source.document
             document.pop("origin_info", None)
+            _type_conflict(chosen, model_type(document), "O modelo base")
+            document.setdefault(TYPE_KEY, model_type(document))
         else:
-            document = blank_document(args.nome, args.largura_mm, args.altura_mm, args.cor_fundo)
+            # Textos longos começam numa folha A4 em pé; os outros, no tamanho de sempre.
+            kind = chosen or CARDS
+            default_width, default_height = (210.0, 297.0) if kind == LONG_TEXT else (148.0, 105.0)
+            document = blank_document(args.nome,
+                                      args.largura_mm if args.largura_mm is not None else default_width,
+                                      args.altura_mm if args.altura_mm is not None else default_height,
+                                      args.cor_fundo)
+            if kind == ORGANOGRAM:
+                from core.organogram import add_organogram
+                document = add_organogram(document)
+            with_model_type(document, kind)
         document["name"] = args.nome
         report = []
         if args.ops:
@@ -286,6 +312,10 @@ def cmd_aplicar(args):
         document, _base_dir = read_json_input(args.documento, "documento")
         if not isinstance(document, dict):
             raise CliError("invalid_document", "O documento deve ser um objeto JSON (ver 'documento').")
+        from core.model_types import TYPE_KEY, model_type
+        current = model_type(model.document)
+        document.setdefault(TYPE_KEY, current)
+        _type_conflict(model_type(document), current, "O modelo")
         try:
             document = normalize_model_document(document)
             document.pop("__source_schema_version", None)
@@ -392,13 +422,15 @@ def cmd_operacoes(args):
         {"op": "saida", "formato": "pdf-agrupado", "padrao_nome": "{nome} - {setor}"},
     ]
     result = {"operacoes": OPERATION_HELP, "exemplos": examples, "regras": [
-        "Medidas em mm, a partir do canto superior esquerdo; tamanho de fonte em pt; opacidade em %.",
+        "Medidas em mm, a partir do canto superior esquerdo; tamanho de fonte em pt de verdade (12 = 12 pt do Word; aceita decimais); opacidade em %.",
         "Cores no formato #RRGGBB.",
         "'alvo' aceita o id (text:3, shape:5) ou o nome mostrado em Camadas; veja 'inspecionar'.",
         "Use {campo} no texto para dados variáveis: a coluna aparece na planilha.",
         "Imagens novas: caminho absoluto ou relativo ao arquivo de operações.",
         "As operações valem juntas: se uma falhar, nada é gravado.",
         "'pagina': 'frente' (padrão) ou 'verso'.",
+        "O tipo do modelo não muda: texto_corrido só em textos-longos, verso só em cartoes "
+        "(ver 'criar --tipo').",
         "angulo_luz: 0° = luz da direita, 90° = de cima (sombra para baixo).",
     ]}
     if not args.json:
@@ -457,8 +489,14 @@ def add_parsers(sub, add_password_options):
         "Cria um modelo: em branco, a partir de um exemplo (--exemplo) ou como cópia de outro (--base). "
         "Pode receber operações de edição na mesma chamada (--ops)."))
     p.add_argument("nome", help="Nome do novo modelo.")
-    p.add_argument("--largura-mm", type=float, default=148.0, help="Largura em mm (modelo em branco).")
-    p.add_argument("--altura-mm", type=float, default=105.0, help="Altura em mm (modelo em branco).")
+    p.add_argument("--tipo", choices=("cartoes", "textos-longos", "organograma"),
+                   help="Tipo do modelo em branco (padrão: cartoes). Cada tipo tem só as ferramentas da "
+                        "sua finalidade e não muda depois: texto corrido só em textos-longos, verso só em "
+                        "cartoes, organograma só em organograma. Com --exemplo ou --base, o tipo vem deles.")
+    p.add_argument("--largura-mm", type=float, default=None,
+                   help="Largura em mm (modelo em branco; padrão 148, ou 210 em textos-longos).")
+    p.add_argument("--altura-mm", type=float, default=None,
+                   help="Altura em mm (modelo em branco; padrão 105, ou 297 em textos-longos).")
     p.add_argument("--cor-fundo", default="#ffffff", help="Cor do fundo (modelo em branco), #RRGGBB.")
     p.add_argument("--exemplo", help="Id de um exemplo (ver 'exemplos').")
     p.add_argument("--base", help="Modelo existente a copiar (arquivo, pasta ou nome na biblioteca).")

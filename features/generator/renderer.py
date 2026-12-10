@@ -101,9 +101,10 @@ def renderers_for_document(
     """Cria o mesmo renderizador de prancheta para cada página do documento."""
     normalized = normalize_model_document(document)
     templates = [adapt_model_page(normalized, page["page_id"]) for page in normalized["pages"]]
-    if len(templates) == 1:
-        # Texto corrido só existe em modelos de uma página: as folhas extras
-        # repetem o fundo dela.
+    from core.model_types import model_type, allows_text_flow
+    if len(templates) == 1 and allows_text_flow(model_type(normalized)):
+        # Texto corrido só existe nos textos longos, de uma página: as folhas
+        # extras repetem o fundo dela.
         templates[0]["__flow_enabled"] = True
     renderers = [NativeRenderer(template, asset_provider=asset_provider) for template in templates]
     directory = dynamic_image_dir or document.get("__dynamic_image_dir")

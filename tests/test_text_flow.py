@@ -25,7 +25,7 @@ SENTENCE = ("Por ocasião de sua transferência, registro com satisfação o exc
 
 def text_box(object_id, y, html, h=80, **extra):
     return {"object_id": object_id, "x": 290, "y": y, "w": 1900, "h": h, "html": html,
-            "rich_text_version": 1, "font_size": 40, "line_height": 1.15, "align": "left",
+            "rich_text_version": 1, "font_size": 12.8, "line_height": 1.15, "align": "left",
             "font_color": "#000000", **extra}
 
 
@@ -73,7 +73,7 @@ class FlowTestCase(unittest.TestCase):
 class ParagraphSpacingTest(FlowTestCase):
     def test_boxes_without_spacing_keep_their_paragraph_margins(self):
         html = '<p style="margin-top:12px">um</p><p>dois</p>'
-        box = {"w": 500, "font_size": 20, "rich_text_version": 1}
+        box = {"w": 500, "font_size": 6.4, "rich_text_version": 1}
         before = build_document(box, html)
         self.assertEqual(before.begin().blockFormat().topMargin(), 12)
         spaced = build_document({**box, "paragraph_spacing": 1.0}, html)
@@ -87,7 +87,7 @@ class ParagraphSpacingTest(FlowTestCase):
         self.assertEqual(paragraph_spacing_lines({"paragraph_spacing": -1}), 0.0)
 
     def test_spreadsheet_line_breaks_become_paragraphs_only_in_flow_box(self):
-        box = {"w": 1500, "font_size": 20, "rich_text_version": 1, "indent_px": 50}
+        box = {"w": 1500, "font_size": 6.4, "rich_text_version": 1, "indent_px": 50}
         html = "<p>um<br>dois<br>três</p>"
         self.assertEqual(build_document(box, html).blockCount(), 1)
         flow = build_document({**box, "flow": True}, html)
@@ -244,22 +244,24 @@ class FlowCliTest(FlowTestCase):
             folder = Path(folder)
             ops = [
                 {"op": "adicionar_texto", "texto": "TÍTULO", "x_mm": 25, "y_mm": 20,
-                 "largura_mm": 160, "tamanho": 50},
+                 "largura_mm": 160, "tamanho": 16},
                 {"op": "adicionar_texto", "texto": "{texto}", "x_mm": 25, "y_mm": 50,
-                 "largura_mm": 160, "altura_mm": 60, "tamanho": 40, "alinhamento": "justificado",
+                 "largura_mm": 160, "altura_mm": 60, "tamanho": 12.8, "alinhamento": "justificado",
                  "recuo_mm": 15, "espaco_paragrafos": 0.5, "texto_corrido": True,
                  "margem_cima_mm": 25, "margem_baixo_mm": 25, "nome": "corpo"},
                 {"op": "adicionar_texto", "texto": "{data}", "x_mm": 25, "y_mm": 125,
-                 "largura_mm": 160, "tamanho": 40, "alinhamento": "direita"},
+                 "largura_mm": 160, "tamanho": 12.8, "alinhamento": "direita"},
             ]
             (folder / "ops.json").write_text(json.dumps(ops), encoding="utf-8")
             model = folder / "referencia.fornax"
-            code, created = self.run_cli("criar", "Referência", "--largura-mm", 210,
-                                         "--altura-mm", 297, "--ops", folder / "ops.json",
+            code, created = self.run_cli("criar", "Referência", "--tipo", "textos-longos",
+                                         "--ops", folder / "ops.json",
                                          "--saida", model)
             self.assertEqual(code, 0, created)
             code, described = self.run_cli("inspecionar", model)
             self.assertEqual(code, 0, described)
+            self.assertEqual(described["tipo_de_modelo"], "textos-longos")
+            self.assertEqual(described["tamanho_mm"], [210.0, 297.0])
             layers = [layer for page in described["paginas"] for layer in page["camadas"]]
             body = next(layer for layer in layers if layer.get("nome") == "corpo")
             self.assertEqual(body["texto_corrido"], {"margem_cima_mm": 25.0, "margem_baixo_mm": 25.0})
@@ -289,8 +291,8 @@ class FlowCliTest(FlowTestCase):
         from core.model_document import normalize_model_document
         with TemporaryDirectory() as folder:
             model = Path(folder) / "m.fornax"
-            code, _ = self.run_cli("criar", "M", "--largura-mm", 100, "--altura-mm", 100,
-                                   "--saida", model)
+            code, _ = self.run_cli("criar", "M", "--tipo", "textos-longos", "--largura-mm", 100,
+                                   "--altura-mm", 100, "--saida", model)
             self.assertEqual(code, 0)
             from features.cli.models import load_model
             document = load_model(str(model)).document
@@ -300,6 +302,50 @@ class FlowCliTest(FlowTestCase):
             ])
             boxes = normalize_model_document(document)["pages"][0]["boxes"]
             self.assertEqual([bool(box.get("flow")) for box in boxes], [False, True])
+
+    def test_model_type_is_locked_in_the_command_line(self):
+        with TemporaryDirectory() as folder:
+            folder = Path(folder)
+            flow = json.dumps([{"op": "adicionar_texto", "texto": "{texto}", "texto_corrido": True}])
+            back = json.dumps([{"op": "verso", "acao": "adicionar"}])
+            # Cartões (o padrão) não têm texto corrido; textos longos não têm verso.
+            code, refused = self.run_cli("criar", "C", "--ops", flow, "--saida", folder / "c.fornax")
+            self.assertNotEqual(code, 0)
+            self.assertIn("textos longos", json.dumps(refused, ensure_ascii=False))
+            code, refused = self.run_cli("criar", "L", "--tipo", "textos-longos", "--ops", back,
+                                         "--saida", folder / "l.fornax")
+            self.assertNotEqual(code, 0)
+            self.assertIn("verso", json.dumps(refused, ensure_ascii=False))
+            code, _ = self.run_cli("criar", "C", "--ops", back, "--saida", folder / "c.fornax")
+            self.assertEqual(code, 0)
+            code, described = self.run_cli("inspecionar", folder / "c.fornax")
+            self.assertEqual(described["tipo_de_modelo"], "cartoes")
+            # O exemplo e a base dizem o tipo; pedir outro é recusado.
+            code, refused = self.run_cli("criar", "X", "--exemplo", "personnel", "--tipo", "organograma",
+                                         "--saida", folder / "x.fornax")
+            self.assertNotEqual(code, 0)
+            self.assertIn("type_locked", json.dumps(refused))
+            code, refused = self.run_cli("criar", "Y", "--base", folder / "c.fornax",
+                                         "--tipo", "textos-longos", "--saida", folder / "y.fornax")
+            self.assertIn("type_locked", json.dumps(refused))
+            code, organogram = self.run_cli("criar", "O", "--tipo", "organograma",
+                                            "--saida", folder / "o.fornax")
+            self.assertEqual(code, 0, organogram)
+            code, described = self.run_cli("inspecionar", folder / "o.fornax")
+            self.assertEqual(described["tipo_de_modelo"], "organograma")
+            self.assertIsNotNone(described["organograma"])
+            # 'aplicar' não troca o tipo de um modelo.
+            code, internal = self.run_cli("documento", folder / "c.fornax")
+            self.assertEqual(code, 0, internal)
+            document = internal.get("documento", internal)
+            document["model_type"] = "long_text"
+            (folder / "doc.json").write_text(json.dumps(document), encoding="utf-8")
+            code, refused = self.run_cli("aplicar", folder / "c.fornax", "--documento", folder / "doc.json")
+            self.assertIn("type_locked", json.dumps(refused))
+            code, examples = self.run_cli("exemplos")
+            kinds = {item["id"]: item["tipo"] for item in examples["exemplos"]}
+            self.assertEqual(kinds["personnel"], "cartoes")
+            self.assertEqual(kinds["corporate-organogram"], "organograma")
 
 
 if __name__ == "__main__":

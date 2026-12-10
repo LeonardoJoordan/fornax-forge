@@ -15,7 +15,10 @@ class EditorTextFlowTest(unittest.TestCase):
 
     def window_with_boxes(self, count=2):
         w = self.editor('simple', 1)
-        w.load_starter_document(text_document(count=count), lambda _: b'')
+        # A caixa adaptativa é dos modelos de textos longos.
+        document = text_document(count=count)
+        document['model_type'] = 'long_text'
+        w.load_starter_document(document, lambda _: b'')
         w.show()
         self.app.processEvents()
         boxes = sorted((i for i in w.scene.items() if isinstance(i, DesignerBox)), key=lambda b: b.y())

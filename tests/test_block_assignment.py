@@ -27,6 +27,9 @@ from test_signature_preview import PreviewWorkspace
 import test_organogram as fixtures
 
 
+# Organogramas não têm a coluna Cópias: o Bloco é a primeira coluna.
+BLOCK, NAME = 0, 1
+
 class BlockAssignmentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -69,7 +72,7 @@ class BlockAssignmentTest(unittest.TestCase):
 
     def paste(self, window, text):
         table = window.table_panel.table
-        table.setCurrentCell(0, 1)
+        table.setCurrentCell(0, BLOCK)
         self.app.clipboard().setText(text)
         table._paste_from_clipboard()
         window._refresh_preview_after_data_change()
@@ -79,7 +82,7 @@ class BlockAssignmentTest(unittest.TestCase):
         table.resize(650, 300)
         table.show()
         self.app.processEvents()
-        index = table.model().index(row, 1)
+        index = table.model().index(row, BLOCK)
         point = table.visualRect(index).center()
         QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=point)
         self.app.processEvents()
@@ -97,12 +100,12 @@ class BlockAssignmentTest(unittest.TestCase):
                          ['', 'SetorX', 'Comando'])
         QTest.keyClick(editor.view(), Qt.Key.Key_End)
         QTest.keyClick(editor.view(), Qt.Key.Key_Return)
-        self.assertEqual(table.item(0, 1).text(), 'Comando')
-        self.assertIsNone(table.item(0, 1).data(table.RICH_ROLE))
+        self.assertEqual(table.item(0, BLOCK).text(), 'Comando')
+        self.assertIsNone(table.item(0, BLOCK).data(table.RICH_ROLE))
         editor = self.open_block_menu(table)
         QTest.keyClick(editor.view(), Qt.Key.Key_Home)
         QTest.keyClick(editor.view(), Qt.Key.Key_Return)
-        self.assertEqual(table.item(0, 1).text(), '')
+        self.assertEqual(table.item(0, BLOCK).text(), '')
 
     def test_destination_editor_fits_compact_cell_with_real_workspace_style(self):
         from core.themes import theme_manager, themed_style
@@ -119,12 +122,12 @@ class BlockAssignmentTest(unittest.TestCase):
             manager.select(theme)
             table.setRowHeight(0, 25)
             editor = self.open_block_menu(table)
-            cell = table.visualRect(table.model().index(0, 1))
+            cell = table.visualRect(table.model().index(0, BLOCK))
             self.assertTrue(cell.contains(editor.geometry()), (theme, cell, editor.geometry()))
             self.assertLessEqual(editor.view().window().width(), cell.width())
             self.assertEqual(editor.currentIndex(), -1)
             self.assertEqual(editor.placeholderText(), 'Selecione um bloco')
-            self.assertIsNone(table.item(0, 1))
+            self.assertIsNone(table.item(0, BLOCK))
             QTest.keyClick(editor.view(), Qt.Key.Key_Escape)
             QTest.keyClick(editor, Qt.Key.Key_Escape)
 
@@ -145,10 +148,10 @@ class BlockAssignmentTest(unittest.TestCase):
                 view = editor.view()
                 point = view.visualRect(view.model().index(1, 0)).center()
                 QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=point)
-                self.assertEqual(table.item(0, 1).text(), 'SetorX')
+                self.assertEqual(table.item(0, BLOCK).text(), 'SetorX')
                 self.app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
                 self.assertFalse(isValid(editor))
-                point = table.visualRect(table.model().index(0, 2)).center()
+                point = table.visualRect(table.model().index(0, NAME)).center()
                 QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, pos=point)
                 self.assertIsNone(guard._armed)
         self.assertEqual(errors, [])
@@ -157,12 +160,12 @@ class BlockAssignmentTest(unittest.TestCase):
         window, _, _ = self.workspace()
         table = self.paste(window, 'Inexistente\tAna\n setorx \tBruno')
         for row, selected in ((0, -1), (1, 1)):
-            expected = table.item(row, 1).text()
+            expected = table.item(row, BLOCK).text()
             editor = self.open_block_menu(table, row)
             self.assertEqual(editor.currentIndex(), selected)
             QTest.keyClick(editor.view(), Qt.Key.Key_Escape)
             QTest.keyClick(editor, Qt.Key.Key_Escape)
-            self.assertEqual(table.item(row, 1).text(), expected)
+            self.assertEqual(table.item(row, BLOCK).text(), expected)
 
     def test_spreadsheet_paste_works_while_destination_menu_is_open(self):
         window, _, _ = self.workspace()
@@ -171,22 +174,22 @@ class BlockAssignmentTest(unittest.TestCase):
         self.app.clipboard().setText('SetorX\tAna\tAnalista\nComando\tBruno\tDiretor')
         QTest.keyClick(editor.view(), Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(table.rowCount(), 2)
-        self.assertEqual(table.item(0, 1).text(), 'SetorX')
-        self.assertEqual(table.item(1, 1).text(), 'Comando')
-        self.assertEqual(table.item(1, 2).text(), 'Bruno')
+        self.assertEqual(table.item(0, BLOCK).text(), 'SetorX')
+        self.assertEqual(table.item(1, BLOCK).text(), 'Comando')
+        self.assertEqual(table.item(1, NAME).text(), 'Bruno')
         self.app.processEvents()
-        table.setCurrentCell(0, 1)
-        point = table.visualRect(table.model().index(1, 1)).center()
+        table.setCurrentCell(0, BLOCK)
+        point = table.visualRect(table.model().index(1, BLOCK)).center()
         QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton,
                          Qt.KeyboardModifier.ShiftModifier, pos=point)
         self.assertGreater(len(table.selectedIndexes()), 1)
-        self.assertIsNone(table.indexWidget(table.model().index(1, 1)))
+        self.assertIsNone(table.indexWidget(table.model().index(1, BLOCK)))
 
     def test_real_spreadsheet_paste_routes_interleaved_rows_and_pdf_uses_same_plan(self):
         window, _, _ = self.workspace()
         table = self.paste(window, " setorx \tAna\tAnalista\nComando\tBruno\tDiretor\nSETORX\tCarla\tAnalista")
-        self.assertTrue(is_block_header(table.horizontalHeaderItem(1)))
-        self.assertEqual(table_column_key(table.horizontalHeaderItem(1)), BLOCK_DESTINATION_KEY)
+        self.assertTrue(is_block_header(table.horizontalHeaderItem(BLOCK)))
+        self.assertEqual(table_column_key(table.horizontalHeaderItem(BLOCK)), BLOCK_DESTINATION_KEY)
         plain, rich = window._scrape_table_data()
         renderer = OrganogramRenderer(window.cached_model_document, plain, rich)
         sector, command = window.cached_model_document["organogram"]["groups"]
@@ -247,7 +250,7 @@ class BlockAssignmentTest(unittest.TestCase):
         headers = [table.horizontalHeaderItem(col) for col in range(table.columnCount())]
         placeholder_col = next(col for col, header in enumerate(headers) if header.text() == "Bloco" and not is_block_header(header))
         from PySide6.QtWidgets import QTableWidgetItem
-        table.setItem(0, 1, QTableWidgetItem("SetorX"))
+        table.setItem(0, BLOCK, QTableWidgetItem("SetorX"))
         table.setItem(0, placeholder_col, QTableWidgetItem("Conteúdo do cartão"))
         plain, rich = window._scrape_table_data()
         self.assertEqual(plain[0][BLOCK_DESTINATION_KEY], "SetorX")
@@ -402,10 +405,10 @@ class BlockAssignmentTest(unittest.TestCase):
             window._load_fornax_document(sessions.document(path), sessions.asset, sessions.status(path))
         with patch.object(window, "_reload_models_from_disk", side_effect=reload):
             window._on_editor_saved(old_name, document["placeholders"], str(path))
-        self.assertEqual(table.item(0, 1).text(), "Novo setor")
-        self.assertEqual(table.item(1, 1).text(), "Chefia")
-        self.assertEqual(table.item(0, 2).text(), "Ana")
-        self.assertEqual(table.item(1, 2).text(), "Bruno")
+        self.assertEqual(table.item(0, BLOCK).text(), "Novo setor")
+        self.assertEqual(table.item(1, BLOCK).text(), "Chefia")
+        self.assertEqual(table.item(0, NAME).text(), "Ana")
+        self.assertEqual(table.item(1, NAME).text(), "Bruno")
         self.assertEqual(table.block_names, ('Novo setor', 'Chefia'))
         plain, rich = window._scrape_table_data()
         self.assertEqual(assignment_plan(window.cached_model_document, plain, rich)[1], [])

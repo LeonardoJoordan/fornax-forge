@@ -75,7 +75,8 @@ servidor (`"env": {"FORNAX_SENHA": "…"}` na configuração) e passe
 
 `editar` (e `criar --ops`) recebe uma lista de operações em JSON. As medidas
 são em **milímetros**, a partir do canto superior esquerdo; o tamanho da fonte
-é em pt, como no editor; opacidade em %. `alvo` aceita o identificador da
+é em pt de verdade, como no editor e no Word (12 = 12 pt impresso; aceita
+decimais, como 12.5); opacidade em %. `alvo` aceita o identificador da
 camada (`text:3`, `shape:5`) ou o nome mostrado em Camadas. Use `inspecionar`
 para ver os dois.
 
@@ -124,8 +125,8 @@ Com **Permitir controle por IA** marcado, o comando `app` (e a ferramenta MCP
 
 | Ação | Parâmetros | Efeito |
 |---|---|---|
-| `estado` | `mensagens` (quantas linhas do registro) | Modelo ativo, colunas, formato, pastas, progresso, última pasta gerada, editor aberto |
-| `modelos`, `selecionar_modelo` | `nome` | Lista e escolhe o modelo |
+| `estado` | `mensagens` (quantas linhas do registro) | Modelo ativo, tipo de modelo, colunas, texto não gerado, formato, pastas, progresso, última pasta gerada, editor aberto |
+| `modelos`, `selecionar_modelo` | `nome`, `descartar` | Lista e escolhe o modelo |
 | `recarregar` | — | Relê a biblioteca, inclusive modelos alterados pela CLI |
 | `desbloquear` | senha via `--senha-env`/`--senha-stdin` | Desbloqueia o modelo protegido ativo |
 | `planilha_ler` | `limite` | Lê a tabela (em memória) |
@@ -135,6 +136,13 @@ Com **Permitir controle por IA** marcado, o comando `app` (e a ferramenta MCP
 | `gerar`, `parar` | `confirmar` | Inicia ou interrompe a geração; acompanhe com `estado` |
 | `abrir_editor` | — | Abre o editor do modelo ativo |
 | `captura` | `janela` (`principal`/`editor`), `saida` | Imagem da janela, em PNG |
+
+Nos **textos longos**, a tabela tem uma linha só (um documento por vez): os
+campos da caixa adaptativa aparecem numa área grande abaixo dela, mas continuam
+sendo colunas para `planilha_definir` e `planilha_ler`, que aceitam exatamente
+uma linha. A coluna `Cópias` só existe nos cartões. Se houver texto digitado e
+ainda não gerado, `selecionar_modelo` recusa a troca (`unsaved_text`) até
+gerar ou repetir com `"descartar": true`; na interface, a pessoa vê um aviso.
 
 ```bash
 main.py --json app selecionar_modelo --parametros '{"nome": "Crachá"}'

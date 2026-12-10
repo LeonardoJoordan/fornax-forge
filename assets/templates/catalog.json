@@ -4,6 +4,7 @@
     {
       "id": "personnel",
       "kind": "model",
+      "model_type": "cards",
       "title": "Cartão de aniversário de pessoal",
       "description": "Cartão de aniversário horizontal, com nome, data e cargo personalizáveis.",
       "file": "models/birthday-personnel.fornax"
@@ -11,6 +12,7 @@
     {
       "id": "internship-certificate",
       "kind": "model",
+      "model_type": "cards",
       "title": "Certificado de estágio",
       "description": "Certificado em A4 horizontal, com nome, área, período e carga horária personalizáveis.",
       "file": "models/internship-certificate.fornax"
@@ -18,6 +20,7 @@
     {
       "id": "identification-prism",
       "kind": "model",
+      "model_type": "cards",
       "title": "Prisma de identificação",
       "description": "Prisma de identificação em A4 horizontal, com nome, tratamento e função personalizáveis.",
       "file": "models/identification-prism.fornax"
@@ -25,9 +28,18 @@
     {
       "id": "formal-invitation",
       "kind": "model",
+      "model_type": "cards",
       "title": "Convite institucional",
       "description": "Convite em A5 horizontal, com destinatário, evento, diretor e links personalizáveis.",
       "file": "models/formal-invitation.fornax"
+    },
+    {
+      "id": "praise-reference",
+      "kind": "model",
+      "model_type": "long_text",
+      "title": "Referência elogiosa",
+      "description": "Referência elogiosa em A4, com o texto e a data personalizáveis. O texto continua em novas folhas quando precisa, e a assinatura acompanha o fim.",
+      "file": "models/praise-reference.fornax"
     },
     {
       "id": "personnel-board",
@@ -72,6 +84,7 @@
     {
       "id": "corporate-organogram",
       "kind": "model",
+      "model_type": "organogram",
       "title": "Organograma institucional",
       "description": "Direção, gerências e equipes de operações, administração e comercial. 22 cartões com foto, nome, função e setor.",
       "file": "models/corporate-organogram.fornax"

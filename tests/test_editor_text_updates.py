@@ -31,7 +31,7 @@ def reference_bounds(doc,block,line,*_):
         f=c.charFormat().font().resolve(doc.defaultFont());fonts[f.toString()]=f
     if not fonts:
         f=doc.defaultFont();fonts[f.toString()]=f
-    rects=[QFontMetrics(f).tightBoundingRect(REFERENCE_GLYPHS) for f in fonts.values()]
+    rects=[QFontMetrics(f,doc.documentLayout().paintDevice()).tightBoundingRect(REFERENCE_GLYPHS) for f in fonts.values()]
     return min(r.top() for r in rects),max(r.bottom() for r in rects)
 
 

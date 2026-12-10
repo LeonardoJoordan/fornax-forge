@@ -81,6 +81,29 @@ def remove_unused_pdf_plugin(artifact):
         if path.is_file(): path.unlink()
 
 
+def qt_plugin_families(system):
+    """Famílias de plugins Qt do pacote standalone.
+
+    No Linux, o Qt digita acentos por um plugin de método de entrada: compose
+    (teclas mortas do próprio teclado) ou IBus/Fcitx, conforme QT_IM_MODULE.
+    Sem a família platforminputcontexts no pacote, ´ seguido de a não vira á.
+    Windows e macOS usam o método de entrada do próprio plugin da plataforma.
+    """
+    families = ['imageformats', 'platforms']
+    if system == 'Linux':
+        families.append('platforminputcontexts')
+    return ','.join(families)
+
+
+def remove_unavailable_input_plugins(artifact):
+    """O teclado virtual do Qt depende de QtVirtualKeyboard, que não está nos
+    Essentials. Como no handler PDF, não entregar um plugin sem a biblioteca."""
+    folder = artifact/'PySide6'/'qt-plugins'/'platforminputcontexts'
+    for name in ('libqtvirtualkeyboardplugin.so',):
+        path = folder/name
+        if path.is_file(): path.unlink()
+
+
 def inventory(artifact, output, nuitka_report=None):
     artifact = artifact.resolve()
     output = output.resolve()

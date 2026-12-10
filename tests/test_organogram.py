@@ -49,6 +49,13 @@ def card_document():
     })
 
 
+def organogram_card_document():
+    """Cartão de um modelo do tipo organograma, ainda sem o quadro."""
+    document = card_document()
+    document["model_type"] = "organogram"
+    return document
+
+
 def board_document(columns=4, rows=10):
     document = add_organogram(card_document())
     document["organogram"]["groups"] = [new_group(document, columns=columns, rows=rows)]
@@ -86,11 +93,11 @@ class OrganogramTest(unittest.TestCase):
             add_blank_back_page(board_document())
         removed = remove_model_page(board_document(), "organogram")
         self.assertEqual(len(add_blank_back_page(removed)["pages"]), 2)
-        self.assertEqual(removed["schema_version"], 4)
+        self.assertEqual(removed["schema_version"], 7)
 
     def test_version_requires_explicit_support_and_rejects_cycles(self):
         document = board_document()
-        self.assertEqual(document["schema_version"], 5)
+        self.assertEqual(document["schema_version"], 7)
         document["schema_version"] = 4
         with self.assertRaises(ModelValidationError):
             normalize_model_document(document)
@@ -810,7 +817,7 @@ class OrganogramTest(unittest.TestCase):
         self.assertEqual(unlocked.document()["organogram"]["groups"], board["groups"])
 
     def test_editor_menu_blocks_snap_history_and_page_dimensions(self):
-        window = self.editor(card_document())
+        window = self.editor(organogram_card_document())
         window.add_model_organogram(show_chooser=False)
         item = window.add_board_group(new_group(window._model_document))
         identifier = item.data["id"]
@@ -1364,18 +1371,17 @@ class OrganogramTest(unittest.TestCase):
             self.app.processEvents()
         self.addCleanup(cleanup)
         table = window.table_panel.table
-        table.setCurrentCell(0, 1)
+        table.setCurrentCell(0, 0)  # Sem a coluna Cópias, Bloco é a primeira.
         name = window.cached_model_document['organogram']['groups'][0]['name']
         self.app.clipboard().setText("\n".join(f"{name}\tAluno {i}" for i in range(34)))
         table._paste_from_clipboard()
-        table.setItem(0, 0, QTableWidgetItem("5"))
         QTest.qWait(200)
         plain, rich = window._scrape_table_data()
         self.assertEqual(len(plain), 34)
         renderer = OrganogramRenderer(window.cached_model_document, plain, rich)
         self.assertEqual(len(renderer.slots), 34)
         self.assertIsNotNone(window.preview_panel.preview._pixmap)
-        table.item(0, 2).setText("")
+        table.item(0, 1).setText("")
         QTest.qWait(200)
         plain, rich = window._scrape_table_data()
         self.assertEqual(len(OrganogramRenderer(window.cached_model_document, plain, rich).slots), 33)

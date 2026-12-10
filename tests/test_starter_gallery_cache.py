@@ -46,13 +46,15 @@ class GalleryContracts(unittest.TestCase):
         from uuid import UUID
         ids=count(1)
         with patch('core.organogram.uuid4',side_effect=lambda:UUID(int=next(ids))):
-            result=module.StarterDialog(kind,self.parent,document=document or self.card)
+            result=module.StarterDialog(kind,self.parent,document=document or self.card,
+                                        model_type='cards' if kind=='model' else None)
         self.dialogs.append(result); return result
 
     def test_catalog_order_titles_dimensions_and_blank_are_preserved(self):
         for kind in ('model','organogram'):
-            dialog=self.dialog(kind); catalog=starter_catalog(kind)
-            self.assertEqual(dialog.gallery.count(),6)
+            dialog=self.dialog(kind)
+            catalog=starter_catalog(kind,model_type='cards') if kind=='model' else starter_catalog(kind)
+            self.assertEqual(dialog.gallery.count(),len(catalog)+1)
             self.assertIsNone(dialog.gallery.item(0).data(Qt.ItemDataRole.UserRole))
             self.assertEqual(dialog.gallery.currentRow(),0)
             for index,template in enumerate(catalog,1):
@@ -94,7 +96,7 @@ class GalleryContracts(unittest.TestCase):
             first.result_document['pages'][0]['boxes'][0]['html']='changed'
             self.assertNotEqual(first.result_document['pages'],second.result_document['pages'])
             blank=self.dialog(kind); blank.accept()
-            if kind=='model': self.assertIsNone(blank.result_document)
+            if kind=='model': self.assertEqual(blank.result_document['model_type'],'cards')
             else: self.assertEqual(blank.result_document['organogram']['groups'],[])
 
 

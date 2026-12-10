@@ -2,18 +2,22 @@
 import math
 from hashlib import sha256
 
-from PySide6.QtCore import Qt, QSize, QSizeF, QRectF, QRect, QTimer, QEvent, QPoint, QLocale
+from PySide6.QtCore import Qt, Signal, QSize, QSizeF, QRectF, QRect, QTimer, QEvent, QPoint, QLocale, QSignalBlocker
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QPen, QPageSize
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem,
                               QListView, QDialogButtonBox, QHBoxLayout, QSpinBox,
-                              QStyledItemDelegate, QStyle)
+                              QStyledItemDelegate, QStyle, QStackedWidget, QWidget, QFrame)
 
 from core.i18n import tr, current_locale
-from core.themes import themed_style, theme_color
+from core.themes import themed_style, theme_color, theme_manager
 from core.dialog_buttons import style_dialog_button_box
-from core.starter_templates import starter_catalog, model_from_starter, organogram_from_starter
+from core.starter_templates import (starter_catalog, model_from_starter, organogram_from_starter,
+                                    blank_model_document, LONG_TEXT_PAGE_MM)
 from core.organogram import board_bounds, UNITS_PER_MM
 from core.model_document import adapt_model_page, DEFAULT_NEW_MODEL_SIZE_MM
+from core.model_types import MODEL_TYPES, type_title, type_description, CARDS, LONG_TEXT, ORGANOGRAM
+from core.resources import object_icon_path, align_icon_path
+from core.theme_icons import themed_svg_icon
 from features.generator.renderer import NativeRenderer
 from features.generator.organogram import OrganogramRenderer
 from .starter_cache import window_cache, asset_snapshot, digest
@@ -63,6 +67,21 @@ def thumbnail_icon(pixmap):
     painter.drawPixmap((320 - fitted.width()) // 2, (232 - fitted.height()) // 2, fitted)
     painter.end()
     return QIcon(thumbnail)
+
+
+def blank_tile_pixmap(portrait=False):
+    """Folha em branco com um "+", na orientação do tipo escolhido."""
+    width, height = (103, 145) if portrait else (200, 145)
+    blank = QPixmap(width, height)
+    blank.fill(Qt.GlobalColor.white)
+    painter = QPainter(blank)
+    painter.setPen(QColor("#aab7c1"))
+    painter.drawRect(1, 1, width - 3, height - 3)
+    middle_x, middle_y = width // 2, height // 2
+    painter.drawLine(middle_x - 10, middle_y, middle_x + 10, middle_y)
+    painter.drawLine(middle_x, middle_y - 10, middle_x, middle_y + 10)
+    painter.end()
+    return blank
 
 
 class StarterTileDelegate(QStyledItemDelegate):
@@ -172,10 +191,136 @@ class StarterGallery(QListWidget):
         self.viewport().update()
 
 
-class StarterDialog(QDialog):
-    def __init__(self, kind, parent=None, *, document=None):
+TYPE_ICONS = {
+    CARDS: lambda: object_icon_path('square-user-round'),
+    LONG_TEXT: lambda: align_icon_path('paragraph'),
+    ORGANOGRAM: lambda: object_icon_path('organogram'),
+}
+
+
+class ModelTypeCard(QFrame):
+    """Cartão quadrado de um tipo de modelo: ícone, nome e para que serve.
+
+    É um QFrame, e não um QPushButton, porque o estilo comum das janelas fixa
+    a altura e o enchimento dos botões, o que esmagava o conteúdo.
+    """
+    clicked = Signal()
+
+    def __init__(self, kind, parent=None):
         super().__init__(parent)
+        self.kind = kind
+        self.setObjectName('modelTypeCard')
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setAccessibleName(type_title(kind))
+        self.setAccessibleDescription(type_description(kind))
+        self.setToolTip(type_description(kind))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 22, 18, 18)
+        layout.setSpacing(10)
+        self.icon = QLabel(self)
+        self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.icon.setFixedHeight(72)
+        self.title = QLabel(type_title(kind), self)
+        self.title.setWordWrap(True)
+        self.title.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        themed_style(self.title, "font-size: 16px; font-weight: 700; color: @text@; background: transparent;"
+                                 " border: none;")
+        self.description = QLabel(type_description(kind), self)
+        self.description.setWordWrap(True)
+        self.description.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        themed_style(self.description, "color: @muted@; background: transparent; border: none;")
+        layout.addWidget(self.icon)
+        layout.addWidget(self.title)
+        layout.addWidget(self.description, 1)
+        for label in (self.icon, self.title, self.description):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._refresh_icon()
+        _connect_theme(self, self._refresh_icon)
+        themed_style(self, "QFrame#modelTypeCard { background: @surface@; border: 1px solid @border@;"
+                           " border-radius: 14px; }"
+                           " QFrame#modelTypeCard:hover { background: @hover@; border-color: @border_strong@; }"
+                           " QFrame#modelTypeCard:focus { border: 2px solid @accent@; }")
+
+    def _refresh_icon(self):
+        self.icon.setPixmap(themed_svg_icon(TYPE_ICONS[self.kind]()).pixmap(QSize(56, 56)))
+
+    def click(self):
+        self.clicked.emit()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.click()
+            return
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.click()
+            return
+        if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            # Setas andam entre os cartões, como numa linha de botões.
+            self.focusNextPrevChild(event.key() == Qt.Key.Key_Right)
+            return
+        super().keyPressEvent(event)
+
+
+def _connect_theme(widget, callback):
+    """Refaz o ícone ao trocar de tema enquanto o cartão existir."""
+    from shiboken6 import isValid
+    manager = theme_manager()
+
+    def refresh():
+        if isValid(widget):
+            callback()
+
+    def disconnect(*_):
+        try:
+            manager.changed.disconnect(refresh)
+        except Exception:  # O gerenciador pode já ter sido destruído.
+            pass
+    manager.changed.connect(refresh)
+    widget.destroyed.connect(disconnect)
+
+
+class ModelTypeRow(QWidget):
+    """Três cartões lado a lado, sempre quadrados e centralizados."""
+
+    GAP = 16
+    MAX_SIDE = 300
+
+    def __init__(self, cards, parent=None):
+        super().__init__(parent)
+        self.cards = cards
+        for card in cards:
+            card.setParent(self)
+        self.setMinimumHeight(200)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        count = len(self.cards)
+        side = int(min(self.MAX_SIDE, (self.width() - self.GAP * (count - 1)) / count, self.height()))
+        side = max(1, side)
+        # Quadrados quando cabe; em janelas pequenas, mais altos que largos
+        # para o texto não ser cortado.
+        needed = max(card.layout().totalHeightForWidth(side) for card in self.cards)
+        height = max(1, min(max(side, needed), self.height()))
+        left = (self.width() - (side * count + self.GAP * (count - 1))) // 2
+        top = max(0, (self.height() - height) // 2)
+        for index, card in enumerate(self.cards):
+            card.setGeometry(left + index * (side + self.GAP), top, side, height)
+
+
+class StarterDialog(QDialog):
+    def __init__(self, kind, parent=None, *, document=None, model_type=None):
+        super().__init__(parent)
+        if model_type is not None and model_type not in MODEL_TYPES:
+            raise ValueError(f"Tipo de modelo desconhecido: {model_type!r}.")
         self.kind, self.document = kind, document
+        # "Novo modelo" começa pela escolha do tipo, a menos que ele já venha dado.
+        self.model_type = model_type
+        self._type_chosen_here = False
         self.result_document = self.asset_provider = None
         self._templates = {}
         self._starter_valid = True
@@ -185,8 +330,16 @@ class StarterDialog(QDialog):
         self.setWindowTitle(tr("Novo modelo") if kind == "model" else tr("Adicionar organograma"))
         self.resize(820, 620)
         self.setMinimumSize(620, 440)
-        layout = QVBoxLayout(self)
-        title = QLabel(tr("Escolha um ponto de partida"))
+        outer = QVBoxLayout(self)
+        self.pages = QStackedWidget(self)
+        outer.addWidget(self.pages, 1)
+        self.type_page = self._build_type_page()
+        self.pages.addWidget(self.type_page)
+        gallery_page = QWidget(self)
+        layout = QVBoxLayout(gallery_page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.pages.addWidget(gallery_page)
+        self.gallery_title = title = QLabel(tr("Escolha um ponto de partida"))
         themed_style(title, "font-size: 20px; font-weight: 700; color: @text@;")
         layout.addWidget(title)
         hint = QLabel(tr("Escolha um exemplo e personalize no editor.") if kind == "model" else
@@ -203,19 +356,6 @@ class StarterDialog(QDialog):
         self.gallery.setUniformItemSizes(True)
         themed_style(self.gallery, "QListWidget { background: @surface@; color: @text@; border: 1px solid @border@; border-radius: 8px; }")
         layout.addWidget(self.gallery, 1)
-        blank = QPixmap(200, 145)
-        blank.fill(Qt.GlobalColor.white)
-        painter = QPainter(blank)
-        painter.setPen(QColor("#aab7c1"))
-        painter.drawRect(1, 1, 197, 142)
-        painter.drawLine(90, 72, 110, 72)
-        painter.drawLine(100, 62, 100, 82)
-        painter.end()
-        default_width, default_height = DEFAULT_NEW_MODEL_SIZE_MM
-        blank_dimensions = (starter_dimensions({'target_w_mm': default_width, 'target_h_mm': default_height})
-                            if kind == 'model' else tr('Dimensões ajustáveis'))
-        self._add_tile(None, tr("Começar em branco"), tr("Crie sua própria composição no editor."), blank,
-                       blank_dimensions)
         self.details = QLabel()
         self.details.setWordWrap(True)
         layout.addWidget(self.details)
@@ -237,16 +377,110 @@ class StarterDialog(QDialog):
         layout.addWidget(self.error)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Usar modelo") if kind == "model" else tr("Usar estrutura"))
+        self.back_button = self.buttons.addButton(tr("Voltar"), QDialogButtonBox.ButtonRole.ResetRole)
+        self.back_button.setToolTip(tr("Voltar à escolha do tipo de modelo"))
+        self.back_button.clicked.connect(self.show_type_page)
         style_dialog_button_box(self.buttons)
-        layout.addWidget(self.buttons)
-        errors = []
+        outer.addWidget(self.buttons)
+        self.gallery.currentItemChanged.connect(self._selection_changed)
+        self.gallery.itemDoubleClicked.connect(lambda *_: self.accept())
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        self._grid_timer = QTimer(self)
+        self._grid_timer.setSingleShot(True)
+        self._grid_timer.setInterval(100)
+        self._grid_timer.timeout.connect(self._update_grid_preview)
+        self.columns.valueChanged.connect(lambda *_: self._grid_timer.start())
+        self.rows.valueChanged.connect(lambda *_: self._grid_timer.start())
+        # Vincular o cache antes de registrar o diálogo: o vínculo limpa os
+        # diálogos registrados no escopo anterior.
+        self._cache_error = None
         try:
             self._bind_preview_cache()
         except Exception as error:
             self._starter_valid = False
-            errors.append(str(error))
+            self._cache_error = str(error)
+        self._preview_cache.dialogs.add(self)
+        if kind == "model" and model_type is None:
+            self.show_type_page()
+        else:
+            self._show_gallery()
+
+    def _build_type_page(self):
+        page = QWidget(self)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+        title = QLabel(tr("Que tipo de modelo você vai criar?"), page)
+        themed_style(title, "font-size: 20px; font-weight: 700; color: @text@;")
+        layout.addWidget(title)
+        hint = QLabel(tr("Cada tipo abre um editor com as ferramentas da sua finalidade. "
+                         "O tipo não muda depois."), page)
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.type_buttons = {}
+        for kind in MODEL_TYPES:
+            card = ModelTypeCard(kind)
+            card.clicked.connect(lambda chosen=kind: self.choose_model_type(chosen))
+            self.type_buttons[kind] = card
+        row = ModelTypeRow(list(self.type_buttons.values()), page)
+        layout.addSpacing(12)
+        layout.addWidget(row, 1)
+        return page
+
+    def show_type_page(self):
+        self.pages.setCurrentWidget(self.type_page)
+        self.setWindowTitle(tr("Novo modelo"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).hide()
+        self.back_button.hide()
+        self.type_buttons[self.model_type or CARDS].setFocus()
+
+    def choose_model_type(self, kind):
+        if kind not in MODEL_TYPES:
+            raise ValueError(f"Tipo de modelo desconhecido: {kind!r}.")
+        if kind != self.model_type or not self.gallery.count():
+            self.model_type = kind
+            self._populate_gallery()
+        self._type_chosen_here = True
+        self._show_gallery()
+
+    def _show_gallery(self):
+        if not self.gallery.count():
+            self._populate_gallery()
+        self.pages.setCurrentIndex(1)
+        if self.kind == "model" and self.model_type:
+            self.setWindowTitle(tr("Novo modelo — {tipo}").format(tipo=type_title(self.model_type)))
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).show()
+        self.back_button.setVisible(self._type_chosen_here)
+        self.gallery.setFocus()
+
+    def _blank_dimensions(self):
+        kind = self.model_type or CARDS
+        if self.kind != "model" or kind == ORGANOGRAM:
+            return tr('Dimensões ajustáveis')  # O quadro cresce com os blocos.
+        width, height = LONG_TEXT_PAGE_MM if kind == LONG_TEXT else DEFAULT_NEW_MODEL_SIZE_MM
+        return starter_dimensions({'target_w_mm': width, 'target_h_mm': height})
+
+    def _populate_gallery(self):
+        """Monta a galeria do tipo atual: em branco primeiro, depois os exemplos."""
+        kind, document, parent = self.kind, self.document, self.parent()
+        self._grid_timer.stop()
+        with QSignalBlocker(self.gallery):
+            self.gallery.clear()
+        self._templates = {}
+        portrait = kind == "model" and self.model_type == LONG_TEXT
+        self._add_tile(None, tr("Começar em branco"), tr("Crie sua própria composição no editor."),
+                       blank_tile_pixmap(portrait), self._blank_dimensions())
+        errors = []
+        if self._cache_error:
+            errors.append(self._cache_error)
         try:
-            templates = starter_catalog(kind) if self._starter_valid else ()
+            if not self._starter_valid:
+                templates = ()
+            elif kind == "model":
+                templates = starter_catalog(kind, model_type=self.model_type or CARDS)
+            else:
+                templates = starter_catalog(kind)
         except Exception as error:
             templates = ()
             errors.append(str(error))
@@ -264,18 +498,8 @@ class StarterDialog(QDialog):
             except Exception as error:
                 errors.append(f"{template.title}: {error}")
         self._catalog_error = "\n".join(errors)
-        self.gallery.currentItemChanged.connect(self._selection_changed)
-        self.gallery.itemDoubleClicked.connect(lambda *_: self.accept())
-        self.buttons.accepted.connect(self.accept)
-        self.buttons.rejected.connect(self.reject)
-        self._grid_timer = QTimer(self)
-        self._grid_timer.setSingleShot(True)
-        self._grid_timer.setInterval(100)
-        self._grid_timer.timeout.connect(self._update_grid_preview)
-        self.columns.valueChanged.connect(lambda *_: self._grid_timer.start())
-        self.rows.valueChanged.connect(lambda *_: self._grid_timer.start())
         self.gallery.setCurrentRow(0)
-        self._preview_cache.dialogs.add(self)
+        self._selection_changed(self.gallery.currentItem(), None)
 
     def _bind_preview_cache(self):
         scope = ('model',)
@@ -391,6 +615,8 @@ class StarterDialog(QDialog):
             self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
 
     def accept(self):
+        if self.pages.currentWidget() is self.type_page:
+            return
         if not self._starter_valid or (self._preview_validator and not self._preview_validator()):
             self._discard_starter_preview()
             return
@@ -400,7 +626,13 @@ class StarterDialog(QDialog):
         template = self._templates.get(item.data(Qt.ItemDataRole.UserRole))
         try:
             if self.kind == "model":
-                self.result_document, self.asset_provider = model_from_starter(template) if template else (None, None)
+                kind = self.model_type or CARDS
+                if template:
+                    self.result_document, self.asset_provider = model_from_starter(template)
+                    # Exemplos antigos não trazem o tipo; o catálogo diz qual é.
+                    self.result_document["model_type"] = template.model_type or kind
+                else:
+                    self.result_document, self.asset_provider = blank_model_document(kind), None
             else:
                 self.result_document = organogram_from_starter(self.document, template, columns=self.columns.value(), rows=self.rows.value())
             super().accept()

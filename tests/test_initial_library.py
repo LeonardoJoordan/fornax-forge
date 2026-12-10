@@ -127,7 +127,7 @@ class InitialLibraryTest(unittest.TestCase):
         files = selected_files()
         self.assertIn(PROJECT_ROOT / 'assets/templates/models/birthday-personnel.fornax', files)
         fornax = [p.relative_to(PROJECT_ROOT).as_posix() for p in files if p.suffix == '.fornax']
-        self.assertEqual(len(fornax), 5)
+        self.assertEqual(len(fornax), 6)
         self.assertTrue(all(path.startswith('assets/templates/models/') for path in fornax))
         self.assertFalse(any(p.is_relative_to(get_models_dir()) for p in files))
 

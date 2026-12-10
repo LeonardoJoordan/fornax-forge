@@ -98,6 +98,7 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
 
 
 def describe_model(model) -> dict:
+    from core.model_types import CLI_NAMES, model_type
     document = model.document
     front = adapt_model_page(document, "front")
     width_mm, height_mm = model_print_size_mm(front)
@@ -128,6 +129,7 @@ def describe_model(model) -> dict:
             "desbloqueado": model.unlocked,
             "aviso": model.notice or None,
         },
+        "tipo_de_modelo": CLI_NAMES[model_type(document)],
         "tamanho_mm": [_round(width_mm), _round(height_mm)],
         "tela_px": [canvas_w, canvas_h],
         "paginas": pages,

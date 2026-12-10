@@ -202,7 +202,8 @@ class TextFloatingTest(unittest.TestCase):
         spin.stepBy(3)  # O mesmo caminho do arraste, da rodinha e das setas.
         self.drain()
         self.assertTrue(bar.alignment_menus['text_size'].isVisible())
-        self.assertEqual(box.text_item.document().find('Primeiro').charFormat().fontPointSize(), size + 3)
+        # Cada passo é de 0,5 pt (aceita decimais, como 12,16).
+        self.assertEqual(box.text_item.document().find('Primeiro').charFormat().fontPointSize(), size + 1.5)
         self.assertEqual(w.history._current_index, index)
         QTest.keyClick(spin, Qt.Key.Key_Escape)
         self.drain()
@@ -213,7 +214,7 @@ class TextFloatingTest(unittest.TestCase):
         spin.stepBy(2)
         spin.editingFinished.emit()  # Soltar a faixa de arraste confirma.
         self.drain()
-        self.assertEqual(box.text_item.document().find('segundo').charFormat().fontPointSize(), size + 2)
+        self.assertEqual(box.text_item.document().find('segundo').charFormat().fontPointSize(), size + 1)
         self.assertEqual(w.history._current_index, index + 1)
 
     def test_docks_and_collapsed_anchor_and_alignment_popup_orientation(self):

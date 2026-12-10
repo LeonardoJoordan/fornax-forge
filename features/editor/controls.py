@@ -93,6 +93,8 @@ def initialize_editor_controls(window):
     window.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
     window.view.installEventFilter(window)
     window.view.viewport().installEventFilter(window)
+    from .image_drop import ImageDrop
+    window.image_drop = ImageDrop(window)  # Arrastar imagens do computador.
 
     window._selection_frame = SelectionTransformFrame(window)
     window.scene.addItem(window._selection_frame)

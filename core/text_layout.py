@@ -1,7 +1,14 @@
-"""Layout de texto compartilhado pelo renderer e pela edição no canvas."""
+"""Layout de texto compartilhado pelo renderer e pela edição no canvas.
+
+O texto das caixas é montado a 300 pontos por polegada, a resolução do canvas,
+como nas células de tabela: o tamanho da fonte é o pt de verdade
+(core/text_units.py). Toda medida de fonte usa o mesmo dispositivo.
+"""
 import re
+import threading
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QFontMetrics, QFontMetricsF, QTextCursor, QTextCharFormat, QTextBlockFormat, QColor, QBrush
+from PySide6.QtGui import (QFont, QFontMetrics, QFontMetricsF, QImage, QTextCursor, QTextCharFormat,
+                           QTextBlockFormat, QTextDocument, QColor, QBrush)
 from core.html_utils import TextOnlyDocument, normalize_text_decoration, sanitize_text_html
 from core.object_style import outline_pen
 from core.font_utils import resolve_bundled_font_aliases
@@ -14,6 +21,81 @@ LETTER_SPACING_RANGE = (-50.0, 200.0)
 # Espaço entre parágrafos em linhas do próprio texto (0 = sem espaço extra).
 PARAGRAPH_SPACING_RANGE = (0.0, 5.0)
 _LETTER_SPACING_RE = re.compile(r'(?i)letter-spacing\s*:[^;"]+;?')
+TEXT_DPI = 300
+# Um dispositivo por thread: a geração desenha em várias threads, e o QImage
+# não deve ser compartilhado entre elas.
+_local = threading.local()
+
+
+def text_device():
+    """Dispositivo de 300 pontos por polegada que define o tamanho das letras."""
+    device = getattr(_local, "device", None)
+    if device is None:
+        device = QImage(1, 1, QImage.Format.Format_ARGB32)
+        device.setDotsPerMeterX(round(TEXT_DPI / .0254))
+        device.setDotsPerMeterY(round(TEXT_DPI / .0254))
+        _local.device = device
+    return device
+
+
+def layout_px_scale():
+    """Quanto o Qt multiplica as margens de parágrafo dadas em px.
+
+    Com o dispositivo de 300 pontos por polegada, o Qt trata o px como 1/96 de
+    polegada nas margens de bloco (mas não no recuo da primeira linha). Medido
+    em vez de calculado, para seguir o Qt em qualquer tela.
+    """
+    scale = getattr(_local, "px_scale", None)
+    if scale is None:
+        # A margem entre dois parágrafos (a de cima do primeiro e a de baixo
+        # do último não contam no Qt).
+        positions = []
+        for margin in (0, 96):
+            doc = QTextDocument()
+            doc.documentLayout().setPaintDevice(text_device())
+            doc.setDocumentMargin(0)
+            doc.setHtml(f'<p style="margin-top:0px; margin-bottom:{margin}px">x</p>'
+                        '<p style="margin-top:0px; margin-bottom:0px">x</p>')
+            doc.size()
+            positions.append(doc.begin().next().layout().position().y())
+        scale = (positions[1] - positions[0]) / 96 or 1.0
+        _local.px_scale = scale
+    return scale
+
+
+# Elementos com margens padrão do Qt (em px), quando o HTML não as declara.
+_DEFAULT_MARGIN_TAGS = ("p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol")
+_UNDECLARED_MARGIN_RE = re.compile(
+    r"<(?:p|h[1-6]|ul|ol)\b(?![^>]*\bmargin-(?:top|bottom)\s*:[^>]*\bmargin-(?:top|bottom)\s*:)[^>]*>",
+    re.IGNORECASE)
+
+
+def legacy_layout_css():
+    """Margens padrão do Qt e largura do recuo como eram antes do formato 7.
+
+    A 300 por polegada, o Qt multiplica as margens em px. Quem não as declara
+    (HTML escrito à mão, por exemplo) recebe aqui as margens padrão do Qt
+    divididas pela mesma escala: o texto sai como sempre saiu. O editor grava
+    as margens por extenso, já na escala nova.
+    """
+    cached = getattr(_local, "layout_css", None)
+    if cached is None:
+        scale = layout_px_scale()
+        rules = []
+        for tag in _DEFAULT_MARGIN_TAGS:
+            probe = QTextDocument()
+            probe.setHtml(f"<{tag}>x</{tag}>")
+            block = probe.begin().blockFormat()
+            margins = (block.topMargin(), block.bottomMargin(), block.leftMargin(), block.rightMargin())
+            rules.append(f"{tag} {{ margin-top:{margins[0] / scale:g}px; margin-bottom:{margins[1] / scale:g}px;"
+                         f" margin-left:{margins[2] / scale:g}px; margin-right:{margins[3] / scale:g}px; }}")
+        cached = (" ".join(rules), QTextDocument().indentWidth() / scale)
+        _local.layout_css = cached
+    return cached
+
+
+def font_metrics(font):
+    return QFontMetricsF(font, text_device())
 
 
 def paragraph_spacing_lines(box):
@@ -29,8 +111,25 @@ def paragraph_spacing_lines(box):
 
 
 def text_line_unit(font, line_height):
-    """Altura de uma linha do texto, usada como unidade do espaço entre parágrafos."""
-    return QFontMetricsF(font).height() * float(line_height or 1.0)
+    """Altura de uma linha do texto, em pixels do canvas, usada como unidade do espaço entre parágrafos."""
+    return font_metrics(font).height() * float(line_height or 1.0)
+
+
+def paragraph_margin(font, line_height, lines):
+    """Margem de bloco que dá ``lines`` linhas de espaço depois do parágrafo."""
+    return lines * text_line_unit(font, line_height) / layout_px_scale()
+
+
+def box_font_size(box):
+    """Tamanho da fonte da caixa, em pt de verdade."""
+    from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN
+    try:
+        value = float(box.get("font_size", DEFAULT_FONT_SIZE))
+    except (TypeError, ValueError):
+        return DEFAULT_FONT_SIZE
+    if value != value:  # NaN
+        return DEFAULT_FONT_SIZE
+    return max(FONT_SIZE_MIN, min(FONT_SIZE_MAX, value))
 
 
 def letter_spacing_percent(box):
@@ -51,7 +150,7 @@ def _reference_font_bounds(font, metrics):
     cached = metrics.get(font)
     if cached is not None:
         return cached
-    rect = QFontMetrics(font).tightBoundingRect(REFERENCE_GLYPHS)
+    rect = QFontMetrics(font, text_device()).tightBoundingRect(REFERENCE_GLYPHS)
     bounds = (rect.top(), rect.bottom())
     metrics[QFont(font)] = bounds
     return bounds
@@ -137,7 +236,8 @@ def _insert_cell_html(cursor, html, base_format):
 
 def resolve_rich_text(box, values):
     """Substitui marcações por posições no documento, mesmo entre spans de estilo."""
-    doc = build_document(box, box.get("html", ""))
+    # Só edita e devolve HTML: sem layout, cada inserção não refaz o desenho.
+    doc = build_document(box, box.get("html", ""), layout=False)
     cursor = QTextCursor(doc)
 
     def select(text, start, end):
@@ -174,8 +274,14 @@ def resolve_rich_text(box, values):
             cursor.insertText(value, placeholder_format)
     return doc.toHtml()
 
-def build_document(box, content):
-    return configure_text_document(TextOnlyDocument(), box, content)
+def build_document(box, content, *, layout=True):
+    """Documento novo para prévia e geração.
+
+    ``layout=False``: o documento só será editado e lido como HTML ou texto,
+    nunca medido nem desenhado; dispensa o motor de layout do Qt.
+    """
+    return configure_text_document(TextOnlyDocument(), box, content,
+                                   fresh=True, layout=layout)
 
 
 def _line_breaks_to_paragraphs(doc):
@@ -192,12 +298,19 @@ def _line_breaks_to_paragraphs(doc):
         cursor = doc.find(" ", cursor)
 
 
-def configure_text_document(doc, box, content):
+def configure_text_document(doc, box, content, *, fresh=False, layout=True):
     """Configura o mesmo documento de texto no editor, na prévia e na geração.
 
     O HTML conserva a formatação dos caracteres. Entrelinhas e recuo pertencem
     às propriedades da caixa, inclusive quando o HTML contém valores antigos.
+
+    ``fresh``: documento recém-criado (prévia e geração). O layout do Qt só é
+    criado no fim, como antes: criá-lo no início refaria o layout a cada passo
+    (cerca de 10% mais lento na geração). O editor já tem o layout criado e
+    recebe o dispositivo antes do texto.
     """
+    if not fresh:
+        doc.documentLayout().setPaintDevice(text_device())
     doc.setDocumentMargin(0)
     rich = box.get("rich_text_version") == 1
     cleaned = sanitize_text_html(content)
@@ -210,10 +323,18 @@ def configure_text_document(doc, box, content):
     # O espaçamento entre letras pertence à caixa, como a entrelinha.
     cleaned = _LETTER_SPACING_RE.sub("", cleaned)
     cleaned = re.sub(r"(?i)</?a\b[^>]*>", "", cleaned)
-    font = QFont(resolve_font_family(box.get("font_family")), int(box.get("font_size", 16)))
+    font = QFont(resolve_font_family(box.get("font_family")))
+    font.setPointSizeF(box_font_size(box))
     font.setStyleStrategy(QFont.StyleStrategy.ForceOutline)
     doc.setDefaultFont(font)
-    doc.setDefaultStyleSheet("body { color: " + box.get("font_color", "#000000") + "; }" if rich else "")
+    margins_css, indent_width = legacy_layout_css()
+    doc.setIndentWidth(indent_width)
+    # Só o HTML com parágrafo sem margem declarada precisa das margens padrão
+    # (o editor sempre as declara); ler a folha em todo texto custa tempo.
+    css = margins_css if _UNDECLARED_MARGIN_RE.search(cleaned) else ""
+    if rich:
+        css += " body { color: " + box.get("font_color", "#000000") + "; }"
+    doc.setDefaultStyleSheet(css)
     doc.setHtml(cleaned)
     if rich:
         resolve_bundled_font_aliases(doc)
@@ -236,7 +357,7 @@ def configure_text_document(doc, box, content):
         # Só caixas com espaço definido mudam as margens dos parágrafos; as
         # demais continuam exatamente como antes deste recurso.
         block.setTopMargin(0)
-        block.setBottomMargin(paragraph_spacing * text_line_unit(font, box.get("line_height", 1.15)))
+        block.setBottomMargin(paragraph_margin(font, box.get("line_height", 1.15), paragraph_spacing))
     cursor.mergeBlockFormat(block)
     outline = QTextCharFormat()
     outline.setTextOutline(outline_pen(box))
@@ -248,6 +369,8 @@ def configure_text_document(doc, box, content):
     # Ajusta a margem pela API do documento, sem obter o wrapper do quadro
     # raiz: o PySide pode devolvê-lo com um tipo incorreto após recriar itens.
     doc.setDocumentMargin(0)
+    if fresh and layout:
+        doc.documentLayout().setPaintDevice(text_device())
     doc.setTextWidth(box.get("w", 300))
     return doc
 

@@ -69,21 +69,23 @@ class TablePersistenceTest(unittest.TestCase):
         self.root=Path(self.temporary.name)
         self.enterContext(patch('core.paths._data_home',return_value=self.root/'data'))
 
-    def test_v3_v4_v5_without_tables_keep_original_versions_and_are_not_mutated(self):
+    def test_v3_v4_v5_without_tables_open_in_current_format_and_are_not_mutated(self):
+        # Formatos anteriores ao 7 são convertidos na memória (core/text_units.py);
+        # a origem não muda.
         legacy=dict(schema_version=3,canvas_size={'w':200,'h':100},boxes=[],images=[],shapes=[],signatures=[])
         before=deepcopy(legacy)
         v4=normalize_model_document(legacy)
         self.assertEqual(legacy,before)
-        self.assertEqual(v4['schema_version'],4)
+        self.assertEqual(v4['schema_version'],7)
         v5=add_organogram(v4)
-        self.assertEqual(normalize_model_document(v5)['schema_version'],5)
+        self.assertEqual(normalize_model_document(v5)['schema_version'],7)
         source=self.root/'legacy.json';source.write_text(json.dumps(legacy))
         original=source.read_bytes();load_model_document(source)
         self.assertEqual(source.read_bytes(),original)
 
     def test_tables_require_v6_unknown_versions_and_root_collection_rejected(self):
         source=example_document()
-        for version in (3,4,5,7,True,6.0):
+        for version in (3,4,5,8,True,6.0):
             wrong=deepcopy(source);wrong['schema_version']=version
             with self.subTest(version=version),self.assertRaises((ModelValidationError,UnsupportedSchemaError)):
                 normalize_model_document(wrong)
@@ -171,7 +173,7 @@ class TablePersistenceTest(unittest.TestCase):
                 recovery=self.root/(mode+'-recovery.fornax')
                 sessions.write_recovery(changed,recovery)
                 reopened=sessions.read_recovery(recovery).document()
-                self.assertEqual(reopened['schema_version'],6)
+                self.assertEqual(reopened['schema_version'],7)
                 self.assertEqual(reopened['pages'][0]['tables'],changed['pages'][0]['tables'])
                 self.assertEqual(path.read_bytes(),original)
                 if mode==FULL_MODE:
@@ -187,7 +189,7 @@ class TablePersistenceTest(unittest.TestCase):
         document=add_model_table(document,back,'back')
         self.assertEqual(document['placeholders'],['nome','nota'])
         adapted=adapt_model_page(document,'back')
-        self.assertEqual(adapted['__document_schema_version'],6)
+        self.assertEqual(adapted['__document_schema_version'],7)
         self.assertEqual(layer_entries(adapted)[-1][1],'table')
         prepared=prepare_scene_page(adapted)
         self.assertIsInstance(prepared['tables'][0]['layer_id'],int)
@@ -195,22 +197,22 @@ class TablePersistenceTest(unittest.TestCase):
         replaced=replace_model_page(document,prepared,'back')
         self.assertEqual(replaced['pages'][1]['tables'][0]['x'],40)
         self.assertEqual(document['pages'][1]['tables'][0]['x'],0)
-        self.assertEqual(replaced['schema_version'],6)
+        self.assertEqual(replaced['schema_version'],7)
 
     def test_replacing_page_promotes_schema_and_no_downgrade_after_last_table(self):
         base=base_document();page=adapt_model_page(base)
         table=new_table(1,1);page['tables']=[table];page['layer_order']=[table['object_id']]
         result=replace_model_page(base,page)
-        self.assertEqual(result['schema_version'],6)
+        self.assertEqual(result['schema_version'],7)
         cleared=clear_model_page(result,'front')
-        self.assertEqual(cleared['schema_version'],6)
+        self.assertEqual(cleared['schema_version'],7)
         self.assertFalse(cleared['pages'][0]['tables'])
 
     def test_organogram_version_preserved_mutual_exclusion_and_table_bounds(self):
         front=example_document();board=add_organogram(front)
-        self.assertEqual(board['schema_version'],6)
+        self.assertEqual(board['schema_version'],7)
         with self.assertRaises(ModelValidationError):add_blank_back_page(board)
-        self.assertEqual(remove_model_page(board,'organogram')['schema_version'],6)
+        self.assertEqual(remove_model_page(board,'organogram')['schema_version'],7)
         board_table=new_table(1,1,name='Quadro')
         board_table.update(x=100,y=200,rotation=90,board_behind=True)
         board=add_model_table(board,board_table,'organogram')
@@ -227,7 +229,7 @@ class TablePersistenceTest(unittest.TestCase):
         self.assertAlmostEqual(angled_bounds.height(),expected)
         after=clear_model_page(board,'organogram')
         self.assertEqual(after['pages'][0]['tables'],front['pages'][0]['tables'])
-        self.assertEqual(after['schema_version'],6)
+        self.assertEqual(after['schema_version'],7)
         removed=remove_model_page(board,'organogram')
         self.assertEqual(removed['pages'][0]['tables'],front['pages'][0]['tables'])
 
@@ -244,7 +246,7 @@ class TablePersistenceTest(unittest.TestCase):
                 path=self.root/(name+'.fornax')
                 save_public_fornax(document,path)
                 self.assertEqual(open_public_fornax(path).document(),persistent_model_document(document))
-                self.assertEqual(document['schema_version'],6)
+                self.assertEqual(document['schema_version'],7)
                 self.assertTrue(document['placeholders'])
 
     def test_rich_merge_full_qt_html_keeps_text_bold_italic_and_own_color(self):

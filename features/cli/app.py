@@ -149,6 +149,7 @@ def cmd_inspecionar(args):
         if info["aviso"]:
             print(f"Aviso: {info['aviso']}")
         width, height = description["tamanho_mm"]
+        print(f"Tipo de modelo: {description['tipo_de_modelo']}")
         print(f"Tamanho: {width} × {height} mm; páginas: {len(description['paginas'])}")
         print("Colunas de dados: " + ", ".join(column["name"] for column in description["colunas_de_dados"]))
         if description["campos_de_imagem"]:

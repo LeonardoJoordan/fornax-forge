@@ -2,6 +2,31 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Limpar</source><translation>Clear</translation></message>
+    <message><source>Apagar todos os dados digitados</source><translation>Erase all typed data</translation></message>
+    <message><source>DADOS</source><translation>DATA</translation></message>
+    <message><source>Texto do campo {campo}</source><translation>Text of field {campo}</translation></message>
+    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Type or paste the text of {campo} here. Enter starts a new paragraph.</translation></message>
+    <message><source>Texto não gerado</source><translation>Text not generated</translation></message>
+    <message><source>O texto digitado ainda não foi gerado.</source><translation>The typed text has not been generated yet.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>For security, FORNAX does not keep typed data. If you continue, the text will be discarded.</translation></message>
+    <message><source>Descartar</source><translation>Discard</translation></message>
+    <message><source>Limpar dados</source><translation>Clear data</translation></message>
+    <message><source>Apagar todos os dados digitados?</source><translation>Erase all typed data?</translation></message>
+    <message><source>Cartões, certificados e diplomas</source><translation>Cards, certificates and diplomas</translation></message>
+    <message><source>Textos longos</source><translation>Long texts</translation></message>
+    <message><source>Organogramas</source><translation>Organization charts</translation></message>
+    <message><source>Crachás, convites, certificados e diplomas. Cada linha da tabela vira um item, de um em um ou centenas de uma vez.</source><translation>Badges, invitations, certificates and diplomas. Each table row becomes an item, one at a time or hundreds at once.</translation></message>
+    <message><source>Referências elogiosas, declarações, ofícios e cartas. O texto continua sozinho em quantas folhas precisar, e o que vem abaixo dele acompanha o fim.</source><translation>Commendations, statements, official letters and letters. The text continues on as many sheets as it needs, and whatever is below it follows its end.</translation></message>
+    <message><source>Carômetros, quadros de pessoal, salas de aula e equipes, montados a partir de um cartão.</source><translation>Photo boards, staff charts, classrooms and teams, built from a card.</translation></message>
+    <message><source>Que tipo de modelo você vai criar?</source><translation>What kind of template will you create?</translation></message>
+    <message><source>Cada tipo abre um editor com as ferramentas da sua finalidade. O tipo não muda depois.</source><translation>Each type opens an editor with the tools for its purpose. The type cannot be changed later.</translation></message>
+    <message><source>Voltar à escolha do tipo de modelo</source><translation>Back to choosing the template type</translation></message>
+    <message><source>Novo modelo — {tipo}</source><translation>New template — {tipo}</translation></message>
+    <message><source>Escreva aqui o texto do documento.</source><translation>Write the document text here.</translation></message>
+    <message><source>Texto do documento</source><translation>Document text</translation></message>
+    <message><source>Referência elogiosa</source><translation>Commendation</translation></message>
+    <message><source>Referência elogiosa em A4, com o texto e a data personalizáveis. O texto continua em novas folhas quando precisa, e a assinatura acompanha o fim.</source><translation>A4 commendation with customizable text and date. The text continues on new sheets when needed, and the signature follows its end.</translation></message>
     <message><source>Geração de material personalizado em lote</source><translation>Batch generation of personalized materials</translation></message>
     <message><source>Editor de modelos</source><translation>Template editor</translation></message>
     <message><source>Versão {version}</source><translation>Version {version}</translation></message>
@@ -3075,8 +3100,8 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>This is the Text menu in the right sidebar. Here you adjust font, size, color, style, alignment, line spacing, and indentation.</translation>
     </message>
     <message>
-      <source>Altere o tamanho para 45 para criar um cartão fácil de ler.</source>
-      <translation>Set the size to 45 to create an easy-to-read card.</translation>
+      <source>Altere o tamanho para 14 para criar um cartão fácil de ler.</source>
+      <translation>Set the size to 14 to create an easy-to-read card.</translation>
     </message>
     <message>
       <source>Arraste um marcador novamente até que o conteúdo fique bem distribuído e legível.</source>
@@ -3155,8 +3180,8 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>Ctrl+A selects all rows. The Delete button removes the selected rows and can also be used with one or several rows.</translation>
     </message>
     <message>
-      <source>Defina o tamanho da fonte como 45</source>
-      <translation>Set the font size to 45</translation>
+      <source>Defina o tamanho da fonte como 14</source>
+      <translation>Set the font size to 14</translation>
     </message>
     <message>
       <source>Dê dois cliques, pressione Ctrl+A e depois Ctrl+V</source>

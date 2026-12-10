@@ -3,6 +3,7 @@ from PySide6.QtCore import QObject, QEvent, Qt, QSignalBlocker
 from PySide6.QtGui import QKeySequence, QTextCharFormat, QFont, QTextCursor, QColor
 from PySide6.QtWidgets import QGraphicsItem, QApplication, QDoubleSpinBox
 from .canvas_items import DesignerBox, _set_resize_handles_visible
+from core.text_units import clean_size
 
 
 class CanvasEdit(QObject):
@@ -140,7 +141,7 @@ class CanvasEdit(QObject):
         controls = [panel, panel.cbo_font, panel.spin_size, panel.btn_bold, panel.btn_italic, panel.btn_underline]
         blockers = [QSignalBlocker(c) for c in controls]
         panel.cbo_font.setCurrentFont(fmt.font())
-        panel.spin_size.setValue(round(fmt.fontPointSize() or box.state.font_size))
+        panel.spin_size.setValue(clean_size(fmt.fontPointSize() or box.state.font_size))
         panel.btn_bold.setChecked(fmt.fontWeight() >= QFont.Weight.Bold)
         panel.btn_italic.setChecked(fmt.fontItalic())
         panel.btn_underline.setChecked(fmt.fontUnderline())

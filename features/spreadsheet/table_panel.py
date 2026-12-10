@@ -133,6 +133,8 @@ class RichTableWidget(QTableWidget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.batch_editing = False
+        # Textos longos: um documento por vez, sempre numa única linha.
+        self.single_row = False
         # {linha: {colunas}} das linhas cujo texto não cabe no modelo.
         self.text_overflow = {}
         self.block_names = ()
@@ -301,12 +303,16 @@ class RichTableWidget(QTableWidget):
         QApplication.clipboard().setMimeData(selection_mime_data(cells))
 
     def _add_rows(self, count: int):
+        if self.single_row:
+            return
         for _ in range(count):
             row_idx = self.rowCount()
             self.insertRow(row_idx)
             self._initialize_functional_cells(row_idx)
 
     def _duplicate_selected_rows(self):
+        if self.single_row:
+            return
         indexes = self.selectionModel().selectedIndexes()
         if not indexes: return
         
@@ -341,6 +347,8 @@ class RichTableWidget(QTableWidget):
                 self.setItem(new_row, c, new_item)
 
     def _delete_selected_rows_action(self):
+        if self.single_row:
+            return
         # selectedIndexes pega as coordenadas visuais, mesmo se a célula estiver virgem/vazia
         indexes = self.selectionModel().selectedIndexes()
         if not indexes: return
@@ -452,6 +460,11 @@ class RichTableWidget(QTableWidget):
                 return
             start_col_logical = header.logicalIndex(start_visual_col)
             
+        if self.single_row:
+            # Uma linha só: o resto do que foi colado não cabe aqui.
+            grid_struct = grid_struct[:max(0, self.rowCount() - start_row)]
+            if not grid_struct:
+                return
         required_rows = start_row + len(grid_struct)
         if required_rows > self.rowCount():
             self.setRowCount(required_rows)
@@ -565,11 +578,10 @@ class RichTableWidget(QTableWidget):
             item.setText(text)
 
     def _force_qty_alignment(self, item):
-        # Se a mudança foi na coluna 0, bloqueia sinais para evitar loop e centraliza
-        if item.column() == 0:
-            header = self.horizontalHeaderItem(0)
-            limited = (header is not None and is_quantity_header(header.text())
-                       and copies_exceed_limit(item.text()))
+        # Na coluna Cópias (a primeira, quando existe), centraliza sem loop de sinais.
+        header = self.horizontalHeaderItem(0) if item.column() == 0 else None
+        if header is not None and is_quantity_header(header.text()):
+            limited = copies_exceed_limit(item.text())
             requested = item.text().strip()
             with QSignalBlocker(self):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -601,6 +613,42 @@ class RichTableWidget(QTableWidget):
                     
 
 class TablePanel(QWidget):
+    clearRequested = Signal()
+
+    def set_long_text_mode(self, fields=None):
+        """Textos longos: uma linha com os campos comuns e, embaixo, a área grande.
+
+        ``fields``: (nome, coluna) dos campos da caixa adaptativa; None volta à
+        tabela de sempre.
+        """
+        long_text = fields is not None
+        self.table.single_row = long_text
+        for widget in self.row_tools:
+            widget.setVisible(not long_text)
+        self.btn_clear_data.setVisible(long_text)
+        self.lbl_line_tools.setText(tr('DADOS') if long_text else tr('LINHAS'))
+        self.lbl_row_count.setVisible(not long_text)
+        hidden = {column for _name, column in (fields or ())}
+        for column in range(self.table.columnCount()):
+            self.table.setColumnHidden(column, column in hidden)
+        self.long_text_area.set_fields(list(fields or ()))
+        self.long_text_area.setVisible(bool(fields))
+        self._fit_single_row_table()
+
+    def long_text_active(self):
+        return self.table.single_row
+
+    def _fit_single_row_table(self, *_args):
+        """Com uma linha só, a tabela ocupa só a altura dela; o resto fica para o texto."""
+        table = self.table
+        if not (table.single_row and self.long_text_area.editors):
+            table.setMaximumHeight(16777215)
+            return
+        rows = sum(table.rowHeight(row) for row in range(table.rowCount()))
+        scrollbar = table.horizontalScrollBar().sizeHint().height()
+        table.setMaximumHeight(table.horizontalHeader().height() + rows + scrollbar
+                               + 2 * table.frameWidth() + 2)
+
     def __init__(self):
         super().__init__()
         layout = QVBoxLayout(self)
@@ -627,3 +675,9 @@ class TablePanel(QWidget):
 
         from .frontend import install_frontend
         install_frontend(self)
+        from .long_text import LongTextArea
+        self.long_text_area = LongTextArea(self.table, self)
+        self.long_text_area.hide()
+        self.layout().insertWidget(self.layout().indexOf(self.table) + 1, self.long_text_area, 2)
+        self.btn_clear_data.clicked.connect(self.clearRequested.emit)
+        self.table.verticalHeader().sectionResized.connect(self._fit_single_row_table)

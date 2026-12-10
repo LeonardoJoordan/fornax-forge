@@ -1353,6 +1353,9 @@ class OrganogramEditorMixin:
         return False
 
     def add_model_organogram(self, *, show_chooser=True):
+        from core.model_types import allows_organogram
+        if not allows_organogram(self.model_kind()):
+            return  # O organograma é só dos modelos do tipo organograma.
         self._finish_page_interaction()
         self.save_snapshot()
         if show_chooser:

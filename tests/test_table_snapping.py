@@ -140,7 +140,9 @@ class TableSnappingTest(unittest.TestCase):
 
     def test_organogram_keeps_center_grid_and_suspension(self):
         w, _ = self.setup_table()
-        source = add_organogram(w._capture_document_history_state()['document'])
+        document = w._capture_document_history_state()['document']
+        document['model_type'] = 'organogram'  # Só organogramas têm quadro.
+        source = add_organogram(document)
         source = add_model_table(source, new_table(width=240, height=150), 'organogram')
         w._load_document_into_scene(source)
         w.switch_model_page('organogram')

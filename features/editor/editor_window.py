@@ -54,6 +54,9 @@ from core.fornax_container import (
 )
 from core.fornax_session import FornaxExternalChangeError
 from core.ui_font import DOCUMENT_FONT_FAMILY
+from core.text_units import FONT_SIZE_MIN, clean_size
+from core.text_layout import box_font_size
+from core.model_types import TYPE_KEY, model_type, allows_text_flow
 from core.html_utils import TextOnlyDocument, sanitize_text_html
 from core.model_document import (
     adapt_model_page,
@@ -93,7 +96,7 @@ def _scaled_rich_text_html(html, factor):
         cursor.setPosition(position)
         cursor.setPosition(position + length, QTextCursor.MoveMode.KeepAnchor)
         char_format = QTextCharFormat()
-        char_format.setFontPointSize(max(1.0, size * factor))
+        char_format.setFontPointSize(max(FONT_SIZE_MIN, clean_size(size * factor)))
         cursor.mergeCharFormat(char_format)
     return document.toHtml()
 
@@ -1169,8 +1172,16 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._last_saved_state = saved_scene
         self._last_saved_document_state = saved_document
 
+    def model_kind(self):
+        """Tipo do modelo aberto (cartões, textos longos ou organograma)."""
+        return model_type(self._model_document)
+
     def _load_document_into_scene(self, document):
         document = normalize_model_document(document)
+        # Modelos anteriores aos tipos recebem o tipo deduzido da estrutura,
+        # para ele não mudar enquanto a pessoa edita (por exemplo, ao desmarcar
+        # a caixa adaptativa de um texto longo).
+        document.setdefault(TYPE_KEY, model_type(document))
         self._finish_page_interaction()
         self._invalidate_recovery()
         self._history_capture_cache = None
@@ -2209,7 +2220,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             elif isinstance(item, DesignerBox):
                 item.setRect(0, 0, new_w, new_h)
                 text = snapshot['text']
-                item.state.font_size = max(1, round(text['font_size'] * scale))
+                item.state.font_size = max(FONT_SIZE_MIN, clean_size(text['font_size'] * scale))
                 item.state.indent_px = text['indent_px'] * scale
                 if text['rich']:
                     item.state.html_content = _scaled_rich_text_html(text['html'], scale)
@@ -3377,6 +3388,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         box = self._get_selected()
         if not isinstance(box, DesignerBox):
             return
+        if enabled and not allows_text_flow(self.model_kind()):
+            return  # Texto corrido é só dos modelos de textos longos.
         if enabled:
             for item in self.scene.items():
                 if isinstance(item, DesignerBox) and item is not box and item.state.flow:
@@ -3668,21 +3681,27 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     def _on_click_add_image(self):
         path, _ = QFileDialog.getOpenFileName(self, tr("Selecionar imagem"), "", tr("Imagens (*.png *.jpg *.jpeg)"))
         if path:
-            img = ImageItem(path)
-            img.custom_name = self._unique_layer_name(Path(path).stem or "Imagem")
+            self.add_image_file(path)
+
+    def add_image_file(self, path, *, center=None, snapshot=True):
+        """Uma imagem nova acima dos objetos, centrada em ``center`` (cena).
+
+        Usada pelo botão Imagens (centro da área visível) e por arrastar e
+        soltar arquivos no canvas (ponto onde o mouse soltou).
+        """
+        img = ImageItem(path)
+        if img.pixmap().isNull():
+            return None
+        img.custom_name = self._unique_layer_name(Path(path).stem or "Imagem")
+        if center is None:
             center = self.view.mapToScene(self.view.viewport().rect().center())
-            img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
-            
-            # Trava automática no Z-Value topo da faixa de Imagens
-            base_z = 1
-            for item in self.scene.items():
-                if isinstance(item, ImageItem) and not isinstance(item, BackgroundItem) and item.zValue() >= base_z:
-                    base_z = int(item.zValue()) + 1
-            img.setZValue(self._next_object_z())
-            
-            self.scene.addItem(img)
+        img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
+        img.setZValue(self._next_object_z())
+        self.scene.addItem(img)
+        if snapshot:
             self.refresh_layer_list()
             self.save_snapshot()
+        return img
 
     def _on_content_updated(self, html):
         self.update_text_html(html)
@@ -4644,7 +4663,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     **({'flow': True,
                         'flow_margin_top_mm': item.state.flow_margin_top_mm,
                         'flow_margin_bottom_mm': item.state.flow_margin_bottom_mm}
-                       if item.state.flow else {}),
+                       if item.state.flow and allows_text_flow(self.model_kind()) else {}),
                     **({'shadow': copy.deepcopy(item.state.shadow)} if item.state.shadow else {}),
                     "layer_id": getattr(item, 'layer_id', None),
                     "group_id": getattr(item, 'group_id', None),
@@ -4914,7 +4933,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 str(b.get("font_family") or DOCUMENT_FONT_FAMILY).strip()
                 or DOCUMENT_FONT_FAMILY
             )
-            box.state.font_size = b.get("font_size", 16)
+            box.state.font_size = box_font_size(b)
             box.state.font_color = b.get("font_color", "#000000")
             box.state.vertical_align = b.get("vertical_align", "top")
             box.state.align = b.get("align", "left")
@@ -4924,7 +4943,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             from core.text_flow import margin_mm
             box.state.letter_spacing = letter_spacing_percent(b)
             box.state.paragraph_spacing = paragraph_spacing_lines(b)
-            box.state.flow = bool(b.get("flow", False))
+            box.state.flow = bool(b.get("flow", False)) and allows_text_flow(self.model_kind())
             box.state.flow_margin_top_mm = margin_mm(b, "flow_margin_top_mm")
             box.state.flow_margin_bottom_mm = margin_mm(b, "flow_margin_bottom_mm")
             if 'shadow' in b:

@@ -88,12 +88,12 @@ def blank_organogram():
 
 
 def add_organogram(document):
-    from core.model_document import normalize_model_document, persistent_model_document, TABLE_SCHEMA_VERSION
+    from core.model_document import normalize_model_document, persistent_model_document
+    # O documento normalizado já está no formato atual, que admite organograma.
+    # Nunca rebaixar o número: um formato anterior seria convertido de novo.
     result = persistent_model_document(document)
     if len(result["pages"]) != 1 or result.get("organogram") is not None:
         raise ModelValidationError("Escolha uma segunda página ou um organograma.")
-    if result["schema_version"] != TABLE_SCHEMA_VERSION:
-        result["schema_version"] = 5
     result["organogram"] = blank_organogram()
     return normalize_model_document(result)
 

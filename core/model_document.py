@@ -14,12 +14,23 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from core.text_safety import text_html_has_unsupported_resources
 from core.table_model import validate_table, validate_document_tables, table_fields, TableValidationError
+from core.text_units import POINTS_SCHEMA_VERSION, upgrade_text_points
 
 
 SCHEMA_VERSION = 4
 ORGANOGRAM_SCHEMA_VERSION = 5
 TABLE_SCHEMA_VERSION = 6
 LEGACY_SCHEMA_VERSION = 3
+# Formato atual: todos os recursos e o tamanho das caixas de texto em pt de
+# verdade (core/text_units.py). Todo documento normalizado sai neste formato;
+# os anteriores são convertidos na memória ao abrir. As versões 1.3.x recusam
+# este número, em vez de abrir o texto três vezes menor.
+CURRENT_SCHEMA_VERSION = POINTS_SCHEMA_VERSION
+SUPPORTED_SCHEMA_VERSIONS = (SCHEMA_VERSION, ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION,
+                             CURRENT_SCHEMA_VERSION)
+# Versões que admitem tabelas e organograma.
+TABLE_SCHEMA_VERSIONS = (TABLE_SCHEMA_VERSION, CURRENT_SCHEMA_VERSION)
+ORGANOGRAM_SCHEMA_VERSIONS = (ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION, CURRENT_SCHEMA_VERSION)
 V4_FILENAME = "template_v4.json"
 V4_BACKUP_FILENAME = "template_v4.json.bak"
 V3_FILENAME = "template_v3.json"
@@ -419,7 +430,7 @@ def _validate_page(page: Any, expected_id: str, *, legacy_source: bool) -> None:
 def validate_model_document(document: dict) -> None:
     if not isinstance(document, dict):
         raise ModelValidationError("O modelo deve ser um objeto JSON.")
-    if type(document.get("schema_version")) is not int or document.get("schema_version") not in (SCHEMA_VERSION, ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION):
+    if type(document.get("schema_version")) is not int or document.get("schema_version") not in SUPPORTED_SCHEMA_VERSIONS:
         raise UnsupportedSchemaError(f"Versão de modelo não suportada: {document.get('schema_version')!r}.")
     if "protection_preferences" in document:
         preferences = document["protection_preferences"]
@@ -443,12 +454,12 @@ def validate_model_document(document: dict) -> None:
     pages = document.get("pages")
     if not isinstance(pages, list) or not 1 <= len(pages) <= 2:
         raise ModelValidationError("O modelo deve possuir uma ou duas páginas.")
-    legacy_source = (document["schema_version"] == SCHEMA_VERSION
+    legacy_source = (document["schema_version"] in (SCHEMA_VERSION, CURRENT_SCHEMA_VERSION)
                      and document.get("__source_schema_version") == LEGACY_SCHEMA_VERSION)
     tables = _document_tables(document)
-    if tables and document["schema_version"] != TABLE_SCHEMA_VERSION:
+    if tables and document["schema_version"] not in TABLE_SCHEMA_VERSIONS:
         raise ModelValidationError("Tabelas exigem a versão 6 do documento.")
-    if tables or document["schema_version"] == TABLE_SCHEMA_VERSION:
+    if tables or document["schema_version"] in TABLE_SCHEMA_VERSIONS:
         try:
             validate_document_tables(tables)
             from core.json_limits import validate_json_budget
@@ -468,11 +479,14 @@ def validate_model_document(document: dict) -> None:
     if len(signature_ids) != len(set(signature_ids)):
         raise ModelValidationError("Há signature_id repetido no documento.")
     if document.get("organogram") is not None:
-        if document["schema_version"] not in (ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION) or len(pages) != 1:
+        if document["schema_version"] not in ORGANOGRAM_SCHEMA_VERSIONS or len(pages) != 1:
             raise ModelValidationError("O organograma exige a versão 5 ou 6 e apenas a página 1.")
         from core.organogram import validate_organogram
         _validate_page(document["organogram"], "organogram", legacy_source=False)
         validate_organogram(document["organogram"])
+    if "model_type" in document:
+        from core.model_types import validate_model_type
+        validate_model_type(document)
 
 
 def normalize_model_document(source: dict) -> dict:
@@ -482,14 +496,14 @@ def normalize_model_document(source: dict) -> dict:
     version = source.get("schema_version", LEGACY_SCHEMA_VERSION)
     if type(version) is not int:
         raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
-    if version not in (LEGACY_SCHEMA_VERSION, SCHEMA_VERSION, ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION):
+    if version not in (LEGACY_SCHEMA_VERSION, *SUPPORTED_SCHEMA_VERSIONS):
         raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
-    if version != TABLE_SCHEMA_VERSION:
+    if version not in TABLE_SCHEMA_VERSIONS:
         # Uma entrada com versão antiga não pode perder tabelas durante a
         # conversão legada, inclusive se elas estiverem em páginas aninhadas.
         if source.get("tables") or _document_tables(source):
             raise ModelValidationError("Tabelas exigem a versão 6 do modelo.")
-    if version == TABLE_SCHEMA_VERSION:
+    if version in TABLE_SCHEMA_VERSIONS:
         # Validar as tabelas/limites antes de copiar a entrada ou alocar Qt.
         from core.json_limits import validate_json_budget
         try:
@@ -499,16 +513,21 @@ def normalize_model_document(source: dict) -> dict:
             raise ModelValidationError(str(error)) from error
     if version == LEGACY_SCHEMA_VERSION:
         document = _normalize_legacy(source)
-    elif version in (SCHEMA_VERSION, ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION):
+    elif version in SUPPORTED_SCHEMA_VERSIONS:
         document = deepcopy(source)
     else:
         raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
     _ensure_signature_ids(document)
-    if version in (ORGANOGRAM_SCHEMA_VERSION, TABLE_SCHEMA_VERSION) and document.get("organogram") is not None:
+    if version in ORGANOGRAM_SCHEMA_VERSIONS and document.get("organogram") is not None:
         from core.organogram import upgrade_legacy_block_names
         upgrade_legacy_block_names(document.get("organogram"))
     validate_model_document(document)
     _reconcile_document_fields(document, document.get("placeholders", []))
+    if version < CURRENT_SCHEMA_VERSION:
+        # Só aqui, e só para formatos anteriores, depois de validar o documento
+        # pelas regras do formato em que foi gravado. O resultado já sai no
+        # formato atual: normalizar de novo nunca converte duas vezes.
+        upgrade_text_points(document)
     validate_model_document(document)
     return document
 
@@ -557,8 +576,6 @@ def replace_model_page(document: dict, page_data: dict, page_id: str = "front") 
         for key in ("margin_mm", "grid_mm"):
             board[key] = page_data.get("__board_" + key, board[key])
         board["connector_style"] = deepcopy(page_data.get("__board_connector_style", board.get("connector_style", {})))
-        if document_contains_tables(normalized):
-            normalized["schema_version"] = TABLE_SCHEMA_VERSION
         # Visibilidade e bloqueio das guias são comuns às páginas. O quadro
         # também deve registrar essas ações, sem alterar o tamanho da página 1.
         for key in ("guidelines_visible", "guidelines_locked"):
@@ -594,8 +611,6 @@ def replace_model_page(document: dict, page_data: dict, page_id: str = "front") 
         if key not in PAGE_KEYS and key not in DOCUMENT_ONLY_KEYS and not key.startswith("__"):
             normalized[key] = deepcopy(value)
     normalized["pages"][page_index] = replacement
-    if document_contains_tables(normalized):
-        normalized["schema_version"] = TABLE_SCHEMA_VERSION
     _reconcile_document_fields(normalized, page_data.get("placeholders", []))
     normalized.pop("__source_schema_version", None)
     validate_model_document(normalized)
@@ -615,7 +630,6 @@ def add_model_table(document, table, page_id="front"):
         raise ModelValidationError(f"Página inexistente: {page_id!r}.")
     page.setdefault("tables", []).append(deepcopy(table))
     page["layer_order"].append(table["object_id"])
-    result["schema_version"] = TABLE_SCHEMA_VERSION
     return normalize_model_document(result)
 
 
@@ -684,8 +698,6 @@ def remove_model_page(document: dict, page_id: str) -> dict:
     normalized = normalize_model_document(document)
     if page_id == "organogram":
         normalized.pop("organogram", None)
-        if normalized["schema_version"] != TABLE_SCHEMA_VERSION:
-            normalized["schema_version"] = SCHEMA_VERSION
         _reconcile_document_fields(normalized)
         validate_model_document(normalized)
         return normalized

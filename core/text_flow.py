@@ -26,7 +26,7 @@ from PySide6.QtGui import QTextBlockFormat, QTextCursor
 
 from core.document_layers import layer_entries
 from core.text_layout import (
-    build_document, line_reference_ink_bounds, paragraph_spacing_lines, text_line_unit,
+    build_document, line_reference_ink_bounds, paragraph_margin, paragraph_spacing_lines, text_line_unit,
 )
 
 MIN_LAST_LINES = 2
@@ -232,7 +232,7 @@ def _apply_spacing(doc, box, line_height, paragraph_spacing):
     block.setLineHeight(line_height * 100, QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
     if paragraph_spacing:
         block.setTopMargin(0)
-        block.setBottomMargin(paragraph_spacing * text_line_unit(doc.defaultFont(), line_height))
+        block.setBottomMargin(paragraph_margin(doc.defaultFont(), line_height, paragraph_spacing))
     cursor.mergeBlockFormat(block)
 
 

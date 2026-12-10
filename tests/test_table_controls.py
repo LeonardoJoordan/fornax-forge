@@ -59,7 +59,7 @@ class TableControlsTest(unittest.TestCase):
         tables = [i for i in w.scene.items() if isinstance(i,TableItem)]
         self.assertEqual(len(tables),2);self.assertIn(item,tables)
         source = w._capture_document_history_state()['document']
-        self.assertEqual(source['schema_version'],6)
+        self.assertEqual(source['schema_version'],7)
         current = w.table_controller.selected();self.assertEqual(current.data['rows'],4)
         self.assertEqual(current.data['columns'],5)
         before = w.get_current_scene_state();count = self.history(w)

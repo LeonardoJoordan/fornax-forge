@@ -1,9 +1,11 @@
 """Atalhos de texto na estrutura flutuante já usada pelos objetos do canvas."""
 from PySide6.QtCore import Qt, QSignalBlocker, QObject, QEvent
 from PySide6.QtGui import QColor, QIcon, QTextCursor
-from PySide6.QtWidgets import QFontComboBox, QSpinBox
+from PySide6.QtWidgets import QFontComboBox
 
 from core.color_dialog import get_color
+from core.custom_widgets import FontSizeSpinBox
+from core.text_units import clean_size, format_size
 from core.i18n import tr
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
@@ -37,11 +39,10 @@ class TextFloatingTools(QObject):
         self.font.activated.connect(lambda _: self.apply('family', self.font.currentFont()))
         self.font.lineEdit().returnPressed.connect(lambda: self.apply('family', self.font.currentFont()))
 
-        button = bar.button('text_size', '16', QIcon(), tr('Alterar o tamanho da fonte'))
+        button = bar.button('text_size', format_size(12), QIcon(), tr('Alterar o tamanho da fonte'))
         themed_style(button, 'QPushButton { padding-left: 2px; padding-right: 2px; }')
         picker, layout = self.picker('text_size')
-        self.size = QSpinBox(picker)
-        self.size.setRange(self.panel.spin_size.minimum(), self.panel.spin_size.maximum())
+        self.size = FontSizeSpinBox(picker)
         self.size.setKeyboardTracking(False)
         self.size.installEventFilter(self)
         self.size.lineEdit().installEventFilter(self)
@@ -103,7 +104,7 @@ class TextFloatingTools(QObject):
             return
         fmt = self.current_format(box)
         font = fmt.font().resolve(box.text_item.document().defaultFont())
-        size = round(fmt.fontPointSize() or box.state.font_size)
+        size = clean_size(fmt.fontPointSize() or box.state.font_size)
         color = fmt.foreground().color()
         presentation = (id(box), font.toString(), size, box.state.align,
                         box.state.vertical_align, color.rgba())
@@ -118,8 +119,8 @@ class TextFloatingTools(QObject):
             with QSignalBlocker(self.size):
                 self.size.setValue(size)
         self.bar.buttons['text_font'].setToolTip(tr('Fonte') + ': ' + font.family())
-        self.bar.buttons['text_size'].setText(str(size))
-        self.bar.buttons['text_size'].setToolTip(tr('Tamanho') + f': {size} pt')
+        self.bar.buttons['text_size'].setText(format_size(size))
+        self.bar.buttons['text_size'].setToolTip(tr('Tamanho') + f': {format_size(size)} pt')
         for key in ('text_font', 'text_size'):
             self.bar.buttons[key].setAccessibleName(self.bar.buttons[key].toolTip())
         for key, current in (('text_align', box.state.align), ('text_valign', box.state.vertical_align)):
@@ -144,7 +145,7 @@ class TextFloatingTools(QObject):
                                   state.font_size, getattr(state, 'rich_text_version', 0))
         # Sem checkpoints a cada passo: o histórico recebe só o valor final.
         preview_property(self.bar.window, self.bar.window.update_font_size, value)
-        self.bar.buttons['text_size'].setText(str(value))
+        self.bar.buttons['text_size'].setText(format_size(value))
 
     def commit_size(self):
         # Fechar o popup confirma a prévia, como na opacidade; Esc desfaz antes.
