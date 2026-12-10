@@ -1,6 +1,7 @@
 from PySide6.QtGui import QPainter, QImage, QPixmap, QFont, QImageReader
 from PySide6.QtCore import Qt, QPointF, QRectF, QBuffer, QByteArray, QIODevice
 from html import unescape
+import math
 import re
 from pathlib import Path
 from core.render_cache import get_background_proxy_path, infer_model_dir
@@ -11,6 +12,10 @@ from core.performance import allocation_failure_message, set_physical_density
 from core.document_layers import layer_entries
 from core.object_style import draw_shape, outline_margin, rounded_rect_path
 from core.text_layout import PLACEHOLDER_PATTERN, build_document, text_geometry, resolve_rich_text
+from core.text_flow import (
+    FlowPage, document_lines, first_ink_offset, flow_box_of, flow_document, flow_geometry, flow_roles,
+    page_clip, plan_text_flow,
+)
 from core.text_effects import active_shadow, paint_text_shadow, new_shadow_cache, paint_image_shadow
 from core.dynamic_images import resolve_dynamic_image
 from core.image_memory_cache import ImageMemoryCache
@@ -42,18 +47,65 @@ def signature_is_visible(signature: dict, row_data: dict | None) -> bool:
     return bool(signature.get("visible", True))
 
 
+def _placeholder_is_empty(row_rich, var_name: str) -> bool:
+    """Sem conteúdo útil na linha atual, depois de tirar as marcas HTML."""
+    val = (row_rich or {}).get(var_name, "")
+    clean_val = re.sub(r"<[^>]+>", "", str(val)).strip()
+    return not clean_val
+
+
+def process_optional_blocks(html_text: str, row_rich) -> str:
+    """
+    Processa blocos opcionais usando pipe, mas somente quando o conteúdo
+    entre os pipes possui pelo menos um placeholder.
+
+    Bloco opcional válido:
+        |texto com {placeholder}|
+
+    Trecho comum ignorado:
+        | texto sem placeholder |
+    """
+
+    def replace_optional_block(match):
+        block_content = match.group(1)
+        for var in re.findall(PLACEHOLDER_PATTERN, block_content):
+            if _placeholder_is_empty(row_rich, var):
+                return ""
+        return block_content
+
+    optional_block_pattern = r"\|([^|]*\{[\w]+\}[^|]*)\|"
+    return re.sub(optional_block_pattern, replace_optional_block, html_text)
+
+
+def resolved_box_html(box: dict, row_rich) -> str | None:
+    """O HTML que a geração desenha na caixa, ou None quando ela some."""
+    row_rich = row_rich or {}
+    if box.get("rich_text_version") == 1:
+        return resolve_rich_text(box, row_rich)
+    processed = process_optional_blocks(box.get("html", ""), row_rich)
+    if any(_placeholder_is_empty(row_rich, var) for var in re.findall(PLACEHOLDER_PATTERN, processed)):
+        return None
+    return resolve_rich_text({**box, "html": processed}, row_rich)
+
+
+def row_page_renderers(renderers, row_plain, row_rich) -> list:
+    """As folhas de um registro: as páginas do modelo ou as do texto corrido."""
+    if len(renderers) == 1 and getattr(renderers[0], "flow_box", None) is not None:
+        return renderers[0].flow_page_renderers(row_plain, row_rich)
+    return list(renderers)
+
+
 def renderers_for_document(
     document: dict, dynamic_image_dir=None, asset_provider=None,
 ) -> list["NativeRenderer"]:
     """Cria o mesmo renderizador de prancheta para cada página do documento."""
     normalized = normalize_model_document(document)
-    renderers = [
-        NativeRenderer(
-            adapt_model_page(normalized, page["page_id"]),
-            asset_provider=asset_provider,
-        )
-        for page in normalized["pages"]
-    ]
+    templates = [adapt_model_page(normalized, page["page_id"]) for page in normalized["pages"]]
+    if len(templates) == 1:
+        # Texto corrido só existe em modelos de uma página: as folhas extras
+        # repetem o fundo dela.
+        templates[0]["__flow_enabled"] = True
+    renderers = [NativeRenderer(template, asset_provider=asset_provider) for template in templates]
     directory = dynamic_image_dir or document.get("__dynamic_image_dir")
     image_cache = ImageMemoryCache()
     shadow_cache = new_shadow_cache()
@@ -86,6 +138,72 @@ class NativeRenderer:
         self.asset_provider = asset_provider
         self.render_warnings = []
         self._static_table_warnings = []
+        self.flow_box = (
+            flow_box_of(self.tpl)
+            if self.tpl.get("__flow_enabled") and not self.tpl.get("__flow_page") else None
+        )
+
+    def flow_page_renderers(self, row_plain, row_rich) -> list:
+        """Uma folha por renderizador, com o texto corrido já distribuído."""
+        if self.flow_box is None:
+            return [self]
+        box = self.flow_box
+        html = resolved_box_html(box, row_rich)
+        if html is None:
+            return [self]
+        roles, block_height = flow_roles(self.tpl, box)
+        plan = plan_text_flow(box, html, flow_geometry(self.tpl, box, block_height))
+        if plan is None:
+            return [self]
+        box_bottom = float(box.get("y", 0) or 0) + float(box.get("h", 0) or 0)
+        block_shift = plan.text_end - box_bottom
+        total = len(plan.pages)
+        return [self._flow_page(roles, box, plan, index, block_shift) for index in range(total)]
+
+    def _flow_page(self, roles, box, plan, index, block_shift):
+        first = index == 0
+        last = index == len(plan.pages) - 1
+        page = plan.pages[index]
+        keep = {"background", "flow"}
+        if first:
+            keep.add("header")
+        if last:
+            keep.add("block")
+        template = {key: value for key, value in self.tpl.items() if key not in ("__flow_enabled",)}
+        kept_ids = set()
+        for group in ("boxes", "images", "signatures", "shapes", "tables"):
+            items = []
+            for item in self.tpl.get(group, []):
+                role = roles.get(id(item), "header")
+                if role not in keep:
+                    continue
+                if role == "flow":
+                    item = {**item, "__flow_slice": {
+                        "first_line": page.first_line, "last_line": page.last_line,
+                        "body_top": page.body_top, "line_height": plan.line_height,
+                        "paragraph_spacing": plan.paragraph_spacing,
+                    }}
+                elif role == "block" and not item.get("mask_shape_id"):
+                    # Imagens dentro de uma máscara são posicionadas pela forma.
+                    item = {**item, "y": float(item.get("y", 0) or 0) + block_shift}
+                items.append(item)
+                if item.get("object_id"):
+                    kept_ids.add(item["object_id"])
+            if group in self.tpl or items:
+                template[group] = items
+        if "layer_order" in self.tpl:
+            template["layer_order"] = [key for key in self.tpl["layer_order"] if key in kept_ids]
+        template["__flow_page"] = True
+        template["__flow_page_index"] = index
+        template["__flow_page_count"] = len(plan.pages)
+        renderer = NativeRenderer(template, asset_provider=self.asset_provider)
+        renderer.model_dir = self.model_dir
+        renderer.dynamic_image_dir = self.dynamic_image_dir
+        renderer._image_cache = self._image_cache
+        renderer._text_shadow_cache = self._text_shadow_cache
+        renderer._export_performance = self._export_performance
+        renderer._output_size = self._output_size
+        return renderer
 
     def set_dynamic_image_directory(self, directory):
         self.dynamic_image_dir = str(directory) if directory else None
@@ -190,6 +308,9 @@ class NativeRenderer:
         
         self._static_base_cache = None
         self._static_table_warnings = []
+        if self.flow_box is not None:
+            # Cada folha do texto corrido tem objetos próprios e é pintada inteira.
+            return
         if w * h > MAX_STATIC_BASE_PIXELS:
             # Documento grande: pintar uma única saída, sem duplicar o papel
             # inteiro no cache. As métricas e a resolução permanecem iguais.
@@ -226,8 +347,51 @@ class NativeRenderer:
     def render_to_pixmap(self, row_rich: dict = None, max_side: int = None, transparent=False) -> QPixmap:
         return QPixmap.fromImage(self.render_preview_image(row_rich, max_side, transparent))
 
+    def _placeholder_row(self):
+        placeholders = self.tpl.get("placeholders", [])
+        if self.tpl.get("tables"):
+            placeholders = list(dict.fromkeys([*placeholders,
+                *(field for table in self.tpl["tables"] for field in table_fields(table))]))
+        return {p: f"{{{p}}}" for p in placeholders}
+
+    def _flow_preview_image(self, row_rich, max_side, transparent) -> QImage:
+        """Todas as folhas do texto corrido lado a lado, em até quatro colunas."""
+        # Cada folha passa direto ao desenho de página. Sem texto para correr,
+        # a lista devolve este mesmo renderizador, e voltar a
+        # render_preview_image repetia esta função sem fim.
+        pages = self.flow_page_renderers(row_rich, row_rich)
+        if len(pages) == 1:
+            return pages[0]._render_page_preview(row_rich, max_side, transparent)
+        columns = min(len(pages), 4)
+        rows = math.ceil(len(pages) / columns)
+        side = max(200, int((max_side or 1600) / max(columns, rows)))
+        images = [page._render_page_preview(row_rich, side, transparent) for page in pages]
+        page_w, page_h = images[0].width(), images[0].height()
+        gap = max(4, round(min(page_w, page_h) * 0.04))
+        sheet = QImage(columns * page_w + (columns - 1) * gap, rows * page_h + (rows - 1) * gap,
+                       QImage.Format_ARGB32)
+        if sheet.isNull():
+            raise MemoryError("Não foi possível reservar memória para a imagem.")
+        sheet.setDotsPerMeterX(3780)
+        sheet.setDotsPerMeterY(3780)
+        sheet.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(sheet)
+        try:
+            for index, image in enumerate(images):
+                row, column = divmod(index, columns)
+                painter.drawImage(column * (page_w + gap), row * (page_h + gap), image)
+        finally:
+            painter.end()
+        return sheet
+
     def render_preview_image(self, row_rich=None, max_side=None, transparent=False) -> QImage:
         """Prévia em QImage, utilizável em workers sem criar QPixmap."""
+        if self.flow_box is not None and row_rich is not None:
+            # Sem registro, a prévia mostra o modelo como foi desenhado.
+            return self._flow_preview_image(row_rich, max_side, transparent)
+        return self._render_page_preview(row_rich, max_side, transparent)
+
+    def _render_page_preview(self, row_rich, max_side, transparent) -> QImage:
         w, h = validate_canvas_dimensions(self.tpl["canvas_size"]["w"], self.tpl["canvas_size"]["h"])
         if max_side is None and w * h > MAX_STATIC_BASE_PIXELS:
             max_side = 1600
@@ -255,11 +419,7 @@ class NativeRenderer:
             if scale != 1.0:
                 painter.scale(scale, scale)
             if row_rich is None:
-                placeholders = self.tpl.get("placeholders", [])
-                if self.tpl.get("tables"):
-                    placeholders = list(dict.fromkeys([*placeholders,
-                        *(field for table in self.tpl["tables"] for field in table_fields(table))]))
-                row_rich = {p: f"{{{p}}}" for p in placeholders}
+                row_rich = self._placeholder_row()
             self._paint_card(painter, row_rich)
         finally:
             painter.end()
@@ -663,39 +823,10 @@ class NativeRenderer:
                             out_links.append({"url": url, "rect": rect})
 
         def _is_empty_placeholder_value(var_name: str) -> bool:
-            """
-            Retorna True quando o placeholder não tem conteúdo útil na linha atual.
-            Remove tags HTML antes de testar, preservando a mesma lógica antiga.
-            """
-            val = row_rich.get(var_name, "")
-            clean_val = re.sub(r"<[^>]+>", "", str(val)).strip()
-            return not clean_val
+            return _placeholder_is_empty(row_rich, var_name)
 
         def _process_optional_blocks(html_text: str) -> str:
-            """
-            Processa blocos opcionais usando pipe, mas somente quando o conteúdo
-            entre os pipes possui pelo menos um placeholder.
-
-            Bloco opcional válido:
-                |texto com {placeholder}|
-
-            Trecho comum ignorado:
-                | texto sem placeholder |
-            """
-
-            def replace_optional_block(match):
-                block_content = match.group(1)
-                vars_in_block = re.findall(PLACEHOLDER_PATTERN, block_content)
-
-                for var in vars_in_block:
-                    if _is_empty_placeholder_value(var):
-                        return ""
-
-                return block_content
-
-            optional_block_pattern = r"\|([^|]*\{[\w]+\}[^|]*)\|"
-
-            return re.sub(optional_block_pattern, replace_optional_block, html_text)
+            return process_optional_blocks(html_text, row_rich)
         
         if static_only:
             return  # Caixas de texto e assinaturas são exclusivamente dinâmicas
@@ -798,7 +929,39 @@ class NativeRenderer:
                     )
     
     
+    def _draw_flow_slice(self, painter, box_data, html_text):
+        """Desenha só as linhas desta folha, medidas no texto inteiro."""
+        flow = box_data["__flow_slice"]
+        doc = flow_document(box_data, html_text, flow["line_height"], flow["paragraph_spacing"])
+        lines = document_lines(doc)
+        if not lines:
+            return
+        first = min(flow["first_line"], len(lines) - 1)
+        last = min(flow["last_line"], len(lines) - 1)
+        clip_top, clip_bottom = page_clip(lines, FlowPage(first, last, 0.0))
+        offset = flow["body_top"] - first_ink_offset(doc) - lines[first].top
+        w = box_data.get("w", 300)
+        margin = outline_margin(box_data)
+        painter.translate(float(box_data.get("x", 0)), offset)
+        # O corte vertical separa as folhas; o horizontal é largo para a sombra.
+        clip = QRectF(-margin - w, clip_top, 3 * w + 2 * margin, clip_bottom - clip_top)
+        painter.setClipRect(clip, Qt.ClipOperation.IntersectClip)
+        if active_shadow(box_data):
+            paint_text_shadow(painter, doc, box_data, self._text_shadow_cache)
+        doc.drawContents(painter)
+
     def _draw_html_box(self, painter, box_data, html_text, row_rich=None, out_links=None, row_plain=None):
+        if box_data.get("__flow_slice"):
+            painter.save()
+            try:
+                self._draw_flow_slice(painter, box_data, html_text)
+            except MemoryError:
+                raise
+            except Exception as e:
+                print(f"[WARN] Falha no texto corrido: {e}")
+            finally:
+                painter.restore()
+            return
         painter.save()
         try:
             doc = build_document(box_data, html_text)

@@ -1890,6 +1890,23 @@ def install_frontend(w):
     for index in range(3):
         spacing.setStretch(index, 1)
     t.text_spacing_row = spacing
+    # Espaço entre parágrafos com a mesma largura dos campos de cima.
+    paragraph_field = icon_value_field('paragraph-space', tr('Espaço entre parágrafos (em linhas)'), t.spin_ps)
+    paragraph_spacers = [QWidget(), QWidget()]
+    paragraph_row = row(tl, paragraph_field, *paragraph_spacers)
+    paragraph_row.setSpacing(6)
+    for index in range(3):
+        paragraph_row.setStretch(index, 1)
+    flow_heading = property_heading(tl, tr('TEXTO CORRIDO'), separated=True)
+    tl.addWidget(t.chk_flow)
+    flow_top = icon_value_field('margin-top', tr('Margem de cima das folhas seguintes'), t.spin_flow_top, 'mm')
+    flow_bottom = icon_value_field('margin-bottom', tr('Margem de baixo de todas as folhas'), t.spin_flow_bottom, 'mm')
+    flow_row = row(tl, flow_top, flow_bottom)
+    flow_row.setSpacing(6)
+    flow_row.setStretch(0, 1)
+    flow_row.setStretch(1, 1)
+    t.text_only_widgets = (paragraph_field, flow_heading, flow_heading._section_separator,
+                           t.chk_flow, flow_top, flow_bottom)
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
@@ -2186,7 +2203,8 @@ def install_frontend(w):
             t.txt_content, t.cbo_font, t.spin_size, t.btn_bold,
             t.btn_italic, t.btn_underline, t.cbo_align, t.cbo_valign,
             *t.alignment_buttons,
-            t.spin_lh, t.spin_indent, t.spin_ls, t.btn_color, t.color_hex, text_alpha,
+            t.spin_lh, t.spin_indent, t.spin_ls, t.spin_ps, t.chk_flow,
+            t.spin_flow_top, t.spin_flow_bottom, t.btn_color, t.color_hex, text_alpha,
         )
         previous = [(control, control.blockSignals(True)) for control in controls]
         try:
@@ -2202,6 +2220,10 @@ def install_frontend(w):
             t.spin_lh.lineEdit().clear()
             t.spin_indent.lineEdit().clear()
             t.spin_ls.lineEdit().clear()
+            t.spin_ps.lineEdit().clear()
+            t.chk_flow.setChecked(False)
+            t.spin_flow_top.lineEdit().clear()
+            t.spin_flow_bottom.lineEdit().clear()
             t.color_hex.clear()
             text_alpha.lineEdit().clear()
             themed_style(t.btn_color, 'background: @field@; border: 1px solid @border@; border-radius: 5px;')

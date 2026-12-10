@@ -191,6 +191,31 @@ class TextFloatingTest(unittest.TestCase):
         self.assertEqual(box.text_item.toHtml(), before)
         self.assertEqual(self.shape(w).fill_color, '#ffffff')
 
+    def test_size_previews_each_step_and_esc_restores(self):
+        """O tamanho aparece a cada passo, como na lateral; Esc volta ao original."""
+        w, box, bar = self.setup_text()
+        before = box.text_item.toHtml()
+        index = w.history._current_index
+        self.open_tool(bar, 'text_size')
+        spin = bar.text_tools.size
+        size = spin.value()
+        spin.stepBy(3)  # O mesmo caminho do arraste, da rodinha e das setas.
+        self.drain()
+        self.assertTrue(bar.alignment_menus['text_size'].isVisible())
+        self.assertEqual(box.text_item.document().find('Primeiro').charFormat().fontPointSize(), size + 3)
+        self.assertEqual(w.history._current_index, index)
+        QTest.keyClick(spin, Qt.Key.Key_Escape)
+        self.drain()
+        self.assertEqual(box.text_item.toHtml(), before)
+        self.assertEqual(w.history._current_index, index)
+
+        self.open_tool(bar, 'text_size')
+        spin.stepBy(2)
+        spin.editingFinished.emit()  # Soltar a faixa de arraste confirma.
+        self.drain()
+        self.assertEqual(box.text_item.document().find('segundo').charFormat().fontPointSize(), size + 2)
+        self.assertEqual(w.history._current_index, index + 1)
+
     def test_docks_and_collapsed_anchor_and_alignment_popup_orientation(self):
         w, box, bar = self.setup_text()
         before = deepcopy(w.get_current_scene_state())

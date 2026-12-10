@@ -5499,6 +5499,13 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribuir horizontalmente (3 o más objetos)</translation></message>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribuir verticalmente (3 o más objetos)</translation></message>
     <message><source>Encaixar em</source><translation>Ajustar a</translation></message>
+    <message><source>Caixa adaptativa (texto corrido)</source><translation>Caja adaptable (texto continuo)</translation></message>
+    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>El texto continúa en hojas nuevas, que repiten solo el fondo. Lo que esté debajo de esta caja sigue el final del texto.</translation></message>
+    <message><source>Espaço entre parágrafos (em linhas)</source><translation>Espacio entre párrafos (en líneas)</translation></message>
+    <message><source>TEXTO CORRIDO</source><translation>TEXTO CONTINUO</translation></message>
+    <message><source>Margem de cima das folhas seguintes</source><translation>Margen superior de las hojas siguientes</translation></message>
+    <message><source>Margem de baixo de todas as folhas</source><translation>Margen inferior de todas las hojas</translation></message>
+    <message><source>Texto corrido: cada registro sai em folhas próprias, sem imposição.</source><translation>Texto continuo: cada registro sale en hojas propias, sin imposición.</translation></message>
     <message><source>Espaçamento entre letras</source><translation>Espaciado entre letras</translation></message>
     <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>Este texto no cabe en el espacio reservado en la plantilla y puede quedar cortado o superponerse a otros elementos en el arte final.</translation></message>
     <message><source>Formas e linhas</source><translation>Formas y líneas</translation></message>

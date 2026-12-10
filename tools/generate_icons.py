@@ -122,6 +122,12 @@ ICONS = {
     'align/type': P('M5 7.5V5h14v2.5M12 5v14M9 19h6'),
     'align/paragraph': P('M3 5h5m-2-2l2 2-2 2') + P('M11 5h10M3 10h18M3 15h18M3 20h12'),
     'align/line-space': P('M5.5 5v14M3.5 7l2-2 2 2M3.5 17l2 2 2-2') + P('M10.5 6h10M10.5 12h10M10.5 18h10'),
+    'align/paragraph-space': P('M4 4.5h16M4 8h10') + P('M4 16h16M4 19.5h10')
+        + P('M18.5 9.5v4.5M17 11l1.5-1.5 1.5 1.5M17 12.5l1.5 1.5 1.5-1.5'),
+    'align/margin-top': R(5, 3, 14, 18, 2.5) + P('M5 8.5h14', stroke_dasharray='2 1.6')
+        + P('M9 12.5h6M9 15.5h6M9 18.5h3.5'),
+    'align/margin-bottom': R(5, 3, 14, 18, 2.5) + P('M5 15.5h14', stroke_dasharray='2 1.6')
+        + P('M9 6.5h6M9 9.5h6M9 12.5h3.5'),
     'align/left-align': P('M4 6h16M4 10h10M4 14h16M4 18h10'),
     'align/center-align': P('M4 6h16M7 10h10M4 14h16M7 18h10'),
     'align/right-align': P('M4 6h16M10 10h10M4 14h16M10 18h10'),

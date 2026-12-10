@@ -1913,6 +1913,30 @@ class DesignerBox(QGraphicsRectItem):
         painter.setPen(self.pen())
         painter.setBrush(self.brush())
         painter.drawPath(path)
+        if self.state.flow:
+            self._paint_flow_marker(painter)
+
+    def _paint_flow_marker(self, painter):
+        """Setas no pé da caixa: o texto continua nas folhas seguintes."""
+        from core.themes import theme_color
+        rect = self.rect()
+        size = max(6.0, min(rect.width(), rect.height()) * 0.06, mm_to_px(2.2))
+        pen = QPen(QColor(theme_color('canvas_selection')), max(1.5, size * 0.14))
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.save()
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        cx = rect.right() - size * 1.2
+        bottom = rect.bottom() - size * 0.35
+        for step in (0, 1):
+            y = bottom - size * 0.55 * (1 - step) - size * 0.2
+            path = QPainterPath()
+            path.moveTo(cx - size * 0.45, y - size * 0.3)
+            path.lineTo(cx, y + size * 0.15)
+            path.lineTo(cx + size * 0.45, y - size * 0.3)
+            painter.drawPath(path)
+        painter.restore()
 
     
     def resize_from_handle(self, w, h):
@@ -1936,10 +1960,11 @@ class DesignerBox(QGraphicsRectItem):
         self.state.shadow = normalize_shadow(value)
         self.text_item.update()
 
-    def set_block_format(self, indent=None, line_height=None, letter_spacing=None):
+    def set_block_format(self, indent=None, line_height=None, letter_spacing=None, paragraph_spacing=None):
         if indent is not None: self.state.indent_px = indent
         if line_height is not None: self.state.line_height = line_height
         if letter_spacing is not None: self.state.letter_spacing = float(letter_spacing)
+        if paragraph_spacing is not None: self.state.paragraph_spacing = max(0.0, float(paragraph_spacing))
         self.apply_state()
 
     def get_placeholders(self):
@@ -1960,6 +1985,12 @@ class DesignerBox(QGraphicsRectItem):
 
     def apply_state(self):
         """Reconstrói o documento e mede somente sua configuração final."""
+        editing = bool(self.text_item.textInteractionFlags() & Qt.TextInteractionFlag.TextEditorInteraction)
+        if editing:
+            # Recuo, entrelinha e espaçamentos reconstroem o documento; durante
+            # a edição, a seleção da pessoa precisa continuar onde estava.
+            old_cursor = self.text_item.textCursor()
+            anchor, position = old_cursor.anchor(), old_cursor.position()
         with self._text_layout_batch():
             blocked = self.text_item.blockSignals(True)
             try:
@@ -1971,6 +2002,12 @@ class DesignerBox(QGraphicsRectItem):
             finally:
                 self.text_item.blockSignals(blocked)
             self.recalculate_text_position()
+        if editing:
+            cursor = QTextCursor(self.text_item.document())
+            last = max(0, self.text_item.document().characterCount() - 1)
+            cursor.setPosition(min(anchor, last))
+            cursor.setPosition(min(position, last), QTextCursor.MoveMode.KeepAnchor)
+            self.text_item.setTextCursor(cursor)
 
     def text_layout_data(self):
         return {**vars(self.state), "w": self.rect().width(), "h": self.rect().height()}

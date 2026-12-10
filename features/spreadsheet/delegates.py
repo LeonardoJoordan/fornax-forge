@@ -73,6 +73,10 @@ class RichTextEditor(QTextEdit):
         self.setFrameShape(QTextEdit.Shape.NoFrame)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         
+    def insertFromMimeData(self, source):
+        from .clipboard import paste_into_text_editor
+        paste_into_text_editor(self, source)
+
     def keyPressEvent(self, event):
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             key = event.key()
@@ -447,6 +451,9 @@ class HTMLDelegate(QStyledItemDelegate):
         
         # Como o editor do Qt gera um HTML muito poluído internamente ao editar,
         # limpamos as tags estruturais pesadas e salvamos o fragmento direto
+        # Cada parágrafo do editor vira uma quebra; antes, tirar as tags <p>
+        # juntava o fim de um parágrafo ao início do seguinte.
+        html_content_only = re.sub(r'</p>\s*<p\b[^>]*>', '<br>', html_content_only, flags=re.IGNORECASE)
         clean_html = re.sub(r'</?(html|body|meta|p)[^>]*>', '', html_content_only, flags=re.IGNORECASE).strip()
         
         model.setData(index, clean_html, Qt.ItemDataRole.UserRole)

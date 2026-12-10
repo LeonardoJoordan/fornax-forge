@@ -16,6 +16,11 @@ class TextState:
     indent_px: float = 0.0
     line_height: float = 1.15
     letter_spacing: float = 0.0
+    paragraph_spacing: float = 0.0
+    # Texto corrido: a caixa continua em novas folhas entre estas margens.
+    flow: bool = False
+    flow_margin_top_mm: float = 20.0
+    flow_margin_bottom_mm: float = 20.0
     font_color: str = "#000000"
     has_link: bool = False
     link_key: str = ""

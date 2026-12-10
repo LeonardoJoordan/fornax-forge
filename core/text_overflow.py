@@ -21,7 +21,8 @@ class TextOverflowChecker:
                 continue
             template = adapt_model_page(normalized, page['page_id'])
             for box in template.get('boxes', []):
-                if not box.get('visible', True):
+                if not box.get('visible', True) or box.get('flow'):
+                    # A caixa adaptativa continua em novas folhas; não transborda.
                     continue
                 fields = tuple(dict.fromkeys(variables_in_html(box.get('html', ''))))
                 if fields:

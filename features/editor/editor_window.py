@@ -3367,6 +3367,32 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         box = self._get_selected()
         if box: box.set_block_format(line_height=val)
 
+    def update_paragraph_spacing(self, val):
+        box = self._get_selected()
+        if isinstance(box, DesignerBox):
+            box.set_block_format(paragraph_spacing=val)
+
+    def update_text_flow(self, enabled):
+        """Marca a caixa como adaptativa; só uma caixa do modelo pode ser."""
+        box = self._get_selected()
+        if not isinstance(box, DesignerBox):
+            return
+        if enabled:
+            for item in self.scene.items():
+                if isinstance(item, DesignerBox) and item is not box and item.state.flow:
+                    item.state.flow = False
+                    item.update()
+        box.state.flow = bool(enabled)
+        box.update()
+        self.save_snapshot()
+
+    def update_text_flow_margins(self, top_mm, bottom_mm):
+        box = self._get_selected()
+        if isinstance(box, DesignerBox):
+            box.state.flow_margin_top_mm = max(0.0, float(top_mm))
+            box.state.flow_margin_bottom_mm = max(0.0, float(bottom_mm))
+            box.update()
+
     def restore_item_state(self):
         item = self._get_selected()
         if not item: return
@@ -4614,6 +4640,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     "indent_px": item.state.indent_px,
                     "line_height": item.state.line_height,
                     **({'letter_spacing': item.state.letter_spacing} if item.state.letter_spacing else {}),
+                    **({'paragraph_spacing': item.state.paragraph_spacing} if item.state.paragraph_spacing else {}),
+                    **({'flow': True,
+                        'flow_margin_top_mm': item.state.flow_margin_top_mm,
+                        'flow_margin_bottom_mm': item.state.flow_margin_bottom_mm}
+                       if item.state.flow else {}),
                     **({'shadow': copy.deepcopy(item.state.shadow)} if item.state.shadow else {}),
                     "layer_id": getattr(item, 'layer_id', None),
                     "group_id": getattr(item, 'group_id', None),
@@ -4889,8 +4920,13 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             box.state.align = b.get("align", "left")
             box.state.indent_px = b.get("indent_px", 0)
             box.state.line_height = b.get("line_height", 1.15)
-            from core.text_layout import letter_spacing_percent
+            from core.text_layout import letter_spacing_percent, paragraph_spacing_lines
+            from core.text_flow import margin_mm
             box.state.letter_spacing = letter_spacing_percent(b)
+            box.state.paragraph_spacing = paragraph_spacing_lines(b)
+            box.state.flow = bool(b.get("flow", False))
+            box.state.flow_margin_top_mm = margin_mm(b, "flow_margin_top_mm")
+            box.state.flow_margin_bottom_mm = margin_mm(b, "flow_margin_bottom_mm")
             if 'shadow' in b:
                 from core.text_effects import normalize_shadow
                 box.state.shadow = normalize_shadow(b['shadow'])

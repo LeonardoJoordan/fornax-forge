@@ -8,6 +8,7 @@ from .imposition import SheetAssembler
 from .production_plan import build_imposition_plan
 from .pdf_links import inject_pdf_links
 from .png_output import save_png
+from .renderer import row_page_renderers
 from .image_output import image_extension, save_image
 from .pdf_naming import grouped_pdf_name, face_labels, sheet_page_labels
 from core.i18n import tr
@@ -66,6 +67,7 @@ class DirectRenderWorker(QThread):
         try:
             for original_idx, source_row, copy_index, row_plain, row_rich, filename in self.chunk_data:
                 if not self._is_running: break
+                page_renderers = row_page_renderers(self.renderers, row_plain, row_rich)
                 links_by_page = {}
                 temporary_paths = []
                 published_paths = []
@@ -87,7 +89,7 @@ class DirectRenderWorker(QThread):
                     layout.setMargins(QMarginsF(0, 0, 0, 0))
                     writer.setPageLayout(layout)
                     painter = pdf_painter(writer)
-                    for page_index, renderer in enumerate(self.renderers):
+                    for page_index, renderer in enumerate(page_renderers):
                         if not self._is_running:
                             break
                         if page_index:
@@ -120,9 +122,9 @@ class DirectRenderWorker(QThread):
                 else:
                     output_names = []
                     staged = []
-                    multiple_pages = len(self.renderers) > 1
+                    multiple_pages = len(page_renderers) > 1
                     extension = image_extension(self.export_format)
-                    for page_index, renderer in enumerate(self.renderers):
+                    for page_index, renderer in enumerate(page_renderers):
                         if not self._is_running:
                             break
                         suffix = f"_pag{page_index + 1}" if multiple_pages else ""
@@ -431,7 +433,10 @@ class SecureGroupedPdfWorker(QThread):
                 for original_idx, _source_row, _copy_index, row_plain, row_rich, filename in self.tasks:
                     if not self._is_running:
                         raise InterruptedError
-                    for page_index, renderer in enumerate(self.renderers):
+                    page_renderers = row_page_renderers(self.renderers, row_plain, row_rich)
+                    labels = face_labels(filename, len(page_renderers),
+                                         pages=len(page_renderers) != len(self.renderers))
+                    for page_index, renderer in enumerate(page_renderers):
                         if not first_page:
                             writer.newPage()
                         first_page = False
@@ -443,7 +448,7 @@ class SecureGroupedPdfWorker(QThread):
                         painter.drawImage(layout.paintRectPixels(writer.resolution()), image)
                         del image
                         links_by_page[page_number] = local_links
-                        page_labels.append(face_labels(filename, len(self.renderers))[page_index])
+                        page_labels.append(labels[page_index])
                         page_number += 1
                     self.progress.emit(1, tr("Salvo no PDF agrupado: {arquivo}").format(arquivo=filename))
                 canvas = self.renderers[0].tpl.get("canvas_size", {})

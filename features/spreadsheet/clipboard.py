@@ -98,6 +98,28 @@ def _style_state_from_style(style_str: str) -> dict:
 
     return state
 
+_BLOCK_TAGS = frozenset(("p", "div", "li", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6"))
+
+
+def _break_before_block(tag: str, chunks: List[str]) -> None:
+    """Separa parágrafos colados (Writer, Word, navegador) com uma quebra.
+
+    Sem isso, "<p>fim.</p><p>Início</p>" virava "fim.Início". Só entra quando
+    já há texto antes e ele ainda não termina numa quebra: o primeiro bloco e
+    fontes que já mandam o próprio <br> entre parágrafos ficam como estavam.
+    """
+    if tag not in _BLOCK_TAGS:
+        return
+    for chunk in reversed(chunks):
+        if chunk == "<br>":
+            return
+        if chunk.startswith("<"):
+            continue  # Abertura ou fechamento de <b>, <i>, <u>.
+        if chunk.strip():
+            chunks.append("<br>")
+            return
+
+
 def _remove_empty_style_tags(rich: str) -> str:
     previous = None
     while previous != rich:
@@ -378,6 +400,7 @@ class GoogleSheets:
                     return
 
                 if self.in_td:
+                    _break_before_block(tag, self.cell_chunks)
                     if tag == "br":
                         self.cell_chunks.append("<br>")
                         return
@@ -386,6 +409,7 @@ class GoogleSheets:
                     return
 
                 if not self.seen_table_cell:
+                    _break_before_block(tag, self.fragment_chunks)
                     if tag == "br":
                         self.fragment_chunks.append("<br>")
                         return
@@ -654,6 +678,7 @@ class Excel:
                     return
 
                 if self.in_td:
+                    _break_before_block(tag, self.cell_chunks)
                     if tag == "br":
                         self.cell_chunks.append("<br>")
                         return
@@ -662,6 +687,7 @@ class Excel:
                     return
 
                 if not self.seen_table_cell:
+                    _break_before_block(tag, self.fragment_chunks)
                     if tag == "br":
                         self.fragment_chunks.append("<br>")
                         return
@@ -933,6 +959,7 @@ class LibreOffice:
                     return
 
                 if self.in_td:
+                    _break_before_block(tag, self.cell_chunks)
                     if tag == "br":
                         self.cell_chunks.append("<br>")
                         return
@@ -941,6 +968,7 @@ class LibreOffice:
                     return
 
                 if not self.seen_table_cell:
+                    _break_before_block(tag, self.fragment_chunks)
                     if tag == "br":
                         self.fragment_chunks.append("<br>")
                         return
@@ -1096,6 +1124,25 @@ def parse_clipboard_mime_data(mime) -> List[List[CellValue]]:
                 if grid is not None:
                     return grid
     return router(mime.html() if mime.hasHtml() else '', mime.text() if mime.hasText() else '')
+
+
+def paste_into_text_editor(editor, mime) -> None:
+    """Cola num campo de texto da planilha só o que a planilha guarda.
+
+    Texto, negrito, itálico, sublinhado e quebras de parágrafo. Cores, fundos,
+    fontes e tamanhos da origem ficavam no campo e na célula (letras pretas no
+    tema escuro, fundo que parecia uma seleção presa) e chegavam à geração.
+    """
+    grid = parse_clipboard_mime_data(mime)
+    if not grid:
+        return
+    if len(grid) == 1 and len(grid[0]) == 1:
+        editor.textCursor().insertHtml(grid[0][0].html_for_document())
+    else:
+        # Várias células dentro de um único campo: o texto, como na origem.
+        editor.textCursor().insertText(
+            "\n".join("\t".join(cell.plain for cell in row) for row in grid))
+    editor.ensureCursorVisible()
 
 
 # ---------------------------------------------------------------------------

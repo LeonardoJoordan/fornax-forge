@@ -109,6 +109,11 @@ class RenderManager(QObject):
         self.memory_budget = performance.buffer_budget() if performance else RENDER_MEMORY_BUDGET
         
         self.imposition_settings = dict(imposition_settings or {"enabled": False})
+        # Texto corrido: cada registro sai com o número de folhas que o texto pede.
+        self.is_flow = len(self.page_renderers) == 1 and getattr(self.renderer, "flow_box", None) is not None
+        self._flow_without_imposition = self.is_flow and bool(self.imposition_settings.get("enabled", False))
+        if self._flow_without_imposition:
+            self.imposition_settings = {**self.imposition_settings, "enabled": False}
         self.is_imposition = self.imposition_settings.get("enabled", False)
         
         self.workers = []
@@ -144,6 +149,8 @@ class RenderManager(QObject):
             return
         
         self.log_updated.emit(tr("📋 Planejando produção…"))
+        if self._flow_without_imposition:
+            self.log_updated.emit(tr("Texto corrido: cada registro sai em folhas próprias, sem imposição."))
         if self.performance:
             settings = self.imposition_settings
             settings.update(export_dpi=self.performance.dpi, pixel_limit=self.performance.megapixels)
@@ -183,6 +190,7 @@ class RenderManager(QObject):
             self.single_pdf and self.export_format == "PDF"
             and not self.protected_content
             and not large_grouped_pdf
+            and not self.is_flow
         )
         if self.is_hybrid:
             self._hybrid_temporary = tempfile.TemporaryDirectory(
@@ -231,7 +239,8 @@ class RenderManager(QObject):
         for page_renderer in self.page_renderers:
             page_renderer.pre_render_static_base()
 
-        if (self.protected_content and self.single_pdf and self.export_format == "PDF") or large_grouped_pdf:
+        flow_grouped_pdf = self.is_flow and self.single_pdf and self.export_format == "PDF"
+        if (self.protected_content and self.single_pdf and self.export_format == "PDF") or large_grouped_pdf or flow_grouped_pdf:
             # Reutiliza a montagem raster sequencial em memória. Evita reler
             # PNGs A1 que excedem o limite de decodificação do Qt e não muda
             # texto/linhas para pintura vetorial no PDF.

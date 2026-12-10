@@ -5499,6 +5499,13 @@ Available blocks: {nomes}</translation>
     <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribute horizontally (3 or more objects)</translation></message>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribute vertically (3 or more objects)</translation></message>
     <message><source>Encaixar em</source><translation>Snap to</translation></message>
+    <message><source>Caixa adaptativa (texto corrido)</source><translation>Adaptive box (flowing text)</translation></message>
+    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>The text continues on new sheets, which repeat only the background. Whatever is below this box follows the end of the text.</translation></message>
+    <message><source>Espaço entre parágrafos (em linhas)</source><translation>Space between paragraphs (in lines)</translation></message>
+    <message><source>TEXTO CORRIDO</source><translation>FLOWING TEXT</translation></message>
+    <message><source>Margem de cima das folhas seguintes</source><translation>Top margin of the following sheets</translation></message>
+    <message><source>Margem de baixo de todas as folhas</source><translation>Bottom margin of every sheet</translation></message>
+    <message><source>Texto corrido: cada registro sai em folhas próprias, sem imposição.</source><translation>Flowing text: each record comes out on its own sheets, without imposition.</translation></message>
     <message><source>Espaçamento entre letras</source><translation>Letter spacing</translation></message>
     <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>This text does not fit the space reserved in the template and may be cut off or overlap other elements in the final artwork.</translation></message>
     <message><source>Formas e linhas</source><translation>Shapes and lines</translation></message>

@@ -129,6 +129,50 @@
   e resumo das X.(Y-1) até X.0; por último, visão geral da versão X. Não
   focar só na última versão. Detalhes em [docs/RELEASE.md](docs/RELEASE.md).
 
+## Versão 1.4.0 (pré-release) — texto corrido — 2026-12-10
+
+- Branch `documento/texto-adaptativo`. Começou local e experimental; depois
+  dos primeiros testes, o usuário pediu correções e um **pré-release 1.4.0**,
+  com o GitHub atualizado "do jeito padrão". Por isso a branch foi enviada,
+  a tag `v1.4.0` ficou nela, e a release está marcada como pré-release (Linux:
+  AppImage e Flatpak). A `main` continua na 1.3.4 até ele validar. Depois
+  disso, levar a branch à `main` e tirar a marca de pré-release. Ajustes
+  posteriores seguem o esquema de versões (1.4.1...).
+- Correções da mesma leva, pedidas pelo usuário:
+  - Recuo da primeira linha durante a edição: o editor oculto do painel
+    (`txt_content`) devolvia uma cópia sem fontes por cima do texto. Agora
+    o recuo não mexe nele.
+  - `apply_state` preserva a seleção durante a edição.
+  - Tamanho da fonte na barra flutuante: prévia a cada passo, Esc desfaz.
+  - Prévia com a coluna do texto corrido vazia: corrigida a recursão infinita.
+  - Parágrafos colados (Writer, Word, navegador) viram quebras na célula.
+  - O campo Fx e a célula em edição colam só texto, negrito, itálico,
+    sublinhado e parágrafos (`paste_into_text_editor`). As cores e os fundos
+    da origem deixavam letras pretas e um "destaque" preso na tabela.
+- Pedido original: referências elogiosas e documentos parecidos, com texto
+  longo que continua em várias folhas. Discutiu-se plugin, e concluiu-se que
+  o recurso é geral e vai no programa.
+- Decisões do usuário: o modelo tem **uma página**; uma caixa de texto é
+  marcada como **adaptativa** (só uma por modelo) e define as margens de cima
+  e de baixo das folhas (as laterais vêm da própria caixa). As folhas seguintes
+  repetem **só o fundo**. O **cabeçalho nunca se move**; tudo o que está
+  abaixo da caixa acompanha o fim do texto mantendo as distâncias do modelo.
+  Sem rodapé. A última folha tem **pelo menos 2 linhas** antes da data e da
+  assinatura (mais linhas não têm problema); folha nova só quando falta espaço
+  para a assinatura. Quando é preciso ajustar, três ajustes vão **juntos**:
+  folhas com menos linhas (corpo encolhido por igual em cima e embaixo, a
+  última folha começa na mesma altura e não é centralizada), entrelinha um
+  pouco maior e mais espaço entre parágrafos. Apertar só quando muito
+  necessário e no máximo 10% ("texto apertado soa mal feito"). Texto colado
+  mantém só negrito, itálico e sublinhado; o resto vem do modelo.
+- Implementação: `core/text_flow.py` (medição, folhas e ajustes; as faixas
+  de cada ajuste são constantes no topo), `row_page_renderers` em
+  `features/generator/renderer.py` (número de folhas por registro) e o
+  espaço entre parágrafos (`paragraph_spacing`, em linhas) em
+  `core/text_layout.py`. Imposição e modo híbrido ficam desligados nesses
+  modelos. Na caixa adaptativa, cada quebra de linha da planilha vira
+  parágrafo. Ajuda (UI) ainda não escrita: esperar a validação do usuário.
+
 ## Branch `interface/temas` — 2026-12-08
 
 - Pedido do usuário: temas mais fiéis, editar e excluir temas criados e troca

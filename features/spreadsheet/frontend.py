@@ -25,6 +25,10 @@ class CellContentEditor(QTextEdit):
         self.currentCharFormatChanged.connect(lambda *_: self._emit_format_state())
         self.cursorPositionChanged.connect(self._emit_format_state)
 
+    def insertFromMimeData(self, source):
+        from .clipboard import paste_into_text_editor
+        paste_into_text_editor(self, source)
+
     def _emit_format_state(self):
         fmt = self.currentCharFormat()
         self.formatStateChanged.emit(

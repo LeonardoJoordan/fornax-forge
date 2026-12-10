@@ -24,7 +24,8 @@ from core.model_document import (
     persistent_model_document,
     remove_model_page,
 )
-from core.text_layout import LETTER_SPACING_RANGE, PLACEHOLDER_PATTERN
+from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLACEHOLDER_PATTERN
+from core.text_flow import MAX_MARGIN_MM
 
 DPI = 300.0
 COLLECTIONS = ("boxes", "images", "shapes", "tables", "signatures")
@@ -299,8 +300,42 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
             box["letter_spacing"] = spacing
         else:
             box.pop("letter_spacing", None)
+    paragraph = _number(op, "espaco_paragrafos", minimum=PARAGRAPH_SPACING_RANGE[0],
+                        maximum=PARAGRAPH_SPACING_RANGE[1])
+    if paragraph is not None:
+        if paragraph:
+            box["paragraph_spacing"] = paragraph
+        else:
+            box.pop("paragraph_spacing", None)
+    if "texto_corrido" in op:
+        if not isinstance(op["texto_corrido"], bool):
+            raise EditError("invalid_value", "'texto_corrido' deve ser true ou false.")
+        if op["texto_corrido"]:
+            box["flow"] = True
+            box.setdefault("flow_margin_top_mm", 20.0)
+            box.setdefault("flow_margin_bottom_mm", 20.0)
+        else:
+            for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
+                box.pop(key, None)
+    for key, field in (("margem_cima_mm", "flow_margin_top_mm"), ("margem_baixo_mm", "flow_margin_bottom_mm")):
+        margin = _number(op, key, minimum=0, maximum=MAX_MARGIN_MM)
+        if margin is not None:
+            if not box.get("flow"):
+                raise EditError("invalid_value", f"'{key}' só vale com texto_corrido: true.")
+            box[field] = margin
     if text is not None:
         box["id"] = text.replace("{", "").replace("}", "").strip()[:200]
+
+
+def _single_flow_box(document: dict, box: dict) -> None:
+    """Só uma caixa adaptativa por modelo, como no editor."""
+    if not box.get("flow"):
+        return
+    for page in document.get("pages", []):
+        for other in page.get("boxes", []):
+            if other is not box and other.get("flow"):
+                for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
+                    other.pop(key, None)
 
 
 # ---------------------------------------------------------------------------
@@ -481,6 +516,7 @@ def _op_add_text(document, op, units, context):
     else:
         box["h"] = _fit_text_height(box)
     page["boxes"].append(box)
+    _single_flow_box(document, box)
     _insert_layer(page, box["object_id"])
     return {"criado": box["object_id"], "altura_mm": round(box["h"] / units.sy, 2)}
 
@@ -539,12 +575,14 @@ def _op_change(document, op, units, context):
     page, collection, item = _find(document, op.get("alvo"), op.get("pagina"))
     if collection == "boxes":
         _apply_text_fields(item, op, units)
+        _single_flow_box(document, item)
         _apply_common(item, collection, op, units)
         if op.get("ajustar_altura") is True:
             item["h"] = _fit_text_height(item)
     else:
         text_only = {"texto", "fonte", "tamanho", "negrito", "italico", "sublinhado",
-                     "alinhamento", "vertical", "entrelinha", "recuo_mm", "espacamento_letras"}
+                     "alinhamento", "vertical", "entrelinha", "recuo_mm", "espacamento_letras",
+                     "espaco_paragrafos", "texto_corrido", "margem_cima_mm", "margem_baixo_mm"}
         misplaced = sorted(text_only & set(op))
         if misplaced:
             raise EditError("invalid_value", f"{', '.join(misplaced)} só valem para camadas de texto.")
@@ -736,7 +774,10 @@ OPERATION_HELP = {
     "adicionar_texto": "texto (obrigatório; {campo} para dados), x_mm, y_mm, largura_mm, altura_mm "
                        "(sem ela, ajusta ao texto), fonte, tamanho (pt), cor, negrito, italico, sublinhado, "
                        "alinhamento (esquerda|centro|direita|justificado), vertical (topo|meio|base), "
-                       "entrelinha, recuo_mm, espacamento_letras (%), rotacao, opacidade (%), nome, sombra, link, pagina",
+                       "entrelinha, recuo_mm, espacamento_letras (%), espaco_paragrafos (linhas), "
+                       "texto_corrido (true: o texto continua em novas folhas e o que está abaixo da caixa "
+                       "acompanha o fim dele; só uma caixa por modelo de uma página), margem_cima_mm e "
+                       "margem_baixo_mm (das folhas, com texto_corrido), rotacao, opacidade (%), nome, sombra, link, pagina",
     "adicionar_forma": "forma (retangulo|elipse|linha), x_mm, y_mm, largura_mm, altura_mm, cor_preenchimento, "
                        "opacidade_preenchimento (%), contorno {cor, espessura_mm, opacidade, posicao}, raio_mm, "
                        "campo_imagem (coluna das fotos), ajuste_imagem (cobrir|conter), rotacao, opacidade, nome, sombra",

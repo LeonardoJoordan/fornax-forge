@@ -1,7 +1,7 @@
 """Layout de texto compartilhado pelo renderer e pela edição no canvas."""
 import re
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QFontMetrics, QTextCursor, QTextCharFormat, QTextBlockFormat, QColor, QBrush
+from PySide6.QtGui import QFont, QFontMetrics, QFontMetricsF, QTextCursor, QTextCharFormat, QTextBlockFormat, QColor, QBrush
 from core.html_utils import TextOnlyDocument, normalize_text_decoration, sanitize_text_html
 from core.object_style import outline_pen
 from core.font_utils import resolve_bundled_font_aliases
@@ -11,7 +11,26 @@ ALIGNMENTS = {"left": Qt.AlignLeft, "center": Qt.AlignHCenter, "right": Qt.Align
 REFERENCE_GLYPHS = "AÇgjpqy|{}"
 PLACEHOLDER_PATTERN = r"\{([\w]+)\}"
 LETTER_SPACING_RANGE = (-50.0, 200.0)
+# Espaço entre parágrafos em linhas do próprio texto (0 = sem espaço extra).
+PARAGRAPH_SPACING_RANGE = (0.0, 5.0)
 _LETTER_SPACING_RE = re.compile(r'(?i)letter-spacing\s*:[^;"]+;?')
+
+
+def paragraph_spacing_lines(box):
+    """Espaço depois de cada parágrafo, em linhas do texto da caixa."""
+    try:
+        value = float(box.get("paragraph_spacing", 0) or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    if value != value:  # NaN
+        return 0.0
+    low, high = PARAGRAPH_SPACING_RANGE
+    return max(low, min(high, value))
+
+
+def text_line_unit(font, line_height):
+    """Altura de uma linha do texto, usada como unidade do espaço entre parágrafos."""
+    return QFontMetricsF(font).height() * float(line_height or 1.0)
 
 
 def letter_spacing_percent(box):
@@ -159,6 +178,20 @@ def build_document(box, content):
     return configure_text_document(TextOnlyDocument(), box, content)
 
 
+def _line_breaks_to_paragraphs(doc):
+    """Na caixa adaptativa, cada quebra de linha do texto colado é um parágrafo.
+
+    A planilha guarda o Enter como quebra de linha dentro do mesmo parágrafo.
+    Num texto longo, cada parágrafo precisa do próprio recuo e do espaço
+    entre parágrafos.
+    """
+    cursor = doc.find(" ")
+    while not cursor.isNull():
+        cursor.removeSelectedText()
+        cursor.insertBlock()
+        cursor = doc.find(" ", cursor)
+
+
 def configure_text_document(doc, box, content):
     """Configura o mesmo documento de texto no editor, na prévia e na geração.
 
@@ -184,6 +217,8 @@ def configure_text_document(doc, box, content):
     doc.setHtml(cleaned)
     if rich:
         resolve_bundled_font_aliases(doc)
+    if box.get("flow"):
+        _line_breaks_to_paragraphs(doc)
     options = doc.defaultTextOption()
     options.setAlignment(ALIGNMENTS.get(box.get("align", "left"), Qt.AlignLeft))
     doc.setDefaultTextOption(options)
@@ -196,6 +231,12 @@ def configure_text_document(doc, box, content):
     block = QTextBlockFormat()
     block.setTextIndent(box.get("indent_px", 0.0))
     block.setLineHeight(box.get("line_height", 1.15) * 100, QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
+    paragraph_spacing = paragraph_spacing_lines(box)
+    if paragraph_spacing:
+        # Só caixas com espaço definido mudam as margens dos parágrafos; as
+        # demais continuam exatamente como antes deste recurso.
+        block.setTopMargin(0)
+        block.setBottomMargin(paragraph_spacing * text_line_unit(font, box.get("line_height", 1.15)))
     cursor.mergeBlockFormat(block)
     outline = QTextCharFormat()
     outline.setTextOutline(outline_pen(box))

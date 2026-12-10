@@ -68,6 +68,12 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
         layer["entrelinha"] = item.get("line_height")
         if item.get("letter_spacing"):
             layer["espacamento_letras"] = item["letter_spacing"]
+        if item.get("paragraph_spacing"):
+            layer["espaco_paragrafos"] = item["paragraph_spacing"]
+        if item.get("flow"):
+            from core.text_flow import margin_mm
+            layer["texto_corrido"] = {"margem_cima_mm": margin_mm(item, "flow_margin_top_mm"),
+                                      "margem_baixo_mm": margin_mm(item, "flow_margin_bottom_mm")}
         if (item.get("shadow") or {}).get("enabled"):
             layer["sombra"] = True
     if kind == "forma":

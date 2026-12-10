@@ -1,7 +1,7 @@
 from core.themes import themed_style
 from PySide6.QtWidgets import (QWidget, QSpinBox, QTextEdit, QFontComboBox,
                                QPushButton, QComboBox, QDoubleSpinBox,
-                               QGraphicsOpacityEffect, QMessageBox)
+                               QGraphicsOpacityEffect, QMessageBox, QCheckBox)
 from PySide6.QtCore import Qt, Signal, QMimeData, QSize, QSignalBlocker
 from PySide6.QtGui import QFont, QTextCursor, QTextBlockFormat, QTextCharFormat, QIcon
 import re
@@ -9,7 +9,8 @@ import re
 from .canvas_items import DesignerBox, ImageItem, BackgroundItem, px_to_mm, mm_to_px
 from core.custom_widgets import MathDoubleSpinBox
 from core.html_utils import normalize_text_decoration
-from core.text_layout import PLACEHOLDER_PATTERN
+from core.text_layout import PLACEHOLDER_PATTERN, PARAGRAPH_SPACING_RANGE
+from core.text_flow import MAX_MARGIN_MM
 from core.resources import action_icon_path, align_icon_path
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
@@ -377,6 +378,9 @@ class EditorDeTextoPanel(QWidget):
     indentChanged = Signal(float)
     lineHeightChanged = Signal(float)
     letterSpacingChanged = Signal(float)
+    paragraphSpacingChanged = Signal(float)
+    textFlowChanged = Signal(bool)
+    textFlowMarginsChanged = Signal(float, float)
     snapshotRequested = Signal()
 
     def __init__(self):
@@ -462,6 +466,30 @@ class EditorDeTextoPanel(QWidget):
         self.spin_ls.setValue(0)
         self.spin_ls.setAccessibleName(tr('Espaçamento entre letras'))
         self.spin_ls.valueChanged.connect(self.letterSpacingChanged.emit)
+        # Espaço depois de cada parágrafo, em linhas do próprio texto.
+        self.spin_ps = MathDoubleSpinBox(self)
+        self.spin_ps.setRange(*PARAGRAPH_SPACING_RANGE)
+        self.spin_ps.setDecimals(2)
+        self.spin_ps.setSingleStep(0.1)
+        self.spin_ps.setValue(0)
+        self.spin_ps.valueChanged.connect(self.paragraphSpacingChanged.emit)
+
+        # Texto corrido: a caixa continua em novas folhas entre as margens.
+        self.chk_flow = QCheckBox(tr("Caixa adaptativa (texto corrido)"), self)
+        self.chk_flow.setToolTip(tr(
+            "O texto continua em novas folhas, que repetem só o fundo. "
+            "O que estiver abaixo desta caixa acompanha o fim do texto."
+        ))
+        self.chk_flow.toggled.connect(self._on_flow_toggled)
+        self.spin_flow_top = MathDoubleSpinBox(self)
+        self.spin_flow_bottom = MathDoubleSpinBox(self)
+        for control in (self.spin_flow_top, self.spin_flow_bottom):
+            control.setRange(0, MAX_MARGIN_MM)
+            control.setDecimals(1)
+            control.setSingleStep(0.5)
+            control.setValue(20)
+            control.valueChanged.connect(self._emit_flow_margins)
+            control.setEnabled(False)
 
         self.txt_content.cursorPositionChanged.connect(self.update_buttons_state)
         self.txt_content.editingFinished.connect(self.snapshotRequested.emit)
@@ -475,6 +503,17 @@ class EditorDeTextoPanel(QWidget):
         self.spin_indent.editingFinished.connect(self.snapshotRequested.emit)
         self.spin_lh.editingFinished.connect(self.snapshotRequested.emit)
         self.spin_ls.editingFinished.connect(self.snapshotRequested.emit)
+        self.spin_ps.editingFinished.connect(self.snapshotRequested.emit)
+        self.spin_flow_top.editingFinished.connect(self.snapshotRequested.emit)
+        self.spin_flow_bottom.editingFinished.connect(self.snapshotRequested.emit)
+
+    def _on_flow_toggled(self, checked):
+        for control in (self.spin_flow_top, self.spin_flow_bottom):
+            control.setEnabled(bool(checked))
+        self.textFlowChanged.emit(bool(checked))
+
+    def _emit_flow_margins(self, _value=None):
+        self.textFlowMarginsChanged.emit(self.spin_flow_top.value(), self.spin_flow_bottom.value())
 
     def load_from_item(self, box: DesignerBox):
         self.blockSignals(True)
@@ -526,6 +565,15 @@ class EditorDeTextoPanel(QWidget):
         self.spin_indent.setValue(px_to_mm(state.indent_px))
         self.spin_lh.setValue(state.line_height)
         self.spin_ls.setValue(getattr(state, 'letter_spacing', 0.0))
+        self.spin_ps.setValue(getattr(state, 'paragraph_spacing', 0.0))
+        flow = bool(getattr(state, 'flow', False))
+        with QSignalBlocker(self.chk_flow):
+            self.chk_flow.setChecked(flow)
+        for control, value in ((self.spin_flow_top, state.flow_margin_top_mm),
+                               (self.spin_flow_bottom, state.flow_margin_bottom_mm)):
+            with QSignalBlocker(control):
+                control.setValue(value)
+            control.setEnabled(flow)
 
         # Refletir o recuo no próprio editor de texto para feedback visual
         cursor_block = QTextCursor(self.txt_content.document())
@@ -567,6 +615,8 @@ class EditorDeTextoPanel(QWidget):
                     frame.setVisible(visible)
             self.spin_indent.setEnabled(not enabled)
             self.alignment_buttons[3].setVisible(not enabled)
+            for widget in getattr(self, 'text_only_widgets', ()):
+                widget.setVisible(not enabled)
 
     def set_font_size(self, size):
         self.fontSizeChanged.emit(size)
@@ -617,14 +667,10 @@ class EditorDeTextoPanel(QWidget):
                 self.txt_content.setFocus()
 
     def _on_indent_changed(self, val):
-        val = mm_to_px(val)
-        self.indentChanged.emit(val)
-        # Atualiza o feedback visual do espaçamento em tempo real enquanto digita
-        cursor = QTextCursor(self.txt_content.document())
-        cursor.select(QTextCursor.SelectionType.Document)
-        fmt = QTextBlockFormat()
-        fmt.setTextIndent(val)
-        cursor.mergeBlockFormat(fmt)
+        # Não espelhar o recuo em txt_content: esse editor oculto guarda uma
+        # cópia sem fontes, tamanhos e cores, e a mudança dele reenviava essa
+        # cópia por cima do texto da caixa (a fonte voltava à padrão).
+        self.indentChanged.emit(mm_to_px(val))
 
     def _emit_clean_html(self):
         raw_html = self.txt_content.toHtml()
