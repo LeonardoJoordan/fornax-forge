@@ -168,6 +168,11 @@
     vira **sempre uma imagem nova**, nunca substitui outra (decisão do
     usuário); para tirar uma foto, exclui-se a imagem
     (`features/editor/image_drop.py`).
+  - **Guias com Magnetismo** (pedido do usuário): a guia puxada da régua já
+    gruda durante o arraste. Ela e a guia movida usam os alvos e as opções do
+    Magnetismo dos objetos (`guide_targets`/`snap_guide` em
+    `features/editor/smart_guides.py`). Antes, a guia movida só grudava na
+    página, mesmo com o Magnetismo desligado.
 - **Tipos de modelo** (decisão do usuário, 2026-12-10): "Novo modelo" abre
   três botões grandes — **Cartões, certificados e diplomas**, **Textos
   longos** (nome preferido a "Documentos", que também se fazem nos cartões) e

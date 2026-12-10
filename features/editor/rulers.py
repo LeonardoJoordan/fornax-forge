@@ -1,9 +1,10 @@
 """Réguas leves em coordenadas de documento, sem alterar a cena ao arrastar."""
 import math
-from PySide6.QtCore import Qt, QEvent, QPoint, QRect
+from PySide6.QtCore import Qt, QEvent, QPoint, QPointF, QRect
 from PySide6.QtGui import QColor, QPainter, QFont
 from PySide6.QtWidgets import QWidget, QGridLayout, QLabel, QRubberBand
-from .canvas_items import mm_to_px
+from .canvas_items import mm_to_px, _get_dynamic_snap_distance
+from . import smart_guides
 from core.themes import theme_color, themed_style, theme_manager
 from core.i18n import tr
 
@@ -15,6 +16,7 @@ class Ruler(QWidget):
         self.horizontal = horizontal
         theme_manager().changed.connect(self.update)
         self.dragging = False
+        self._snap_targets = []
         self.preview = QRubberBand(QRubberBand.Shape.Line, window.view.viewport())
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.SplitVCursor if horizontal else Qt.CursorShape.SplitHCursor)
@@ -72,34 +74,55 @@ class Ruler(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.dragging = True
+            # A guia nova já nasce com o Magnetismo: alvos medidos uma vez.
+            self._snap_targets = smart_guides.guide_targets(self.window.scene, not self.horizontal)
             self.setFocus()
             event.accept()
 
+    def _snapped_position(self, event):
+        """Posição da guia na cena (com ímã), ou None fora da área do editor."""
+        view = self.window.view
+        point = view.viewport().mapFromGlobal(event.globalPosition().toPoint())
+        if not view.viewport().rect().contains(point):
+            smart_guides.clear_indicators(self.window.scene)
+            return None
+        position = view.mapToScene(point)
+        value = position.y() if self.horizontal else position.x()
+        scene = self.window.scene
+        return smart_guides.snap_guide(scene, value, self._snap_targets,
+                                       _get_dynamic_snap_distance(scene), not self.horizontal)
+
     def mouseMoveEvent(self, event):
         if self.dragging:
-            viewport = self.window.view.viewport()
-            point = viewport.mapFromGlobal(event.globalPosition().toPoint())
-            if viewport.rect().contains(point):
-                self.preview.setGeometry(QRect(0, point.y(), viewport.width(), 1) if self.horizontal else QRect(point.x(), 0, 1, viewport.height()))
-                self.preview.show()
-            else:
+            value = self._snapped_position(event)
+            if value is None:
                 self.preview.hide()
+                return
+            viewport = self.window.view.viewport()
+            if self.horizontal:
+                y = self.window.view.mapFromScene(QPointF(0, value)).y()
+                self.preview.setGeometry(QRect(0, y, viewport.width(), 1))
+            else:
+                x = self.window.view.mapFromScene(QPointF(value, 0)).x()
+                self.preview.setGeometry(QRect(x, 0, 1, viewport.height()))
+            self.preview.show()
+
+    def _end_drag(self):
+        self.dragging = False
+        self.preview.hide()
+        smart_guides.clear_indicators(self.window.scene)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.dragging:
-            self.dragging = False
-            self.preview.hide()
-            view = self.window.view
-            point = view.viewport().mapFromGlobal(event.globalPosition().toPoint())
-            if view.viewport().rect().contains(point):
-                position = view.mapToScene(point)
-                self.window.add_guide(not self.horizontal, position.y() if self.horizontal else position.x())
-            view.setFocus()
+            value = self._snapped_position(event)
+            self._end_drag()
+            if value is not None:
+                self.window.add_guide(not self.horizontal, value)
+            self.window.view.setFocus()
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:
-            self.dragging = False
-            self.preview.hide()
+            self._end_drag()
             event.accept()
         else:
             super().keyPressEvent(event)

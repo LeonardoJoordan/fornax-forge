@@ -1078,6 +1078,7 @@ class Guideline(QGraphicsLineItem):
         super().__init__()
         self.is_vertical = is_vertical
         self._is_mouse_dragging = False
+        self._snap_targets = []
         
         if is_vertical:
             self.setPos(position_px, 0)
@@ -1135,28 +1136,13 @@ class Guideline(QGraphicsLineItem):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
             new_pos = value
             
-            if self.is_vertical:
-                x = new_pos.x()
-                if self._is_mouse_dragging:
-                    rect = _document_rect(self.scene())
-                    snap_dist = _get_dynamic_snap_distance(self.scene())
-                    candidates = [0, rect.width() / 2, rect.width()]
-                    for c in candidates:
-                        if abs(x - c) < snap_dist:
-                            x = c
-                            break
-                return QPointF(x, 0)
-            else:
-                y = new_pos.y()
-                if self._is_mouse_dragging:
-                    rect = _document_rect(self.scene())
-                    snap_dist = _get_dynamic_snap_distance(self.scene())
-                    candidates = [0, rect.height() / 2, rect.height()]
-                    for c in candidates:
-                        if abs(y - c) < snap_dist:
-                            y = c
-                            break
-                return QPointF(0, y)
+            value = new_pos.x() if self.is_vertical else new_pos.y()
+            if self._is_mouse_dragging:
+                from . import smart_guides
+                scene = self.scene()
+                value = smart_guides.snap_guide(scene, value, self._snap_targets,
+                                                _get_dynamic_snap_distance(scene), self.is_vertical)
+            return QPointF(value, 0) if self.is_vertical else QPointF(0, value)
             
         # --- Feedback visual: Muda apenas a cor quando selecionada ---
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
@@ -1172,12 +1158,18 @@ class Guideline(QGraphicsLineItem):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
+            from . import smart_guides
+            # Medidos uma vez por arraste, como no arraste de objetos.
+            self._snap_targets = smart_guides.guide_targets(self.scene(), self.is_vertical, exclude=self)
             self._is_mouse_dragging = True
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self._is_mouse_dragging = False
+            if self.scene():
+                from . import smart_guides
+                smart_guides.clear_indicators(self.scene())
         super().mouseReleaseEvent(event)
         # Salva snapshot após mover a guia, igual aos outros itens
         scene = self.scene()

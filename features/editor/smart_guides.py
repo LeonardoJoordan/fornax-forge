@@ -162,6 +162,72 @@ def plain_targets(scene):
             targets.guides_y + [value for value, kind, _ in targets.lines_y if kind == 'edge'])
 
 
+def guide_targets(scene, vertical, exclude=None):
+    """Onde uma guia arrastada gruda: página, objetos e outras guias.
+
+    Segue o botão Magnetismo e as mesmas opções do arraste de objetos. Ao
+    contrário dele, a seleção continua nos alvos: arrastar uma guia não move
+    nenhum objeto. Devolve pares (posição, retângulo de origem ou None).
+    """
+    from .canvas_items import Guideline, _document_rect
+    settings = CURRENT
+    if not settings.enabled:
+        return []
+    edges, centers = 'edges' in settings.modes, 'centers' in settings.modes
+    targets = []
+
+    def add(rect):
+        if vertical:
+            low, mid, high = rect.left(), rect.center().x(), rect.right()
+        else:
+            low, mid, high = rect.top(), rect.center().y(), rect.bottom()
+        if edges:
+            targets.extend(((low, rect), (high, rect)))
+        if centers:
+            targets.append((mid, rect))
+
+    if 'page' in settings.kinds:
+        page = _document_rect(scene)
+        if not page.isEmpty():
+            add(page)
+    for item in scene.items():
+        if item is exclude:
+            continue
+        if isinstance(item, Guideline):
+            if 'guides' in settings.kinds and item.is_vertical == vertical:
+                targets.append((item.x() if vertical else item.y(), None))
+            continue
+        if item.parentItem() is not None or not item.isVisible():
+            continue
+        kind = item_kind(item)
+        if kind is None or kind not in settings.kinds:
+            continue
+        rect = item_scene_rect(item)
+        if rect.width() > 0 or rect.height() > 0:
+            add(rect)
+    return targets
+
+
+def snap_guide(scene, value, targets, snap_distance, vertical):
+    """Posição da guia depois do ímã, com a marca no objeto em que grudou."""
+    best, best_distance = None, snap_distance
+    for target, source in targets:
+        distance = abs(value - target)
+        if distance < best_distance:
+            best, best_distance = (target, source), distance
+    if best is None:
+        clear_indicators(scene)
+        return value
+    target, source = best
+    if source is None:
+        clear_indicators(scene)
+    elif vertical:
+        set_indicators(scene, [QLineF(target, source.top(), target, source.bottom())])
+    else:
+        set_indicators(scene, [QLineF(source.left(), target, source.right(), target)])
+    return target
+
+
 def _spacing_options(rects, moving, horizontal):
     """Posições que repetem a distância entre dois vizinhos da mesma linha."""
     if horizontal:
