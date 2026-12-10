@@ -133,6 +133,18 @@ class DataFilesTest(unittest.TestCase):
         self.assertEqual(loaded.records[0].copies, MAX_COPIES_PER_ROW)
         self.assertTrue(any("50000" in warning for warning in loaded.warnings))
 
+    def test_copies_column_only_in_cards(self):
+        from core.model_types import LONG_TEXT, ORGANOGRAM
+        path = self.write("copias.csv", "nome,Cópias\nAna,3\n")
+        for kind in (LONG_TEXT, ORGANOGRAM):
+            with self.subTest(kind=kind):
+                document = {**self.document, "model_type": kind}
+                with patch("features.cli.data_files.model_type", return_value=kind):
+                    self.assertNotIn("copies", [c.kind for c in model_columns(document)])
+                    loaded = load_records(path, document)
+                self.assertEqual(loaded.records[0].copies, 1)
+                self.assertTrue(any("Cópias" in warning for warning in loaded.warnings))
+
     def test_missing_fields_are_reported_and_json_is_accepted(self):
         path = self.write("dados.json", json.dumps({"linhas": [{"nome": "Ana", "Cópias": 1}]}))
         loaded = load_records(path, self.document)

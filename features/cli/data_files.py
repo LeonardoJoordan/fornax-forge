@@ -16,6 +16,7 @@ from io import StringIO
 from pathlib import Path
 
 from core.model_document import document_signatures
+from core.model_types import allows_copies, model_type
 from features.generator.job import (
     MAX_COPIES_PER_ROW, DataRecord, copies_exceed_limit, parse_copies,
 )
@@ -47,7 +48,9 @@ class ColumnSpec:
 
 def model_columns(document: dict) -> list[ColumnSpec]:
     """Mesma ordem de colunas da planilha da janela principal."""
-    columns = [ColumnSpec("Cópias", "copies")]
+    # Como na planilha: Cópias só nos cartões. Textos longos e organogramas
+    # saem uma vez.
+    columns = [ColumnSpec("Cópias", "copies")] if allows_copies(model_type(document)) else []
     for number, signature in enumerate(document_signatures(document), start=1):
         label = str(signature.get("custom_name") or "").strip() or f"Assinatura {number}"
         columns.append(ColumnSpec(label, "signature", signature.get("signature_id")))
@@ -169,7 +172,7 @@ def load_records(path: str | Path, document: dict) -> LoadedData:
     for name in header:
         key = name.casefold()
         column = by_name.get(key)
-        if column is None and key in COPIES_ALIASES:
+        if column is None and key in COPIES_ALIASES and allows_copies(model_type(document)):
             column = ColumnSpec("Cópias", "copies")
         if column is None and key in BLOCK_ALIASES and document.get("organogram") is not None:
             column = ColumnSpec("Bloco", "block")

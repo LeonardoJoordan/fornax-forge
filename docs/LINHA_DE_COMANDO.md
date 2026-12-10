@@ -160,8 +160,10 @@ A primeira linha nomeia as colunas, com os mesmos nomes da planilha da
 interface. Maiúsculas e minúsculas não importam:
 
 - campos do modelo (`inspecionar` mostra quais são);
-- `Cópias`, que também aceita `copias` ou `quantidade`. O máximo é 1.000 por
-  linha; valores maiores são reduzidos a 1.000, com aviso;
+- `Cópias`, só nos cartões, que também aceita `copias` ou `quantidade`. O
+  máximo é 1.000 por linha; valores maiores são reduzidos a 1.000, com aviso.
+  Textos longos e organogramas saem uma vez, como na planilha; neles, a coluna
+  é ignorada com aviso;
 - `Bloco`, nos organogramas;
 - uma coluna por assinatura, com `TRUE` ou `FALSE`. Sem a coluna, a assinatura
   aparece, como na planilha.
