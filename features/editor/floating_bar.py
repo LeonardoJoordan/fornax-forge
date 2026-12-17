@@ -102,6 +102,7 @@ class FloatingBar(QWidget):
         self._button_labels = {}
         self._menu_target = None
         self.dock_side = 'top'
+        self._user_docked = False
         self.compact_layout = False
         self.collapsed = False
         self._dragging = False
@@ -158,10 +159,11 @@ class FloatingBar(QWidget):
         # Transparência só na superfície; os controles mantêm contraste integral.
         def surface_color(role):
             color = QColor(theme_color(role))
-            return f'rgba({color.red()}, {color.green()}, {color.blue()}, 191)'
+            alpha = 240 if theme_manager().theme_id == 'graphite' else 191
+            return f'rgba({color.red()}, {color.green()}, {color.blue()}, {alpha})'
 
         themed_style(self, '''
-            QWidget#tableFloatingBar { background: SURFACE; border: 1px solid OUTLINE; border-radius: 8px; }
+            QWidget#tableFloatingBar { background: SURFACE; border: 1px solid OUTLINE; border-radius: 11px; }
             QWidget#tableFloatingBar QPushButton { background: @button@; color: @text@;
                 border: 1px solid transparent; border-radius: 5px; padding: 4px 6px;
                 min-height: 24px; font-size: 12px; }
@@ -606,6 +608,7 @@ class FloatingBar(QWidget):
             side = self.target_at(self.parentWidget().mapFromGlobal(global_position))
             if side is not None:
                 self.dock_side = side
+                self._user_docked = True
         self._dragging = False
         self.grip.setCursor(Qt.CursorShape.OpenHandCursor)
         for target in self._dock_targets.values():
@@ -616,6 +619,9 @@ class FloatingBar(QWidget):
             self.reposition()
         if restore_focus:
             self.restore_focus()
+
+    def preferred_geometry(self, rectangle, available):
+        return self.dock_geometries(rectangle, available).get(self.dock_side)
 
     def reposition(self):
         if not isValid(self.view) or not isValid(self.controller.window):
@@ -637,7 +643,7 @@ class FloatingBar(QWidget):
             if self.target_key(item) == self._drag_target_id:
                 return
             self.end_dock_drag(restore_focus=False, reposition=False)
-        geometry = self.dock_geometries(rectangle, available).get(self.dock_side)
+        geometry = self.preferred_geometry(rectangle, available)
         if geometry is None:
             self.dismiss()
             return

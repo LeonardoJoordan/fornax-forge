@@ -162,11 +162,20 @@ class WrappingToolbarLayout(QLayout):
             height = max(item.sizeHint().height() for item in line)
             if apply:
                 x = area.x()
+                # Primeiro recuperar o espaçamento confortável entre controles,
+                # depois afastar os grupos. A quebra usa sempre a medida mínima.
+                spare = max(0, area.width() - self._width_of(line))
+                gaps = max(1, len(line) - 1)
+                extra = min(4, spare // gaps)
+                separators = sum(self._is_break(item) for item in line)
+                inset = min(18, (spare - extra * gaps) // max(1, 2 * separators))
                 for item in line:
+                    pad = inset if self._is_break(item) else 0
+                    x += pad
                     hint = item.sizeHint()
                     top = y + (height - hint.height()) // 2
                     item.setGeometry(QRect(QPoint(x, top), hint))
-                    x += hint.width() + self.spacing()
+                    x += hint.width() + self.spacing() + extra + pad
             y += height
         if apply:
             for item in hidden:

@@ -26,7 +26,7 @@ class EditorToolbarWrapTest(unittest.TestCase):
         bar = w.editor_toolbar
         self.assertNotIsInstance(bar.parentWidget(), QScrollArea)
         heights = {}
-        for width in (1900, 1100, 640):
+        for width in (1900, 1366, 1280, 1100, 640):
             w.resize(width, 800)
             self.app.processEvents()
             heights[width] = bar.height()
@@ -44,6 +44,8 @@ class EditorToolbarWrapTest(unittest.TestCase):
                 self.assertFalse(row[0].property(BREAK_PROPERTY), width)
                 self.assertFalse(row[-1].property(BREAK_PROPERTY), width)
         self.assertEqual(heights[1900], 54)  # Uma linha, a altura de antes.
+        self.assertEqual(heights[1366], heights[1900])
+        self.assertEqual(heights[1280], heights[1900])
         self.assertGreater(heights[1100], heights[1900])
         self.assertGreater(heights[640], heights[1100])
         # X e Y continuam lado a lado, no mesmo grupo.

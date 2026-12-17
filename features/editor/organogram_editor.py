@@ -8,7 +8,7 @@ import re
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, QPointF, QTimer, QRectF, QSignalBlocker, QEvent, QSize
-from PySide6.QtGui import QColor, QPen, QPainterPath, QBrush, QPainter, QPixmap, QShortcut, QPainterPathStroker, QDrag, QMouseEvent, QIcon
+from PySide6.QtGui import QColor, QPen, QPainterPath, QBrush, QPainter, QShortcut, QPainterPathStroker, QDrag, QMouseEvent, QIcon
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QFormLayout, QLabel, QPushButton, QSpinBox,
     QDoubleSpinBox, QLineEdit, QComboBox, QTreeWidget, QTreeWidgetItem,
@@ -30,11 +30,12 @@ from core.board_borders import (border_style, bordered_group_bounds, paint_group
                                 card_clip_path, APPEARANCE_KEYS)
 from core.model_document import adapt_model_page, ModelValidationError
 from core.dialog_buttons import style_dialog_button_box
-from core.resources import object_icon_path, navigation_icon_path
+from core.resources import object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import theme_color, theme_manager, themed_style
 from shiboken6 import isValid
 from .canvas_items import _snap_board_position, _board_snap_step
+from .appearance import paint_paper_shadow
 
 
 class BoardGraphicsView(QGraphicsView):
@@ -131,6 +132,7 @@ class BoardGraphicsView(QGraphicsView):
         super().drawBackground(painter, rect)
         grid = getattr(self.scene(), "_board_grid", 0)
         if not grid:
+            paint_paper_shadow(painter, getattr(self.scene(), "_document_rect", None), rect)
             return
         # A grade visual reduz a densidade ao afastar; o encaixe continua em 5 mm.
         zoom = max(0.001, abs(self.transform().m11()))
@@ -1585,11 +1587,10 @@ class OrganogramEditorMixin:
         if not hasattr(self, "organogram_panel"):
             return
         self._organogram_section.setVisible(active)
-        self._board_caption.setText(
-            f'<b>{tr("Quadro")}</b><br><span style="font-size:9px">{tr("Blocos e conexões")}</span>' if active else
-            f'<b>{tr("Assinatura")}</b><br><span style="font-size:9px">{tr("Imagem opcional")}</span>')
-        self._board_button_icon.setPixmap(themed_svg_icon(object_icon_path("organogram" if active else "signature")).pixmap(20, 20))
-        self._board_button_arrow.setPixmap(themed_svg_icon(navigation_icon_path("chevron-down")).pixmap(16, 16) if active else QPixmap())
+        if active:
+            self._board_action.set_content("organogram", tr("Quadro"), tr("Blocos e conexões"), True)
+        else:
+            self._board_action.set_content("signature", tr("Assinatura"), tr("Imagem opcional"), False)
         self.btn_add_sig.setMenu(self._board_tool_menu if active else None)
         self.btn_add_sig.setToolTip(tr("Blocos e conexões do quadro") if active else tr("Adicionar uma assinatura opcional ao modelo"))
         if active:

@@ -192,6 +192,10 @@ class ThemeManager(QObject):
         widget.setStyleSheet(self._widget_style(widget, template))
 
     def _widget_style(self, widget, template):
+        # Uma janela pode especializar a folha para um tema sem mudar a paleta
+        # global nem precisar de uma segunda aplicação após o sinal changed.
+        if callable(template):
+            template = template(self.theme_id)
         css = self.resolve(template)
         if widget.property('fornaxThemeWindow'):
             # Antes das regras da janela: elas prevalecem nos empates.

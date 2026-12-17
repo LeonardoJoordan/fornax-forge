@@ -4287,7 +4287,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         if getattr(widget, '_layer_visual_signature', None) == signature:
             return
         label.set_full_text(display_name)
-        themed_style(label, 'color: @disabled@; font-style: italic;' if is_locked else '')
+        themed_style(label, 'color: @muted@; font-style: italic;' if is_locked else '')
         if widget._layer_link_icon is not None:
             widget._layer_link_icon.setPixmap(themed_svg_icon(navigation_icon_path('layer-child')).pixmap(14, 14))
         type_icon = getattr(widget, '_layer_type_icon', None)
@@ -4392,7 +4392,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 
             effect.setOpacity(1.0 if new_locked else IDLE_ICON_OPACITY)
             button.setIcon(themed_svg_icon(state_icon_path("lock" if new_locked else "unlock")))
-            themed_style(label, "color: @disabled@; font-style: italic;" if new_locked else "")
+            themed_style(label, "color: @muted@; font-style: italic;" if new_locked else "")
             button.parentWidget()._layer_visual_signature = None
             self.save_snapshot()
 
@@ -4435,8 +4435,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 
                 w = QWidget()
                 ly = QHBoxLayout(w)
-                ly.setContentsMargins(5, 0, 5, 0)
-                ly.setSpacing(2) # Espaçamento curto entre os elementos
+                ly.setContentsMargins(4, 1, 4, 1)
+                ly.setSpacing(4)
                 
                 # --- Botão Visibilidade (Olho - ESQUERDA) ---
                 btn_vis = QPushButton()
@@ -4478,7 +4478,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 lbl = ElidedLayerLabel(display_name)
                 is_locked = not bool(item.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
                 if is_locked:
-                    themed_style(lbl, "color: @disabled@; font-style: italic;")
+                    themed_style(lbl, "color: @muted@; font-style: italic;")
                 ly.addWidget(lbl, 1) # Toma todo o espaço restante
 
                 def add_group_badge(number, tooltip, callback):

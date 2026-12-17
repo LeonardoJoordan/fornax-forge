@@ -33,6 +33,21 @@
   A automação deve cobrir tudo o que uma pessoa faz na interface.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
+- **Entrada no editor para iniciantes** (2026-12-17). Manter grandes e à
+  vista os quatro botões de criação acima de Camadas. A ideia é que até quem
+  nunca usou um computador encontre por onde começar. A lista de camadas e a
+  ordenação dos campos da tabela são simples de propósito.
+
+## Experimento local de interface — 2026-12-17
+
+- `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em
+  `0845829`. O usuário pediu que o teste fique só no computador, sem envio
+  ao GitHub. O visual ainda está em avaliação e o foco é o tema Grafite.
+- A paleta experimental está em `features/editor/appearance.py` e vale só
+  para a janela do editor. A disposição dos controles é comum aos temas.
+  A barra de texto procura espaço livre até a pessoa escolher manualmente
+  uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
+  sem adicionar campos ao modelo.
 
 ## Último direcionamento do usuário — 2026-12-07
 

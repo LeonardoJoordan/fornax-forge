@@ -2,6 +2,7 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.</source><translation>Escriba {{nombre}} en un cuadro de texto para crear la columna nombre en la tabla.</translation></message>
     <message><source>Limpar</source><translation>Limpiar</translation></message>
     <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>
     <message><source>DADOS</source><translation>DATOS</translation></message>
