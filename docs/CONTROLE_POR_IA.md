@@ -26,9 +26,9 @@ assistente escolhido pela organização, não o FORNAX.
 - **Modelos protegidos continuam protegidos.** Uma edição só é gravada com a
   senha, e o modelo é regravado no mesmo modo de proteção. Sem a senha, nada é
   alterado: as assinaturas protegidas não se perdem.
-- **Controle do programa aberto desligado por padrão.** Ele é ligado em
-  Configurações → **Permitir controle por IA** e usa um canal local acessível
-  só à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
+- **Canal local automático.** Ao abrir a janela principal, o FORNAX aceita
+  comandos de programas da mesma conta, sem ativação no menu ou autorização
+  individual por aplicativo. O canal fica restrito à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
   Windows, um *named pipe* restrito ao usuário).
 - **Confirmações explícitas.** Gerar mais de 2.000 itens, exportar imagens de
   um modelo com links e excluir modelos exigem confirmação explícita da IA
@@ -120,8 +120,8 @@ em pixels da cena (300 por polegada).
 
 ## Controle do programa aberto
 
-Com **Permitir controle por IA** marcado, o comando `app` (e a ferramenta MCP
-`fornax_app`) envia ações ao programa aberto:
+Com o FORNAX aberto, use o comando `app` ou a ferramenta MCP `fornax_app`.
+O canal encerra quando a janela principal fecha.
 
 | Ação | Parâmetros | Efeito |
 |---|---|---|

@@ -265,35 +265,10 @@ class MainWindow(QMainWindow):
 
         from features.workspace.live_control import LiveControlServer
         self.live_control = LiveControlServer(self)
-        if self.live_control_enabled():
-            self._set_live_control(True, remember=False)
-
-    def live_control_enabled(self) -> bool:
-        from features.workspace.live_control import SETTINGS_KEY
-        return str(self.settings.value(SETTINGS_KEY, "false")).casefold() in ("true", "1")
-
-    def _set_live_control(self, enabled: bool, *, remember: bool = True) -> bool:
-        """Liga ou desliga o controle por IA do programa aberto (desligado por padrão)."""
-        from features.workspace.live_control import SETTINGS_KEY
-        if enabled:
-            started = self.live_control.start()
-            if started:
-                self.log_panel.append(tr("🤖 Controle por IA ativo neste computador."))
-            else:
-                self.log_panel.append(tr("AVISO: o controle por IA já está ativo em outra janela do FORNAX."))
+        if self.live_control.start():
+            self.log_panel.append(tr("🤖 Controle por IA ativo neste computador."))
         else:
-            if self.live_control.active:
-                self.log_panel.append(tr("Controle por IA desativado."))
-            self.live_control.stop()
-        if remember:
-            self.settings.setValue(SETTINGS_KEY, bool(enabled))
-            self.settings.sync()
-        action = getattr(self, "live_control_action", None)
-        if action is not None:
-            action.blockSignals(True)
-            action.setChecked(bool(enabled))
-            action.blockSignals(False)
-        return self.live_control.active
+            self.log_panel.append(tr("Não foi possível iniciar o canal local de controle por IA."))
 
     def _ensure_starter_pack(self):
         from core.initial_library import ensure_initial_library

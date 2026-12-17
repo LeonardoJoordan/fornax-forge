@@ -29,8 +29,10 @@
   exemplo em boletins escolares: sem dados armazenados, não há o que vazar, e
   outra pessoa não reaproveita dados por acidente. Não tratar isso como defeito
   e não propor persistência da planilha.
-- **O controle por IA é um recurso opcional.** Cada organização decide se o usa.
-  A automação deve cobrir tudo o que uma pessoa faz na interface.
+- **O uso de IA é opcional, o canal local é automático** (2026-12-17).
+  Ao abrir o FORNAX, programas da mesma conta podem controlá-lo, mesmo com
+  a antiga preferência desmarcada. A opção saiu de Configurações a pedido do
+  usuário. A automação deve cobrir tudo o que uma pessoa faz na interface.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
 - **Entrada no editor para iniciantes** (2026-12-17). Manter grandes e à
@@ -43,8 +45,10 @@
 - `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em
   `0845829`. O usuário pediu que o teste fique só no computador, sem envio
   ao GitHub. O visual ainda está em avaliação e o foco é o tema Grafite.
-- A paleta experimental está em `features/editor/appearance.py` e vale só
-  para a janela do editor. A disposição dos controles é comum aos temas.
+- O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
+  na tela inicial e nos menus, preservando os fluxos. A paleta experimental
+  do Grafite é compartilhada pelas duas janelas. A disposição dos controles
+  é comum aos temas.
   A barra de texto procura espaço livre até a pessoa escolher manualmente
   uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
   sem adicionar campos ao modelo.
@@ -89,8 +93,8 @@
 - Servidor MCP via stdio (`main.py mcp`, `features/cli/mcp_server.py`), com
   ferramentas geradas do parser da CLI; senha só por variável de ambiente.
 - Controle do programa aberto (`features/workspace/live_control.py`, comando
-  `app`): **desligado por padrão**, ligado em Configurações → Permitir
-  controle por IA; canal local restrito ao usuário. A planilha continua só em
+  `app`): na 1.3.1, exigia ativação no menu. Na experiência de 2026-12-17,
+  inicia automaticamente e segue restrito à conta do usuário. A planilha continua só em
   memória. Documentação: `docs/CONTROLE_POR_IA.md`; ajuda UI-20.
 
 ## Versão 1.3.2 — correção do Windows — 2026-12-08

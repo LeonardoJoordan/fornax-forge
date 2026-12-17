@@ -31,8 +31,8 @@ MAX_INLINE_IMAGE_BYTES = 4 * 1024 * 1024
 INSTRUCTIONS = """FORNAX Forge cria materiais personalizados em lote (crachás, certificados, cartões).
 Fluxo típico: fornax_listar → fornax_inspecionar (camadas em mm, colunas de dados) →
 fornax_editar/fornax_criar (operações em mm; veja fornax_operacoes) → fornax_previa (veja o resultado) →
-fornax_gerar (dados em CSV/JSON). Para o programa aberto na tela, use fornax_app (a pessoa precisa ativar
-Configurações → Permitir controle por IA). A planilha do programa aberto nunca é gravada em disco:
+fornax_gerar (dados em CSV/JSON). Para o programa aberto na tela, use fornax_app na mesma
+conta de usuário. A planilha do programa aberto nunca é gravada em disco:
 não salve dados pessoais em arquivos sem necessidade. Medidas são sempre em milímetros."""
 
 

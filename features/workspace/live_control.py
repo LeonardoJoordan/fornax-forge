@@ -1,8 +1,7 @@
 """Controle do programa aberto por automações e agentes de IA.
 
-Recurso opcional e desligado por padrão (Configurações → Permitir controle por
-IA). Quando ligado, a janela principal escuta um canal local acessível só ao
-usuário do computador (``QLocalServer`` em pasta privada). Nada passa pela rede.
+A janela principal abre automaticamente um canal local restrito à conta do
+usuário (QLocalServer). Nada passa pela rede.
 
 Protocolo: cada pedido é uma linha JSON ``{"acao": "...", ...}``; cada resposta
 é uma linha JSON ``{"ok": true, ...}`` ou ``{"ok": false, "erro": {...}}``.
@@ -24,7 +23,6 @@ from pathlib import Path
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QTimer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-SETTINGS_KEY = "ai/live_control"
 FLATPAK_APP_ID = "com.leobelisario.FornaxForge"
 SOCKET_NAME = "fornax-control"
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
@@ -98,7 +96,10 @@ class LiveControlServer(QObject):
             return True
         name = server_names()[0]
         if os.path.isabs(name):
-            Path(name).parent.mkdir(parents=True, exist_ok=True)
+            try:
+                Path(name).parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                return False
         server = QLocalServer(self)
         server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
         if not server.listen(name):
@@ -557,6 +558,6 @@ def send_request(request: dict, *, timeout_ms: int = 15_000) -> dict:
         return json.loads(line.decode("utf-8"))
     raise LiveControlError(
         "app_not_running",
-        "Não foi possível falar com o FORNAX aberto. Abra o programa e ative "
-        "Configurações → Permitir controle por IA." + (f" ({last_error})" if last_error else ""),
+        "Não foi possível falar com o FORNAX. Verifique se o programa está aberto "
+        "na mesma conta de usuário." + (f" ({last_error})" if last_error else ""),
     )

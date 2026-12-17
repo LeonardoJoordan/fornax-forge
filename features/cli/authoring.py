@@ -440,7 +440,7 @@ def cmd_operacoes(args):
 
 
 def cmd_app(args):
-    """Envia uma ação ao FORNAX aberto (controle por IA ativado no menu Configurações)."""
+    """Envia uma ação ao FORNAX aberto."""
     from features.workspace.live_control import LiveControlError, send_request
     request = {}
     if args.parametros:
@@ -568,7 +568,7 @@ def add_parsers(sub, add_password_options):
 
 
     p = sub.add_parser("app", description=(
-        "Controla o FORNAX aberto (ative em Configurações → Permitir controle por IA). Ações: acoes, "
+        "Controla o FORNAX aberto na mesma conta de usuário. Ações: acoes, "
         "estado, modelos, selecionar_modelo, recarregar, desbloquear, planilha_ler, planilha_definir, "
         "planilha_limpar, formato, pasta_saida, pasta_imagens, gerar, parar, abrir_editor, captura. "
         "A planilha fica só em memória."))

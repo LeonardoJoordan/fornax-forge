@@ -140,8 +140,7 @@ em `modelo.fornax.antes-1.4.bak` (ver [Modelos .fornax](GUIA_MODELOS_FORNAX.md))
 
 ### `app ACAO`
 
-Envia uma ação ao FORNAX aberto, quando **Configurações → Permitir controle
-por IA** está marcado: `estado`, `selecionar_modelo`, `planilha_definir`,
+Envia uma ação ao FORNAX aberto na mesma conta do sistema. Entre as ações estão `estado`, `selecionar_modelo`, `planilha_definir`,
 `gerar`, `captura` e outras. Parâmetros em `--parametros '{…}'`. Lista
 completa: [Controle por IA](CONTROLE_POR_IA.md#controle-do-programa-aberto).
 

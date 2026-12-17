@@ -579,7 +579,7 @@
     },
     {
       "id": "UI-20",
-      "title": "Controle por IA: permitir que assistentes operem o programa aberto.",
+      "title": "Controle por IA no programa aberto.",
       "category": "editor-02",
       "keywords": [
         "inteligência artificial",

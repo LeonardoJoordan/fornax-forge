@@ -1,31 +1,21 @@
 ## O que é
 
-**Permitir controle por IA** é uma opção do menu **Configurações** da janela
-principal. Quando marcada, assistentes de inteligência artificial e
-automações instalados **neste computador** podem operar o FORNAX aberto:
-escolher o modelo, preencher a tabela de dados, definir as pastas e o
-formato, gerar o material e ver a tela do programa.
-
-A opção vem **desmarcada**. Cada instituição decide se usa o recurso.
+Ao abrir o FORNAX, assistentes e automações executados na sua conta de
+usuário já podem operar o programa por um canal local. Você escolhe se
+quer usar um assistente. O FORNAX não inicia um assistente por conta própria.
 
 ## Para que serve
 
-Ela permite pedir a um assistente de IA tarefas repetitivas, como "preencha
-a tabela com estes 30 nomes e gere os crachás em PDF", e acompanhar o
-resultado na própria janela do programa.
-
-Para criar e alterar modelos, gerar materiais a partir de arquivos e obter
-prévias, o assistente não precisa desta opção: ele usa a linha de comando
-ou o servidor MCP do FORNAX, que funcionam sem a janela aberta.
+Você pode pedir a um assistente que escolha um modelo, preencha a tabela,
+configure a saída e gere o material. Também pode acompanhar o resultado na
+própria janela. A linha de comando e o servidor MCP permitem criar e alterar
+modelos e gerar materiais a partir de arquivos mesmo com a janela fechada.
 
 ## Como usar
 
-1. Abra o menu **Configurações** e marque **Permitir controle por IA**.
-2. O registro mostra **Controle por IA ativo neste computador**.
-3. Peça a tarefa ao assistente. Ele envia comandos ao programa, e você
-   acompanha as mudanças na tela.
-4. Para encerrar, desmarque a opção. A escolha é lembrada na próxima vez
-   que o programa abrir.
+1. Abra o FORNAX. O registro de processamento indica se o canal está ativo.
+2. Peça a tarefa ao assistente configurado neste computador.
+3. Acompanhe as mudanças na tela. Fechar o FORNAX encerra o canal local.
 
 ## Exemplo de uso
 
@@ -37,8 +27,9 @@ feita por você.
 
 ## Dica de uso
 
-Deixe a opção marcada apenas enquanto estiver usando um assistente. Assim,
-nenhum outro programa do computador consegue operar o FORNAX sem você saber.
+Programas executados na sua conta podem consultar a tabela e capturar a
+janela sem uma autorização por aplicativo. Antes de usar um assistente com
+dados pessoais, confira se ele envia informações a um serviço externo.
 
 ## Particularidades e limites
 

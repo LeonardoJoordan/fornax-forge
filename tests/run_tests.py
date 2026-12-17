@@ -48,6 +48,9 @@ def _isolated_environment(home: Path) -> dict:
     for name in ("TMPDIR", "TEMP", "TMP"):
         env[name] = str(temporary)
     if sys.platform != "win32":
+        # Cada janela inicia o controle local. Um processo de teste nunca deve
+        # disputar o canal da sessão real nem o dos outros testes no Linux.
+        env["XDG_RUNTIME_DIR"] = str(home)
         env["HOME"] = str(home)
         env["XDG_CONFIG_HOME"] = str(home / ".config")
         env["XDG_DATA_HOME"] = str(home / ".local" / "share")

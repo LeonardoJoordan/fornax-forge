@@ -5553,10 +5553,7 @@ Available blocks: {nomes}</translation>
     <message><source>Espaçamento interno das células</source><translation>Cell inner padding</translation></message>
     <message><source>Arraste para ajustar</source><translation>Drag to adjust</translation></message>
     <message><source>🤖 Controle por IA ativo neste computador.</source><translation>🤖 AI control is active on this computer.</translation></message>
-    <message><source>AVISO: o controle por IA já está ativo em outra janela do FORNAX.</source><translation>WARNING: AI control is already active in another FORNAX window.</translation></message>
-    <message><source>Controle por IA desativado.</source><translation>AI control turned off.</translation></message>
-    <message><source>Permitir controle por IA</source><translation>Allow AI control</translation></message>
-    <message><source>Permite que automações e assistentes de IA deste computador controlem o programa aberto.</source><translation>Lets automations and AI assistants on this computer control the open program.</translation></message>
+    <message><source>Não foi possível iniciar o canal local de controle por IA.</source><translation>Could not start the local AI control channel.</translation></message>
     <message><source>Acompanha "{cor}" até você escolher outra.</source><translation>Follows "{cor}" until you choose another one.</translation></message>
     <message><source>Alças</source><translation>Handles</translation></message>
     <message><source>As cores mudam na interface na hora, para você conferir. Cancelar volta ao tema anterior.</source><translation>Colors change across the interface right away so you can check them. Cancel restores the previous theme.</translation></message>
