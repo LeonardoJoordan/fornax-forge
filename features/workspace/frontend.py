@@ -3,10 +3,10 @@ import os
 import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, QSize, QProcess
-from PySide6.QtGui import QIcon, QAction, QActionGroup, QDesktopServices
+from PySide6.QtGui import QIcon, QAction, QActionGroup, QDesktopServices, QColor, QLinearGradient, QPainter
 from PySide6.QtWidgets import (
     QWidget, QFrame, QLabel, QPushButton, QToolButton, QHBoxLayout, QVBoxLayout,
-    QMessageBox, QMenu, QGridLayout, QSizePolicy, QListView, QApplication,
+    QMessageBox, QMenu, QGridLayout, QSizePolicy, QListView, QApplication, QGraphicsEffect,
 )
 from core.paths import get_models_dir
 from core.version import APP_VERSION
@@ -191,11 +191,23 @@ QFrame#modelBar, QWidget#outputPanel { background: #20232B; }
 QFrame#modelBar QComboBox, QWidget#outputControls QComboBox,
 QWidget#outputControls QLineEdit, QWidget#previewNavigation QComboBox,
 QSpinBox#previewNavigationIndex { border-color: transparent; }
-QFrame#modelBar QComboBox:hover, QWidget#outputControls QComboBox:hover,
+QWidget#outputControls QComboBox:hover,
 QWidget#previewNavigation QComboBox:hover { border-color: #596374; }
-QFrame#modelBar QComboBox:focus, QWidget#outputControls QComboBox:focus,
+QWidget#outputControls QComboBox:focus,
 QWidget#outputControls QLineEdit:focus, QWidget#previewNavigation QComboBox:focus,
 QSpinBox#previewNavigationIndex:focus { border-color: #78B8FA; }
+QFrame#modelBar QComboBox:hover { background: #252B35; }
+QFrame#modelBar QComboBox:focus, QFrame#modelBar QComboBox:on {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1B1C22,stop:1 #302722);
+}
+QPushButton#previewPageButton { border-color: transparent; }
+QPushButton#previewPageButton:hover, QPushButton#previewPageButton:focus {
+    background: #394250; border-color: transparent;
+}
+QPushButton#previewPageButton:checked {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #3D322D,stop:1 #583C2C);
+    border-color: transparent; color: #FFE2C5; font-weight: 600;
+}
 QPushButton#primary:enabled { color: #24180F; background: #FF9E54; border-color: #FF9E54; }
 QPushButton#primary:enabled:hover { background: #FFB477; }
 QPushButton#primary:enabled:pressed { background: #EC8940; }
@@ -204,6 +216,51 @@ QProgressBar::chunk { background: #FF9E54; }
 QToolButton#dataRailToggle { background: #191C23; border-color: #303641; }
 QToolButton#dataRailToggle:hover { background: #263F59; border-color: #609EDC; }
 """
+
+
+class _PreviewLight(QGraphicsEffect):
+    """Luz sob o controle, sem alterar sua área de clique ou desfocar o texto."""
+
+    def __init__(self, control):
+        super().__init__(control)
+        control.setGraphicsEffect(self)
+        theme_manager().changed.connect(self.sync_theme)
+        self.sync_theme()
+
+    def sync_theme(self):
+        self.setEnabled(theme_manager().theme_id == 'graphite')
+
+    def boundingRectFor(self, rect):
+        return rect.adjusted(-7, -7, 7, 8)
+
+    def draw(self, painter):
+        control = self.parent()
+        face = isinstance(control, QPushButton)
+        focus = control.hasFocus()
+        active = control.isChecked() if face else focus or control.view().isVisible()
+        if control.isEnabled() and (active or focus or control.underMouse()):
+            rgb = (255, 166, 90) if active else (169, 202, 243)
+            strength = 1.0 if active or focus else 0.55
+            if face and focus:
+                strength = 1.65
+            elif active and control.underMouse():
+                strength = 1.25
+            rect = self.sourceBoundingRect()
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            # A luz é mais intensa na base e perde força até a margem.
+            gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+            gradient.setColorAt(0, QColor(*rgb, 84))
+            gradient.setColorAt(1, QColor(*rgb))
+            painter.setBrush(gradient)
+            opacity = painter.opacity() * strength / 255
+            for spread, alpha in enumerate((24, 21, 17, 12, 8, 5, 2), start=1):
+                painter.setOpacity(alpha * opacity)
+                radius = (5 if face else 7) + spread
+                painter.drawRoundedRect(rect.adjusted(-spread, -spread, spread, spread), radius, radius)
+            painter.restore()
+        self.drawSource(painter)
 
 
 def _menu_identity(menu):
@@ -264,6 +321,9 @@ def install_frontend(window):
     layout.setSpacing(0)
 
     window.preview_panel.setObjectName('previewPanel')
+    preview = window.preview_panel
+    for control in (preview.cbo_models, preview.btn_front, preview.btn_back):
+        _PreviewLight(control)
     window.table_panel.setObjectName('dataPanel')
     window.splitter.setHandleWidth(1)
 
