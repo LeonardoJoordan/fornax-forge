@@ -13,8 +13,32 @@ from PySide6.QtWidgets import (
 
 from core.font_utils import is_font_available, system_font_families
 from core.i18n import tr
-from core.dialog_buttons import style_dialog_button_box
+from core.dialog_buttons import style_dialog_button_box, style_form
+from core.resources import action_icon_path
 from core.themes import theme_color
+
+
+_INFO = """
+QTabWidget::pane { border: none; background: @surface@; }
+QTabBar::tab { color: @muted@; padding: 8px 22px; background: @surface@;
+    border-bottom: 2px solid @border@; font-size: 13px; font-weight: 600; }
+QTabBar::tab:hover { background: @hover@; }
+QTabBar::tab:selected { color: @text@; border-bottom-color: @accent@; }
+QWidget#snapshot { background: @surface@; }
+QLabel#infoKey { color: @muted@; }
+QLabel#infoSection { font-size: 11px; font-weight: 600; letter-spacing: 1px; padding-top: 5px; }
+QTreeWidget { background: @field@; alternate-background-color: @alternate@;
+    border: 1px solid @border@; border-radius: 6px; font-size: 12px;
+    selection-background-color: @selection@; selection-color: @text@; }
+QTreeWidget::item { padding: 3px 8px; }
+QHeaderView::section { background: @header@; color: @text@; border: 0;
+    border-right: 1px solid @border@; padding: 7px 10px; font-weight: 600; }
+"""
+
+_INFO_GRAPHITE = """
+QTabBar::tab:selected { border-bottom-color: #FF9E54; }
+QLabel#infoSection { color: #FFAC68; }
+"""
 
 
 def _display_timestamp(value) -> str:
@@ -39,9 +63,10 @@ class ModelInfoDialog(QDialog):
     def __init__(self, origin: dict, current: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Informações do modelo"))
-        self.resize(760, 560)
+        self.resize(760, 680)
 
         layout = QVBoxLayout(self)
+        style_form(self, action_icon_path('info'), 500, extra=_INFO, graphite=_INFO_GRAPHITE)
         tabs = QTabWidget()
         tabs.addTab(self._snapshot_widget(origin), tr("Origem"))
         tabs.addTab(self._snapshot_widget(current), tr("Atual"))
@@ -54,8 +79,13 @@ class ModelInfoDialog(QDialog):
 
     def _snapshot_widget(self, snapshot: dict) -> QWidget:
         widget = QWidget()
+        widget.setObjectName('snapshot')
         layout = QVBoxLayout(widget)
+        layout.setContentsMargins(0, 12, 0, 0)
+        layout.setSpacing(8)
         form = QFormLayout()
+        form.setHorizontalSpacing(20)
+        form.setVerticalSpacing(5)
         form.addRow(tr("Registro:"), QLabel(_source_label(str(snapshot.get("source", "")))))
         form.addRow(tr("Data:"), QLabel(_display_timestamp(snapshot.get("captured_at"))))
         form.addRow(tr("Nome:"), QLabel(str(snapshot.get("name") or tr("Não informado"))))
@@ -66,6 +96,9 @@ class ModelInfoDialog(QDialog):
             dimensions = f"{float(width):.2f} × {float(height):.2f} mm"
         form.addRow(tr("Dimensões:"), QLabel(dimensions))
         form.addRow(tr("Páginas:"), QLabel(str(snapshot.get("page_count", 0))))
+        for row in range(form.rowCount()):
+            form.itemAt(row, QFormLayout.ItemRole.LabelRole).widget().setObjectName('infoKey')
+            form.itemAt(row, QFormLayout.ItemRole.FieldRole).widget().setWordWrap(True)
         layout.addLayout(form)
 
         fonts_tree = QTreeWidget()
@@ -90,9 +123,11 @@ class ModelInfoDialog(QDialog):
                 item.setForeground(2, danger)
             fonts_tree.addTopLevelItem(item)
         fonts_tree.header().setStretchLastSection(True)
-        fonts_tree.setMinimumHeight(180)
-        layout.addWidget(QLabel(tr("FONTES POR CAIXA DE TEXTO")))
-        layout.addWidget(fonts_tree, 1)
+        fonts_tree.setColumnWidth(0, 85)
+        fonts_tree.setColumnWidth(1, 210)
+        fonts_tree.setMinimumHeight(150)
+        layout.addWidget(QLabel(tr("FONTES POR CAIXA DE TEXTO"), objectName='infoSection'))
+        layout.addWidget(fonts_tree, 2)
 
         assets = snapshot.get("assets", [])
         assets_tree = QTreeWidget()
@@ -104,6 +139,10 @@ class ModelInfoDialog(QDialog):
             ]))
         assets_tree.header().setStretchLastSection(True)
         assets_tree.setMinimumHeight(110)
-        layout.addWidget(QLabel(tr("ASSETS")))
-        layout.addWidget(assets_tree)
+        assets_tree.setColumnWidth(0, 85)
+        for tree in (fonts_tree, assets_tree):
+            tree.setAlternatingRowColors(True)
+            tree.setUniformRowHeights(True)
+        layout.addWidget(QLabel(tr("ASSETS"), objectName='infoSection'))
+        layout.addWidget(assets_tree, 1)
         return widget

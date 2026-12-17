@@ -13,7 +13,7 @@ from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
 from core.resources import action_icon_path, app_icon_path, navigation_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import graphite_sheet, themed_style, themed_window, theme_manager
+from core.themes import MENU_STYLE, graphite_sheet, themed_style, themed_window, theme_manager
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
 from core.dialog_buttons import style_message_box
 from features.tutorial.first_steps import start_first_steps_tutorial
@@ -52,7 +52,7 @@ def _launch_restarted_application():
     return False
 
 
-STYLE = """
+STYLE = MENU_STYLE + """
 QMainWindow, QWidget { background: @surface@; color: @text@; font-size: 12px; }
 QMainWindow { background: @window@; }
 QWidget#workspaceRoot { background: @window@; }
@@ -93,17 +93,6 @@ QMenuBar { background: @window@; color: @text@; padding: 6px 10px; border-bottom
 QMenuBar::item { background: transparent; padding: 7px 12px; border-radius: 6px; font-size: 13px; }
 QMenuBar::item:selected { background: @hover@; }
 QMenuBar::item:pressed { background: @selection@; }
-QMenu { background: @surface@; color: @text@; font-size: 13px; border: 1px solid @border@; padding: 6px; }
-QMenu::item { padding: 9px 28px 9px 18px; border-radius: 6px; }
-QMenu::icon { left: 10px; }
-QMenu::item:selected { background: @selection@; }
-QMenu::item:disabled { color: @disabled@; }
-QMenu::separator { height: 1px; background: @border@; margin: 5px 10px; }
-QMenu::indicator { width: 15px; height: 15px; left: 9px; }
-QMenu::indicator:checked { border: 1px solid @accent@; image: url(@check@); background: @accent@; border-radius: 4px; }
-QMenu::indicator:unchecked { background: @field@; border: 1px solid @border_strong@; border-radius: 4px; }
-QMenu::indicator:exclusive { border-radius: 8px; }
-QMenu::indicator:exclusive:checked { image: url(@radio_dot@); }
 QDialog QGroupBox { border: 1px solid @border@; border-radius: 8px; margin-top: 10px; padding-top: 9px; }
 QDialog QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px; color: @text@; }
 QLabel { background: transparent; }
@@ -198,7 +187,6 @@ QToolTip { background: @button@; color: @text@; border: 1px solid @border_strong
 GRAPHITE_DETAILS = """
 QLabel#forgeName, QLabel#contextLabel { color: #FFAC68; }
 QMenuBar::item:pressed { background: #443229; color: #FFB478; }
-QMenu::item:selected { background: #334356; }
 QFrame#modelBar, QWidget#outputPanel { background: #20232B; }
 QFrame#modelBar QComboBox, QWidget#outputControls QComboBox,
 QWidget#outputControls QLineEdit, QWidget#previewNavigation QComboBox,

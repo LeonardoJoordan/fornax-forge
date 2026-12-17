@@ -1,6 +1,7 @@
 """Diálogos de exportação e preferências da interface."""
 
-from core.dialog_buttons import style_dialog_button_box
+from core.dialog_buttons import style_dialog_button_box, style_form
+from core.resources import action_icon_path
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -24,14 +25,10 @@ class PerformanceDialog(QDialog):
         from core.performance import PIXEL_LIMITS, load_performance
         self.settings, self.document = settings, document
         self.setWindowTitle(tr('Limite de exportação'))
-        self.setMinimumWidth(520)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 18, 20, 16)
-        layout.setSpacing(12)
-        title = QLabel(tr('Limite de exportação'))
-        title.setStyleSheet('font-size: 16px; font-weight: 600;')
-        layout.addWidget(title)
+        style_form(self, action_icon_path('expand-content'), 520)
         explanation = QLabel(tr('Limita o tamanho das imagens geradas para controlar o consumo de memória.'))
+        explanation.setObjectName('dialogHint')
         explanation.setWordWrap(True)
         layout.addWidget(explanation)
         form = QFormLayout()
@@ -42,6 +39,7 @@ class PerformanceDialog(QDialog):
         form.addRow(tr('Limite por imagem'), self.pixels)
         layout.addLayout(form)
         self.estimate = QLabel()
+        self.estimate.setObjectName('dialogNote')
         self.estimate.setWordWrap(True)
         layout.addWidget(self.estimate)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Apply | QDialogButtonBox.StandardButton.Cancel)

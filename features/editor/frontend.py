@@ -1,5 +1,5 @@
 from core.spinbox_buttons import hide_spin_buttons
-from core.themes import themed_style, themed_window, theme_color, theme_manager
+from core.themes import MENU_STYLE, themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
 from pathlib import Path
 from core.resources import (
@@ -45,7 +45,7 @@ QListView#editorComboOptions::item:disabled { color: @disabled@; }
 """
 
 
-STYLE = """
+STYLE = MENU_STYLE + """
 QWidget { background: @surface@; color: @text@; font-size: 12px; }
 QMainWindow, QWidget#root { background: @window@; }
 QFrame#footer { background: @window@; border: none; border-top: 1px solid @border@; }
@@ -64,20 +64,6 @@ QPushButton[insertAction="true"]:pressed { background: @selection@; }
 QPushButton[insertAction="true"]:focus { border-color: @accent@; }
 QPushButton[insertAction="true"]::menu-indicator { image: none; }
 QLabel { background: transparent; }
-QMenu {
- background: @button@; color: @text@; font-size: 12px;
- border: 1px solid @border_strong@; border-radius: 8px; padding: 6px;
-}
-QMenu::item {
- min-height: 18px; padding: 2px 28px; border: 1px solid transparent;
- border-radius: 5px; background: transparent;
-}
-QMenu::item:selected { background: @selection@; border-color: @accent@; }
-QMenu::item:disabled { color: @disabled@; }
-QMenu::separator { height: 1px; background: @border_strong@; margin: 6px 8px; }
-QMenu#shapeMenu::item { padding-left: 36px; }
-QMenu#shapeMenu::icon { left: 10px; }
-
 QLabel#muted { color: @muted@; }
 QFrame#bar { background: @panel@; border-bottom: 1px solid @border@; }
 QWidget#valueField, QWidget#scrubStrip { background: transparent; }
@@ -1158,9 +1144,12 @@ def install_frontend(w):
             w._board_action = contents
             w._board_tool_menu = QMenu(button)
             w._board_tool_menu.aboutToShow.connect(lambda: w._board_tool_menu.setMinimumWidth(w.btn_add_sig.width()))
-            w._board_tool_menu.addAction(tr('Adicionar bloco'), lambda: w.add_board_group())
-            w._board_tool_menu.addAction(tr('Conectar a elemento'), w.start_board_connection)
-            w._board_tool_menu.addAction(tr('Editar bloco selecionado'), lambda: w.edit_board_group())
+            w._board_tool_menu.addAction(themed_svg_icon(object_icon_path('organogram')),
+                                         tr('Adicionar bloco'), lambda: w.add_board_group())
+            w._board_tool_menu.addAction(themed_svg_icon(action_icon_path('connect')),
+                                         tr('Conectar a elemento'), w.start_board_connection)
+            w._board_tool_menu.addAction(themed_svg_icon(action_icon_path('edit')),
+                                         tr('Editar bloco selecionado'), lambda: w.edit_board_group())
         button.setIcon(QIcon())
         button.setObjectName('add' + object_name)
         button.setFixedHeight(56)
@@ -2027,7 +2016,7 @@ def install_frontend(w):
         )
         protection_actions[mode] = action
     protection_menu.addSeparator()
-    change_password = protection_menu.addAction(tr('Alterar senha'))
+    change_password = protection_menu.addAction(themed_svg_icon(state_icon_path('lock')), tr('Alterar senha'))
     change_password.triggered.connect(w.change_fornax_password)
     protection_menu.aboutToShow.connect(w.refresh_protection_control)
     w.protection_actions = protection_actions
@@ -2050,10 +2039,10 @@ def install_frontend(w):
 
     def show_page_menu(page_id, anchor):
         menu = QMenu(anchor)
-        clear_action = menu.addAction(tr('Limpar página'))
+        clear_action = menu.addAction(themed_svg_icon(action_icon_path('erase')), tr('Limpar página'))
         clear_action.triggered.connect(lambda: w.clear_model_page(page_id))
         if w._model_document and (len(w._model_document.get('pages', [])) > 1 or page_id == 'organogram'):
-            remove_action = menu.addAction(tr('Remover página'))
+            remove_action = menu.addAction(themed_svg_icon(action_icon_path('delete')), tr('Remover página'))
             remove_action.triggered.connect(lambda: w.remove_model_page(page_id))
         menu.exec(anchor.mapToGlobal(QPoint(0, anchor.height())))
 
@@ -2176,7 +2165,8 @@ def install_frontend(w):
     for percent in (50, 75, 100, 150, 200, 400):
         zoom_menu.addAction(f'{percent}%', lambda value=percent: w.set_zoom_percent(value))
     zoom_menu.addSeparator()
-    zoom_menu.addAction(tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
+    zoom_menu.addAction(themed_svg_icon(action_icon_path('zoom-fit')),
+                        tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
     zoom_value.clicked.connect(
         lambda: zoom_menu.exec(zoom_value.mapToGlobal(QPoint(0, -zoom_menu.sizeHint().height() - 4))))
     zoom_layout.addWidget(zoom_value)

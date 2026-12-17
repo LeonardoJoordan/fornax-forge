@@ -51,6 +51,11 @@
   `graphite_sheet` e `paint_paper_shadow`. A disposição dos controles é comum
   aos temas. Em painéis estreitos, a barra da tabela e a área de saída ganham
   uma linha para manter os comandos legíveis.
+- Os menus das duas janelas usam `MENU_STYLE` em `core/themes.py`. Limite de
+  exportação, informações do modelo, senha, tabela e bloco compartilham
+  `style_form` em `core/dialog_buttons.py`. Em `QMessageBox`, estilizar os
+  componentes individuais durante `Polish`. Trocar a folha da janela nesse
+  momento faz o Qt recriar a grade enquanto ela ainda está em uso.
 - A barra de texto procura espaço livre até a pessoa escolher manualmente
   uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
   sem adicionar campos ao modelo.

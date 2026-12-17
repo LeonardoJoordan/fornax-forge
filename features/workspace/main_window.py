@@ -12,7 +12,7 @@ from shiboken6 import isValid
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
                                 QSplitter, QPushButton, QApplication, QMessageBox,
                                   QLineEdit, QLabel, QFileDialog, QProgressBar,
-                                  QComboBox, QTableWidgetItem, QInputDialog)
+                                  QComboBox, QTableWidgetItem)
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QThread
 from PySide6.QtGui import QPainter, QImage, QPixmap, QIcon, QPageLayout, QPalette, QColor, QBrush
 
@@ -630,21 +630,21 @@ class MainWindow(QMainWindow):
         self.settings.sync()
 
     def _request_fornax_password(self, title: str) -> str | None:
-        password, accepted = QInputDialog.getText(
+        password, accepted = dialog_get_text(
             self, title, tr("Senha do modelo:"), QLineEdit.EchoMode.Password,
         )
         return password if accepted else None
 
     def _request_new_fornax_password(self) -> str | None:
         while True:
-            password, accepted = QInputDialog.getText(
+            password, accepted = dialog_get_text(
                 self, tr("Criar senha"),
                 tr("Digite uma senha de 8 a 64 caracteres:"),
                 QLineEdit.EchoMode.Password,
             )
             if not accepted:
                 return None
-            confirmation, accepted = QInputDialog.getText(
+            confirmation, accepted = dialog_get_text(
                 self, tr("Confirmar senha"), tr("Digite novamente a senha:"),
                 QLineEdit.EchoMode.Password,
             )

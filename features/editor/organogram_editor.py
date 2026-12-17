@@ -29,7 +29,7 @@ from core.board_routing import board_routes, SIDES
 from core.board_borders import (border_style, bordered_group_bounds, paint_group_borders,
                                 card_clip_path, APPEARANCE_KEYS)
 from core.model_document import adapt_model_page, ModelValidationError
-from core.dialog_buttons import style_dialog_button_box
+from core.dialog_buttons import style_dialog_button_box, style_form
 from core.resources import object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import paint_paper_shadow, theme_color, theme_manager, themed_style
@@ -1408,6 +1408,7 @@ class OrganogramEditorMixin:
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Adicionar bloco") if create else tr("Editar bloco"))
         form = QFormLayout(dialog)
+        style_form(dialog, object_icon_path('organogram'), 480)
         name = QLineEdit(data.get("name", tr("Bloco")))
         name.setObjectName("boardBlockName")
         form.addRow(tr("Nome do bloco"), name)
@@ -1426,6 +1427,7 @@ class OrganogramEditorMixin:
             form.addRow(label, control)
         hint = QLabel(tr("A altura acompanha a proporção da página 1. Use este nome na coluna Bloco da tabela para enviar os registros a este destino, na ordem das linhas. O nome deve ser único e não cria um título na arte."))
         hint.setWordWrap(True)
+        hint.setObjectName('dialogNote')
         form.addRow(hint)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         style_dialog_button_box(buttons)

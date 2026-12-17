@@ -52,6 +52,20 @@ WINDOW_TEMPLATE = '''
     QRadioButton::indicator:checked:disabled { background: @disabled@; }
 '''
 
+MENU_STYLE = """
+QMenu { background: @surface@; color: @text@; font-size: 13px; border: 1px solid @border@; padding: 6px; }
+QMenu::item { padding: 9px 28px 9px 18px; border-radius: 6px; }
+QMenu::icon { left: 10px; }
+QMenu::item:selected { background: @selection@; }
+QMenu::item:disabled { color: @disabled@; }
+QMenu::separator { height: 1px; background: @border@; margin: 5px 10px; }
+QMenu::indicator { width: 15px; height: 15px; left: 9px; }
+QMenu::indicator:checked { border: 1px solid @accent@; image: url(@check@); background: @accent@; border-radius: 4px; }
+QMenu::indicator:unchecked { background: @field@; border: 1px solid @border_strong@; border-radius: 4px; }
+QMenu::indicator:exclusive { border-radius: 8px; }
+QMenu::indicator:exclusive:checked { image: url(@radio_dot@); }
+"""
+
 # Cores calculadas a partir de outra enquanto a pessoa não as escolhe à mão.
 DERIVED_COLORS = {
     'accent_hover': 'accent', 'on_accent': 'accent', 'hover': 'button',

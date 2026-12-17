@@ -46,7 +46,7 @@ from core.themes import themed_style, theme_color
 from core.i18n import tr
 from core.branding import application_window_title
 from core.dialog_buttons import (get_text as dialog_get_text, style_message_box,
-                                 style_dialog_button_box, NEUTRAL_STYLE)
+                                 style_dialog_button_box, style_form, NEUTRAL_STYLE)
 from core.fornax_container import (
     FULL_MODE, PUBLIC_MODE, SIGNATURES_MODE, FornaxError,
     open_public_fornax, password_bytes, save_protected_fornax,
@@ -1520,7 +1520,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Alterar senha"))
         layout = QVBoxLayout(dialog)
+        style_form(dialog, state_icon_path('lock'), 470)
         form = QFormLayout()
+        form.setSpacing(10)
         current = QLineEdit(dialog)
         new = QLineEdit(dialog)
         confirmation = QLineEdit(dialog)
@@ -3103,7 +3105,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 lambda: self.rename_layer() if self.layer_list.currentItem() else None,
                 enabled=single, shortcut='F2')
         else:
-            add(None, tr('Selecionar tudo'), self.select_all_items, shortcut='Ctrl+A')
+            add(action_icon_path('select-all'), tr('Selecionar tudo'), self.select_all_items, shortcut='Ctrl+A')
             add(action_icon_path('zoom-fit'), tr('Ajustar à janela'), self._zoom_to_fit, shortcut='Ctrl+0')
         return menu
 

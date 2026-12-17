@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFormLayout, QSpinBox,
                               QDialogButtonBox, QLabel, QGraphicsItem)
 from shiboken6 import isValid
 from core.i18n import tr
+from core.resources import object_icon_path
 from core.html_utils import TextOnlyDocument
 from core.model_document import add_model_table, replace_model_page, ModelValidationError
 from core.table_model import (new_table, format_cell_ids, format_cell_edge_ids, cell_edge_keys, merge_cells,
@@ -115,16 +116,18 @@ class TableController:
         return True
 
     def show_create_dialog(self):
-        from core.dialog_buttons import style_dialog_button_box
+        from core.dialog_buttons import style_dialog_button_box, style_form
         dialog = QDialog(self.window)
         dialog.setWindowTitle(tr('Adicionar tabela'))
         form = QFormLayout(dialog)
+        style_form(dialog, object_icon_path('table'), 380)
         rows, columns = QSpinBox(), QSpinBox()
         for control in (rows, columns):
             control.setRange(1, 100);control.setValue(3)
         form.addRow(tr('Linhas'), rows);form.addRow(tr('Colunas'), columns)
         hint = QLabel(tr('Até 1.000 posições por tabela e 2.000 por modelo.'))
         hint.setWordWrap(True)
+        hint.setObjectName('dialogNote')
         form.addRow(hint)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         style_dialog_button_box(buttons)
