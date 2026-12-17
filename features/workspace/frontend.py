@@ -1,19 +1,19 @@
-from core.themes import themed_style, themed_window, theme_color, theme_manager
 """Identidade visual do workspace, compartilhando o padrão do editor."""
 import os
-import re
 import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, QSize, QProcess
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices
+from PySide6.QtGui import QIcon, QAction, QActionGroup, QDesktopServices
 from PySide6.QtWidgets import (
     QWidget, QFrame, QLabel, QPushButton, QToolButton, QHBoxLayout, QVBoxLayout,
     QMessageBox, QMenu, QGridLayout, QSizePolicy, QListView, QApplication,
 )
 from core.paths import get_models_dir
 from core.version import APP_VERSION
-from core.resources import action_icon_path, navigation_icon_path
+from core.branding import APP_DISPLAY_NAME
+from core.resources import action_icon_path, app_icon_path, navigation_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
+from core.themes import graphite_sheet, themed_style, themed_window, theme_manager
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
 from core.dialog_buttons import style_message_box
 from features.tutorial.first_steps import start_first_steps_tutorial
@@ -60,7 +60,14 @@ QWidget#workspaceLeft, QWidget#previewPanel, QWidget#dataPanel,
 QWidget#modelActions {
     background: @panel@; border: none; border-radius: 0;
 }
-QWidget#previewWorkspace { background: @panel@; }
+QWidget#previewWorkspace, QWidget#previewNavigation, QWidget#previewFaces { background: @surface@; }
+QWidget#previewPanel { background: @canvas@; }
+QLabel#outputFormatLabel, QLabel#outputDestinationLabel, QLabel#outputPresetLabel,
+QLabel#previewNavigationLabel { color: @muted@; font-weight: 500; }
+QFrame#modelBar QComboBox { font-size: 13px; font-weight: 600; padding-left: 10px; }
+QFrame#modelBar QPushButton { font-weight: 600; padding: 0 9px; }
+QFrame#menuIdentity { background: transparent; border-right: 1px solid @border@; }
+QLabel#forgeName { color: @text@; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
 QWidget#outputPanel {
     background: @panel@; border: none; border-top: 1px solid @grid@;
     border-radius: 0;
@@ -76,19 +83,29 @@ QToolButton#dataRailToggle {
     border-right: 1px solid @grid@; border-radius: 0; padding: 0; font-size: 15px;
 }
 QToolButton#dataRailToggle:hover { background: @selection@; color: @text@; border-right-color: @accent@; }
-QFrame#modelBar, QFrame#logHeader { background: @panel@; border-bottom: 1px solid @grid@; }
+QFrame#modelBar, QFrame#logHeader { background: @surface@; border-bottom: 1px solid @grid@; }
 QWidget#outputControls { background: transparent; }
-QLabel#contextLabel { color: @muted@; font-size: 10px; font-weight: 600; }
+QLabel#contextLabel { color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
 QToolButton#moreActions { background: @button@; border: 1px solid @border@; border-radius: 6px; padding: 7px 10px; }
 QToolButton#moreActions::menu-indicator { image: none; }
-QMenuBar { background: @window@; color: @text@; padding: 3px 8px; border-bottom: 1px solid @grid@; }
-QMenuBar::item { padding: 6px 10px; border-radius: 4px; }
+QToolButton#moreActions:hover { background: @hover@; }
+QMenuBar { background: @window@; color: @text@; padding: 6px 10px; border-bottom: 1px solid @border@; }
+QMenuBar::item { background: transparent; padding: 7px 12px; border-radius: 6px; font-size: 13px; }
 QMenuBar::item:selected { background: @hover@; }
-QMenu { background: @button@; color: @text@; border: 1px solid @border_strong@; padding: 6px; }
-QMenu::item { padding: 8px 28px; border-radius: 4px; }
+QMenuBar::item:pressed { background: @selection@; }
+QMenu { background: @surface@; color: @text@; font-size: 13px; border: 1px solid @border@; padding: 6px; }
+QMenu::item { padding: 9px 28px 9px 18px; border-radius: 6px; }
+QMenu::icon { left: 10px; }
 QMenu::item:selected { background: @selection@; }
-QMenu::separator { height: 1px; background: @border_strong@; margin: 8px 8px; }
-QWidget#previewPanel, QWidget#dataPanel { padding: 10px; }
+QMenu::item:disabled { color: @disabled@; }
+QMenu::separator { height: 1px; background: @border@; margin: 5px 10px; }
+QMenu::indicator { width: 15px; height: 15px; left: 9px; }
+QMenu::indicator:checked { border: 1px solid @accent@; image: url(@check@); background: @accent@; border-radius: 4px; }
+QMenu::indicator:unchecked { background: @field@; border: 1px solid @border_strong@; border-radius: 4px; }
+QMenu::indicator:exclusive { border-radius: 8px; }
+QMenu::indicator:exclusive:checked { image: url(@radio_dot@); }
+QDialog QGroupBox { border: 1px solid @border@; border-radius: 8px; margin-top: 10px; padding-top: 9px; }
+QDialog QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px; color: @text@; }
 QLabel { background: transparent; }
 QPushButton {
     background: @button@; color: @text@; border: 1px solid @border@;
@@ -97,7 +114,7 @@ QPushButton {
 QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton:pressed, QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton:disabled { color: @disabled@; background: @surface@; }
-QPushButton#primary { background: @accent@; border-color: @accent@; color: @on_accent@; font-weight: 600; }
+QPushButton#primary { padding: 0 8px; background: @accent@; border-color: @accent@; color: @on_accent@; font-weight: 600; }
 QPushButton#primary:hover { background: @accent_hover@; }
 QPushButton#danger { color: @danger@; }
 QPushButton#outputFolderBrowse {
@@ -106,10 +123,10 @@ QPushButton#outputFolderBrowse {
 }
 QLineEdit#dynamicImageDirectory { min-height: 22px; max-height: 22px; }
 QPushButton#previewPrevious, QPushButton#previewNext {
-    min-height: 20px; max-height: 20px; padding: 0; border-radius: 5px; font-size: 15px;
+    min-height: 24px; max-height: 24px; padding: 0; border-radius: 5px; font-size: 15px;
 }
 QPushButton#previewPageButton {
-    min-height: 20px; max-height: 20px; padding: 0 8px; border-radius: 5px;
+    min-height: 24px; max-height: 24px; padding: 0 8px; border-radius: 5px;
 }
 QPushButton#previewPageButton:checked {
     background: @selection@; border-color: @accent@;
@@ -129,26 +146,26 @@ QWidget#modelLockBalance, QWidget#modelLockActionSlot {
 }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit {
     background: @field@; color: @text@; border: 1px solid @border@;
-    border-radius: 5px; padding: 5px; min-height: 20px;
+    border-radius: 7px; padding: 5px 8px; min-height: 20px;
     selection-background-color: @selection@;
 }
 QSpinBox#previewNavigationIndex, QComboBox#previewMode {
-    min-height: 0; padding-top: 0; padding-bottom: 0;
+    min-height: 24px; padding: 0 5px;
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QTextEdit:focus {
     border-color: @accent@;
 }
 QComboBox:hover { border-color: @border_strong@; }
+QWidget#outputControls QComboBox { padding: 4px 6px; }
 QComboBox::drop-down { border: none; width: 24px; }
-QComboBox::down-arrow { image: url(@combo_arrow@); width: 10px; height: 6px; }
-QComboBox[dropArrow="true"]::down-arrow { image: url(@spin_down@); width: 10px; height: 6px; }
+QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
 QListView#workspaceComboOptions {
     background: @button@; color: @text@; border: 1px solid @border_strong@;
     border-radius: 8px; padding: 6px; outline: none;
     selection-background-color: transparent;
 }
 QListView#workspaceComboOptions::item {
-    min-height: 18px; padding: 2px 12px; border: 1px solid transparent;
+    min-height: 20px; padding: 5px 10px; border: 1px solid transparent;
     border-radius: 5px; background: transparent;
 }
 QListView#workspaceComboOptions::item:selected,
@@ -178,6 +195,78 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QToolTip { background: @button@; color: @text@; border: 1px solid @border_strong@; padding: 6px; }
 """
 
+GRAPHITE_DETAILS = """
+QLabel#forgeName, QLabel#contextLabel { color: #FFAC68; }
+QMenuBar::item:pressed { background: #443229; color: #FFB478; }
+QMenu::item:selected { background: #334356; }
+QFrame#modelBar, QWidget#outputPanel { background: #20232B; }
+QFrame#modelBar QComboBox, QWidget#outputControls QComboBox,
+QWidget#outputControls QLineEdit, QWidget#previewNavigation QComboBox,
+QSpinBox#previewNavigationIndex { border-color: transparent; }
+QFrame#modelBar QComboBox:hover, QWidget#outputControls QComboBox:hover,
+QWidget#previewNavigation QComboBox:hover { border-color: #596374; }
+QFrame#modelBar QComboBox:focus, QWidget#outputControls QComboBox:focus,
+QWidget#outputControls QLineEdit:focus, QWidget#previewNavigation QComboBox:focus,
+QSpinBox#previewNavigationIndex:focus { border-color: #78B8FA; }
+QPushButton#primary:enabled { color: #24180F; background: #FF9E54; border-color: #FF9E54; }
+QPushButton#primary:enabled:hover { background: #FFB477; }
+QPushButton#primary:enabled:pressed { background: #EC8940; }
+QPushButton#primary:disabled { color: #919AAA; background: #2D323D; border-color: #333944; }
+QProgressBar::chunk { background: #FF9E54; }
+QToolButton#dataRailToggle { background: #191C23; border-color: #303641; }
+QToolButton#dataRailToggle:hover { background: #263F59; border-color: #609EDC; }
+"""
+
+
+def _menu_identity(menu):
+    """O macOS já exibe o nome no menu nativo do aplicativo."""
+    if menu.isNativeMenuBar():
+        return
+    brand = QFrame(menu)
+    brand.setObjectName('menuIdentity')
+    row = QHBoxLayout(brand)
+    row.setContentsMargins(2, 0, 16, 0)
+    row.setSpacing(8)
+    mark = QLabel()
+    mark.setPixmap(QIcon(str(app_icon_path())).pixmap(QSize(28, 28), menu.devicePixelRatioF()))
+    row.addWidget(mark)
+    name = QLabel(APP_DISPLAY_NAME.upper())
+    name.setObjectName('forgeName')
+    row.addWidget(name)
+    menu.setCornerWidget(brand, Qt.Corner.TopLeftCorner)
+
+
+def _action_icon(name, role='icon'):
+    return themed_svg_icon(action_icon_path(name), role)
+
+
+class OutputPanel(QWidget):
+    """Preserva espaço para o nome do formato e da predefinição na janela estreita."""
+
+    def __init__(self, grid, generate):
+        super().__init__()
+        self.setObjectName('outputPanel')
+        self.grid = grid
+        self.generate = generate
+        self.setFixedHeight(100)
+        self.compact = False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        compact = event.size().width() < 600
+        if compact == self.compact:
+            return
+        self.compact = compact
+        self.grid.removeWidget(self.generate)
+        if compact:
+            self.grid.addWidget(self.generate, 2, 0, 1, 5)
+        else:
+            self.grid.addWidget(self.generate, 1, 4)
+        self.grid.setColumnStretch(4, 0 if compact else 2)
+        self.generate.setMaximumWidth(16777215 if compact else 140)
+        self.setFixedHeight(142 if compact else 100)
+
+
 def install_frontend(window):
     window.resize(1440, 860)
     central = window.centralWidget()
@@ -194,10 +283,6 @@ def install_frontend(window):
     themed_style(window.progress_bar, '')
 
     window.table_panel.table.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-
-    for combo in (window.preview_panel.cbo_models,
-                  window.cbo_presets_main, window.cbo_export_format):
-        combo.setProperty('dropArrow', True)
 
     # Popups consistentes com o menu de Formas do editor.
     workspace_combos = (
@@ -230,6 +315,7 @@ def install_frontend(window):
     window.btn_config_model = QPushButton(tr('Editar modelo'))
     window.btn_config_model.setToolTip(tr('Abrir o modelo selecionado no editor'))
     window.btn_config_model.clicked.connect(window._open_model_dialog)
+    window.btn_config_model.setIcon(_action_icon('edit'))
     model_row.addWidget(window.btn_config_model)
     more = QToolButton()
     more.setObjectName('moreActions')
@@ -241,11 +327,11 @@ def install_frontend(window):
     more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
     model_actions = QMenu(more)
     pin_action = model_actions.addAction(
-        tr('Fixar modelo no topo'), window._toggle_current_model_pinned
+        _action_icon('pin'), tr('Fixar modelo no topo'), window._toggle_current_model_pinned
     )
     model_actions.addSeparator()
     protect_action = model_actions.addAction(
-        tr('Proteger modelo…'), window._protect_current_model
+        themed_svg_icon(state_icon_path('shield')), tr('Proteger modelo…'), window._protect_current_model
     )
     model_actions.addSeparator()
     delete_action = None
@@ -256,10 +342,11 @@ def install_frontend(window):
     ):
         if action_id == 'delete':
             model_actions.addAction(
-                tr('Informações do modelo…'), window._open_model_info_dialog
+                _action_icon('info'), tr('Informações do modelo…'), window._open_model_info_dialog
             )
             model_actions.addSeparator()
-        action = model_actions.addAction(label)
+        icon = _action_icon('edit' if action_id == 'rename' else action_id)
+        action = model_actions.addAction(icon, label)
         action.triggered.connect(callback)
         if action_id == 'delete':
             delete_action = action
@@ -297,7 +384,7 @@ def install_frontend(window):
     output_controls.setObjectName('outputControls')
     output_grid = QGridLayout(output_controls)
     output_grid.setContentsMargins(0, 0, 0, 0)
-    output_grid.setHorizontalSpacing(8)
+    output_grid.setHorizontalSpacing(6)
     output_grid.setVerticalSpacing(8)
     destination = QHBoxLayout()
     destination.setSpacing(8)
@@ -308,7 +395,7 @@ def install_frontend(window):
     window.txt_output_path.setPlaceholderText(tr('Escolha a pasta de destino dos arquivos'))
     window.btn_sel_out.setText('')
     window.btn_sel_out.setObjectName('outputFolderBrowse')
-    window.btn_sel_out.setIcon(themed_svg_icon(action_icon_path('more')))
+    window.btn_sel_out.setIcon(_action_icon('library'))
     window.btn_sel_out.setIconSize(QSize(18, 18))
     window.btn_sel_out.setFixedSize(34, 34)
     window.btn_sel_out.setToolTip(tr('Escolher a pasta de destino'))
@@ -331,7 +418,8 @@ def install_frontend(window):
         mode = window.cbo_export_format.itemData(index)
         window.cbo_export_format.setItemData(index, export_tooltips[mode], Qt.ItemDataRole.ToolTipRole)
     window.cbo_export_format.setToolTip(tr('Selecionar o formato dos arquivos gerados'))
-    window.cbo_presets_main.setMinimumWidth(100)
+    window.cbo_export_format.setMinimumWidth(122)
+    window.cbo_presets_main.setMinimumWidth(140)
     window.cbo_presets_main.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
     window.cbo_presets_main.setToolTip(tr('Selecionar uma predefinição de impressão'))
     preset_label = QLabel(tr('Predefinição'))
@@ -340,7 +428,10 @@ def install_frontend(window):
     output_grid.addWidget(window.cbo_presets_main, 1, 3)
     output_grid.setColumnStretch(1, 1)
     output_grid.setColumnStretch(3, 2)
-    window.btn_generate_cards.setFixedWidth(140)
+    output_grid.setColumnStretch(4, 2)
+    window.btn_generate_cards.setMinimumWidth(108)
+    window.btn_generate_cards.setMaximumWidth(140)
+    window.btn_generate_cards.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
     window.btn_generate_cards.setFixedHeight(34)
     window.btn_generate_cards.setToolTip(tr('Gerar os arquivos usando os dados da tabela'))
     output_grid.addWidget(window.btn_generate_cards, 1, 4, 1, 1, Qt.AlignmentFlag.AlignVCenter)
@@ -348,9 +439,7 @@ def install_frontend(window):
                     window.cbo_presets_main):
         control.setFixedHeight(34)
 
-    window.footer_container = QWidget()
-    window.footer_container.setObjectName('outputPanel')
-    window.footer_container.setFixedHeight(100)
+    window.footer_container = OutputPanel(output_grid, window.btn_generate_cards)
     footer_layout = QHBoxLayout(window.footer_container)
     footer_layout.setContentsMargins(14, 12, 14, 12)
     footer_layout.setSpacing(0)
@@ -380,6 +469,7 @@ def install_frontend(window):
     # A tabela vive em um painel lateral que pode virar apenas uma barra estreita.
     data_rail = QFrame()
     data_rail.setObjectName('dataRail')
+    data_rail.setMinimumWidth(420)
     data_rail_layout = QHBoxLayout(data_rail)
     data_rail_layout.setContentsMargins(0, 0, 0, 0)
     data_rail_layout.setSpacing(0)
@@ -452,18 +542,19 @@ def install_frontend(window):
     # Menus conhecidos de aplicativos de criação, reutilizando as ações existentes.
     menu = window.menuBar()
     menu.clear()
+    _menu_identity(menu)
     arquivo = menu.addMenu(tr('Arquivo'))
-    new_model_action = arquivo.addAction(tr('Novo modelo'), window._on_add_model)
-    arquivo.addAction(tr('Importar modelos…'), window._on_import_models)
-    arquivo.addAction(tr('Exportar modelos…'), window._on_export_models)
+    new_model_action = arquivo.addAction(_action_icon('plus'), tr('Novo modelo'), window._on_add_model)
+    arquivo.addAction(_action_icon('import'), tr('Importar modelos…'), window._on_import_models)
+    arquivo.addAction(_action_icon('export'), tr('Exportar modelos…'), window._on_export_models)
     arquivo.addSeparator()
-    window._output_config_action = arquivo.addAction(tr('Configurar saída…'), window._open_config_dialog)
+    window._output_config_action = arquivo.addAction(_action_icon('adjust'), tr('Configurar saída…'), window._open_config_dialog)
     arquivo.addSeparator()
     arquivo.addAction(
-        tr('Abrir biblioteca de modelos'),
+        _action_icon('library'), tr('Abrir biblioteca de modelos'),
         lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(get_models_dir())))
     )
-    quit_action = arquivo.addAction(tr('Sair'), window.close)
+    quit_action = arquivo.addAction(_action_icon('exit'), tr('Sair'), window.close)
 
     exibir = menu.addMenu(tr('Exibir'))
     fixed_data = exibir.addAction(tr('Fixar tabela de dados'))
@@ -474,6 +565,7 @@ def install_frontend(window):
     show_log.setChecked(window.settings.value('workspaceLogVisible', False, type=bool))
     exibir.addSeparator()
     sort_menu = exibir.addMenu(tr('Ordenar modelos por'))
+    sort_menu.setIcon(_action_icon('sort'))
     sort_group = QActionGroup(sort_menu)
     sort_group.setExclusive(True)
     selected_sort = str(
@@ -495,9 +587,10 @@ def install_frontend(window):
         sort_actions.append(action)
 
     configuracoes = menu.addMenu(tr('Configurações'))
-    configuracoes.addAction(tr('Tema da interface…'), window._open_theme_dialog)
-    configuracoes.addAction(tr('Limite de exportação…'), window._open_performance_dialog)
+    configuracoes.addAction(themed_svg_icon(state_icon_path('palette')), tr('Tema da interface…'), window._open_theme_dialog)
+    configuracoes.addAction(_action_icon('expand-content'), tr('Limite de exportação…'), window._open_performance_dialog)
     idioma = configuracoes.addMenu(tr('Idioma'))
+    idioma.setIcon(_action_icon('language'))
     language_group = QActionGroup(idioma)
     language_group.setExclusive(True)
     for locale, native_name in SUPPORTED_LANGUAGES:
@@ -537,13 +630,13 @@ def install_frontend(window):
         window.settings.setValue('workspaceDataPanelFixed', bool(fixed))
     fixed_data.toggled.connect(set_data_panel_fixed)
     ajuda = menu.addMenu(tr('Ajuda'))
-    first_steps_tutorial_action = ajuda.addAction(tr('Tutorial interativo…'))
+    first_steps_tutorial_action = ajuda.addAction(_action_icon('tutorial'), tr('Tutorial interativo…'))
     first_steps_tutorial_action.triggered.connect(
         lambda: start_first_steps_tutorial(window)
     )
-    add_help_action(ajuda, window)
+    add_help_action(ajuda, window).setIcon(_action_icon('help'))
     ajuda.addSeparator()
-    about_action = ajuda.addAction(tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
+    about_action = ajuda.addAction(_action_icon('info'), tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
         window, tr('Sobre o FORNAX Forge'),
         tr('<b>FORNAX Forge</b><br>Geração de material personalizado em lote.<br><br>'
            'Desenvolvido por Leonardo Joordan Belisário Lima da Silva.<br>'
@@ -551,7 +644,7 @@ def install_frontend(window):
            'Interface desenvolvida com <a href="https://www.qt.io/qt-for-python">Qt for Python (PySide6)</a>.')
         + '<br><br>' + tr('Versão {version}').format(version=APP_VERSION)
     ))
-    ajuda.addAction(tr('Licenças de terceiros'), lambda: QMessageBox.information(
+    ajuda.addAction(_action_icon('license'), tr('Licenças de terceiros'), lambda: QMessageBox.information(
         window, tr('Licenças de terceiros'),
         tr('Este programa utiliza Qt for Python (PySide6), disponibilizado sob opções de licença LGPLv3/GPLv3 ou comercial. '
            'Os componentes de terceiros permanecem sob suas próprias licenças. Consulte os avisos incluídos no pacote de distribuição.')
@@ -589,7 +682,7 @@ def install_frontend(window):
         fixed_data.setChecked(True)
     elif window.settings.value('workspaceDataPanelCollapsed', False, type=bool):
         set_data_panel_collapsed(True)
-    themed_window(window, STYLE)
+    themed_window(window, graphite_sheet(STYLE, GRAPHITE_DETAILS))
     # Reaplica as dimensões depois do QSS: no Qt, padding e borda podem alterar
     # as restrições calculadas durante o polimento do estilo.
     window.txt_output_path.setFixedHeight(34)

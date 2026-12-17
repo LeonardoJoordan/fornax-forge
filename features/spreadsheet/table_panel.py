@@ -12,6 +12,8 @@ from .delegates import HTMLDelegate
 from .copy_export import selection_mime_data
 from .headers import is_quantity_header, is_signature_header, is_block_header
 from core.i18n import tr
+from core.resources import action_icon_path, align_icon_path, object_icon_path
+from core.theme_icons import themed_svg_icon
 from features.generator.job import MAX_COPIES_PER_ROW, copies_exceed_limit
 
 
@@ -246,6 +248,12 @@ class RichTableWidget(QTableWidget):
         act_clear = QAction(tr("Limpar Formatação"), self)
         act_clear.triggered.connect(self._clear_formatting)
 
+        act_copy.setIcon(themed_svg_icon(action_icon_path('duplicate')))
+        act_headers.setIcon(themed_svg_icon(object_icon_path('table')))
+        act_all.setIcon(themed_svg_icon(action_icon_path('select-all')))
+        act_clear.setIcon(themed_svg_icon(action_icon_path('erase')))
+        for action, name in ((act_bold, 'bold'), (act_italic, 'italic'), (act_underline, 'underline')):
+            action.setIcon(themed_svg_icon(align_icon_path(name)))
         menu.addActions([act_bold, act_italic, act_underline])
         menu.addSeparator()
         menu.addAction(act_clear)
@@ -513,7 +521,7 @@ class RichTableWidget(QTableWidget):
             self._pending_height_rows.clear()
             self.setTextElideMode(Qt.TextElideMode.ElideRight)
             for r in range(self.rowCount()):
-                self.setRowHeight(r, 25)
+                self.setRowHeight(r, self.verticalHeader().defaultSectionSize())
 
     def _queue_row_height_update(self, rows):
         if not self._full_content_mode:
@@ -545,10 +553,10 @@ class RichTableWidget(QTableWidget):
                     needs_expansion = True
                     break
             if not needs_expansion:
-                self.setRowHeight(row, 25)
+                self.setRowHeight(row, self.verticalHeader().defaultSectionSize())
                 continue
             self.resizeRowToContents(row)
-            self.setRowHeight(row, max(25, self.rowHeight(row) + 8))
+            self.setRowHeight(row, max(self.verticalHeader().defaultSectionSize(), self.rowHeight(row) + 8))
 
     def _toggle_format(self, tag: str):
         items = self.selectedItems()
@@ -627,6 +635,7 @@ class TablePanel(QWidget):
             widget.setVisible(not long_text)
         self.btn_clear_data.setVisible(long_text)
         self.lbl_line_tools.setText(tr('DADOS') if long_text else tr('LINHAS'))
+        self.sheet_toolbar.reflow()
         self.lbl_row_count.setVisible(not long_text)
         hidden = {column for _name, column in (fields or ())}
         for column in range(self.table.columnCount()):

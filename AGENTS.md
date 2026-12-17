@@ -47,9 +47,11 @@
   ao GitHub. O visual ainda está em avaliação e o foco é o tema Grafite.
 - O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
   na tela inicial e nos menus, preservando os fluxos. A paleta experimental
-  do Grafite é compartilhada pelas duas janelas. A disposição dos controles
-  é comum aos temas.
-  A barra de texto procura espaço livre até a pessoa escolher manualmente
+  e o contorno da folha são compartilhados em `core/themes.py` pelas funções
+  `graphite_sheet` e `paint_paper_shadow`. A disposição dos controles é comum
+  aos temas. Em painéis estreitos, a barra da tabela e a área de saída ganham
+  uma linha para manter os comandos legíveis.
+- A barra de texto procura espaço livre até a pessoa escolher manualmente
   uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
   sem adicionar campos ao modelo.
 

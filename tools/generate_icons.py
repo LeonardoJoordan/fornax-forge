@@ -76,6 +76,22 @@ def corner(rounded):
 
 ICONS = {
     # --- ações ---------------------------------------------------------
+    'actions/library': T('M3 7V5.5A2.5 2.5 0 0 1 5.5 3h4L12 6h6.5A2.5 2.5 0 0 1 21 8.5V10H3z')
+        + T('M3 10h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+    'actions/import': P('M12 3v12m-5-5 5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3'),
+    'actions/export': P('M12 15V3M7 8l5-5 5 5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3'),
+    'actions/adjust': P('M3 7h4m5 0h9M3 17h9m5 0h4') + C(9.5, 7, 2.5, True) + C(14.5, 17, 2.5, True),
+    'actions/exit': P('M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-4-4 4 4-4 4'),
+    'actions/pin': T('M9 3h10v3l-2 1v5l3 3v1H6v-1l3-3V7L7 6V3z', transform='rotate(38 12 12)')
+        + P('M13 16v6', transform='rotate(38 12 12)'),
+    'actions/info': C(12, 12, 9, True) + DOT(12, 8, 1) + P('M11 12h1v4h1'),
+    'actions/help': C(12, 12, 9, True) + P('M9.2 9a2.8 2.8 0 1 1 4.3 2.4c-1.3.8-1.5 1.1-1.5 2.3') + DOT(12, 17, 1),
+    'actions/tutorial': R(3, 4, 18, 16, tint=True) + T('M10 8.5l5 3.5-5 3.5z'),
+    'actions/language': C(12, 12, 9, True) + P('M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z'),
+    'actions/license': T('M5 3h9l5 5v13H5z') + P('M14 3v5h5M9 12h6m-6 4h4'),
+    'actions/sort': P('M6 4v16m-3-3 3 3 3-3M11 5h10m-10 6h7m-7 6h4'),
+    'actions/select-all': P('M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5') + R(7, 7, 10, 10, 1.5, True),
+    'actions/erase': T('M3 14 14 3l7 7-10 10H9z') + P('M8 9l7 7m-5 4h11'),
     'actions/cancel': P('M6 6l12 12M18 6L6 18'),
     'actions/confirm': P('M4.5 12.5l4.75 4.75L19.5 7'),
     'actions/connect': R(3, 3, 7, 6, 1.75, True) + R(14, 15, 7, 6, 1.75, True)

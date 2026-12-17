@@ -1,9 +1,9 @@
 from core.spinbox_buttons import hide_spin_buttons
-from core.themes import themed_style, theme_color, theme_manager
+from core.themes import paint_paper_shadow, themed_style, theme_color, theme_manager
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
                                QComboBox, QPushButton, QSpinBox, QStackedWidget)
-from PySide6.QtCore import Qt, Signal, QSignalBlocker, QSize
-from PySide6.QtGui import QPixmap, QResizeEvent, QImageReader
+from PySide6.QtCore import Qt, Signal, QSignalBlocker, QSize, QRectF
+from PySide6.QtGui import QPixmap, QResizeEvent, QImageReader, QPainter, QRegion
 from pathlib import Path
 from core.resources import navigation_icon_path
 from core.theme_icons import themed_svg_icon
@@ -51,10 +51,20 @@ class ResizingLabel(QLabel):
         self._update_view()
         super().resizeEvent(event)
 
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self._pixmap is None or theme_manager().theme_id != 'graphite':
+            return
+        # O contorno fica só na margem, sem alterar a imagem da prévia.
+        page = self.style().itemPixmapRect(self.contentsRect(), self.alignment(), self.pixmap())
+        with QPainter(self) as painter:
+            painter.setClipRegion(event.region().subtracted(QRegion(page)))
+            paint_paper_shadow(painter, QRectF(page), QRectF(event.rect()))
+
     def _update_view(self):
         if self._pixmap and not self._pixmap.isNull():
-            w = self.width()
-            h = self.height()
+            w = max(1, self.contentsRect().width())
+            h = max(1, self.contentsRect().height())
             scaled = self._pixmap.scaled(w, h, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
             super().setPixmap(scaled)
         elif not self.text():
@@ -71,12 +81,13 @@ class PreviewPanel(QWidget):
         super().__init__()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
+        layout.setSpacing(0)
 
         self.cbo_models = QComboBox()
         self.cbo_models.setMinimumHeight(34)
 
         self.page_selector = QWidget()
+        self.page_selector.setObjectName("previewFaces")
         page_selector_layout = QHBoxLayout(self.page_selector)
         # Repete a folga inferior da navegação para os seletores de face.
         # Como a prévia ocupa o espaço elástico, ela é quem cede esses pixels;
@@ -89,7 +100,7 @@ class PreviewPanel(QWidget):
         for index, button in enumerate((self.btn_front, self.btn_back)):
             button.setObjectName("previewPageButton")
             button.setCheckable(True)
-            button.setFixedSize(76, 22)
+            button.setFixedSize(76, 26)
             button.clicked.connect(lambda checked=False, value=index: self.pageChanged.emit(value))
             page_selector_layout.addWidget(button)
         page_selector_layout.addStretch(1)
@@ -97,8 +108,9 @@ class PreviewPanel(QWidget):
 
         self.preview = ResizingLabel()
         self.preview.setText(tr("Nenhum modelo selecionado"))
-        self.preview.setFrameShape(QFrame.Shape.StyledPanel)
-        themed_style(self.preview, "background-color: @canvas@; border-radius: 10px;")
+        self.preview.setFrameShape(QFrame.Shape.NoFrame)
+        self.preview.setContentsMargins(16, 14, 16, 14)
+        themed_style(self.preview, "background-color: @canvas@; border: none;")
         self.preview_stack = QStackedWidget()
         self.preview_stack.addWidget(self.preview)
         self.empty_library = QWidget()
@@ -121,6 +133,7 @@ class PreviewPanel(QWidget):
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         notice_layout.addWidget(hint)
         self.btn_create_model = QPushButton(tr('Criar modelo'))
+        self.btn_create_model.setObjectName('primary')
         self.btn_create_model.clicked.connect(self.newModelRequested)
         notice_layout.addWidget(self.btn_create_model)
         empty_layout.addWidget(notice, 0, Qt.AlignmentFlag.AlignCenter)
@@ -129,16 +142,16 @@ class PreviewPanel(QWidget):
         layout.addWidget(self.preview_stack, 1)
 
         navigation_bar = QHBoxLayout()
-        navigation_bar.setContentsMargins(14, 0, 14, 8)
-        navigation_bar.setSpacing(8)
+        navigation_bar.setContentsMargins(8, 7, 8, 8)
+        navigation_bar.setSpacing(0)
 
-        # Reserva, à esquerda, exatamente o mesmo espaço da ação contextual.
-        # Assim os controles de navegação permanecem no centro do preview.
+        # Em larguras pequenas, a margem esquerda cede espaço à contagem.
+        # Nas demais, equilibra a ação contextual para centralizar a navegação.
         self.unlock_balance_spacer = QWidget()
         self.unlock_balance_spacer.setObjectName("modelLockBalance")
-        self.unlock_balance_spacer.setFixedWidth(144)
+        self.unlock_balance_spacer.setMaximumWidth(150)
         self.unlock_balance_spacer.setEnabled(False)
-        navigation_bar.addWidget(self.unlock_balance_spacer)
+        navigation_bar.addWidget(self.unlock_balance_spacer, 1)
 
         navigation_stack = QVBoxLayout()
         navigation_stack.setContentsMargins(0, 0, 0, 0)
@@ -146,18 +159,18 @@ class PreviewPanel(QWidget):
 
         page_navigation = QHBoxLayout()
         page_navigation.setContentsMargins(0, 0, 0, 0)
-        page_navigation.setSpacing(5)
+        page_navigation.setSpacing(3)
         page_navigation.addStretch(1)
 
         self.btn_previous = QPushButton()
         self.btn_previous.setObjectName("previewPrevious")
-        self.btn_previous.setFixedSize(24, 22)
+        self.btn_previous.setFixedSize(26, 26)
         self.btn_previous.setToolTip(tr("Item anterior"))
         page_navigation.addWidget(self.btn_previous)
 
         self.lbl_navigation_kind = QLabel(tr("Item"))
         self.lbl_navigation_kind.setObjectName("previewNavigationLabel")
-        self.lbl_navigation_kind.setFixedWidth(50)
+        self.lbl_navigation_kind.setFixedWidth(48)
         self.lbl_navigation_kind.setAlignment(Qt.AlignmentFlag.AlignCenter)
         page_navigation.addWidget(self.lbl_navigation_kind)
 
@@ -165,20 +178,20 @@ class PreviewPanel(QWidget):
         self.spin_navigation.setObjectName("previewNavigationIndex")
         hide_spin_buttons(self.spin_navigation)
         self.spin_navigation.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.spin_navigation.setFixedSize(52, 22)
+        self.spin_navigation.setFixedSize(56, 26)
         self.spin_navigation.setRange(1, 1)
         self.spin_navigation.valueChanged.connect(lambda value: self.indexRequested.emit(value - 1))
         page_navigation.addWidget(self.spin_navigation)
 
         self.lbl_navigation_total = QLabel(tr("de {total}").format(total=0))
         self.lbl_navigation_total.setObjectName("previewNavigationLabel")
-        self.lbl_navigation_total.setFixedWidth(50)
+        self.lbl_navigation_total.setFixedWidth(60)
         self.lbl_navigation_total.setAlignment(Qt.AlignmentFlag.AlignCenter)
         page_navigation.addWidget(self.lbl_navigation_total)
 
         self.btn_next = QPushButton()
         self.btn_next.setObjectName("previewNext")
-        self.btn_next.setFixedSize(24, 22)
+        self.btn_next.setFixedSize(26, 26)
         self.btn_next.setToolTip(tr("Próximo item"))
         page_navigation.addWidget(self.btn_next)
         page_navigation.addStretch(1)
@@ -190,12 +203,13 @@ class PreviewPanel(QWidget):
         self.cbo_preview_mode = QComboBox()
         self.cbo_preview_mode.setObjectName("previewMode")
         self.cbo_preview_mode.addItem(tr("Item"), "item")
-        self.cbo_preview_mode.setFixedSize(166, 22)
+        self.cbo_preview_mode.setFixedSize(166, 26)
         self.cbo_preview_mode.currentIndexChanged.connect(self._emit_mode)
         mode_navigation.addWidget(self.cbo_preview_mode)
         mode_navigation.addStretch(1)
         navigation_stack.addLayout(mode_navigation)
         navigation_bar.addLayout(navigation_stack, 1)
+        navigation_bar.addSpacing(6)
 
         self.unlock_action_slot = QWidget()
         self.unlock_action_slot.setObjectName("modelLockActionSlot")
@@ -212,6 +226,7 @@ class PreviewPanel(QWidget):
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
         )
         self.navigation_widget = QWidget()
+        self.navigation_widget.setObjectName("previewNavigation")
         self.navigation_widget.setLayout(navigation_bar)
         layout.addWidget(self.navigation_widget)
 
@@ -219,9 +234,9 @@ class PreviewPanel(QWidget):
         self.btn_next.clicked.connect(lambda: self.indexRequested.emit(self.spin_navigation.value()))
         def refresh_navigation_icons():
             self.btn_previous.setIcon(themed_svg_icon(navigation_icon_path("left-arrow")))
-            self.btn_previous.setIconSize(QSize(14, 14))
+            self.btn_previous.setIconSize(QSize(16, 16))
             self.btn_next.setIcon(themed_svg_icon(navigation_icon_path("right-arrow")))
-            self.btn_next.setIconSize(QSize(14, 14))
+            self.btn_next.setIconSize(QSize(16, 16))
         refresh_navigation_icons()
         manager = theme_manager()
         manager.changed.connect(refresh_navigation_icons)

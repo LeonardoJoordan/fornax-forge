@@ -6,8 +6,8 @@ import weakref
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal, QSaveFile, QIODevice
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtCore import Qt, QObject, Signal, QSaveFile, QIODevice
+from PySide6.QtGui import QColor, QPalette, QPen
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
@@ -316,6 +316,42 @@ def theme_manager():
     if _manager is None:
         _manager = ThemeManager()
     return _manager
+
+
+# O cobre vem do fogo da marca. O azul continua identificando a seleção e
+# os controles ativos, inclusive no desenho. Estes papéis são locais ao QSS.
+_GRAPHITE = {
+    'surface': '#20232B', 'window': '#171A20', 'panel': '#191C23',
+    'button': '#2D323D', 'hover': '#383F4C', 'field': '#15181F',
+    'border': '#333944', 'border_strong': '#636F83', 'disabled': '#80899A',
+    'text': '#F2F4F8', 'muted': '#B1BBCB', 'selection': '#263F59',
+    'grid': '#303641', 'alternate': '#1B1F27', 'header': '#292F3A',
+    'scroll_track': '#1B1E25', 'scroll_handle': '#414955',
+}
+
+
+def graphite_sheet(template, details=''):
+    """Usa o mesmo Grafite no editor e na janela principal, sem alterar os demais temas."""
+    graphite = template
+    for role, color in _GRAPHITE.items():
+        graphite = graphite.replace(f'@{role}@', color)
+    graphite += details
+    return lambda theme_id: graphite if theme_id == 'graphite' else template
+
+
+def paint_paper_shadow(painter, page, exposed):
+    """Contorno em coordenadas da tela, sem imagem intermediária ou item na cena."""
+    if page is None or page.contains(exposed) or theme_manager().theme_id != 'graphite':
+        return
+    painter.save()
+    sheet = painter.worldTransform().mapRect(page)
+    painter.resetTransform()
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    # Contornos concêntricos de baixa opacidade, com peso maior sob a folha.
+    for spread, alpha in ((14, 6), (10, 10), (7, 15), (4, 24), (2, 36)):
+        painter.setPen(QPen(QColor(0, 0, 0, alpha), spread * 2))
+        painter.drawRect(sheet.translated(0, spread * .3))
+    painter.restore()
 
 
 def themed_style(widget, template):

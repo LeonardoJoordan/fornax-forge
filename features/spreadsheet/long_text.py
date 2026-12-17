@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QTableW
 from core.i18n import tr
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import themed_style
+from core.themes import graphite_sheet, themed_style
 from .frontend import CellContentEditor
 
 
@@ -44,14 +44,14 @@ class LongTextArea(QFrame):
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(12, 10, 12, 12)
         self._layout.setSpacing(6)
-        themed_style(self, '''
+        themed_style(self, graphite_sheet('''
             QFrame#longTextArea { background: @panel@; border: none; border-top: 1px solid @border@; }
-            QLabel#longTextTitle { color: @muted@; font-size: 10px; font-weight: 600; }
+            QLabel#longTextTitle { color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
             QTextEdit#longTextEditor { background: @field@; color: @text@; border: 1px solid @border@;
-                border-radius: 5px; padding: 8px 10px; font-size: 14px;
+                border-radius: 8px; padding: 10px 12px; font-size: 14px;
                 selection-background-color: @selection@; selection-color: @text@; }
             QTextEdit#longTextEditor:focus { border-color: @accent@; }
-        ''')
+        '''))
         table.itemChanged.connect(self._on_item_changed)
         table.dataBatchChanged.connect(lambda *_: self.refresh_from_table())
         for signal in (table.model().rowsInserted, table.model().rowsRemoved, table.model().modelReset):

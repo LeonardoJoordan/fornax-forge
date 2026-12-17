@@ -1,13 +1,13 @@
-from core.themes import themed_style, theme_color, theme_manager
 """Apresentação da planilha; preserva os controles e as operações da tabela."""
 from PySide6.QtCore import Qt, QSize, QSignalBlocker, Signal
 from PySide6.QtWidgets import (
-    QFrame, QLabel, QHBoxLayout, QVBoxLayout, QPushButton, QTextEdit, QLineEdit,
+    QFrame, QLabel, QBoxLayout, QHBoxLayout, QVBoxLayout, QPushButton, QTextEdit, QLineEdit,
 )
-from PySide6.QtGui import QIcon, QPixmap, QPainter, QFont, QTextCharFormat, QTextCursor
+from PySide6.QtGui import QFont, QTextCharFormat, QTextCursor
 from shiboken6 import isValid
-from core.resources import action_icon_path, align_icon_path
+from core.resources import action_icon_path, align_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
+from core.themes import graphite_sheet, themed_style, theme_color, theme_manager
 from core.i18n import tr
 from .headers import is_signature_header
 
@@ -112,6 +112,45 @@ class CellContentEditor(QTextEdit):
         super().keyPressEvent(event)
 
 
+class SheetMark(QLabel):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName('sheetMark')
+        self.setFixedSize(34, 34)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        theme_manager().changed.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        icon = themed_svg_icon(object_icon_path('table'))
+        self.setPixmap(icon.pixmap(QSize(20, 20), self.devicePixelRatioF()))
+
+
+class SheetToolbar(QFrame):
+    """Quando faltar largura, a opção de exibição fica abaixo das ações de linha."""
+    def __init__(self, wrap_button):
+        super().__init__()
+        self.wrap_button = wrap_button
+        self.setObjectName('sheetToolbar')
+        self.row_actions = QHBoxLayout()
+        self.groups = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.groups.setContentsMargins(14, 6, 14, 10)
+        self.groups.setSpacing(6)
+        self.groups.addLayout(self.row_actions)
+        self.setMinimumWidth(1)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.reflow()
+
+    def reflow(self):
+        margins = self.groups.contentsMargins()
+        wide = (self.row_actions.sizeHint().width() + self.wrap_button.sizeHint().width()
+                + margins.left() + margins.right() + self.groups.spacing())
+        self.groups.setDirection(QBoxLayout.Direction.LeftToRight if self.width() >= wide
+                                 else QBoxLayout.Direction.TopToBottom)
+
+
 def install_frontend(panel):
     layout = panel.layout()
     layout.setSpacing(0)
@@ -121,50 +160,49 @@ def install_frontend(panel):
     heading.setObjectName('sheetHeading')
     heading.setFixedHeight(58)
     head = QHBoxLayout(heading)
-    head.setContentsMargins(14, 14, 14, 14)
+    head.setContentsMargins(14, 10, 14, 10)
+    head.setSpacing(10)
+    head.addWidget(SheetMark())
     title = QLabel(tr('Dados para o modelo'))
     title.setObjectName('sheetTitle')
-    title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    head.addSpacing(70)
-    head.addStretch(1)
     head.addWidget(title)
     head.addStretch(1)
     count = QLabel()
     count.setObjectName('sheetCount')
-    count.setFixedWidth(70)
-    count.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    count.setFixedHeight(26)
+    count.setMinimumWidth(72)
+    count.setAlignment(Qt.AlignmentFlag.AlignCenter)
     head.addWidget(count)
     layout.addWidget(heading)
 
-    toolbar = QFrame()
-    toolbar.setObjectName('sheetToolbar')
+    toolbar = SheetToolbar(panel.btn_toggle_wrap)
+    panel.sheet_toolbar = toolbar
     toolbar_layout = QVBoxLayout(toolbar)
     toolbar_layout.setContentsMargins(0, 0, 0, 0)
     toolbar_layout.setSpacing(0)
     line_tools_title = QLabel(tr('LINHAS'))
     line_tools_title.setObjectName('sheetSectionTitle')
-    line_tools_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    line_tools_title.setContentsMargins(14, 9, 14, 0)
+    line_tools_title.setAlignment(Qt.AlignmentFlag.AlignLeft)
+    line_tools_title.setContentsMargins(14, 8, 14, 0)
     toolbar_layout.addWidget(line_tools_title)
-    actions = QHBoxLayout()
-    actions.setContentsMargins(4, 5, 4, 9)
-    actions.setSpacing(4)
-    panel.spin_add_rows.setFixedWidth(46)
+    actions = toolbar.row_actions
+    actions.setSpacing(6)
+    panel.spin_add_rows.setFixedWidth(56)
+    panel.spin_add_rows.setAlignment(Qt.AlignmentFlag.AlignCenter)
     panel.spin_add_rows.setAccessibleName(tr('Quantidade de linhas a adicionar'))
     specs = (
-        (panel.btn_add_rows, tr('Adicionar'), tr('Adicionar linhas')),
-        (panel.btn_duplicate_row, tr('Duplicar'), tr('Duplicar linhas selecionadas')),
-        (panel.btn_delete_rows, tr('Excluir'), tr('Excluir linhas selecionadas')),
+        (panel.btn_add_rows, 'plus', tr('Adicionar'), tr('Adicionar linhas')),
+        (panel.btn_duplicate_row, 'duplicate', tr('Duplicar'), tr('Duplicar linhas selecionadas')),
+        (panel.btn_delete_rows, 'delete', tr('Excluir'), tr('Excluir linhas selecionadas')),
     )
-    for button, text, tip in specs:
+    for button, icon, text, tip in specs:
         button.setText(text)
         button.setToolTip(tip)
         button.setAccessibleName(tip)
-        button.setIcon(QIcon())
-        button.setIconSize(QSize(18, 18))
-        button.setObjectName('sheetLineAction' if text else 'sheetSquare')
-        if not text:
-            button.setFixedSize(30, 30)
+        button.setIcon(themed_svg_icon(action_icon_path(icon)))
+        button.setIconSize(QSize(16, 16))
+        button.setObjectName('sheetLineAction')
+        button.setProperty('lineIcon', icon)
     actions.addWidget(panel.spin_add_rows)
     actions.addWidget(panel.btn_add_rows)
     separator = QFrame()
@@ -180,6 +218,7 @@ def install_frontend(panel):
     panel.btn_clear_data.setAccessibleName(tr('Apagar todos os dados digitados'))
     panel.btn_clear_data.setIcon(themed_svg_icon(action_icon_path('delete')))
     panel.btn_clear_data.setIconSize(QSize(16, 16))
+    panel.btn_clear_data.setProperty('lineIcon', 'delete')
     panel.btn_clear_data.hide()
     actions.addWidget(panel.btn_clear_data)
     panel.row_tools = (panel.spin_add_rows, panel.btn_add_rows, separator,
@@ -192,9 +231,10 @@ def install_frontend(panel):
         tr('Alterna entre linhas compactas e altura automática para mostrar todo o conteúdo')
     )
     panel.btn_toggle_wrap.setIcon(themed_svg_icon(action_icon_path('expand-content')))
+    panel.btn_toggle_wrap.setIconSize(QSize(16, 16))
     panel.btn_toggle_wrap.setObjectName('sheetLineAction')
-    actions.addWidget(panel.btn_toggle_wrap)
-    toolbar_layout.addLayout(actions)
+    toolbar.groups.addWidget(panel.btn_toggle_wrap, 0, Qt.AlignmentFlag.AlignLeft)
+    toolbar_layout.addLayout(toolbar.groups)
     layout.addWidget(toolbar)
 
     formula_bar = QFrame()
@@ -203,7 +243,7 @@ def install_frontend(panel):
     formula_layout.setContentsMargins(0, 0, 0, 0)
     formula_layout.setSpacing(0)
     editor_row = QHBoxLayout()
-    editor_row.setContentsMargins(12, 8, 12, 5)
+    editor_row.setContentsMargins(14, 10, 14, 6)
     editor_row.setSpacing(8)
     formula_label = QLabel('fx')
     formula_label.setObjectName('formulaLabel')
@@ -219,8 +259,8 @@ def install_frontend(panel):
     editor_row.addWidget(cell_editor, 1)
     formula_layout.addLayout(editor_row)
     format_row = QHBoxLayout()
-    format_row.setContentsMargins(44, 0, 12, 8)
-    format_row.setSpacing(8)
+    format_row.setContentsMargins(46, 0, 14, 8)
+    format_row.setSpacing(4)
     format_buttons = {}
     for asset_name, tag, tooltip in [
         ('bold', 'b', tr('Negrito · Ctrl+B')),
@@ -244,6 +284,7 @@ def install_frontend(panel):
 
     hint = QLabel(tr('Selecione uma célula para começar · Cole do Excel ou Google Sheets com Ctrl+V'))
     hint.setObjectName('sheetHint')
+    hint.setWordWrap(True)
     layout.addWidget(hint)
     overflow_notice = QLabel()
     overflow_notice.setObjectName('textOverflowNotice')
@@ -278,9 +319,10 @@ def install_frontend(panel):
     table = panel.table
     cell_editor.commitRequested.connect(lambda: table.setFocus(Qt.FocusReason.OtherFocusReason))
     table.setObjectName('dataGrid')
-    table.setAlternatingRowColors(False)
-    table.verticalHeader().setDefaultSectionSize(25)
-    table.verticalHeader().setMinimumSectionSize(25)
+    table.setAlternatingRowColors(True)
+    table.verticalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignCenter)
+    table.verticalHeader().setDefaultSectionSize(30)
+    table.verticalHeader().setMinimumSectionSize(30)
     table.verticalHeader().setMinimumWidth(38)
     table.horizontalHeader().setMinimumSectionSize(64)
     table.horizontalHeader().setDefaultSectionSize(150)
@@ -310,7 +352,7 @@ def install_frontend(panel):
     image_footer_layout.setSpacing(6)
     image_title = QLabel(tr('IMAGENS VARIÁVEIS'))
     image_title.setObjectName('sheetSectionTitle')
-    image_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    image_title.setAlignment(Qt.AlignmentFlag.AlignLeft)
     image_footer_layout.addWidget(image_title)
     image_row = QHBoxLayout()
     image_row.setSpacing(8)
@@ -323,7 +365,7 @@ def install_frontend(panel):
     image_button = QPushButton()
     # Usa exatamente a mesma construção visual do seletor de pasta de saída.
     image_button.setObjectName('outputFolderBrowse')
-    image_button.setIcon(themed_svg_icon(action_icon_path('more')))
+    image_button.setIcon(themed_svg_icon(action_icon_path('library')))
     image_button.setIconSize(QSize(18, 18))
     image_button.setFixedSize(34, 34)
     image_button.setToolTip(tr('Selecionar pasta de imagens'))
@@ -428,55 +470,92 @@ def install_frontend(panel):
     )
     cell_editor.textChanged.connect(update_from_formula)
     update_state()
-    themed_style(panel, '''
-        QFrame#sheetHeading, QFrame#sheetToolbar { background: @panel@; border: none; border-bottom: 1px solid @border@; }
-        QLabel#sheetTitle { color: @text@; font-size: 12px; font-weight: 600; }
-        QLabel#sheetCount { color: @muted@; font-size: 11px; }
-        QLabel#sheetSectionTitle { color: @muted@; font-size: 10px; font-weight: 600; }
-        QLabel#sheetHint { background: @surface@; color: @muted@; padding: 10px 14px; font-size: 11px; }
-        QPushButton#sheetSquare { padding: 0; min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px; }
-        QPushButton#sheetAction { padding: 0 10px; min-height: 28px; max-height: 28px; }
-        QPushButton#sheetLineAction { padding: 0 3px; min-height: 28px; max-height: 28px; }
-        QSpinBox { padding: 0 5px; min-height: 28px; max-height: 28px; }
-        QSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 18px; background: @border@; border-left: 1px solid @border_strong@; }
-        QSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 18px; background: @border@; border-left: 1px solid @border_strong@; }
-        QSpinBox::up-arrow { image: url(@spin_up@); width: 10px; height: 6px; }
-        QSpinBox::down-arrow { image: url(@spin_down@); width: 10px; height: 6px; }
-        QTableWidget#dataGrid { background: @field@; alternate-background-color: @alternate@; border: none; border-radius: 0; gridline-color: @grid@; selection-background-color: @selection@; selection-color: @text@; }
-        QTableWidget#dataGrid::item { padding: 6px 10px; }
-        QHeaderView::section { background: @header@; color: @icon@; font-weight: 600; border: none; border-right: 1px solid @border@; border-bottom: 1px solid @border@; padding: 6px 10px; }
-        QTableCornerButton::section { background: @header@; border: none; }
-    ''' + '''
-        QWidget#dataPanel { background: @field@; border: none; border-radius: 0; padding: 0; }
-        QFrame#sheetHeading { background: @panel@; border: none; }
-        QLabel#sheetTitle { color: @text@; font-size: 18px; font-weight: 600; }
-        QLabel#sheetCount { color: @muted@; font-size: 12px; }
-        QLabel#sheetSectionTitle { color: @muted@; font-size: 10px; font-weight: 600; }
-        QFrame#sheetToolbar { background: @surface@; border: none; border-bottom: 1px solid @border@; }
-        QFrame#formulaBar { background: @panel@; border: none; border-bottom: 1px solid @border@; }
-        QLabel#formulaLabel { color: @accent@; font-size: 13px; font-style: italic; }
-        QTextEdit#cellEditor { background: @field@; color: @text@; border: 1px solid @border@; border-radius: 5px; padding: 5px 8px; selection-background-color: @selection@; }
-        QTextEdit#cellEditor:focus { border-color: @accent@; }
-        QTextEdit#cellEditor:disabled { color: @disabled@; background: @panel@; }
-        QLabel#sheetHint { background: @panel@; color: @muted@; padding: 9px 14px; font-size: 11px; border-bottom: 1px solid @border@; }
-        QFrame#dynamicImageFooter { background: @panel@; border: none; border-top: 1px solid @border@; }
-        QLabel#dynamicImageStatus { color: @muted@; font-size: 11px; }
-        QPushButton#sheetSquare, QPushButton#sheetAction, QPushButton#sheetLineAction { background: transparent; color: @text@; border: 1px solid transparent; border-radius: 5px; }
-        QPushButton#sheetSquare:hover, QPushButton#sheetAction:hover, QPushButton#sheetLineAction:hover { background: @hover@; }
-        QPushButton#sheetSquare:pressed, QPushButton#sheetAction:checked, QPushButton#sheetLineAction:checked { background: @selection@; color: @text@; }
-        QPushButton#sheetSquare:disabled { color: @disabled@; }
-        QSpinBox { background: @field@; color: @text@; border: 1px solid @border@; border-radius: 5px; }
-        QSpinBox::up-button, QSpinBox::down-button { background: @border@; border: none; }
-        QTableWidget#dataGrid { background: @field@; color: @text@; alternate-background-color: @field@; gridline-color: @grid@; selection-background-color: @selection@; selection-color: @text@; font-size: 13px; }
-        QHeaderView { background: @surface@; }
-        QHeaderView::section { background: @surface@; color: @muted@; font-size: 11px; font-weight: 500; border: none; border-right: 1px solid @grid@; border-bottom: 1px solid @border@; padding: 6px 8px; }
-        QHeaderView::section:checked { background: @selection@; color: @accent@; }
-        QTableCornerButton::section { background: @surface@; border: none; }
-        QTextEdit { background: @field@; color: @text@; border: 2px solid @accent@; border-radius: 0; padding: 2px 6px; selection-background-color: @selection@; selection-color: @text@; }
-        QScrollBar:vertical, QScrollBar:horizontal { background: @scroll_track@; }
-        QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @scroll_handle@; border-radius: 2px; }
-        QScrollBar::handle:hover { background: @scroll_hover@; }
-        QAbstractScrollArea::corner { background: @scroll_track@; }
-    ''')
+    themed_style(panel, graphite_sheet(SHEET_STYLE, SHEET_GRAPHITE))
     image_path.setFixedHeight(34)
     image_button.setFixedSize(34, 34)
+
+
+SHEET_STYLE = """
+QWidget#dataPanel { background: @field@; border: none; padding: 0; }
+QFrame#sheetHeading, QFrame#sheetToolbar, QFrame#formulaBar {
+ background: @surface@; border: none; border-bottom: 1px solid @border@;
+}
+QFrame#sheetToolbar { background: @panel@; }
+QLabel#sheetMark { background: @selection@; border-radius: 9px; }
+QLabel#sheetTitle { color: @text@; font-size: 16px; font-weight: 600; }
+QLabel#sheetCount {
+ background: @button@; color: @text@; padding: 5px 9px; border-radius: 11px;
+ font-size: 12px; font-weight: 500;
+}
+QLabel#sheetSectionTitle { color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+QLabel#formulaLabel { color: @muted@; font-size: 17px; font-weight: 600; font-style: italic; }
+QTextEdit#cellEditor {
+ background: @field@; color: @text@; border: 1px solid @border@; border-radius: 8px;
+ padding: 5px 8px; selection-background-color: @selection@; font-size: 13px;
+}
+QTextEdit#cellEditor:focus { border-color: @accent@; }
+QTextEdit#cellEditor:disabled { color: @muted@; background: @field@; }
+QLabel#sheetHint {
+ background: @panel@; color: @muted@; padding: 9px 14px; font-size: 12px;
+ border-bottom: 1px solid @border@;
+}
+QFrame#dynamicImageFooter { background: @surface@; border: none; border-top: 1px solid @border@; }
+QLabel#dynamicImageStatus { color: @muted@; font-size: 12px; }
+QPushButton#sheetSquare, QPushButton#sheetLineAction {
+ background: @button@; color: @text@; border: 1px solid transparent; border-radius: 7px;
+ padding: 0 8px; min-height: 30px; max-height: 30px; font-weight: 500;
+}
+QPushButton#sheetSquare {
+ padding: 0; min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px;
+}
+QPushButton#sheetLineAction[lineIcon="plus"] { background: @selection@; border-color: @accent@; }
+QPushButton#sheetSquare:hover, QPushButton#sheetLineAction:hover { background: @hover@; }
+QPushButton#sheetLineAction[lineIcon="delete"]:enabled:hover { background: @danger_background@; color: @on_danger@; }
+QPushButton#sheetSquare:checked, QPushButton#sheetLineAction:checked,
+QPushButton#sheetSquare:pressed, QPushButton#sheetLineAction:pressed {
+ background: @selection@; color: @text@; border-color: @accent@;
+}
+QPushButton#sheetSquare:disabled, QPushButton#sheetLineAction:disabled { color: @disabled@; background: @surface@; }
+QSpinBox {
+ background: @field@; color: @text@; border: 1px solid @border@; border-radius: 7px;
+ padding: 0 5px; min-height: 30px; max-height: 30px;
+}
+QSpinBox::up-button, QSpinBox::down-button {
+ subcontrol-origin: border; width: 18px; background: @button@; border: none;
+}
+QSpinBox::up-button { subcontrol-position: top right; border-top-right-radius: 7px; }
+QSpinBox::down-button { subcontrol-position: bottom right; border-bottom-right-radius: 7px; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover { background: @hover@; }
+QSpinBox::up-arrow { image: url(@spin_up@); width: 10px; height: 6px; }
+QSpinBox::down-arrow { image: url(@spin_down@); width: 10px; height: 6px; }
+QTableWidget#dataGrid {
+ background: @field@; color: @text@; alternate-background-color: @alternate@;
+ border: none; border-radius: 0; gridline-color: @grid@; font-size: 13px;
+ selection-background-color: @selection@; selection-color: @text@;
+}
+QTableWidget#dataGrid::item { padding: 4px 8px; }
+QHeaderView { background: @surface@; }
+QHeaderView::section {
+ background: @header@; color: @icon@; font-size: 12px; font-weight: 600;
+ border: none; border-right: 1px solid @border@; border-bottom: 1px solid @border@;
+ padding: 4px 6px;
+}
+QHeaderView::section:vertical { font-weight: 500; color: @muted@; padding: 2px 5px; }
+QHeaderView::section:checked { background: @selection@; color: @text@; }
+QTableCornerButton::section { background: @header@; border: none; }
+QTextEdit {
+ background: @field@; color: @text@; border: 2px solid @accent@; border-radius: 0;
+ padding: 2px 6px; selection-background-color: @selection@; selection-color: @text@;
+}
+QAbstractScrollArea::corner { background: @scroll_track@; }
+"""
+
+SHEET_GRAPHITE = """
+QLabel#formulaLabel, QLabel#sheetSectionTitle { color: #FFAC68; }
+QLabel#sheetCount { background: #293C50; color: #B7D9FF; }
+QLabel#sheetMark { background: #294458; }
+QTextEdit#cellEditor:focus, QSpinBox:focus, QPushButton#sheetLineAction:focus,
+QPushButton#sheetSquare:focus { border-color: #78B8FA; }
+QPushButton#sheetLineAction[lineIcon="plus"]:hover { background: #33577C; }
+QHeaderView::section:checked { color: #BFDDFF; background: #2A4563; }
+"""

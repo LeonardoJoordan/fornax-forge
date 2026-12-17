@@ -32,10 +32,9 @@ from core.model_document import adapt_model_page, ModelValidationError
 from core.dialog_buttons import style_dialog_button_box
 from core.resources import object_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import theme_color, theme_manager, themed_style
+from core.themes import paint_paper_shadow, theme_color, theme_manager, themed_style
 from shiboken6 import isValid
 from .canvas_items import _snap_board_position, _board_snap_step
-from .appearance import paint_paper_shadow
 
 
 class BoardGraphicsView(QGraphicsView):
