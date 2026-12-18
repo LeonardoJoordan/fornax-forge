@@ -211,6 +211,8 @@ ICONS = {
     'objects/square': R(4, 4, 16, 16, 2.5, True),
     'objects/square-user-round': R(3, 3, 18, 18, 3, True) + C(12, 10, 3.25)
         + P('M6.75 20.5a5.5 5.5 0 0 1 10.5 0'),
+    'objects/table-rows': R(3, 3, 18, 18, tint=True) + P('M3 9h18M3 15h18'),
+    'objects/table-columns': R(3, 3, 18, 18, tint=True) + P('M9 3v18M15 3v18'),
     'objects/table': T('M5.5 4h13A2.5 2.5 0 0 1 21 6.5V9H3V6.5A2.5 2.5 0 0 1 5.5 4z', stroke='none')
         + R(3, 4, 18, 16, 2.5) + P('M3 9h18M3 14.5h18M9 9v11M15 9v11'),
     'objects/text': P('M7 4h10M7 20h10M4 7v10M20 7v10', stroke_opacity=FADE)

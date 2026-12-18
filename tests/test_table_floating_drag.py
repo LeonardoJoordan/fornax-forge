@@ -314,7 +314,7 @@ class TableFloatingDragTest(unittest.TestCase):
         self.assertEqual(item.to_data(), source)
         self.assertEqual(item.selected_range, selection)
 
-    def test_surface_is_translucent_and_buttons_opaque_in_both_themes(self):
+    def test_surface_is_translucent_and_buttons_opaque_across_themes(self):
         w, item = self.editor(); item.setSelected(True); self.drain()
         bar = w.table_controller.floating_bar
         previous = theme_manager().theme_id
@@ -330,11 +330,11 @@ class TableFloatingDragTest(unittest.TestCase):
             painter.end()
             return pixels, scale
         try:
-            for theme in ('dark', 'light'):
+            for theme, alpha in (('dark', 191), ('light', 191), ('graphite', 170)):
                 with self.subTest(theme=theme):
                     theme_manager().select(theme); self.drain()
                     pixels, scale = capture(bar)
-                    self.assertEqual(pixels.pixelColor(round(3*scale), pixels.height()//2).alpha(), 191)
+                    self.assertEqual(pixels.pixelColor(round(3*scale), pixels.height()//2).alpha(), alpha)
                     point = bar.buttons['rows'].mapTo(bar, QPoint(6, 6))
                     self.assertEqual(pixels.pixelColor(round(point.x()*scale), round(point.y()*scale)).alpha(), 255)
                     self.assertIsNone(bar.graphicsEffect())
@@ -344,7 +344,7 @@ class TableFloatingDragTest(unittest.TestCase):
                         for axis, menu in bar.alignment_menus.items():
                             bar.popup(bar.buttons[axis], menu); self.drain()
                             pixels, scale = capture(menu)
-                            self.assertEqual(pixels.pixelColor(round(3*scale), pixels.height()//2).alpha(), 191)
+                            self.assertEqual(pixels.pixelColor(round(3*scale), pixels.height()//2).alpha(), alpha)
                             self.assertEqual(pixels.pixelColor(0, 0).alpha(), 0)
                             choice = next(iter(bar.alignment_choices[axis].values()))
                             point = choice.mapTo(menu, QPoint(6, 6))

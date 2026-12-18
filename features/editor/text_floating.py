@@ -9,7 +9,6 @@ from core.text_units import clean_size, format_size
 from core.i18n import tr
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import themed_style
 
 from .live_opacity import preview_property
 
@@ -39,8 +38,7 @@ class TextFloatingTools(QObject):
         self.font.activated.connect(lambda _: self.apply('family', self.font.currentFont()))
         self.font.lineEdit().returnPressed.connect(lambda: self.apply('family', self.font.currentFont()))
 
-        button = bar.button('text_size', format_size(12), QIcon(), tr('Alterar o tamanho da fonte'))
-        themed_style(button, 'QPushButton { padding-left: 2px; padding-right: 2px; }')
+        bar.button('text_size', format_size(12), QIcon(), tr('Alterar o tamanho da fonte'), label_mode='value')
         picker, layout = self.picker('text_size')
         self.size = FontSizeSpinBox(picker)
         self.size.setKeyboardTracking(False)
@@ -127,7 +125,7 @@ class TextFloatingTools(QObject):
             for value, button in self.choices[key].items():
                 button.setChecked(value == current)
             self.bar.buttons[key].setIcon(self.choices[key][current].icon())
-        themed_style(self.bar.buttons['text_color'], 'border: 1px solid ' + color.name() + ';')
+        self.bar.buttons['text_color'].set_swatch(color.name())
 
     def popup(self, button, menu):
         self.refresh(force=True)

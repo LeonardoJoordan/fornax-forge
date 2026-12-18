@@ -170,7 +170,7 @@ class ObjectFloatingBar(FloatingBar):
         button = self.button('mask_cancel', tr('Cancelar'), themed_svg_icon(action_icon_path('cancel')),
                              tr('Cancelar'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(False))
-        button = self.button('mask_finish', tr('Concluir'), themed_svg_icon(action_icon_path('confirm')),
+        button = self.button('mask_finish', tr('Concluir'), themed_svg_icon(action_icon_path('confirm'), 'on_accent'),
                              tr('Concluir'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(True))
         self.finish_setup()
@@ -342,7 +342,7 @@ class ObjectFloatingBar(FloatingBar):
             mask.setChecked(masked)
             mask.setEnabled(True)
             mask.setToolTip(tr('Remover máscara') if masked else tr('Usar como máscara'))
-            themed_style(self.buttons['fill'], 'border: 1px solid '+item.fill_color+';')
+            self.buttons['fill'].set_swatch(item.fill_color)
         elif self.kind == 'image':
             masked = isinstance(items[0].parentItem(), RectangleItem)
             self.buttons['mask'].setChecked(masked)
