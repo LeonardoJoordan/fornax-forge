@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFont, QTextCharFormat, QTextCursor
 from shiboken6 import isValid
+from core.backlight import install_backlight
 from core.resources import action_icon_path, align_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, theme_color, theme_manager
@@ -203,6 +204,10 @@ def install_frontend(panel):
         button.setIconSize(QSize(16, 16))
         button.setObjectName('sheetLineAction')
         button.setProperty('lineIcon', icon)
+        if icon == 'delete':
+            install_backlight(button, hover='danger', radius=6)
+        else:
+            install_backlight(button, radius=6)
     actions.addWidget(panel.spin_add_rows)
     actions.addWidget(panel.btn_add_rows)
     separator = QFrame()
@@ -219,6 +224,7 @@ def install_frontend(panel):
     panel.btn_clear_data.setIcon(themed_svg_icon(action_icon_path('delete')))
     panel.btn_clear_data.setIconSize(QSize(16, 16))
     panel.btn_clear_data.setProperty('lineIcon', 'delete')
+    install_backlight(panel.btn_clear_data, hover='danger', radius=6)
     panel.btn_clear_data.hide()
     actions.addWidget(panel.btn_clear_data)
     panel.row_tools = (panel.spin_add_rows, panel.btn_add_rows, separator,
@@ -233,6 +239,7 @@ def install_frontend(panel):
     panel.btn_toggle_wrap.setIcon(themed_svg_icon(action_icon_path('expand-content')))
     panel.btn_toggle_wrap.setIconSize(QSize(16, 16))
     panel.btn_toggle_wrap.setObjectName('sheetLineAction')
+    install_backlight(panel.btn_toggle_wrap, radius=6)
     toolbar.groups.addWidget(panel.btn_toggle_wrap, 0, Qt.AlignmentFlag.AlignLeft)
     toolbar_layout.addLayout(toolbar.groups)
     layout.addWidget(toolbar)
@@ -275,6 +282,7 @@ def install_frontend(panel):
         button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
         button.setIconSize(QSize(14, 14))
         button.clicked.connect(lambda checked=False, t=tag: cell_editor.toggle_format(t))
+        install_backlight(button, radius=6)
         format_buttons[tag] = button
         format_row.addWidget(button)
     panel.format_buttons = format_buttons
@@ -369,6 +377,7 @@ def install_frontend(panel):
     image_button.setIconSize(QSize(18, 18))
     image_button.setFixedSize(34, 34)
     image_button.setToolTip(tr('Selecionar pasta de imagens'))
+    install_backlight(image_button, radius=6)
     image_row.addWidget(image_path, 1)
     image_row.addWidget(image_button)
     image_footer_layout.addLayout(image_row)
@@ -509,7 +518,7 @@ QPushButton#sheetSquare {
  padding: 0; min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px;
 }
 QPushButton#sheetLineAction[lineIcon="plus"] { background: @selection@; border-color: @accent@; }
-QPushButton#sheetSquare:hover, QPushButton#sheetLineAction:hover { background: @hover@; }
+QPushButton#sheetSquare:hover, QPushButton#sheetLineAction:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton#sheetLineAction[lineIcon="delete"]:enabled:hover { background: @danger_background@; color: @on_danger@; }
 QPushButton#sheetSquare:checked, QPushButton#sheetLineAction:checked,
 QPushButton#sheetSquare:pressed, QPushButton#sheetLineAction:pressed {

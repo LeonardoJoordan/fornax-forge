@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QLabel, QSpacerItem, QSizePolicy,
 )
 
+from core.backlight import install_backlight
 from core.resources import state_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, theme_manager
@@ -276,6 +277,11 @@ def style_action_pair(accept_buttons, cancel_buttons):
             button,
             _PRIMARY if button in accept_buttons else _SECONDARY,
         )
+        # Cores das bordas de cada estado no Grafite, o único tema com a luz.
+        if button in accept_buttons:
+            install_backlight(button, active='#EC8940', hover='#FFB477', focus='#FFE1C9')
+        else:
+            install_backlight(button, active='border_strong', focus='#78B8FA')
 
     # O cálculo ocorre depois que os textos traduzidos foram aplicados.
     width = max(96, max(button.sizeHint().width() for button in buttons))
@@ -333,6 +339,7 @@ def style_message_box(message_box):
     for button in others:
         button.setIcon(QIcon())
         themed_style(button, graphite_sheet(NEUTRAL_STYLE))
+        install_backlight(button)
     buttons = accepts + cancels + others
     if buttons:
         width = max(96, *(button.sizeHint().width() for button in buttons))

@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from core.template_manager import slugify_model_name
 from core.i18n import tr
 from core.themes import themed_style
+from core.backlight import install_backlight
 from core.dialog_buttons import NEUTRAL_STYLE
 from features.workspace.transfer_dialog import TransferDialog
 
@@ -66,6 +67,7 @@ class ImportModelsDialog(TransferDialog):
                         QPushButton:checked { background: @selection@; border-color: @accent@; }
                         QPushButton:checked:disabled { background: @surface@; border-color: @border@; }
                     """)
+                    install_backlight(button)
                     group.addButton(button, action_id)
                     layout.addWidget(button)
                 group.button(0).setChecked(True)
@@ -93,6 +95,7 @@ class ImportModelsDialog(TransferDialog):
                 button.setAutoDefault(False)
                 button.setFixedHeight(24)
                 themed_style(button, NEUTRAL_STYLE)
+                install_backlight(button)
                 button.setMinimumWidth(button.fontMetrics().horizontalAdvance(button.text()) + 36)
                 batch.addWidget(button)
             self.copy_all.setToolTip(tr('Criar cópias de todos os modelos repetidos.'))

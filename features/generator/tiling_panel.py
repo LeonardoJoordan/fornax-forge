@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
                               QLabel, QComboBox, QCheckBox, QGroupBox, QPushButton,
                               QScrollArea, QButtonGroup)
 
+from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
 from core.i18n import tr
 from core.themes import themed_style, theme_color
@@ -447,6 +448,7 @@ class TilingPanel(QWidget):
             border: 1px solid @border@; border-radius: 4px; padding: 4px 12px; }
             QPushButton:hover { background: @hover@; }
             QPushButton:checked { background: @success@; color: @field@; border-color: @success@; }''')
+        install_backlight(button, active='success', hover=None, radius=4)
         self.mode_buttons.addButton(button)
         button.clicked.connect(lambda: self._switch_mode(mode))
         return button
@@ -462,6 +464,7 @@ class TilingPanel(QWidget):
             min-height: 31px; max-height: 31px; }
             QPushButton:hover { background: @hover@; }
             QPushButton:checked { background: @selection@; color: @text@; border-color: @accent@; }''')
+        install_backlight(button, hover=None, radius=4)
         return button
 
     def _check_mode_button(self):

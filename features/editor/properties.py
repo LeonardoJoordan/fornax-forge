@@ -1,3 +1,4 @@
+from core.backlight import Backlight, install_backlight
 from core.themes import themed_style
 from PySide6.QtWidgets import (QWidget, QSpinBox, QTextEdit, QFontComboBox,
                                QPushButton, QComboBox, QDoubleSpinBox,
@@ -93,8 +94,7 @@ class CaixaDeTextoPanel(QWidget):
             checkable=True,
         )
         self.chk_proporcao.setChecked(True)
-        self.op_proporcao = QGraphicsOpacityEffect(self.chk_proporcao)
-        self.chk_proporcao.setGraphicsEffect(self.op_proporcao)
+        self.op_proporcao = install_backlight(self.chk_proporcao, radius=6)
         self.op_proporcao.setOpacity(1.0)
         self.chk_proporcao.toggled.connect(self._on_proportion_toggled)
 
@@ -206,7 +206,7 @@ class CaixaDeTextoPanel(QWidget):
 
     def _opacity_effect_for(self, widget):
         effect = widget.graphicsEffect()
-        if not isinstance(effect, QGraphicsOpacityEffect):
+        if not isinstance(effect, (QGraphicsOpacityEffect, Backlight)):
             effect = QGraphicsOpacityEffect(widget)
             widget.setGraphicsEffect(effect)
         return effect

@@ -3,16 +3,17 @@ import os
 import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, QSize, QProcess
-from PySide6.QtGui import QIcon, QAction, QActionGroup, QDesktopServices, QColor, QLinearGradient, QPainter
+from PySide6.QtGui import QIcon, QAction, QActionGroup, QDesktopServices
 from PySide6.QtWidgets import (
     QWidget, QFrame, QLabel, QPushButton, QToolButton, QHBoxLayout, QVBoxLayout,
-    QMessageBox, QMenu, QGridLayout, QSizePolicy, QListView, QApplication, QGraphicsEffect,
+    QMessageBox, QMenu, QGridLayout, QSizePolicy, QListView, QApplication,
 )
 from core.paths import get_models_dir
 from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
 from core.resources import action_icon_path, app_icon_path, navigation_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
+from core.backlight import HOVER_LIGHT, BacklightDelegate, install_backlight
 from core.themes import MENU_STYLE, graphite_sheet, themed_style, themed_window, theme_manager
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
 from core.dialog_buttons import style_message_box
@@ -191,76 +192,40 @@ QFrame#modelBar, QWidget#outputPanel { background: #20232B; }
 QFrame#modelBar QComboBox, QWidget#outputControls QComboBox,
 QWidget#outputControls QLineEdit, QWidget#previewNavigation QComboBox,
 QSpinBox#previewNavigationIndex { border-color: transparent; }
-QWidget#outputControls QComboBox:hover,
-QWidget#previewNavigation QComboBox:hover { border-color: #596374; }
-QWidget#outputControls QComboBox:focus,
-QWidget#outputControls QLineEdit:focus, QWidget#previewNavigation QComboBox:focus,
+QWidget#outputControls QComboBox:hover, QWidget#outputControls QComboBox:focus,
+QWidget#outputControls QComboBox:on, QWidget#previewNavigation QComboBox:hover,
+QWidget#previewNavigation QComboBox:focus, QWidget#previewNavigation QComboBox:on {
+    border-color: #636F83;
+}
+QWidget#outputControls QLineEdit:focus,
 QSpinBox#previewNavigationIndex:focus { border-color: #78B8FA; }
-QFrame#modelBar QComboBox:hover { background: #252B35; }
+QFrame#modelBar QComboBox:hover { background: #252B35; border-color: #636F83; }
 QFrame#modelBar QComboBox:focus, QFrame#modelBar QComboBox:on {
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1B1C22,stop:1 #302722);
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #24262C,stop:1 #1B1D22);
+    border-color: #636F83;
 }
 QPushButton#previewPageButton { border-color: transparent; }
 QPushButton#previewPageButton:hover, QPushButton#previewPageButton:focus {
-    background: #394250; border-color: transparent;
+    background: #343B47; border-color: #4A5262;
 }
 QPushButton#previewPageButton:checked {
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #3D322D,stop:1 #583C2C);
-    border-color: transparent; color: #FFE2C5; font-weight: 600;
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #26282E,stop:1 #1B1D22);
+    border-color: #C49A45; color: #F1DDA6; font-weight: 600;
+}
+QListView#workspaceComboOptions[backlit="true"]::item:selected,
+QListView#workspaceComboOptions[backlit="true"]::item:hover {
+    /* A linha e a luz vêm do BacklightDelegate, para surgirem aos poucos. */
+    background: transparent; border-color: transparent;
 }
 QPushButton#primary:enabled { color: #24180F; background: #FF9E54; border-color: #FF9E54; }
 QPushButton#primary:enabled:hover { background: #FFB477; }
+QWidget#outputControls QPushButton#primary:enabled:hover { border-color: #96ACCC; }
 QPushButton#primary:enabled:pressed { background: #EC8940; }
 QPushButton#primary:disabled { color: #919AAA; background: #2D323D; border-color: #333944; }
 QProgressBar::chunk { background: #FF9E54; }
 QToolButton#dataRailToggle { background: #191C23; border-color: #303641; }
 QToolButton#dataRailToggle:hover { background: #263F59; border-color: #609EDC; }
 """
-
-
-class _PreviewLight(QGraphicsEffect):
-    """Luz sob o controle, sem alterar sua área de clique ou desfocar o texto."""
-
-    def __init__(self, control):
-        super().__init__(control)
-        control.setGraphicsEffect(self)
-        theme_manager().changed.connect(self.sync_theme)
-        self.sync_theme()
-
-    def sync_theme(self):
-        self.setEnabled(theme_manager().theme_id == 'graphite')
-
-    def boundingRectFor(self, rect):
-        return rect.adjusted(-7, -7, 7, 8)
-
-    def draw(self, painter):
-        control = self.parent()
-        face = isinstance(control, QPushButton)
-        focus = control.hasFocus()
-        active = control.isChecked() if face else focus or control.view().isVisible()
-        if control.isEnabled() and (active or focus or control.underMouse()):
-            rgb = (255, 166, 90) if active else (169, 202, 243)
-            strength = 1.0 if active or focus else 0.55
-            if face and focus:
-                strength = 1.65
-            elif active and control.underMouse():
-                strength = 1.25
-            rect = self.sourceBoundingRect()
-            painter.save()
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            # A luz é mais intensa na base e perde força até a margem.
-            gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
-            gradient.setColorAt(0, QColor(*rgb, 84))
-            gradient.setColorAt(1, QColor(*rgb))
-            painter.setBrush(gradient)
-            opacity = painter.opacity() * strength / 255
-            for spread, alpha in enumerate((24, 21, 17, 12, 8, 5, 2), start=1):
-                painter.setOpacity(alpha * opacity)
-                radius = (5 if face else 7) + spread
-                painter.drawRoundedRect(rect.adjusted(-spread, -spread, spread, spread), radius, radius)
-            painter.restore()
-        self.drawSource(painter)
 
 
 def _menu_identity(menu):
@@ -322,8 +287,11 @@ def install_frontend(window):
 
     window.preview_panel.setObjectName('previewPanel')
     preview = window.preview_panel
-    for control in (preview.cbo_models, preview.btn_front, preview.btn_back):
-        _PreviewLight(control)
+    # O seletor usa a luz clara do "Editar modelo" e fica aceso com foco;
+    # Frente e Verso seguem em dourado.
+    install_backlight(preview.cbo_models, active=HOVER_LIGHT, radius=7, active_on_focus=True)
+    for button in (preview.btn_front, preview.btn_back):
+        install_backlight(button, active='#E2B254', hover='#96ACCC', focus='#96ACCC')
     window.table_panel.setObjectName('dataPanel')
     window.splitter.setHandleWidth(1)
 
@@ -346,6 +314,14 @@ def install_frontend(window):
         popup.setUniformItemSizes(True)
         combo.setMaxVisibleItems(12)
         combo.setView(popup)
+
+    # Na lista aberta, o item apontado acende como o combo fechado.
+    for combo in workspace_combos:
+        combo.view().setProperty('backlit', True)
+        combo.view().setUniformItemSizes(False)  # o separador é mais baixo
+        combo.setItemDelegate(BacklightDelegate(HOVER_LIGHT, combo, line='border_strong'))
+        if combo is not preview.cbo_models:  # o de modelos já foi ligado acima
+            install_backlight(combo, active=HOVER_LIGHT, radius=7, active_on_focus=True)
 
     # Barra permanente do modelo.
     model_bar = QFrame()
@@ -431,7 +407,7 @@ def install_frontend(window):
     output_controls = QWidget()
     output_controls.setObjectName('outputControls')
     output_grid = QGridLayout(output_controls)
-    output_grid.setContentsMargins(0, 0, 0, 0)
+    output_grid.setContentsMargins(8, 8, 8, 8)
     output_grid.setHorizontalSpacing(6)
     output_grid.setVerticalSpacing(8)
     destination = QHBoxLayout()
@@ -489,7 +465,7 @@ def install_frontend(window):
 
     window.footer_container = OutputPanel(output_grid, window.btn_generate_cards)
     footer_layout = QHBoxLayout(window.footer_container)
-    footer_layout.setContentsMargins(14, 12, 14, 12)
+    footer_layout.setContentsMargins(6, 4, 6, 4)
     footer_layout.setSpacing(0)
     footer_layout.addWidget(output_controls, 1)
 
@@ -731,6 +707,15 @@ def install_frontend(window):
     elif window.settings.value('workspaceDataPanelCollapsed', False, type=bool):
         set_data_panel_collapsed(True)
     themed_window(window, graphite_sheet(STYLE, GRAPHITE_DETAILS))
+    # Contraluz nos botões da tela inicial, na cor da borda de cada um.
+    for button in (window.btn_config_model, more, window.btn_sel_out, preview.btn_unlock_model,
+                   *preview.findChildren(QPushButton, 'previewPrevious'),
+                   *preview.findChildren(QPushButton, 'previewNext')):
+        install_backlight(button, radius=6)
+    install_backlight(preview.btn_create_model, active='#EC8940', hover='#FFB477',
+                      focus='#FFE1C9', radius=6)
+    # "Gerar material" em teste com a borda e a luz claras do "Editar modelo".
+    install_backlight(window.btn_generate_cards, active=HOVER_LIGHT, radius=6)
     # Reaplica as dimensões depois do QSS: no Qt, padding e borda podem alterar
     # as restrições calculadas durante o polimento do estilo.
     window.txt_output_path.setFixedHeight(34)

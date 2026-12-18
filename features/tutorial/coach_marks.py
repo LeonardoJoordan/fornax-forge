@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from core.i18n import tr
 from core.themes import theme_color, themed_style
+from core.backlight import install_backlight
 from core.dialog_buttons import ACCEPT_STYLE
 from core.resources import navigation_icon_path
 from core.theme_icons import themed_svg_icon
@@ -173,6 +174,9 @@ class TutorialCard(QFrame):
         """
         themed_style(self.skip, secondary_style)
         themed_style(self.back, secondary_style)
+        install_backlight(self.next, active='border_strong', hover='accent_hover')
+        install_backlight(self.skip)
+        install_backlight(self.back)
         self.back.setIcon(themed_svg_icon(navigation_icon_path('chevron-back')))
         self.skip.setIcon(themed_svg_icon(navigation_icon_path('chevron-right')))
         self.back.setIconSize(QRect(0, 0, 12, 12).size())

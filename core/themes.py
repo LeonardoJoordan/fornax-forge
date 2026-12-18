@@ -379,3 +379,11 @@ def themed_window(widget, template):
 
 def theme_color(role):
     return theme_manager().color(role)
+
+
+def sheet_color(role):
+    """Cor que as folhas do tema atual usam, com os ajustes de ``graphite_sheet``."""
+    manager = theme_manager()
+    if manager.theme_id == 'graphite' and role in _GRAPHITE:
+        return _GRAPHITE[role]
+    return manager.color(role)

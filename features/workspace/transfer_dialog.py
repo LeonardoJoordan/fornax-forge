@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 )
 from core.i18n import tr
 from core.themes import themed_style
+from core.backlight import install_backlight
 from core.dialog_buttons import style_dialog_button_box, NEUTRAL_STYLE
 
 
@@ -38,6 +39,7 @@ class TransferDialog(QDialog):
             button.setAutoDefault(False)
             button.setMinimumHeight(28)
             themed_style(button, NEUTRAL_STYLE)
+            install_backlight(button)
             toolbar.addWidget(button)
         toolbar.addStretch()
         self.counter = QLabel()

@@ -1,3 +1,6 @@
+from core.backlight import (
+    BACKLIGHT_THEMES, HOVER_LIGHT, BacklightDelegate, BacklightMenu, install_backlight,
+)
 from core.spinbox_buttons import hide_spin_buttons
 from core.themes import MENU_STYLE, themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
@@ -44,6 +47,21 @@ QListView#editorComboOptions::item:hover {
 QListView#editorComboOptions::item:disabled { color: @disabled@; }
 """
 
+# Listas com contraluz: a linha e a luz vêm do BacklightDelegate. O recuo
+# menor compensa a folga da luz, e o texto não perde largura.
+COMBO_POPUP_BACKLIT = """
+QListView#editorComboOptions[backlit="true"]::item { padding: 2px 8px; }
+QListView#editorComboOptions[backlit="true"]::item:selected,
+QListView#editorComboOptions[backlit="true"]::item:hover {
+ background: transparent; border-color: transparent;
+}
+"""
+
+
+def _combo_popup_style(theme_id):
+    lit = BACKLIGHT_THEMES is None or theme_id in BACKLIGHT_THEMES
+    return COMBO_POPUP_STYLE + (COMBO_POPUP_BACKLIT if lit else '')
+
 
 STYLE = MENU_STYLE + """
 QWidget { background: @surface@; color: @text@; font-size: 12px; }
@@ -85,6 +103,7 @@ QFrame#pageButton { background: transparent; border: 1px solid @border@; border-
 QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@; }
 QFrame#pageButton QPushButton#pageMain { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 QFrame#pageButton QPushButton#pageMore { border-left: 1px solid @border@; border-top-right-radius: 5px; border-bottom-right-radius: 5px; padding: 0; }
+QFrame#pageButton:hover { border-color: @border_strong@; }
 QFrame#pageButton[active="true"] { border-color: @accent@; }
 QFrame#pageButton[active="true"] QPushButton { background: @selection@; }
 QFrame#saveButtonGroup { background: @accent@; border: 1px solid @accent@; border-radius: 6px; }
@@ -102,7 +121,10 @@ QPushButton[layerAction="true"], QFrame#bar > QPushButton {
 QPushButton[layerAction="true"]:hover, QFrame#bar > QPushButton:hover {
  background: @hover@;
 }
+QFrame#bar > QPushButton:hover { border-color: @border_strong@; }
 QFrame#bar > QPushButton:checked { background: @selection@; border-color: @accent@; }
+QPushButton[lightToggle="true"]:hover { border-color: @border_strong@; }
+QPushButton[lightToggle="true"]:checked { border-color: @accent@; }
 QPushButton#section { text-align: left; background: @panel@;
  border: none; border-left: 3px solid transparent; border-radius: 0;
  padding: 10px 12px; font-size: 14px; font-weight: 600; }
@@ -418,6 +440,7 @@ def build_snap_button(w):
         refresh()
 
     main.toggled.connect(toggle)
+    install_backlight(group, radius=6)
     refresh()
     _connect_theme_callback(group, refresh)
     w.btn_snap = main
@@ -457,6 +480,15 @@ def compact_sidebar_action(button):
     button.setFixedHeight(22)
 
 
+def _light_toggle(button):
+    """Contraluz nos botões de alternância. Os que já usam outro efeito
+    (opacidade) ficam como estão: o Qt aceita um só por widget."""
+    if button.isCheckable() and button.graphicsEffect() is None:
+        # A regra dos botões quadrados apagava a borda de marcado e de hover.
+        button.setProperty('lightToggle', True)
+        install_backlight(button, radius=6)
+
+
 def centered_toggle_button(layout, button):
     """Mantém o botão em 65% da largura útil e centralizado."""
     wrapper = QWidget()
@@ -470,6 +502,7 @@ def centered_toggle_button(layout, button):
     )
     button.setFixedHeight(22)
     button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    _light_toggle(button)
     wrapper_layout.addStretch(175)
     wrapper_layout.addWidget(button, 650)
     wrapper_layout.addStretch(175)
@@ -480,6 +513,7 @@ def centered_toggle_button(layout, button):
 def square_control(button):
     button.setProperty('squareControl', True)
     button.setFixedSize(30, 30)
+    _light_toggle(button)
 
 
 def row(layout, *widgets):
@@ -600,10 +634,16 @@ def configure_editor_combo(combo):
         popup = QListView(combo)
         combo.setView(popup)
     popup.setObjectName('editorComboOptions')
-    themed_style(popup, COMBO_POPUP_STYLE)
+    backlit = bool(combo.property('backlitList'))
+    popup.setProperty('backlit', backlit)
+    themed_style(popup, _combo_popup_style)
     popup.setMouseTracking(True)
-    popup.setUniformItemSizes(True)
+    popup.setUniformItemSizes(not backlit)  # com a luz, o separador é mais baixo
     combo.setMaxVisibleItems(12)
+    if backlit:
+        # Como os combos da tela inicial: luz clara no combo e no item apontado.
+        combo.setItemDelegate(BacklightDelegate(HOVER_LIGHT, combo, line='border_strong'))
+        install_backlight(combo, active=HOVER_LIGHT, radius=7, active_on_focus=True)
 
 
 def outline_controls(prefix='shapeOutline'):
@@ -747,6 +787,11 @@ def corner_radius_controls(prefix='shape'):
     return rectangle_radius
 
 
+# Folga lateral do seletor de páginas para a contraluz não ser cortada. As
+# contas de posição do rodapé descontam essa folga: os botões não mudam de lugar.
+PAGE_GLOW = 8
+
+
 class FooterSaveAlignment(QObject):
     """Alinha salvar ao inspetor e páginas ao centro do canvas."""
     def __init__(self, window, sidebar, canvas, footer_bar, footer_layout, button, pages,
@@ -794,7 +839,8 @@ class FooterSaveAlignment(QObject):
         if has_zoom:
             self.zoom.adjustSize()
             # Numa janela estreita, usar também a largura sob os painéis.
-            room = self.footer_bar.width() - self.button.width() - self.zoom.width() - self.pages.width()
+            room = (self.footer_bar.width() - self.button.width() - self.zoom.width()
+                    - (self.pages.width() - 2 * PAGE_GLOW))
             right_margin = min(right_margin, room - 36)
         self.footer_layout.setContentsMargins(14, 5, max(14, right_margin), 5)
         self.footer_layout.activate()
@@ -803,7 +849,7 @@ class FooterSaveAlignment(QObject):
         page_x = round(canvas_center - self.pages.width() / 2)
         if has_zoom:
             zoom_limit = self.button.x() - 12 - self.zoom.width()
-            page_x = max(12, min(page_x, zoom_limit - 12 - self.pages.width()))
+            page_x = max(12 - PAGE_GLOW, min(page_x, zoom_limit - 12 - self.pages.width() + PAGE_GLOW))
         self.pages.move(
             page_x,
             round((self.footer_bar.height() - self.pages.height()) / 2),
@@ -811,14 +857,14 @@ class FooterSaveAlignment(QObject):
         self.pages.raise_()
         if has_zoom:
             canvas_right = canvas_center + self.canvas.width() // 2
-            zoom_x = max(canvas_right - self.zoom.width() - 12, self.pages.geometry().right() + 12)
+            zoom_x = max(canvas_right - self.zoom.width() - 12, self.pages.geometry().right() + 12 - PAGE_GLOW)
             self.zoom.move(
                 min(zoom_x, zoom_limit),
                 round((self.footer_bar.height() - self.zoom.height()) / 2),
             )
             self.zoom.raise_()
         if self.info is not None and isValid(self.info):
-            available = max(0, self.pages.x() - 26)
+            available = max(0, self.pages.x() + PAGE_GLOW - 26)
             self.info.setFixedWidth(available)
             self.info.setFixedHeight(self.footer_bar.height())
             self.info.move(14, 0)
@@ -1100,6 +1146,8 @@ def install_frontend(w):
     refresh_align_icon()
     _connect_theme_callback(align_button, refresh_align_icon)
     tools.addWidget(align_button)
+    for button in toolbar.findChildren(QPushButton, options=Qt.FindChildOption.FindDirectChildrenOnly):
+        install_backlight(button, radius=6)
     w.btn_align = align_button
     policy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
     policy.setHeightForWidth(True)
@@ -1117,7 +1165,7 @@ def install_frontend(w):
     from .draw_shapes import ShapeDrawing
     w.shape_drawing = ShapeDrawing(w)
     forms.setToolTip(tr('Adicionar formas ou uma tabela. Para formas, arraste no canvas; Shift restringe proporções ou ângulo e Esc cancela.'))
-    shape_menu = QMenu(forms)
+    shape_menu = BacklightMenu(forms)  # o item apontado acende como nos combos
     shape_menu.setObjectName('shapeMenu')
     shape_menu.aboutToShow.connect(lambda: shape_menu.setMinimumWidth(forms.width()))
     for name, kind, asset_name in (
@@ -1153,6 +1201,7 @@ def install_frontend(w):
         button.setIcon(QIcon())
         button.setObjectName('add' + object_name)
         button.setFixedHeight(56)
+        install_backlight(button, active='border_strong', focus='#78B8FA', radius=10)
         ll.addWidget(button)
     ll.addSpacing(4)
     layer_heading = QHBoxLayout()
@@ -1171,6 +1220,7 @@ def install_frontend(w):
         themed_style(b, '')
         square_control(b)
         b.setProperty('layerAction', True)
+        install_backlight(b, radius=6)
         b.setIcon(themed_svg_icon(action_icon_path(asset_name)))
         b.setIconSize(QSize(18, 18))
         layer_heading.addWidget(b)
@@ -1761,6 +1811,7 @@ def install_frontend(w):
         themed_style(button, 'QPushButton { padding: 0; min-width: 28px; max-width: 28px; '
                             'min-height: 28px; max-height: 28px; }')
         button.setFixedSize(30, 30)
+        install_backlight(button, radius=6)
     styles.addStretch()
     t.color_hex = QLineEdit('#000000')
     t.color_hex.setMaxLength(7)
@@ -1802,18 +1853,13 @@ def install_frontend(w):
     alignment_heading = property_heading(tl, tr('ALINHAMENTO'), separated=True)
     t.cbo_align.hide()
     t.cbo_valign.hide()
-    alignment_widget = QWidget()
-    t.alignment_widget = alignment_widget
-    alignment_layout = QHBoxLayout(alignment_widget)
-    alignment_layout.setContentsMargins(0, 0, 0, 0)
+    # Só layouts, sem widgets em volta: um contêiner da altura dos botões
+    # cortaria a contraluz.
+    alignment_layout = QHBoxLayout()
     alignment_layout.setSpacing(0)
-    horizontal_widget = QWidget()
-    horizontal_layout = QHBoxLayout(horizontal_widget)
-    horizontal_layout.setContentsMargins(0, 0, 0, 0)
+    horizontal_layout = QHBoxLayout()
     horizontal_layout.setSpacing(0)
-    vertical_widget = QWidget()
-    vertical_layout = QHBoxLayout(vertical_widget)
-    vertical_layout.setContentsMargins(0, 0, 0, 0)
+    vertical_layout = QHBoxLayout()
     vertical_layout.setSpacing(0)
     horizontal_group = QButtonGroup(t)
     vertical_group = QButtonGroup(t)
@@ -1846,10 +1892,11 @@ def install_frontend(w):
         alignment_button('right-align', tr('Alinhar texto à direita'), horizontal_group, t.cbo_align, 2, horizontal_layout),
         alignment_button('justify', tr('Justificar texto'), horizontal_group, t.cbo_align, 3, horizontal_layout),
     ]
-    alignment_layout.addWidget(horizontal_widget, 4)
+    alignment_layout.addLayout(horizontal_layout, 4)
     align_separator = QFrame()
     align_separator.setObjectName('textAlignmentSeparator')
     align_separator.setFixedSize(1, 22)
+    t.alignment_widget = align_separator  # o tutorial usa a altura do bloco
     themed_style(align_separator, 'QFrame#textAlignmentSeparator { background: @border_strong@; border: none; }')
     alignment_layout.addSpacing(10)
     alignment_layout.addWidget(align_separator)
@@ -1859,7 +1906,7 @@ def install_frontend(w):
         alignment_button('mid-alignment', tr('Alinhar texto ao meio'), vertical_group, t.cbo_valign, 1, vertical_layout),
         alignment_button('bot-alignment', tr('Alinhar texto à base'), vertical_group, t.cbo_valign, 2, vertical_layout),
     ]
-    alignment_layout.addWidget(vertical_widget, 3)
+    alignment_layout.addLayout(vertical_layout, 3)
 
     def sync_alignment_buttons():
         horizontal_index = t.cbo_align.currentIndex()
@@ -1872,7 +1919,7 @@ def install_frontend(w):
     t.cbo_align.currentIndexChanged.connect(sync_alignment_buttons)
     t.cbo_valign.currentIndexChanged.connect(sync_alignment_buttons)
     sync_alignment_buttons()
-    tl.addWidget(alignment_widget)
+    tl.addLayout(alignment_layout)
 
     def icon_value_field(asset_name, tooltip, control, unit=''):
         return compact(align_icon_path(asset_name), control, unit, None, tooltip, tooltip)
@@ -2034,7 +2081,7 @@ def install_frontend(w):
     page_selector = QFrame(footer_bar)
     page_selector.setObjectName('pageSelector')
     page_layout = QHBoxLayout(page_selector)
-    page_layout.setContentsMargins(0, 0, 0, 0)
+    page_layout.setContentsMargins(PAGE_GLOW, 5, PAGE_GLOW, 5)
     page_layout.setSpacing(6)
 
     def show_page_menu(page_id, anchor):
@@ -2094,6 +2141,8 @@ def install_frontend(w):
             more.clicked.connect(lambda _checked=False, target=page_id, anchor=more: show_page_menu(target, anchor))
             group_layout.addWidget(main)
             group_layout.addWidget(more)
+            # Página e menu formam um botão só, como o ímã: a luz vai no grupo.
+            install_backlight(group, radius=6)
             page_layout.addWidget(group)
         add_actions = []
         if len(page_ids) < 2 and allows_back_page(kind):
@@ -2118,13 +2167,14 @@ def install_frontend(w):
                     menu.ensurePolished()
                     menu.popup(anchor.mapToGlobal(QPoint(0, -menu.sizeHint().height())))
                 add_page.clicked.connect(show_add_menu)
+            install_backlight(add_page, radius=6)
             page_layout.addWidget(add_page)
         page_layout.invalidate()
         page_layout.activate()
         widgets = [page_layout.itemAt(i).widget() for i in range(page_layout.count())]
         width = sum(widget.sizeHint().width() for widget in widgets)
-        width += page_layout.spacing() * max(0, len(widgets) - 1)
-        height = max((widget.sizeHint().height() for widget in widgets), default=34)
+        width += page_layout.spacing() * max(0, len(widgets) - 1) + 2 * PAGE_GLOW
+        height = max((widget.sizeHint().height() for widget in widgets), default=34) + 10
         page_selector.resize(width, height)
         if hasattr(w, '_footer_save_alignment'):
             w._footer_save_alignment.schedule()

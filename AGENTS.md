@@ -59,6 +59,14 @@
 - A barra de texto procura espaço livre até a pessoa escolher manualmente
   uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
   sem adicionar campos ao modelo.
+- Contraluz (`core/backlight.py`): luz atrás do controle sólido, contornando
+  a borda, que acende em 400 ms. Aprovada no seletor de modelo e em
+  Frente/Verso (dourado). O usuário quer levá-la aos botões que já marcam o
+  estado pela borda, com a cor dessa borda, em fases conferidas por ele.
+  Roteiro e regras: [docs/CONTRALUZ.md](docs/CONTRALUZ.md). Fases 1 a 3
+  aplicadas, aguardando conferência; a barra flutuante fica sem a luz.
+  Plano para os demais temas, com decisões pendentes do usuário:
+  [docs/CONTRALUZ_TEMAS.md](docs/CONTRALUZ_TEMAS.md).
 
 ## Último direcionamento do usuário — 2026-12-07
 

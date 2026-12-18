@@ -3,10 +3,11 @@
 from PySide6.QtCore import Qt, QRectF, QTimer
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import (
-    QAbstractItemView, QGraphicsItem, QGraphicsOpacityEffect, QGraphicsScene,
+    QAbstractItemView, QGraphicsItem, QGraphicsScene,
     QGraphicsView, QGraphicsRectItem, QListWidget, QPushButton,
 )
 
+from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
 from core.model_document import DEFAULT_NEW_MODEL_SIZE_MM
 from core.themes import theme_color
@@ -37,15 +38,13 @@ def initialize_editor_controls(window):
     window.btn_toggle_guides.setCheckable(True)
     window.btn_toggle_guides.setChecked(True)
     window.btn_toggle_guides.toggled.connect(window.toggle_guides_visibility)
-    window.op_eye = QGraphicsOpacityEffect(window.btn_toggle_guides)
-    window.btn_toggle_guides.setGraphicsEffect(window.op_eye)
+    window.op_eye = install_backlight(window.btn_toggle_guides, radius=6)
     window.op_eye.setOpacity(1.0)
 
     window.btn_lock_guides = QPushButton(window)
     window.btn_lock_guides.setCheckable(True)
     window.btn_lock_guides.toggled.connect(window.toggle_guides_lock)
-    window.op_lock = QGraphicsOpacityEffect(window.btn_lock_guides)
-    window.btn_lock_guides.setGraphicsEffect(window.op_lock)
+    window.op_lock = install_backlight(window.btn_lock_guides, radius=6)
     window.op_lock.setOpacity(IDLE_ICON_OPACITY)
 
     window.btn_add = QPushButton(window)
@@ -145,8 +144,7 @@ def initialize_editor_controls(window):
     window.chk_doc_proporcao.setCheckable(True)
     window.chk_doc_proporcao.setChecked(True)
     window.chk_doc_proporcao.toggled.connect(window._on_doc_proportion_toggled)
-    window.op_doc_proporcao = QGraphicsOpacityEffect(window.chk_doc_proporcao)
-    window.chk_doc_proporcao.setGraphicsEffect(window.op_doc_proporcao)
+    window.op_doc_proporcao = install_backlight(window.chk_doc_proporcao, radius=6)
     window.op_doc_proporcao.setOpacity(1.0)
     window._refresh_doc_proportion_button()
 

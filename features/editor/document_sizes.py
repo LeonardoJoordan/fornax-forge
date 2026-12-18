@@ -41,6 +41,7 @@ class DocumentSizeControls(QWidget):
         layout.setSpacing(6)
         self.combo = QComboBox()
         self.combo.setObjectName('documentSizePreset')
+        self.combo.setProperty('backlitList', True)  # ver configure_editor_combo
         self.combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.combo.setToolTip(tr('Escolher o tamanho da página'))
         for key in PRESETS:

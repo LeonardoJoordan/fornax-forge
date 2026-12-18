@@ -26,6 +26,9 @@ QFrame#saveButtonGroup QPushButton#saveSecurity {
 QFrame#saveButtonGroup QPushButton#saveSecurity:hover { background: #63412A; }
 QPushButton#section:checked { border-left-color: #FF9E54; background: #292E38; }
 QPushButton#section:checked:hover { background: #363B46; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset:on { border-color: #636F83; }
+QMenu#shapeMenu::item:selected { background: transparent; }
 """
 
 # Cor, fundo do ícone. Mantém a associação visual com a mesma ferramenta

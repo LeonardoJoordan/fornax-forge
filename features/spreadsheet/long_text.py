@@ -12,6 +12,7 @@ from shiboken6 import isValid
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QTableWidgetItem,
                                QVBoxLayout)
 
+from core.backlight import install_backlight
 from core.i18n import tr
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
@@ -91,6 +92,7 @@ class LongTextArea(QFrame):
                 button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
                 button.setIconSize(QSize(14, 14))
                 button.clicked.connect(lambda _checked=False, target=editor, kind=tag: target.toggle_format(kind))
+                install_backlight(button, radius=6)
                 buttons[tag] = button
                 heading.addWidget(button)
             editor.formatStateChanged.connect(
