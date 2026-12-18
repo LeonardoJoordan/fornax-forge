@@ -28,7 +28,8 @@ class TextShadowControls(QWidget):
         self.enabled = QPushButton(tr('Habilitar sombra'))
         self.enabled.setObjectName('textShadowEnabled')
         self.enabled.setCheckable(True)
-        centered_toggle_button(layout, self.enabled)
+        # Sem os detalhes, o botão encosta embaixo deste painel: a luz vem dele.
+        centered_toggle_button(layout, self.enabled, host=self)
         self.details, body = column()
         body.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.details)

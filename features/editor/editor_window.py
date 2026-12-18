@@ -41,7 +41,7 @@ from core.render_cache import ensure_background_proxy, publish_thumbnail_cache
 from core.resources import (action_icon_path, align_icon_path, application_icon_path, state_icon_path,
                             navigation_icon_path, object_icon_path)
 from core.theme_icons import (HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY,
-                               themed_svg_icon)
+                               LAYER_UNLOCKED_OPACITY, themed_svg_icon)
 from core.themes import themed_style, theme_color
 from core.i18n import tr
 from core.branding import application_window_title
@@ -4301,7 +4301,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         visible_effect.setOpacity(1.0 if is_visible else HIDDEN_ICON_OPACITY)
         self._dim_hidden_layer_row(widget, not is_visible)
         locked.setIcon(themed_svg_icon(state_icon_path('lock' if is_locked else 'unlock')))
-        locked_effect.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
+        locked_effect.setOpacity(1.0 if is_locked else LAYER_UNLOCKED_OPACITY)
         for badge in widget.findChildren(LayerGroupBadge):
             badge.setStyleSheet(
                 f"QPushButton {{ border: 1px solid {theme_color('accent')}; border-radius: 5px; "
@@ -4392,7 +4392,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                         else Qt.MouseButton.LeftButton | Qt.MouseButton.RightButton
                     )
                 
-            effect.setOpacity(1.0 if new_locked else IDLE_ICON_OPACITY)
+            effect.setOpacity(1.0 if new_locked else LAYER_UNLOCKED_OPACITY)
             button.setIcon(themed_svg_icon(state_icon_path("lock" if new_locked else "unlock")))
             themed_style(label, "color: @muted@; font-style: italic;" if new_locked else "")
             button.parentWidget()._layer_visual_signature = None
@@ -4532,7 +4532,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     tr("Bloquear ou desbloquear a edição desta camada"))
                 
                 effect_lock = QGraphicsOpacityEffect()
-                effect_lock.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
+                effect_lock.setOpacity(1.0 if is_locked else LAYER_UNLOCKED_OPACITY)
                 btn_lock.setGraphicsEffect(effect_lock)
                 
                 btn_lock.clicked.connect(lambda checked=False, itm=item, eff=effect_lock, l=lbl, b=btn_lock: toggle_item_lock(itm, eff, l, b))

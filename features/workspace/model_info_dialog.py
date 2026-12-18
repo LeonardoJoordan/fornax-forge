@@ -36,8 +36,8 @@ QHeaderView::section { background: @header@; color: @text@; border: 0;
 """
 
 _INFO_GRAPHITE = """
-QTabBar::tab:selected { border-bottom-color: #FF9E54; }
-QLabel#infoSection { color: #FFAC68; }
+QTabBar::tab:selected { border-bottom-color: #D3A64F; }
+QLabel#infoSection { color: #E0B866; }
 """
 
 

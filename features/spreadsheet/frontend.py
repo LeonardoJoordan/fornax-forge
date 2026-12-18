@@ -375,7 +375,7 @@ def install_frontend(panel):
     image_button.setObjectName('outputFolderBrowse')
     image_button.setIcon(themed_svg_icon(action_icon_path('library')))
     image_button.setIconSize(QSize(18, 18))
-    image_button.setFixedSize(34, 34)
+    image_button.setFixedSize(30, 30)
     image_button.setToolTip(tr('Selecionar pasta de imagens'))
     install_backlight(image_button, radius=6)
     image_row.addWidget(image_path, 1)
@@ -481,7 +481,7 @@ def install_frontend(panel):
     update_state()
     themed_style(panel, graphite_sheet(SHEET_STYLE, SHEET_GRAPHITE))
     image_path.setFixedHeight(34)
-    image_button.setFixedSize(34, 34)
+    image_button.setFixedSize(30, 30)
 
 
 SHEET_STYLE = """
@@ -560,7 +560,7 @@ QAbstractScrollArea::corner { background: @scroll_track@; }
 """
 
 SHEET_GRAPHITE = """
-QLabel#formulaLabel, QLabel#sheetSectionTitle { color: #FFAC68; }
+QLabel#formulaLabel, QLabel#sheetSectionTitle { color: #E0B866; }
 QLabel#sheetCount { background: #293C50; color: #B7D9FF; }
 QLabel#sheetMark { background: #294458; }
 QTextEdit#cellEditor:focus, QSpinBox:focus, QPushButton#sheetLineAction:focus,

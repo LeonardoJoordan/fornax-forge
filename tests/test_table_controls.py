@@ -30,7 +30,7 @@ class TableControlsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         canvas.TableCanvasTest.setUpClass.__func__(cls)
-        theme_manager().select(os.environ.get('FORNAX_TEST_THEME','dark'))
+        theme_manager().select(os.environ.get('FORNAX_TEST_THEME','carbon'))
 
     @classmethod
     def tearDownClass(cls):

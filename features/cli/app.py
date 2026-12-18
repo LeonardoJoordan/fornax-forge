@@ -286,7 +286,7 @@ def cmd_gerar(args):
                       f"modo {mode}. Nada foi gerado.")
             return result
 
-        from core.performance import load_performance
+        from core.performance import ExportPerformance
         from core.settings import get_app_settings
         settings = get_app_settings()
         request = GenerationRequest(
@@ -297,7 +297,7 @@ def cmd_gerar(args):
             output_base=Path(args.saida).expanduser(),
             export_mode=mode,
             settings=settings,
-            performance=load_performance(settings),
+            performance=ExportPerformance(),
             filename_pattern=pattern,
             tiling_settings=stored_tiling_settings(model.document),
             dynamic_image_dir=directory,

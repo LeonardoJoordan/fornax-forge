@@ -51,7 +51,7 @@ class DocumentSizeControls(QWidget):
             if not supported_size(*PRESETS[key]):
                 self.combo.model().item(self.combo.count() - 1).setEnabled(False)
                 self.combo.setItemData(self.combo.count() - 1,
-                    tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação permanece em 300 DPI; os limites de pixels são definidos em Limite de exportação.'),
+                    tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.'),
                     Qt.ItemDataRole.ToolTipRole)
         self.combo.addItem(tr('Personalizado'), 'custom')
         layout.addWidget(self.combo, 1)
@@ -75,6 +75,13 @@ class DocumentSizeControls(QWidget):
             self.orientation_group.addButton(button)
             layout.addWidget(button)
         self.refresh_icons()
+        # Esta faixa tem a altura dos controles e cortaria a luz: ela desenha
+        # a luz deles (ver install_backlight, ``host``).
+        from core.backlight import HOVER_LIGHT, install_backlight
+        for button in (self.portrait, self.landscape, self.square):
+            button.setProperty('lightToggle', True)
+            install_backlight(button, radius=6, host=self)
+        install_backlight(self.combo, active=HOVER_LIGHT, radius=7, active_on_focus=True, host=self)
         from .frontend import _connect_theme_callback
         _connect_theme_callback(self, lambda: self.refresh_icons())
         self.combo.activated.connect(self.choose_preset)
@@ -133,7 +140,7 @@ class DocumentSizeControls(QWidget):
         w._doc_aspect_ratio = self._last_aspect_ratio
         self.refresh()
         QMessageBox.warning(w, tr('Tamanho acima do limite'),
-            tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação permanece em 300 DPI; os limites de pixels são definidos em Limite de exportação.'))
+            tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.'))
         return True
 
     def choose_preset(self, index):
@@ -166,7 +173,7 @@ class DocumentSizeControls(QWidget):
         if not supported_size(width, height):
             self.refresh()
             QMessageBox.warning(w, tr('Tamanho acima do limite'),
-                tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação permanece em 300 DPI; os limites de pixels são definidos em Limite de exportação.'))
+                tr('Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.'))
             return
         w.save_snapshot()
         with QSignalBlocker(w.spin_phys_w), QSignalBlocker(w.spin_phys_h):

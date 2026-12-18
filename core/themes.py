@@ -16,7 +16,11 @@ from core.resources import PROJECT_ROOT, navigation_icon_path
 
 TOKEN = re.compile(r"@([a-z][a-z0-9_]*)@")
 DEFAULT_THEME_ID = 'graphite'
-BUILTIN_THEME_IDS = ('carbon', 'dark', 'graphite', 'rose', 'light')
+BUILTIN_THEME_IDS = ('carbon', 'graphite', 'rose', 'light')
+# Temas que deixaram de existir e o tema que os substitui. O Marinho ('dark')
+# foi misturado ao Grafite em 2026-12-17: escuros do Grafite, claros e
+# destaques do Marinho.
+RETIRED_THEME_IDS = {'dark': 'graphite'}
 CUSTOM_THEME_ID = re.compile(r'custom-[0-9a-f]{32}')
 THEME_NAME_LIMIT = 60
 # Contraste mínimo para texto comum (WCAG AA).
@@ -155,7 +159,8 @@ class ThemeManager(QObject):
 
     def __init__(self):
         super().__init__()
-        self.dark = load_theme(PROJECT_ROOT / 'assets/themes/dark.json')
+        # Cores de reserva para temas incompletos (os criados pela pessoa).
+        self.dark = load_theme(PROJECT_ROOT / 'assets/themes/graphite.json')
         self.light = load_theme(PROJECT_ROOT / 'assets/themes/light.json', self.dark['colors'])
         self.builtins = {}
         self._applied = False
@@ -222,6 +227,7 @@ class ThemeManager(QObject):
         return css
 
     def select(self, theme_id, data=None):
+        theme_id = RETIRED_THEME_IDS.get(theme_id, theme_id)
         if data is None:
             if theme_id in self.builtins:
                 data = self.builtins[theme_id]
@@ -261,7 +267,7 @@ class ThemeManager(QObject):
         default = DEFAULT_THEME_ID
         if settings.contains('dark_mode'):
             # Conservar a escolha das instalações anteriores ao seletor de temas.
-            default = 'dark' if settings.value('dark_mode', True, type=bool) else 'light'
+            default = 'graphite' if settings.value('dark_mode', True, type=bool) else 'light'
         chosen = settings.value('theme/id', default)
         try:
             self.select(chosen)
@@ -338,7 +344,7 @@ _GRAPHITE = {
     'surface': '#20232B', 'window': '#171A20', 'panel': '#191C23',
     'button': '#2D323D', 'hover': '#383F4C', 'field': '#15181F',
     'border': '#333944', 'border_strong': '#636F83', 'disabled': '#80899A',
-    'text': '#F2F4F8', 'muted': '#B1BBCB', 'selection': '#263F59',
+    'text': '#EEF2F7', 'muted': '#A3AFC0', 'selection': '#284A73',
     'grid': '#303641', 'alternate': '#1B1F27', 'header': '#292F3A',
     'scroll_track': '#1B1E25', 'scroll_handle': '#414955',
 }
@@ -370,6 +376,38 @@ def paint_paper_shadow(painter, page, exposed):
 
 def themed_style(widget, template):
     theme_manager().style(widget, template)
+
+
+class _FixedSize(QObject):
+    """Devolve o tamanho fixo do controle depois de cada troca de tema."""
+
+    def __init__(self, widget):
+        super().__init__(widget)
+        self.width = self.height = None
+        theme_manager().changed.connect(self.apply)
+
+    def apply(self):
+        widget = self.parent()
+        if self.width is not None:
+            widget.setFixedWidth(self.width)
+        if self.height is not None:
+            widget.setFixedHeight(self.height)
+
+
+def keep_fixed_size(widget, width=None, height=None):
+    """Fixa a largura e/ou a altura e as mantém nas trocas de tema.
+
+    A troca refaz o estilo, e o ``min-height`` das folhas das janelas passa
+    por cima do ``setFixedSize``: um botão de 34 px encolhia para ~22 px.
+    """
+    keeper = getattr(widget, '_fornax_fixed_size', None)
+    if keeper is None:
+        keeper = widget._fornax_fixed_size = _FixedSize(widget)
+    if width is not None:
+        keeper.width = width
+    if height is not None:
+        keeper.height = height
+    keeper.apply()
 
 
 def themed_window(widget, template):

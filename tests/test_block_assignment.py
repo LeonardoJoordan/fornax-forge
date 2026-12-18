@@ -118,7 +118,7 @@ class BlockAssignmentTest(unittest.TestCase):
         manager = theme_manager()
         previous = manager.theme_id, manager.current
         self.addCleanup(lambda: manager.select(previous[0], previous[1]))
-        for theme in ('dark', 'light'):
+        for theme in ('carbon', 'light'):
             manager.select(theme)
             table.setRowHeight(0, 25)
             editor = self.open_block_menu(table)

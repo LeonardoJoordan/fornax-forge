@@ -7,7 +7,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel
 from core.starter_templates import model_from_starter, starter_catalog
-from core.themes import theme_manager
+from core.themes import contrast_ratio, theme_manager
+from features.editor.appearance import insert_colors
 from features.editor.canvas_items import DesignerBox
 import test_editor_performance_contracts as contracts
 
@@ -25,12 +26,29 @@ class EditorAppearanceTest(unittest.TestCase):
         for _ in range(6):
             self.app.processEvents()
 
+    def test_wide_toggles_get_the_light_from_their_block(self):
+        # "Habilitar link", "Habilitar sombra" e afins: a faixa em volta tem a
+        # altura do botão e cortaria a luz; quem a desenha é o bloco. Um efeito
+        # próprio no botão (a opacidade antiga do link) o deixaria em branco.
+        w = self.editor('simple', 1)
+        panel = w.caixa_texto_panel
+        for button in (panel.chk_link, panel.btn_restore,
+                       w.text_shadow_controls.enabled, w.object_shadow_controls.enabled):
+            with self.subTest(button=button.text()):
+                self.assertIsNone(button.graphicsEffect())
+                light = getattr(button, '_fornax_hosted_light', None)
+                self.assertIsNotNone(light)
+                self.assertIsNot(light.host.parent(), button.parentWidget())
+        panel._set_widget_available(panel.chk_link, False)
+        self.assertIsNone(panel.chk_link.graphicsEffect())
+        self.assertFalse(panel.chk_link.isEnabled())
+
     def test_creation_labels_are_legible_and_clicks_reach_the_button(self):
         w = self.editor('simple', 1)
         w.resize(1280, 720)
         w.show()
         self.settle()
-        for theme in ('graphite', 'light', 'graphite'):
+        for theme in ('graphite', 'light', 'rose', 'carbon', 'graphite'):
             theme_manager().select(theme)
             self.settle()
             for button in (w.btn_add, w.btn_elements, w.btn_add_img, w.btn_add_sig):
@@ -41,8 +59,12 @@ class EditorAppearanceTest(unittest.TestCase):
                     self.assertTrue(button.rect().contains(label.geometry()))
                     self.assertGreaterEqual(label.width(), label.sizeHint().width())
                     self.assertGreaterEqual(label.height(), label.sizeHint().height())
+                # Ícone colorido em todos os temas, legível sobre o fundo dele.
                 tile = button.layout().icon
-                self.assertEqual(bool(tile.styleSheet()), theme == 'graphite')
+                self.assertIn('background', tile.styleSheet())
+            for key in ('text', 'shapes', 'image', 'signature'):
+                ink, background = insert_colors(key)
+                self.assertGreaterEqual(contrast_ratio(ink.name(), background.name()), 3, (theme, key))
 
     def test_pages_zoom_and_save_do_not_overlap_in_narrow_windows(self):
         w = self.editor('simple', 1)

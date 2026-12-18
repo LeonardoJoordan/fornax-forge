@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from core.backlight import install_backlight
 from core.resources import state_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import graphite_sheet, themed_style, theme_manager
+from core.themes import graphite_sheet, keep_fixed_size, themed_style, theme_manager
 from core.i18n import tr
 
 
@@ -110,7 +110,26 @@ class _DialogButtonStyleFilter(QObject):
                 style_message_box(window)
             else:
                 style_dialog_button_box(watched)
+            _fit_height(window)
         return False
+
+
+def _fit_height(window):
+    """Aumenta a janela se o rodapé não couber depois do estilo.
+
+    A janela calcula a altura antes de os botões ganharem 34 px. Com um texto
+    que quebra linha (altura pela largura), o Qt não a corrige sozinho, e os
+    botões saíam com a parte de baixo cortada.
+    """
+    layout = window.layout()
+    if layout is None or not window.isWindow():
+        return
+    layout.activate()
+    width = window.width()
+    needed = (window.heightForWidth(width) if layout.hasHeightForWidth()
+              else window.minimumSizeHint().height())
+    if needed > window.height():
+        window.resize(width, needed)
 
 
 _style_filter = None
@@ -251,14 +270,14 @@ QPushButton:disabled { background: @surface@; color: @disabled@; border-color: @
 
 
 _PRIMARY = graphite_sheet(ACCEPT_STYLE, """
-QPushButton:enabled { background: #FF9E54; border-color: #FF9E54; color: #24180F; }
-QPushButton:enabled:hover { background: #FFB477; border-color: #FFB477; }
-QPushButton:enabled:pressed { background: #EC8940; border-color: #EC8940; }
-QPushButton:enabled:focus { border: 2px solid #FFE1C9; }
+QPushButton:enabled { background: #D3A64F; border-color: #D3A64F; color: #0E1622; }
+QPushButton:enabled:hover { background: #E0B866; border-color: #E0B866; }
+QPushButton:enabled:pressed { background: #C49A45; border-color: #C49A45; }
+QPushButton:enabled:focus { border: 2px solid #F1DDA6; }
 """)
 _SECONDARY = graphite_sheet(CANCEL_STYLE, """
-QPushButton:enabled:hover { color: #F2F4F8; background: #383F4C; border-color: #636F83; }
-QPushButton:enabled:pressed { color: #F2F4F8; background: #263F59; }
+QPushButton:enabled:hover { color: #EEF2F7; background: #383F4C; border-color: #636F83; }
+QPushButton:enabled:pressed { color: #EEF2F7; background: #284A73; }
 QPushButton:enabled:focus { border-color: #78B8FA; }
 """)
 
@@ -277,17 +296,18 @@ def style_action_pair(accept_buttons, cancel_buttons):
             button,
             _PRIMARY if button in accept_buttons else _SECONDARY,
         )
-        # Cores das bordas de cada estado no Grafite, o único tema com a luz.
+        # Cores das bordas de cada estado (ver _GLOWS em core/backlight.py).
         if button in accept_buttons:
-            install_backlight(button, active='#EC8940', hover='#FFB477', focus='#FFE1C9')
+            install_backlight(button, active='glow_confirm', hover='glow_primary_hover',
+                              focus='glow_primary_focus')
         else:
-            install_backlight(button, active='border_strong', focus='#78B8FA')
+            install_backlight(button, active='border_strong', hover='glow_cancel', focus='glow_focus')
 
     # O cálculo ocorre depois que os textos traduzidos foram aplicados.
     width = max(96, max(button.sizeHint().width() for button in buttons))
-    height = max(34, max(button.sizeHint().height() for button in buttons))
+    height = max(30, max(button.sizeHint().height() for button in buttons))
     for button in buttons:
-        button.setFixedSize(width, height)
+        keep_fixed_size(button, width, height)
 
 
 def style_dialog_button_box(button_box):
@@ -343,9 +363,9 @@ def style_message_box(message_box):
     buttons = accepts + cancels + others
     if buttons:
         width = max(96, *(button.sizeHint().width() for button in buttons))
-        height = max(34, *(button.sizeHint().height() for button in buttons))
+        height = max(30, *(button.sizeHint().height() for button in buttons))
         for button in buttons:
-            button.setFixedSize(width, height)
+            keep_fixed_size(button, width, height)
 
 
 def style_standard_dialog_later(dialog):

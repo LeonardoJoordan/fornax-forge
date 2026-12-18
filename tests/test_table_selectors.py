@@ -217,9 +217,9 @@ class TableSelectorsTest(unittest.TestCase):
         source = w._document_with_active_page()
         expected = NativeRenderer(adapt_model_page(source)).render_preview_image()
         selectors = self.select_table(w, item)
-        self.addCleanup(theme_manager().select, 'dark')
+        self.addCleanup(theme_manager().select, 'carbon')
         images = []
-        for theme in ('dark', 'light'):
+        for theme in ('carbon', 'light'):
             theme_manager().select(theme)
             self.drain()
             button = selectors.buttons['all', 0]

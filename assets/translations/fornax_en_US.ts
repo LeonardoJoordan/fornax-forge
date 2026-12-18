@@ -2,6 +2,13 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>The planned image is {w} × {h} pixels at {dpi} DPI and exceeds the technical limit of {side} pixels per side.</translation></message>
+    <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Choose Tiles in File → Configure output: the image is split into sheets and the measurements stay exact.</translation></message>
+    <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Close other programs to free memory and try again.</translation></message>
+    <message><source>Falta memória livre para gerar esta imagem a {dpi} DPI: ela precisa de cerca de {required:.0f} MB, e o computador tem {budget:.0f} MB disponíveis agora.</source><translation>There is not enough free memory to generate this image at {dpi} DPI: it needs about {required:.0f} MB, and the computer has {budget:.0f} MB available right now.</translation></message>
+    <message><source>Não foi possível reservar memória para a geração. A memória livre pode ter mudado durante o processo.</source><translation>Could not allocate memory for generation. Free memory may have changed during the process.</translation></message>
+    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.</source><translation>Each document dimension must be up to 10,000 mm. Export is always at 300 DPI so the measurements come out exact; anything that does not fit in memory can be exported as Tiles.</translation></message>
+    <message><source>Saída: {dpi} DPI.</source><translation>Output: {dpi} DPI.</translation></message>
     <message><source>Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.</source><translation>Type {{name}} in a text box to create the name column in the table.</translation></message>
     <message><source>Limpar</source><translation>Clear</translation></message>
     <message><source>Apagar todos os dados digitados</source><translation>Erase all typed data</translation></message>

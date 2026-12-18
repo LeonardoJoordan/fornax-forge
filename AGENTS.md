@@ -35,38 +35,64 @@
   usuário. A automação deve cobrir tudo o que uma pessoa faz na interface.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
+- **Saída sempre a 300 DPI** (regra de segurança do usuário, não universal):
+  a medida pedida tem de sair exata. Exemplo: o círculo de 12 cm impresso
+  para ficar sobre um CD. Mudar a resolução já fez o programa errar as
+  dimensões finais. Não oferecer resolução menor como saída para falta de
+  memória; usar Ladrilhos, que mantêm as medidas.
+- **Foco em computadores antigos** (10 a 15 anos): cartões e documentos até
+  A4 têm de rodar liso neles. Formatos grandes (carômetros de organograma com
+  centenas de pessoas) são raros.
+- **Sem "Limite de exportação"** (2026-12-17, pedido do usuário): o teto em MP
+  escolhido em Configurações saiu. Vale só a memória livre de verdade e o
+  limite técnico por lado; se não couber, a mensagem orienta a fechar
+  programas ou usar Ladrilhos.
 - **Entrada no editor para iniciantes** (2026-12-17). Manter grandes e à
   vista os quatro botões de criação acima de Camadas. A ideia é que até quem
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
 
-## Experimento local de interface — 2026-12-17
+## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 
 - `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em
-  `0845829`. O usuário pediu que o teste fique só no computador, sem envio
-  ao GitHub. O visual ainda está em avaliação e o foco é o tema Grafite.
+  `0845829`. Começou como teste só no computador. Em 2026-12-18 o usuário
+  aprovou o resultado e pediu para levá-la à `main` e lançar a **1.4.0
+  oficial** (sem pré-release), com AppImage e Flatpak. O instalador Windows
+  da pré-release de 10/12 saiu da release por estar desatualizado (decisão
+  do usuário). Windows e macOS ficam na 1.3.4 até serem compilados nesta
+  versão.
 - O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
   na tela inicial e nos menus, preservando os fluxos. A paleta experimental
   e o contorno da folha são compartilhados em `core/themes.py` pelas funções
   `graphite_sheet` e `paint_paper_shadow`. A disposição dos controles é comum
   aos temas. Em painéis estreitos, a barra da tabela e a área de saída ganham
   uma linha para manter os comandos legíveis.
-- Os menus das duas janelas usam `MENU_STYLE` em `core/themes.py`. Limite de
-  exportação, informações do modelo, senha, tabela e bloco compartilham
+- Os menus das duas janelas usam `MENU_STYLE` em `core/themes.py`. Informações
+  do modelo, senha, tabela e bloco compartilham
   `style_form` em `core/dialog_buttons.py`. Em `QMessageBox`, estilizar os
   componentes individuais durante `Polish`. Trocar a folha da janela nesse
   momento faz o Qt recriar a grade enquanto ela ainda está em uso.
 - A barra de texto procura espaço livre até a pessoa escolher manualmente
   uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
   sem adicionar campos ao modelo.
+- **Marinho misturado ao Grafite** (2026-12-17, pedido do usuário): o tema
+  Marinho (`dark`) saiu. O Grafite ficou com os escuros dele (fundos,
+  painéis, campos, bordas, rolagem, tela) e com os claros e destaques do
+  Marinho (texto, ícones, dourado, seleção, perigo, sucesso, alças). O
+  laranja fixo do Grafite (botões principais, Salvar modelo, nome FORNAX
+  FORGE, barra de progresso) virou o dourado; o azul claro do foco ficou.
+  Quem tinha o Marinho salvo abre no Grafite (`RETIRED_THEME_IDS` em
+  `core/themes.py`). Botões de 34 px passaram a 30 px; os campos seguem
+  com 34 px.
 - Contraluz (`core/backlight.py`): luz atrás do controle sólido, contornando
   a borda, que acende em 400 ms. Aprovada no seletor de modelo e em
   Frente/Verso (dourado). O usuário quer levá-la aos botões que já marcam o
   estado pela borda, com a cor dessa borda, em fases conferidas por ele.
   Roteiro e regras: [docs/CONTRALUZ.md](docs/CONTRALUZ.md). Fases 1 a 3
   aplicadas, aguardando conferência; a barra flutuante fica sem a luz.
-  Plano para os demais temas, com decisões pendentes do usuário:
-  [docs/CONTRALUZ_TEMAS.md](docs/CONTRALUZ_TEMAS.md).
+  Estendida a todos os temas, inclusive os criados, com as cores de cada
+  um (nos claros, um halo suave); o Grafite ficou igual. Aguarda a
+  conferência do usuário: [docs/CONTRALUZ_TEMAS.md](docs/CONTRALUZ_TEMAS.md).
 
 ## Último direcionamento do usuário — 2026-12-07
 
@@ -169,8 +195,8 @@
   dos primeiros testes, o usuário pediu correções e um **pré-release 1.4.0**,
   com o GitHub atualizado "do jeito padrão". Por isso a branch foi enviada,
   a tag `v1.4.0` ficou nela, e a release está marcada como pré-release (Linux:
-  AppImage e Flatpak). A `main` continua na 1.3.4 até ele validar. Depois
-  disso, levar a branch à `main` e tirar a marca de pré-release.
+  AppImage e Flatpak). Em 2026-12-18 foi à `main` junto com a interface
+  Grafite e virou a 1.4.0 oficial (ver acima).
   **Enquanto a 1.4.0 não for lançada oficialmente, tudo o que sair em
   pré-release é teste da própria 1.4.0** (decisão do usuário): não há 1.4.1
   antes do lançamento. Assim, a 2ª leva (tipos de modelo, tabela dos textos

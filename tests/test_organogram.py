@@ -362,7 +362,7 @@ class OrganogramTest(unittest.TestCase):
         window.show()
         normal_position = regular.findChild(QComboBox, 'shapeOutlinePosition')
         panel = window.organogram_panel
-        for theme in ('dark', 'light'):
+        for theme in ('carbon', 'light'):
             with self.subTest(theme=theme):
                 manager.select(theme)
                 self.app.processEvents()

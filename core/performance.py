@@ -66,28 +66,27 @@ def _macos_available_memory():
     free_pages = max(0, stats.free_count - stats.speculative_count)
     return int((free_pages + stats.inactive_count) * page_size.value)
 
-PIXEL_LIMITS = (40, 80, 150, 300, 600)
-LEGACY_PIXEL_LIMITS = {12: 40, 20: 40, 36: 40, 72: 80}
 EXPORT_DPI = 300
 MAX_RASTER_SIDE = 32760
+# Parte da memória livre que a geração pode usar; o resto fica para o sistema.
+MEMORY_SHARE = .7
+# Usado só quando o sistema não informa a memória livre.
+FALLBACK_MEMORY_BUDGET = 2 * 1024**3
 
 
 @dataclass(frozen=True)
 class ExportPerformance:
-    megapixels: int = 150
+    """Saída sempre a 300 DPI: a medida pedida sai exata (regra do usuário).
+
+    Não há teto escolhido pela pessoa: vale a memória livre de verdade e o
+    limite técnico por lado. O que não couber vai para Ladrilhos, que dividem
+    a imagem sem mudar as medidas. Nunca baixar a resolução para caber.
+    """
     dpi: int = EXPORT_DPI
 
     def __post_init__(self):
-        if type(self.megapixels) is not int or self.megapixels not in PIXEL_LIMITS:
-            raise ValueError('Limite de pixels inválido.')
         if type(self.dpi) is not int or self.dpi != EXPORT_DPI:
             raise ValueError('Resolução de saída inválida.')
-
-    @property
-    def memory_budget(self):
-        # Orçamento para buffers da geração, não promessa de consumo total.
-        return {40: 768, 80: 1024, 150: 2048,
-                300: 4096, 600: 8192}[self.megapixels] * 1024**2
 
     def dimensions(self, width_mm, height_mm):
         if any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -97,64 +96,35 @@ class ExportPerformance:
 
     def buffer_budget(self):
         available = available_memory_bytes()
-        return min(self.memory_budget, int(available * .7)) if available is not None else self.memory_budget
+        return int(available * MEMORY_SHARE) if available is not None else FALLBACK_MEMORY_BUDGET
 
     def validate(self, width, height, *, buffers=2):
         if any(type(v) is not int or v <= 0 for v in (width, height)):
             raise ValueError(tr('As dimensões da imagem devem ser inteiras e positivas.'))
-        pixels = width * height
         if max(width, height) > MAX_RASTER_SIDE:
-            raise ValueError(tr('A saída prevista tem {w} × {h} pixels e excede o limite técnico de {side} pixels por lado. Aumentar o limite de exportação não remove esse limite técnico. Use Ladrilhos.').format(
-                w=width, h=height, side=MAX_RASTER_SIDE))
-        if pixels > self.megapixels * 1_000_000:
-            raise ValueError(tr('O programa está configurado para até {limit} MP por imagem. Esta saída exige {mp:.1f} MP ({w} × {h} pixels).').format(
-                mp=pixels / 1_000_000, w=width, h=height,
-                limit=self.megapixels) + '\n\n' + performance_guidance())
-        required, budget = pixels * 4 * buffers, self.buffer_budget()
+            raise ValueError(tr('A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.').format(
+                w=width, h=height, dpi=self.dpi, side=MAX_RASTER_SIDE) + '\n\n' + tiling_guidance())
+        required, budget = width * height * 4 * buffers, self.buffer_budget()
         if required > budget:
             raise MemoryError(generation_memory_message(required, budget))
         return width, height
 
 
-PROFILES = {
-    'balanced': ExportPerformance(40),
-    'expanded': ExportPerformance(80),
-    'large': ExportPerformance(150, 300),
-    'high': ExportPerformance(300),
-    'maximum': ExportPerformance(600),
-}
-
-
-def load_performance(settings=None):
-    if settings is None:
-        from core.settings import get_app_settings
-        settings = get_app_settings()
-    profile = settings.value('performance/profile', 'large')
-    if profile == 'economy':
-        return PROFILES['balanced']
-    if profile in PROFILES:
-        return PROFILES[profile]
-    if profile != 'custom':
-        return PROFILES['large']
-    try:
-        # Preferências antigas de DPI são ignoradas, preservando o limite escolhido.
-        limit = int(settings.value('performance/megapixels', 150))
-        return ExportPerformance(LEGACY_PIXEL_LIMITS.get(limit, limit))
-    except (ValueError, TypeError, OverflowError):
-        return PROFILES['large']
+def tiling_guidance():
+    return tr('Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.')
 
 
 def performance_guidance():
-    return tr('Verifique a memória disponível. Se houver memória suficiente, aumente o limite em Configurações → Limite de exportação, até 600 MP, ou divida a saída em Ladrilhos. Aumentar o limite não aumenta a memória livre do computador.')
+    return tr('Feche outros programas para liberar memória e tente de novo.') + ' ' + tiling_guidance()
 
 
 def generation_memory_message(required, budget):
-    return tr('Não há capacidade de memória suficiente para esta geração: são necessários cerca de {required:.0f} MB para os buffers, mas o orçamento atual permite {budget:.0f} MB.').format(
-        required=required / 1_000_000, budget=budget / 1_000_000) + '\n\n' + performance_guidance()
+    return tr('Falta memória livre para gerar esta imagem a {dpi} DPI: ela precisa de cerca de {required:.0f} MB, e o computador tem {budget:.0f} MB disponíveis agora.').format(
+        dpi=EXPORT_DPI, required=required / 1_000_000, budget=budget / 1_000_000) + '\n\n' + performance_guidance()
 
 
 def allocation_failure_message():
-    return tr('Não foi possível reservar memória para a geração. A memória disponível pode ter mudado durante o processo.') + '\n\n' + performance_guidance()
+    return tr('Não foi possível reservar memória para a geração. A memória livre pode ter mudado durante o processo.') + '\n\n' + performance_guidance()
 
 
 def set_physical_density(image, width_mm, height_mm):

@@ -6,6 +6,22 @@ e os temas criados pelo usuário. O comportamento a copiar é o do Grafite,
 aprovado pelo usuário em 2026-12-17. Leia também
 [CONTRALUZ.md](CONTRALUZ.md): regras gerais e histórico.
 
+## Situação — executado em 2026-12-17
+
+Passos 0 a 5 feitos; falta a conferência visual do usuário. O restante deste
+arquivo é o plano como foi seguido.
+
+- Decisões do usuário: **D1, D2 e D3 aprovadas como propostas** (halo suave
+  na cor do tema nos claros; cores do próprio tema; temas criados recebem a
+  luz sozinhos).
+- Os papéis `glow_*` estão em `_GLOWS` (`core/backlight.py`). O confirmar e o
+  cancelar dos diálogos usam `glow_confirm` e `glow_cancel`, que resolvem os
+  dois casos sem reinstalar o efeito.
+- `LIGHT_THEME_GAIN = 1.6`. A 2 px de um controle aceso, a diferença para o
+  fundo é de 23 a 43 níveis nos outros temas (23 a 36 no Grafite).
+- Grafite: as seis capturas saíram iguais, pixel a pixel, às de antes. Suíte:
+  1.207 testes, sem falhas.
+
 ## Antes de começar
 
 1. **Commit do estado atual.** Perguntar ao usuário se quer um commit local
@@ -214,7 +230,8 @@ Guardar as imagens para o passo 5.
 
 - **Ambiente:** `QT_QPA_PLATFORM=offscreen`, com `FORNAX_SETTINGS_DIR` e
   `HOME` numa pasta temporária. Trocar o tema com
-  `theme_manager().select(id)` antes de criar a janela.
+  `theme_manager().select(id)` antes de criar a janela. A `MainWindow` relê o
+  tema salvo ao abrir: nela, chamar `select` de novo depois de criá-la.
 - **Mouse simulado num botão:** `botao.underMouse = lambda: True` e
   `botao.update()`. `setAttribute(WA_UnderMouse)` não funciona, porque o Qt
   limpa o atributo. Esse método acende a luz, mas não aplica o `:hover` do

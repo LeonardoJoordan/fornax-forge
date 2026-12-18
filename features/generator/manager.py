@@ -153,13 +153,12 @@ class RenderManager(QObject):
             self.log_updated.emit(tr("Texto corrido: cada registro sai em folhas próprias, sem imposição."))
         if self.performance:
             settings = self.imposition_settings
-            settings.update(export_dpi=self.performance.dpi, pixel_limit=self.performance.megapixels)
+            settings.update(export_dpi=self.performance.dpi)
             width = settings.get('target_w_mm', self.target_w_mm) if self.is_imposition else self.target_w_mm
             height = settings.get('target_h_mm', self.target_h_mm) if self.is_imposition else self.target_h_mm
             for renderer in self.page_renderers:
                 renderer.configure_export(self.performance, width, height)
-            self.log_updated.emit(tr('Saída: {dpi} DPI; limite de {mp} MP por imagem.').format(
-                dpi=self.performance.dpi, mp=self.performance.megapixels))
+            self.log_updated.emit(tr('Saída: {dpi} DPI.').format(dpi=self.performance.dpi))
             if self.is_imposition:
                 assembler = SheetAssembler.from_settings(settings)
                 predicted_width, predicted_height = assembler.sheet_w, assembler.sheet_h

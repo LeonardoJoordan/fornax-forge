@@ -34,11 +34,11 @@ a prancheta e os elementos vinculados a ela; não reposiciona nem escala a arte.
 As operações são salvas no modelo e participam do histórico. No organograma,
 o quadro acompanha seu conteúdo, e estes controles ficam desabilitados.
 
-A cena lógica passou a aceitar até **10 metros por lado**, independentemente do
-limite de exportação. O menu **Configurações → Limite de exportação** oferece
-limites de 40, 80, 150, 300 e 600 MP por imagem, com exportação fixa em 300 DPI. O padrão
-é 150 MP / 300 DPI; A1 a 300 DPI requer 80 MP ou um limite maior. Os detalhes,
-limites e validação estão em [DESEMPENHO_E_QUALIDADE.md](DESEMPENHO_E_QUALIDADE.md).
+A cena lógica passou a aceitar até **10 metros por lado**. A exportação é fixa
+em 300 DPI; o que decide se uma imagem pode ser gerada é a memória livre do
+computador e o limite técnico de 32.760 pixels por lado. O que não couber sai
+em Ladrilhos. Os detalhes estão em
+[DESEMPENHO_E_QUALIDADE.md](DESEMPENHO_E_QUALIDADE.md).
 
 
 ## Galeria de pontos de partida

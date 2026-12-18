@@ -291,7 +291,7 @@ class ProEditorToolsTest(unittest.TestCase):
         button = w.btn_save_security
         previous = theme_manager().theme_id
         self.addCleanup(theme_manager().select, previous)
-        for theme in ('graphite', 'dark', 'carbon', 'light', 'rose'):
+        for theme in ('graphite', 'carbon', 'carbon', 'light', 'rose'):
             with self.subTest(theme=theme):
                 theme_manager().select(theme)
                 w.refresh_protection_control()

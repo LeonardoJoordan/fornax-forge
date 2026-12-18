@@ -102,9 +102,9 @@ class CaixaDeTextoPanel(QWidget):
             "🔄",
             "<b>RESTAURAR ORIGINAL</b><br><br>Restaura tamanho e rotação nativos do arquivo.",
         )
-        self.op_restore = QGraphicsOpacityEffect(self.btn_restore)
-        self.btn_restore.setGraphicsEffect(self.op_restore)
-        self.op_restore.setOpacity(1.0)
+        # Sem efeito de opacidade próprio: a luz deste botão é desenhada pelo
+        # bloco (ver centered_toggle_button), e um efeito dentro do outro some.
+        # Indisponível, ele fica desativado, com a aparência de desativado.
         self.btn_restore.clicked.connect(self.restoreRequested.emit)
 
         self.spin_rot = MathDoubleSpinBox(self)
@@ -144,9 +144,8 @@ class CaixaDeTextoPanel(QWidget):
             "<b>HABILITAR LINK (URL)</b><br><br>Cria uma área clicável no PDF exportado."
         ))
         self.chk_link.toggled.connect(self.linkToggled.emit)
-        self.op_link = QGraphicsOpacityEffect(self.chk_link)
-        self.chk_link.setGraphicsEffect(self.op_link)
-        self.op_link.setOpacity(self.DISABLED_OPACITY)
+        # Como o "Restaurar original": sem efeito de opacidade próprio.
+        self.chk_link.setEnabled(False)
 
         self.spin_w.editingFinished.connect(self.snapshotRequested.emit)
         self.spin_h.editingFinished.connect(self.snapshotRequested.emit)
@@ -205,6 +204,11 @@ class CaixaDeTextoPanel(QWidget):
         self.proportionToggled.emit(checked)
 
     def _opacity_effect_for(self, widget):
+        hosted = getattr(widget, '_fornax_hosted_light', None)
+        if hosted is not None:
+            # A luz é do bloco: o botão não pode ganhar efeito próprio. O
+            # estado desativado já o mostra apagado.
+            return hosted
         effect = widget.graphicsEffect()
         if not isinstance(effect, (QGraphicsOpacityEffect, Backlight)):
             effect = QGraphicsOpacityEffect(widget)

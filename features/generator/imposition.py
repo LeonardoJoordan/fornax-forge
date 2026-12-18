@@ -26,8 +26,8 @@ class SheetAssembler:
                    settings.get('crop_marks', True), settings.get('bleed_margin', False),
                    auto_rotate=settings.get('auto_rotate', True),
                    margin_mm=settings.get('margin_mm'), offset_mm=settings.get('offset_mm'),
-                   performance=(ExportPerformance(settings['pixel_limit'])
-                                if 'pixel_limit' in settings else None), validate_output=validate_output)
+                   performance=(ExportPerformance()
+                                if 'export_dpi' in settings else None), validate_output=validate_output)
 
     def __init__(self, target_w_mm: float, target_h_mm: float, sheet_w_mm: float = 210.0, sheet_h_mm: float = 297.0, crop_marks: bool = True, bleed_margin: bool = False, auto_rotate: bool = True, *, margin_mm=None, offset_mm=None, performance=None, validate_output=True):
         for label, value in (

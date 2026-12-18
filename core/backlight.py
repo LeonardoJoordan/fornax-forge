@@ -30,7 +30,8 @@ Regras:
 - Custo: ~0,1 ms por repintura com a luz acesa; parado, nada.
 """
 from PySide6.QtCore import (
-    QEasingCurve, QElapsedTimer, QEvent, QObject, QPersistentModelIndex, QRectF, QSize, Qt,
+    QEasingCurve, QElapsedTimer, QEvent, QObject, QPersistentModelIndex, QPoint, QRect, QRectF,
+    QSize, Qt,
     QTimer, QVariantAnimation,
 )
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
@@ -39,11 +40,13 @@ from PySide6.QtWidgets import (
     QStyleOptionViewItem,
 )
 
-from core.themes import sheet_color, theme_manager
+from shiboken6 import isValid
+
+from core.themes import is_light_theme, sheet_color, theme_manager
 
 # Temas em que a luz aparece; nos demais, o efeito fica desligado e não custa
 # nada. None liga em todos.
-BACKLIGHT_THEMES = ('graphite',)
+BACKLIGHT_THEMES = None
 
 # Opacidade de cada camada, da borda para fora (1 px cada). Somadas, formam a
 # queda da luz.
@@ -54,9 +57,24 @@ FADE_OUT_MS = 240
 
 # Intensidade por estado (1,0 = marcado em repouso).
 ACTIVE, ACTIVE_HOVER, FOCUS, HOVER = 1.0, 1.2, 0.7, 0.8
-# Com o mouse em cima, um azul mais claro que a borda: a cor dela
-# (@border_strong@) é escura demais para a luz aparecer.
-HOVER_LIGHT = '#96ACCC'
+# Com o mouse em cima, uma cor mais clara que a borda (no Grafite, um azul
+# suave): a cor dela (@border_strong@) é escura demais para a luz aparecer.
+HOVER_LIGHT = 'glow_hover'
+
+# Nos temas claros, o halo precisa de mais força para aparecer sobre o fundo.
+LIGHT_THEME_GAIN = 1.6
+
+# Papéis só da luz, sem entrada no JSON dos temas: no Grafite, as cores
+# aprovadas; nos outros, um papel do próprio tema.
+_GLOWS = {
+    'glow_feature': ('#E2B254', 'accent'),
+    'glow_primary': ('#C49A45', 'accent'),
+    'glow_primary_hover': ('#E0B866', 'accent_hover'),
+    'glow_primary_focus': ('#F1DDA6', 'accent_hover'),
+    'glow_focus': ('#78B8FA', 'accent'),
+    'glow_confirm': ('#C49A45', 'border_strong'),
+    'glow_cancel': ('glow_hover', 'danger'),
+}
 
 _KEYBOARD = (Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
              Qt.FocusReason.ShortcutFocusReason)
@@ -67,14 +85,39 @@ _REPAINT = (QEvent.Type.Enter, QEvent.Type.Leave, QEvent.Type.FocusIn,
 
 
 def _color(value):
-    return QColor(value if value.startswith('#') else sheet_color(value))
+    if value.startswith('#'):
+        return QColor(value)
+    graphite = theme_manager().theme_id == 'graphite'
+    if value in _GLOWS:
+        return _color(_GLOWS[value][0 if graphite else 1])
+    if value == 'glow_hover':
+        if graphite:
+            return QColor('#96ACCC')
+        first = QColor(sheet_color('border_strong'))
+        if _light_theme():
+            return first
+        second = QColor(sheet_color('text'))
+        return QColor(*((a + b) // 2 for a, b in zip(first.getRgb()[:3], second.getRgb()[:3])))
+    return QColor(sheet_color(value))
+
+
+def _light_theme():
+    return is_light_theme(theme_manager().current['colors'])
+
+
+def _gain():
+    return LIGHT_THEME_GAIN if _light_theme() else 1.0
 
 
 class Backlight(QGraphicsEffect):
     """Use ``install_backlight``; a classe fica exposta para testes."""
 
-    def __init__(self, control):
+    def __init__(self, control, host=None):
         super().__init__(control)
+        self.control = control
+        # Com ``host``, a luz é desenhada pelo efeito do contêiner (ver
+        # ``_HostedLights``) e o controle fica sem efeito próprio.
+        self.host = _HostedLights.of(host) if host is not None else None
         self.active, self.hover, self.focus = 'accent', HOVER_LIGHT, None
         self.radius, self.active_on_focus, self.themes = 5, False, BACKLIGHT_THEMES
         self._keyboard_focus = False
@@ -86,8 +129,15 @@ class Backlight(QGraphicsEffect):
         self._fade.setEndValue(1.0)
         self._fade.valueChanged.connect(self._step)
         control.installEventFilter(self)
-        control.setGraphicsEffect(self)
+        if self.host is None:
+            control.setGraphicsEffect(self)
+        else:
+            self.host.lights.append(self)
+            control._fornax_hosted_light = self
         theme_manager().changed.connect(self.sync_theme)
+
+    def refresh(self):
+        (self.host or self).update()
 
     def lit_theme(self):
         return self.themes is None or theme_manager().theme_id in self.themes
@@ -103,7 +153,7 @@ class Backlight(QGraphicsEffect):
         """Esmaece o controle, como ``QGraphicsOpacityEffect.setOpacity``."""
         self._opacity = float(value)
         self.sync_theme()
-        self.update()
+        self.refresh()
 
     def eventFilter(self, watched, event):
         kind = event.type()
@@ -113,7 +163,7 @@ class Backlight(QGraphicsEffect):
             self._keyboard_focus = False
         if kind in _REPAINT:
             # Sem regra de :hover no QSS, o Qt nem repinta ao passar o mouse.
-            self.update()
+            self.refresh()
         return False
 
     def boundingRectFor(self, rect):
@@ -121,9 +171,12 @@ class Backlight(QGraphicsEffect):
 
     def state(self):
         """'active', 'focus', 'hover' ou None, além do mouse em cima."""
-        control = self.parent()
+        control = self.control
+        # O Qt ainda pode pintar o efeito enquanto o botão está sendo apagado.
+        if not isValid(control):
+            return None, False
         hover = control.underMouse()
-        if not control.isEnabled():
+        if not control.isEnabled() or (self.host is not None and not control.isVisible()):
             return None, False
         if control.property('active') is True:  # grupo marcado, como o ímã
             active = True
@@ -161,7 +214,7 @@ class Backlight(QGraphicsEffect):
             color = QColor(*(round(a + (b - a) * progress) for a, b in
                              zip(first.getRgb()[:3], last.getRgb()[:3]))).name()
         self._shown = color, strength0 + (strength1 - strength0) * progress
-        self.update()
+        self.refresh()
 
     def _follow(self, goal):
         """Parte da luz que está na tela, mesmo no meio de outra transição."""
@@ -178,12 +231,19 @@ class Backlight(QGraphicsEffect):
         self._fade.start()
 
     def draw(self, painter):
+        self.paint_light(painter, self.sourceBoundingRect())
+        painter.save()
+        painter.setOpacity(painter.opacity() * self._opacity)
+        self.drawSource(painter)
+        painter.restore()
+
+    def paint_light(self, painter, rect):
+        """Desenha só a luz em volta de ``rect`` (coordenadas de quem pinta)."""
         lit = self.lit_theme()
         if lit:
             self._follow(self.target())
         color, strength = self._shown
         if lit and color and strength > 0:
-            rect = self.sourceBoundingRect()
             base = QColor(color)
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -195,20 +255,72 @@ class Backlight(QGraphicsEffect):
             gradient.setColorAt(0, top)
             gradient.setColorAt(1, base)
             painter.setBrush(gradient)
-            opacity = painter.opacity() * strength
+            opacity = painter.opacity() * strength * _gain()
             for spread, alpha in enumerate(FALLOFF, start=1):
                 painter.setOpacity(alpha * opacity)
                 radius = self.radius + spread
                 painter.drawRoundedRect(rect.adjusted(-spread, -spread, spread, spread), radius, radius)
             painter.restore()
-        painter.save()
-        painter.setOpacity(painter.opacity() * self._opacity)
-        self.drawSource(painter)
-        painter.restore()
+
+
+class _HostedLights(QGraphicsEffect):
+    """Desenha, no contêiner, a luz dos controles que ele hospeda.
+
+    O Qt corta o desenho de um widget nas bordas do pai. Um botão numa faixa
+    da altura dele perde a luz em cima e embaixo, mesmo com espaço livre em
+    volta. Com o efeito no contêiner, quem corta é o pai do contêiner, que
+    tem folga, e o layout não muda.
+    """
+
+    @classmethod
+    def of(cls, host):
+        effect = host.graphicsEffect()
+        if isinstance(effect, cls):
+            return effect
+        if effect is not None:
+            raise ValueError(
+                f'{type(host).__name__} {host.objectName()!r} já tem '
+                f'{type(effect).__name__}; o Qt aceita um efeito por widget.')
+        return cls(host)
+
+    def __init__(self, host):
+        super().__init__(host)
+        self.lights = []
+        host.setGraphicsEffect(self)
+
+    def boundingRectFor(self, rect):
+        return rect.adjusted(-MARGIN, -MARGIN, MARGIN, MARGIN)
+
+    def draw(self, painter):
+        # Primeiro o conteúdo, depois a luz com um recorte no formato do
+        # controle: um widget entre o contêiner e o botão (a faixa em volta
+        # dele) pode ter fundo próprio, que cobriria a luz nas laterais.
+        # O conteúdo vem como imagem: desenhado direto, o Qt deixa um recorte
+        # interno nas bordas do contêiner e a luz por cima sumiria.
+        offset = QPoint()
+        pixmap = self.sourcePixmap(Qt.CoordinateSystem.LogicalCoordinates, offset)
+        painter.drawPixmap(offset, pixmap)
+        host = self.parent()
+        # Botões apagados (barras refeitas, por exemplo) saem da lista.
+        self.lights = [light for light in self.lights
+                       if isValid(light) and isValid(light.control)]
+        for light in self.lights:
+            control = light.control
+            if not control.isVisible():
+                continue
+            rect = QRectF(QRect(control.mapTo(host, QPoint(0, 0)), control.size()))
+            outside = QPainterPath()
+            outside.addRect(rect.adjusted(-MARGIN, -MARGIN, MARGIN, MARGIN))
+            inside = QPainterPath()
+            inside.addRoundedRect(rect, light.radius, light.radius)
+            painter.save()
+            painter.setClipPath(outside.subtracted(inside), Qt.ClipOperation.IntersectClip)
+            light.paint_light(painter, rect)
+            painter.restore()
 
 
 def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None,
-                      radius=5, active_on_focus=False, themes=BACKLIGHT_THEMES):
+                      radius=5, active_on_focus=False, themes=BACKLIGHT_THEMES, host=None):
     """Liga a contraluz em ``control`` e devolve o efeito.
 
     ``active``, ``hover`` e ``focus``: papel do tema ou cor ``#RRGGBB``. Sem
@@ -217,18 +329,29 @@ def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None
     ``border-radius`` do controle no QSS. ``active_on_focus``: qualquer foco,
     também o do clique, conta como ativo. Chamar de novo no mesmo controle só
     troca a configuração. Um controle com outro efeito é recusado.
+
+    ``host``: contêiner (ancestral do controle) que desenha a luz, para quando
+    o pai imediato é justo demais e a cortaria. O controle fica sem efeito
+    próprio, então pode ter outro (por exemplo, de opacidade); ``setOpacity``
+    não o esmaece. Depois de hospedada, a luz continua no mesmo contêiner.
     """
-    effect = control.graphicsEffect()
-    if effect is not None and not isinstance(effect, Backlight):
-        raise ValueError(
-            f'{type(control).__name__} {control.objectName()!r} já tem '
-            f'{type(effect).__name__}; o Qt aceita um efeito por widget.')
+    effect = getattr(control, '_fornax_hosted_light', None)
+    if effect is None and host is not None:
+        if isinstance(control.graphicsEffect(), Backlight):
+            control.setGraphicsEffect(None)  # a luz passa para o contêiner
+        effect = Backlight(control, host)
+    if effect is None:
+        effect = control.graphicsEffect()
+        if effect is not None and not isinstance(effect, Backlight):
+            raise ValueError(
+                f'{type(control).__name__} {control.objectName()!r} já tem '
+                f'{type(effect).__name__}; o Qt aceita um efeito por widget.')
     if effect is None:
         effect = Backlight(control)
     effect.active, effect.hover, effect.focus = active, hover, focus
     effect.radius, effect.active_on_focus, effect.themes = radius, active_on_focus, themes
     effect.sync_theme()
-    effect.update()
+    effect.refresh()
     return effect
 
 
@@ -306,7 +429,7 @@ def paint_item_light(painter, band, color, line, strength, radius=5):
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(_color(color))
     for spread, alpha in zip(range(1, ITEM_INSET + 1), (0.22, 0.14, 0.08, 0.04)):
-        painter.setOpacity(alpha * strength)
+        painter.setOpacity(min(1.0, alpha * strength * _gain()))
         painter.drawRoundedRect(inner.adjusted(-spread, -spread, spread, spread),
                                 radius + spread, radius + spread)
     painter.restore()

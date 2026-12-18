@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QSplitter, QFrame, QLineEdit, QAbstractSpinBox,
     QDoubleSpinBox, QComboBox, QMenu, QSizePolicy, QListView,
-    QGridLayout, QButtonGroup,
+    QGridLayout, QButtonGroup, QGraphicsOpacityEffect,
 )
 from shiboken6 import isValid
 
@@ -100,14 +100,16 @@ QPushButton#pageAdd { padding: 0; min-height: 0; }
 QPushButton#primary { background: @accent@; color: @on_accent@; border: none; }
 QFrame#pageSelector { background: transparent; }
 QFrame#pageButton { background: transparent; border: 1px solid @border@; border-radius: 6px; }
-QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@; }
+QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@;
+    min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#pageButton QPushButton#pageMain { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 QFrame#pageButton QPushButton#pageMore { border-left: 1px solid @border@; border-top-right-radius: 5px; border-bottom-right-radius: 5px; padding: 0; }
 QFrame#pageButton:hover { border-color: @border_strong@; }
 QFrame#pageButton[active="true"] { border-color: @accent@; }
 QFrame#pageButton[active="true"] QPushButton { background: @selection@; }
 QFrame#saveButtonGroup { background: @accent@; border: 1px solid @accent@; border-radius: 6px; }
-QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0; }
+QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0;
+    min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#saveButtonGroup QPushButton:hover { background: @accent_hover@; }
 QFrame#saveButtonGroup QPushButton#saveMain { font-weight: 600; border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 QFrame#saveButtonGroup QPushButton#saveSecurity { border-left: 1px solid @on_accent@; border-top-right-radius: 5px; border-bottom-right-radius: 5px; padding: 0; }
@@ -125,6 +127,9 @@ QFrame#bar > QPushButton:hover { border-color: @border_strong@; }
 QFrame#bar > QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton[lightToggle="true"]:hover { border-color: @border_strong@; }
 QPushButton[lightToggle="true"]:checked { border-color: @accent@; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset:on { border-color: @border_strong@; }
+QMenu#shapeMenu::item:selected { background: transparent; }
 QPushButton#section { text-align: left; background: @panel@;
  border: none; border-left: 3px solid transparent; border-radius: 0;
  padding: 10px 12px; font-size: 14px; font-weight: 600; }
@@ -480,17 +485,29 @@ def compact_sidebar_action(button):
     button.setFixedHeight(22)
 
 
-def _light_toggle(button):
-    """Contraluz nos botões de alternância. Os que já usam outro efeito
-    (opacidade) ficam como estão: o Qt aceita um só por widget."""
-    if button.isCheckable() and button.graphicsEffect() is None:
+def _light_toggle(button, host=None):
+    """Contraluz nos botões de alternância (com ``host``, em qualquer botão).
+
+    Um efeito dentro do bloco que desenha a luz deixa o botão em branco. Com
+    ``host``, a opacidade que o painel dá aos botões indisponíveis sai (eles
+    ficam com a aparência de desativados; ver ``_opacity_effect_for``). Sem
+    ``host``, botões com outro efeito ficam sem luz: o Qt aceita um só.
+    """
+    if host is not None and isinstance(button.graphicsEffect(), QGraphicsOpacityEffect):
+        button.setGraphicsEffect(None)
+    if button.graphicsEffect() is None and (host is not None or button.isCheckable()):
         # A regra dos botões quadrados apagava a borda de marcado e de hover.
         button.setProperty('lightToggle', True)
-        install_backlight(button, radius=6)
+        install_backlight(button, radius=6, host=host)
 
 
-def centered_toggle_button(layout, button):
-    """Mantém o botão em 65% da largura útil e centralizado."""
+def centered_toggle_button(layout, button, host=None):
+    """Mantém o botão em 65% da largura útil e centralizado.
+
+    A faixa tem a altura do botão e cortaria a luz em cima e embaixo. Quem a
+    desenha é o bloco onde a faixa entra (ou ``host``): com os detalhes
+    ocultos, o botão encosta embaixo do bloco, e o pai dele tem folga.
+    """
     wrapper = QWidget()
     wrapper_layout = QHBoxLayout(wrapper)
     wrapper_layout.setContentsMargins(0, 0, 0, 0)
@@ -502,11 +519,11 @@ def centered_toggle_button(layout, button):
     )
     button.setFixedHeight(22)
     button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-    _light_toggle(button)
     wrapper_layout.addStretch(175)
     wrapper_layout.addWidget(button, 650)
     wrapper_layout.addStretch(175)
     layout.addWidget(wrapper)
+    _light_toggle(button, host or layout.parentWidget() or wrapper)
     return wrapper
 
 
@@ -1201,7 +1218,7 @@ def install_frontend(w):
         button.setIcon(QIcon())
         button.setObjectName('add' + object_name)
         button.setFixedHeight(56)
-        install_backlight(button, active='border_strong', focus='#78B8FA', radius=10)
+        install_backlight(button, active='border_strong', focus='glow_focus', radius=10)
         ll.addWidget(button)
     ll.addSpacing(4)
     layer_heading = QHBoxLayout()
@@ -2039,15 +2056,17 @@ def install_frontend(w):
     save_layout = QHBoxLayout(save_group)
     save_layout.setContentsMargins(0, 0, 0, 0)
     save_layout.setSpacing(0)
+    # Moldura de 30 px: 1 px de borda em volta dos botões de 28 px.
+    save_group.setFixedHeight(30)
     w.btn_save.setObjectName('saveMain')
     w.btn_save.setText(tr('Salvar modelo'))
     w.btn_save.setMinimumSize(0, 0)
     w.btn_save.setMaximumSize(16777215, 16777215)
-    w.btn_save.setFixedSize(116, 34)
+    w.btn_save.setFixedSize(116, 28)
     save_layout.addWidget(w.btn_save)
     w.btn_save_security = QPushButton(save_group)
     w.btn_save_security.setObjectName('saveSecurity')
-    w.btn_save_security.setFixedSize(34, 34)
+    w.btn_save_security.setFixedSize(28, 28)
     w.btn_save_security.setIconSize(QSize(16, 16))
     protection_menu = QMenu(w.btn_save_security)
     protection_actions = {}
@@ -2120,20 +2139,21 @@ def install_frontend(w):
             group = QFrame(page_selector)
             group.setObjectName('pageButton')
             group.setProperty('active', page_id == w._active_page_id)
+            group.setFixedHeight(30)  # 1 px de borda em volta dos botões de 28 px
             group_layout = QHBoxLayout(group)
             group_layout.setContentsMargins(0, 0, 0, 0)
             group_layout.setSpacing(0)
             label = tr('Organograma') if page_id == 'organogram' else tr('Página {numero}').format(numero=index)
             main = QPushButton(label, group)
             main.setObjectName('pageMain')
-            main.setFixedHeight(34)
+            main.setFixedHeight(28)
             main.setMinimumWidth(82)
             main.setAccessibleName(label)
             main.setToolTip(tr('Exibir a página {numero} no editor').format(numero=index))
             main.clicked.connect(lambda _checked=False, target=page_id: w.switch_model_page(target))
             more = QPushButton(group)
             more.setObjectName('pageMore')
-            more.setFixedSize(28, 34)
+            more.setFixedSize(28, 28)
             more.setIcon(themed_svg_icon(action_icon_path('more-vertical')))
             more.setIconSize(QSize(14, 14))
             more.setToolTip(tr('Ações da página'))
@@ -2152,7 +2172,7 @@ def install_frontend(w):
         if add_actions:
             add_page = QPushButton(page_selector)
             add_page.setObjectName('pageAdd')
-            add_page.setFixedSize(34, 34)
+            add_page.setFixedSize(30, 30)
             add_page.setIcon(themed_svg_icon(navigation_icon_path('plus')))
             add_page.setIconSize(QSize(20, 20))
             add_page.setToolTip(add_actions[0][0])

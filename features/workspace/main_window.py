@@ -44,7 +44,7 @@ from features.generator.job import (
 from features.generator.image_output import export_choices, raster_format, restored_export_mode
 from features.generator.production_plan import build_imposition_plan
 from features.workspace.settings_dialogs import ExportConfigDialog, ThemeDialog
-from core.performance import load_performance
+from core.performance import ExportPerformance
 from features.generator.preset_warnings import warning_display_name, warning_tooltip
 from features.workspace.import_models_dialog import ImportModelsDialog
 from features.workspace.export_models_dialog import ExportModelsDialog
@@ -3019,11 +3019,6 @@ class MainWindow(QMainWindow):
         dlg = ThemeDialog(self)
         dlg.exec()
 
-    def _open_performance_dialog(self):
-        from features.workspace.settings_dialogs import PerformanceDialog
-        dlg = PerformanceDialog(self.settings, self.cached_model_document or self.cached_model_data, self)
-        dlg.exec()
-
     def _select_output_folder(self):
         start_dir = self.txt_output_path.text() or ""
         folder = QFileDialog.getExistingDirectory(self, tr("Selecionar pasta de saída"), start_dir)
@@ -3437,7 +3432,7 @@ class MainWindow(QMainWindow):
             output_base=custom_path,
             export_mode=mode,
             settings=self.settings,
-            performance=load_performance(self.settings),
+            performance=ExportPerformance(),
             # O padrão é o que o usuário definiu; vazio usa {modelo}.
             filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
             tiling_settings=self._model_tiling_settings(document),
@@ -3569,7 +3564,7 @@ class MainWindow(QMainWindow):
             output_base=output_path,
             export_mode=self.cbo_export_format.currentData(),
             settings=self.settings,
-            performance=load_performance(self.settings),
+            performance=ExportPerformance(),
             filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
             tiling_settings=self._model_tiling_settings(document),
             asset_provider=asset_provider,

@@ -16,7 +16,7 @@ class TableFloatingDragTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         canvas.TableCanvasTest.setUpClass.__func__(cls)
-        theme_manager().select(os.environ.get('FORNAX_TEST_THEME', 'dark'))
+        theme_manager().select(os.environ.get('FORNAX_TEST_THEME', 'carbon'))
     tearDownClass = classmethod(canvas.TableCanvasTest.tearDownClass.__func__)
     setUp = canvas.TableCanvasTest.setUp
     tearDown = canvas.TableCanvasTest.tearDown
@@ -330,7 +330,7 @@ class TableFloatingDragTest(unittest.TestCase):
             painter.end()
             return pixels, scale
         try:
-            for theme, alpha in (('dark', 191), ('light', 191), ('graphite', 170)):
+            for theme, alpha in (('carbon', 191), ('light', 191), ('graphite', 170)):
                 with self.subTest(theme=theme):
                     theme_manager().select(theme); self.drain()
                     pixels, scale = capture(bar)

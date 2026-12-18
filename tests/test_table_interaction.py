@@ -20,7 +20,7 @@ class TableInteractionTest(unittest.TestCase):
     def setUpClass(cls):
         from core.themes import theme_manager
         canvas.TableCanvasTest.setUpClass.__func__(cls)
-        theme_manager().select(os.environ.get('FORNAX_TEST_THEME', 'dark'))
+        theme_manager().select(os.environ.get('FORNAX_TEST_THEME', 'carbon'))
     tearDownClass = classmethod(canvas.TableCanvasTest.tearDownClass.__func__)
     setUp = canvas.TableCanvasTest.setUp
     tearDown = canvas.TableCanvasTest.tearDown

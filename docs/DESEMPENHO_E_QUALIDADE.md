@@ -1,30 +1,54 @@
-# Limite de exportação
+# Exportação: 300 DPI e memória
 
-## Uso
+## Decisão (2026-12-17)
 
-Abra **Configurações → Limite de exportação…**. As preferências são locais
-à instalação e persistem entre sessões. Não alteram os modelos existentes,
-as coordenadas do editor ou a resolução dos assets originais.
+O item **Configurações → Limite de exportação** saiu, a pedido do usuário.
+Ele não era intuitivo e não resolvia o problema real. O teto em megapixels
+(40 a 600 MP) que a pessoa escolhia não existe mais. Preferências antigas
+(`performance/profile`, `performance/megapixels`, `performance/dpi`) ficam
+no arquivo de configurações e são ignoradas.
 
-O painel possui uma única seleção **Limite por imagem**: **40, 80, 150 (padrão),
-300 ou 600 MP**. Aplicar salva a escolha; Cancelar preserva a preferência anterior.
-Não há seleção de perfil ou Personalizado. Preferências antigas continuam sendo
-lidas para preservar o limite escolhido.
+Regras que continuam valendo:
 
-A explicação informa que o limite controla o consumo de memória. Com um modelo
-aberto, o painel mostra somente a estimativa em MP do documento inteiro. Essa
-estimativa não aloca a imagem e não consulta a RAM. Os detalhes estão na ajuda,
-pesquisáveis por “limite de exportação”, “limite por imagem”, “megapixels” e “RAM”.
+- **A saída é sempre a 300 DPI.** É uma regra de segurança do usuário, não uma
+  regra universal: a medida pedida tem de sair exata. Exemplo real: um círculo
+  de 12 cm impresso para ficar sobre um CD. Mudar a resolução já fez o programa
+  errar as dimensões finais, então **nunca se oferece resolução menor** como
+  saída para falta de memória.
+- **O foco são computadores de 10 a 15 anos** fazendo cartões e documentos até
+  A4. Formatos enormes (carômetros de organograma com centenas de pessoas) são
+  raros.
+- Quando uma imagem não cabe, a saída é **Ladrilhos** (Arquivo → Configurar
+  saída): a imagem é dividida em folhas e as medidas continuam exatas.
 
-A exportação permanece fixa em **300 DPI**. O limite vale para cada imagem/folha,
-não para o arquivo comprimido em MB ou o total do lote. Itens por folha e Ladrilhos
-validam cada folha raster; a estimativa do documento inteiro pode ultrapassá-la.
-Uma saída acima do limite é recusada antes da alocação, com orientação para
-verificar memória e aumentar o limite ou dividir em ladrilhos. Um modelo grande
-permanece aberto e editável. Não há redução automática de resolução ou dimensões.
-Preferências antigas de DPI são ignoradas; Aplicar remove a preferência antiga.
+## O que decide se a imagem pode ser gerada
 
-## Documento, preview e saída são independentes
+`ExportPerformance` (`core/performance.py`) verifica antes de alocar:
+
+1. **Limite técnico de 32.760 pixels por lado** (cerca de 2,77 m a 300 DPI).
+   Acima disso, a mensagem orienta a usar Ladrilhos.
+2. **Memória livre de verdade.** A geração pode usar até **70%** da memória
+   disponível naquele momento (`MEMORY_SHARE`). Se o sistema não informar a
+   memória livre, o orçamento é de **2 GiB** (`FALLBACK_MEMORY_BUDGET`). Se os
+   buffers não couberem, a mensagem diz quanto falta e orienta a fechar outros
+   programas ou usar Ladrilhos.
+
+O planejador de concorrência (`_bounded_worker_count` em
+`features/generator/manager.py`) usa o mesmo orçamento e considera bases
+compartilhadas, folhas, cartões e a composição branca do JPEG. Os 70% não são
+uma reserva de RAM e não impedem outros programas de usar memória durante a
+geração; falhas de alocação recebem a mesma orientação. Erros de geração
+aparecem uma vez por trabalho numa janela de aviso e ficam no log.
+
+Uma página PDF isolada aceita até **5 metros por lado**. Para uma página comum
+maior, use Ladrilhos. Organogramas mantêm seus limites de composição e o teto
+de 2500 posições.
+
+Referências de tamanho a 300 DPI: um A4 tem cerca de 8,7 MP (35 MB por buffer);
+um documento de **1 × 1 m**, cerca de 139,5 MP (558 MB por buffer); um de
+**3 × 3 m** passa do limite por lado e só sai em Ladrilhos.
+
+## Documento, prévia e saída são independentes
 
 - Páginas comuns aceitam até **10.000 mm por lado**. A cena lógica mantém
   **300 unidades por polegada**, incluindo texto, tabelas, guias e coordenadas.
@@ -32,31 +56,10 @@ Preferências antigas de DPI são ignoradas; Aplicar remove a preferência antig
   alocada. A validação lógica está separada da validação de buffers.
 - A prévia de documento grande usa até 1600 pixels no maior lado; a prévia de
   folhas usa até 1800. São desenhadas diretamente em buffers pequenos.
-- A saída raster usa 300 DPI, preservando as dimensões nativas dos modelos
-  existentes. Alterar o limite não modifica a quantidade de pixels de uma saída
-  que caiba nos limites; modifica apenas o limite permitido e o orçamento de memória.
 - A base estática é dispensada acima de 32 MP. O cache opcional de fundo não
-  aloca o canvas lógico de documentos grandes. Os assets originais continuam
-  disponíveis para a pintura final.
+  aloca o canvas lógico de documentos grandes.
 - Frente/verso, imposição, links, máscaras e tabelas usam a mesma geometria
   lógica; a escala de saída não é persistida nos objetos.
-
-## Proteções e limites
-
-O máximo configurável é 600 MP e **32.760 pixels por lado** para imagens de
-saída. O orçamento de buffers é de 768, 1024, 2048, 4096 ou 8192 MiB conforme o limite
-de 40, 80, 150, 300 ou 600 MP. O planejador considera bases compartilhadas, folhas,
-cartões e composição branca do JPEG antes de definir a concorrência.
-
-Em Linux e Windows, quando a consulta do sistema está disponível, o orçamento
-é também limitado a 70% da memória disponível naquele momento. Isso não é uma
-reserva de RAM nem impede outros aplicativos de consumirem memória durante a
-geração. Falhas de alocação são tratadas. As proteções de imagens importadas,
-assets, arquivos protegidos e quantidade de cartões/folhas são mantidas.
-
-Uma página PDF isolada aceita até **5 metros por lado**. Para uma página comum
-maior, use Ladrilhos ou um formato raster que caiba nos limites. Organogramas
-mantêm seus limites de composição e o teto de 2500 posições já existente.
 
 ## Medidas físicas e fidelidade
 
@@ -72,48 +75,16 @@ imprima em tamanho real/100%, sem ajustar automaticamente à folha.
 PDFs comuns individuais e agrupados continuam raster. A correção da página
 PDF ajusta o MediaBox e a escala da arte para remover o arredondamento do Qt
 para pontos inteiros. Links, rótulos e marcadores são preservados. O PDF do
-organograma e dos ladrilhos mantém sua pintura direta existente: o limite de
-MP é uma proteção de buffers raster, não da área de uma página vetorial sem
-bitmap completo. A saída raster destes caminhos também fica em 300 DPI.
+organograma e dos ladrilhos mantém sua pintura direta existente, sem bitmap
+da página inteira. A saída raster destes caminhos também fica em 300 DPI.
 
-Um documento de **1 × 1 m** exige aproximadamente **139,5 MP** e pode caber no
-limite de 150 MP, conforme a memória disponível. Um documento de
-**3 × 3 m** exige aproximadamente **1.255,5 MP**, excedendo inclusive o limite de 600 MP:
-para saída raster, use Ladrilhos. A edição e as prévias reduzidas continuam
-funcionando independentemente desse limite.
+## Histórico do limite em megapixels — removido
 
-## Avisos e limites de maior capacidade
+**As seções abaixo descrevem versões anteriores**: primeiro os perfis com DPI
+variável (descartados), depois o limite de 40 a 600 MP escolhido em
+Configurações (removido em 2026-12-17). As medições continuam como registro.
 
-Os limites de 300 e 600 MP não desabilitam a verificação de memória. Dois buffers
-ocupam aproximadamente 2,4 e 4,8 GB, respectivamente. Com a proteção de 70%, o
-último caso precisa de aproximadamente 6,9 GB disponíveis apenas para esse
-orçamento; assets, codificação e outros processos podem exigir mais memória.
-
-Preferências antigas de 12, 20 ou 36 MP no modo Personalizado migram para 40 MP;
-as de 72 MP migram para 80 MP. O antigo perfil Econômico passa para 40 MP.
-Os limites dos demais perfis antigos são preservados. O padrão para novas
-preferências é 150 MP, com resolução fixa de 300 DPI.
-
-Exceder os megapixels gera um aviso com a capacidade configurada e a necessária,
-orientando a verificar memória e acessar Configurações → Limite de exportação.
-Orçamento de memória insuficiente informa a necessidade estimada e o orçamento
-permitido, com a mesma orientação. Aumentar o limite não cria memória livre.
-Falha efetiva de alocação também recebe orientação. Erros de geração aparecem
-uma vez por trabalho em uma janela de aviso e continuam registrados no log.
-
-O limite técnico por lado tem mensagem própria, orientando a usar Ladrilhos:
-aumentar o limite configurado não pode superar esse limite técnico. O limite de 600 MP equivale a
-aproximadamente 2,074 × 2,074 m em uma imagem quadrada a 300 DPI.
-
-Na revisão dos seis perfis, **147 testes passaram em 11 módulos isolados**,
-incluindo limites, persistência e migração, bloqueio antes de renderizar,
-propagação dos avisos, geração, traduções e leitura dos avisos no painel.
-A inspeção visual com o tema Grafite confirmou que os parágrafos cabem no
-diálogo. Os limites de 300 e 600 MP foram verificados com memória disponível
-simulada e sem alocar buffers gigantes; não houve exportação real de 600 MP
-nesta máquina. A compilação Python e a verificação do diff também passaram.
-
-## Validação da resolução fixa
+### Validação da resolução fixa (com o limite em MP)
 
 Os testes específicos verificam que todos os perfis mantêm os mesmos pixels
 e medidas físicas em PNG, JPEG e PDF, ignoram preferências antigas de DPI,
@@ -127,7 +98,7 @@ cobrindo perfis, documentos grandes, dimensões do editor, JPEG, ladrilhos,
 distribuição por folha, traduções, ajuda e geração com tabelas. A compilação
 dos módulos Python e a verificação de espaços do diff também passaram.
 
-## Histórico da experiência com DPI variável — descartada
+### Experiência com DPI variável — descartada
 
 **Os resultados abaixo pertencem à implementação anterior. A opção de exportar
 a 96 DPI foi removida por decisão do projeto; essas medições não descrevem uma

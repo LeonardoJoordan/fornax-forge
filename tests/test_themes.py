@@ -9,7 +9,9 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QPushButton, QWidget
+from PySide6.QtWidgets import (
+    QApplication, QDialogButtonBox, QMainWindow, QMessageBox, QPushButton, QWidget,
+)
 
 from core.resources import PROJECT_ROOT
 from core.themes import (
@@ -37,7 +39,8 @@ class ThemeColorsTest(unittest.TestCase):
         self.assertEqual(readable_on('#2a6eb2'), '#ffffff')
 
     def test_changing_the_main_button_recalculates_its_text_until_chosen_by_hand(self):
-        graphite = theme_manager().builtins['graphite']['colors']
+        # Carbono: o destaque dele é azul, então o dourado muda o resto.
+        graphite = theme_manager().builtins['carbon']['colors']
         colors = apply_color(graphite, 'accent', MARINHO_GOLD)
         self.assertEqual(colors['accent'], MARINHO_GOLD)
         self.assertGreaterEqual(contrast_ratio(colors['on_accent'], MARINHO_GOLD), 4.5)
@@ -56,7 +59,7 @@ class ThemeColorsTest(unittest.TestCase):
 
 class BuiltinThemesTest(unittest.TestCase):
     def test_builtin_themes_define_every_color_instead_of_borrowing_from_marinho(self):
-        reference = set(json.loads((PROJECT_ROOT / 'assets/themes/dark.json').read_text())['colors'])
+        reference = set(json.loads((PROJECT_ROOT / 'assets/themes/graphite.json').read_text())['colors'])
         for theme_id in BUILTIN_THEME_IDS:
             with self.subTest(theme=theme_id):
                 data = json.loads((PROJECT_ROOT / 'assets/themes' / f'{theme_id}.json').read_text())
@@ -70,7 +73,7 @@ class BuiltinThemesTest(unittest.TestCase):
     def test_editor_lists_every_theme_color_once(self):
         roles = [role for _, group in color_groups() for role, _, _ in group]
         self.assertEqual(len(roles), len(set(roles)))
-        self.assertEqual(set(roles), set(theme_manager().builtins['dark']['colors']))
+        self.assertEqual(set(roles), set(theme_manager().builtins['graphite']['colors']))
         for foreground, background, _ in CONTRAST_PAIRS:
             self.assertIn(foreground, roles)
             self.assertIn(background, roles)
@@ -103,13 +106,32 @@ class ThemeManagerTest(unittest.TestCase):
         themed_window(window, 'QMainWindow { background: @window@; }')
         child = QWidget(window)
         themed_style(child, 'QWidget { color: @text@; }')
-        for theme_id in ('dark', 'light'):
+        for theme_id in ('carbon', 'light'):
             self.manager.select(theme_id)
             self.assertEqual(self.app.styleSheet(), '')
             self.assertIn(self.manager.resolve(WINDOW_TEMPLATE), window.styleSheet())
             self.assertTrue(window.styleSheet().endswith(
                 'QMainWindow { background: ' + self.manager.color('window') + '; }'))
             self.assertNotIn('QCheckBox::indicator', child.styleSheet())
+
+    def test_marinho_was_merged_into_graphite(self):
+        self.assertNotIn('dark', BUILTIN_THEME_IDS)
+        self.assertFalse((PROJECT_ROOT / 'assets/themes/dark.json').exists())
+        graphite = self.manager.builtins['graphite']['colors']
+        self.assertEqual(graphite['accent'], MARINHO_GOLD)  # destaque do Marinho
+        self.assertEqual(graphite['surface'], '#2f3137')  # escuro do Grafite
+        # Quem tinha o Marinho salvo, ou a antiga opção de modo escuro, abre no Grafite.
+        self.manager.select('carbon')
+        self.manager.select('dark')
+        self.assertEqual(self.manager.theme_id, 'graphite')
+        for saved in ({'theme/id': 'dark'}, {'dark_mode': True}):
+            settings = QSettings(str(self.data_dir / 'antigo.ini'), QSettings.Format.IniFormat)
+            settings.clear()
+            for key, value in saved.items():
+                settings.setValue(key, value)
+            self.manager.select('carbon')
+            self.manager.initialize(settings)
+            self.assertEqual(self.manager.theme_id, 'graphite', saved)
 
     def test_selecting_the_same_theme_again_does_not_restyle_the_interface(self):
         widget = QWidget()
@@ -120,7 +142,7 @@ class ThemeManagerTest(unittest.TestCase):
             self.manager.select(DEFAULT_THEME_ID, self.manager.builtins[DEFAULT_THEME_ID])
         restyle.assert_not_called()
         with patch.object(QWidget, 'setStyleSheet') as restyle:
-            self.manager.select('dark')
+            self.manager.select('carbon')
         restyle.assert_called()
 
     def test_custom_theme_can_be_created_renamed_edited_and_deleted(self):
@@ -236,6 +258,31 @@ class ThemeDialogsTest(unittest.TestCase):
         dialog.reject()
         self.assertEqual(self.manager.theme_id, theme_id)
         self.assertEqual(self.manager.color('panel'), '#303030')
+
+    def test_action_buttons_keep_their_height_when_the_theme_changes(self):
+        # A janela principal tem min-height nos botões; ao refazer o estilo,
+        # essa regra passava por cima do tamanho fixo e o botão encolhia.
+        window = QWidget()
+        self.addCleanup(window.deleteLater)
+        themed_window(window, 'QPushButton { padding: 7px 10px; min-height: 20px; }')
+        dialog = ThemeDialog(window)
+        self.addCleanup(dialog.deleteLater)
+        buttons = [dialog.buttons.button(standard) for standard in (
+            QDialogButtonBox.StandardButton.Ok, QDialogButtonBox.StandardButton.Cancel)]
+        sizes = [button.size() for button in buttons]
+        self.assertTrue(all(size.height() >= 30 for size in sizes))
+
+        other = next(theme for theme in BUILTIN_THEME_IDS if theme != self.manager.theme_id)
+        dialog.choice.setCurrentIndex(dialog.choice.findData(other))
+        self.assertEqual(self.manager.theme_id, other)
+        self.assertEqual([button.minimumSize() for button in buttons], sizes)
+
+        # O rodapé tem a altura dos botões; antes a janela ficava baixa demais
+        # e cortava a parte de baixo deles.
+        dialog.show()
+        QApplication.processEvents()
+        self.assertGreaterEqual(dialog.buttons.height(), sizes[0].height())
+        dialog.reject()
 
     def test_delete_button_uses_the_danger_color_only_when_enabled(self):
         dialog = ThemeDialog()

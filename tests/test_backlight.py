@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.backlight import (
-    ACTIVE, FADE_IN_MS, FADE_OUT_MS, FOCUS, HOVER, BacklightDelegate, install_backlight,
+    _color, ACTIVE, FADE_IN_MS, FADE_OUT_MS, FOCUS, HOVER, BacklightDelegate, install_backlight,
 )
 from core.themes import sheet_color, theme_manager
 
@@ -70,14 +70,32 @@ class BacklightTest(unittest.TestCase):
         self.assertIs(first, second)
         self.assertEqual((second.active, second.radius), ('#C49A45', 7))
 
-    def test_only_lit_in_the_chosen_themes(self):
+    def test_lit_in_every_theme_unless_limited(self):
         button = QPushButton()
         effect = install_backlight(button)
-        self.assertTrue(effect.isEnabled())
-        theme_manager().select('dark')
+        for theme_id in ('graphite', 'carbon', 'rose', 'light'):
+            theme_manager().select(theme_id)
+            self.assertTrue(effect.isEnabled(), theme_id)
+        install_backlight(button, themes=('graphite',))
         self.assertFalse(effect.isEnabled())
-        install_backlight(button, themes=None)
-        self.assertTrue(effect.isEnabled())
+
+    def test_graphite_keeps_the_approved_glow_colors(self):
+        # O laranja do Grafite virou o dourado do Marinho (2026-12-17).
+        expected = {'glow_hover': '#96accc', 'glow_feature': '#e2b254', 'glow_primary': '#c49a45',
+                    'glow_primary_hover': '#e0b866', 'glow_primary_focus': '#f1dda6',
+                    'glow_focus': '#78b8fa', 'glow_confirm': '#c49a45', 'glow_cancel': '#96accc'}
+        for role, color in expected.items():
+            self.assertEqual(_color(role).name(), color, role)
+
+    def test_other_themes_take_the_glow_from_their_own_colors(self):
+        for theme_id in ('carbon', 'light'):
+            theme_manager().select(theme_id)
+            for role, source in (('glow_feature', 'accent'), ('glow_primary_hover', 'accent_hover'),
+                                 ('glow_confirm', 'border_strong'), ('glow_cancel', 'danger')):
+                self.assertEqual(_color(role), _color(source), (theme_id, role))
+        self.assertEqual(_color('glow_hover'), _color('border_strong'))  # claro: halo da borda
+        theme_manager().select('carbon')
+        self.assertNotEqual(_color('glow_hover'), _color('border_strong'))
 
     def test_colors_repeat_the_borders_of_each_state(self):
         host, button = self.build()
@@ -125,7 +143,46 @@ class BacklightTest(unittest.TestCase):
         self.assertLess(halfway, 0.95)
         self.assertEqual(self.settle(host, effect, FADE_IN_MS / 1000 + 0.15), ACTIVE)
 
-    def test_light_shows_outside_the_border_and_not_in_other_themes(self):
+    def test_strip_of_the_button_height_draws_the_light_it_would_cut(self):
+        # Um botão numa faixa da altura dele: sozinho, a faixa corta a luz em
+        # cima e embaixo; com host=faixa, a luz aparece e o layout não muda.
+        results = {}
+        for hosted in (False, True):
+            outer = QWidget()
+            outer.setStyleSheet(f'QWidget {{ background: {BACKGROUND}; }}'
+                                'QPushButton { border: 1px solid #333944; border-radius: 5px; }')
+            layout = QHBoxLayout(outer)
+            layout.setContentsMargins(20, 20, 20, 20)
+            strip = QWidget()
+            # Faixa com fundo próprio: ele cobria a luz nas laterais do botão.
+            strip.setStyleSheet(f'background: {BACKGROUND};')
+            row = QHBoxLayout(strip)
+            row.setContentsMargins(0, 0, 0, 0)
+            button = QPushButton('Sombra')
+            button.setCheckable(True)
+            button.setFixedSize(76, 26)
+            strip.setFixedHeight(26)
+            row.addWidget(button)
+            layout.addWidget(strip)
+            outer.resize(160, 70)
+            outer.show()
+            self.addCleanup(outer.deleteLater)
+            effect = install_backlight(button, active='#E2B254', host=strip if hosted else None)
+            self.assertEqual(button.graphicsEffect() is None, hosted)
+            button.setChecked(True)
+            self.settle(outer, effect, FADE_IN_MS / 1000 + 0.15)
+            image = outer.grab().toImage()
+            below = button.mapTo(outer, button.rect().center())
+            below.setY(strip.geometry().bottom() + 2)
+            side = button.mapTo(outer, button.rect().center())
+            side.setX(button.mapTo(outer, button.rect().topLeft()).x() - 2)
+            results[hosted] = image.pixelColor(below), image.pixelColor(side)
+            self.assertEqual(strip.height(), 26)
+        self.assertEqual(results[False][0].name(), QColor(BACKGROUND).name())
+        for lit in results[True]:
+            self.assertGreater(lit.red(), QColor(BACKGROUND).red())
+
+    def test_light_shows_outside_the_border_and_not_when_the_theme_is_left_out(self):
         host, button = self.build()
         effect = install_backlight(button, active='#E2B254')
         button.setCheckable(True)
@@ -136,7 +193,7 @@ class BacklightTest(unittest.TestCase):
         point.setY(button.geometry().bottom() + 2)
         lit = host.grab().toImage().pixelColor(point)
         self.assertGreater(lit.red(), QColor(BACKGROUND).red())
-        theme_manager().select('dark')
+        install_backlight(button, active='#E2B254', themes=('carbon',))
         self.app.processEvents()
         self.assertEqual(host.grab().toImage().pixelColor(point).name(), BACKGROUND.lower())
 
@@ -164,6 +221,27 @@ class BacklightTest(unittest.TestCase):
         view.hide()
         self.assertEqual(delegate._items, {})
 
+
+    def test_deleted_buttons_do_not_break_the_light(self):
+        import shiboken6
+        from PySide6.QtGui import QImage
+        window = QWidget()
+        layout = QHBoxLayout(window)
+        strip = QWidget()
+        QHBoxLayout(strip).addWidget(hosted := QPushButton('Faixa'))
+        layout.addWidget(strip)
+        layout.addWidget(direct := QPushButton('Direto'))
+        light = install_backlight(direct)
+        install_backlight(hosted, host=strip)
+        window.show()
+        self.app.processEvents()
+        shiboken6.delete(direct)
+        shiboken6.delete(hosted)
+        # Pintar depois que os botões foram apagados não pode dar erro.
+        self.assertEqual(light.state(), (None, False))
+        window.render(QImage(200, 80, QImage.Format.Format_ARGB32))
+        self.assertEqual(strip.graphicsEffect().lights, [])
+        window.close()
 
 if __name__ == '__main__':
     unittest.main()

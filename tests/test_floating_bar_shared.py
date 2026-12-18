@@ -140,7 +140,7 @@ class SharedFloatingBarTest(unittest.TestCase):
         expected = themed_svg_icon(state_icon_path('palette'))
         previous = theme_manager().theme_id
         try:
-            for theme in ('dark', 'light'):
+            for theme in ('carbon', 'light'):
                 theme_manager().select(theme); self.drain()
                 for mode in (QIcon.Mode.Normal, QIcon.Mode.Disabled):
                     reference = expected.pixmap(24, 24, mode).toImage()

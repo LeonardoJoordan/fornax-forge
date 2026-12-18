@@ -321,7 +321,7 @@ class FloatingBar(QWidget):
             self.actions[key+'_'+value] = action
             choice = FloatingButton(icon, '', picker)
             choice.setObjectName('tableFloatingChoice_'+key+'_'+value)
-            choice.setFixedSize(32, 34)
+            choice.setFixedSize(32, 30)
             choice.setIconSize(QSize(18, 18))
             choice.setToolTip(label)
             choice.setAccessibleName(label)

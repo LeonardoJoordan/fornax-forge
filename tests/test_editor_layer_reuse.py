@@ -11,7 +11,7 @@ from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QPushButton, QGraphicsRectItem
 from shiboken6 import isValid
 from core.themes import theme_manager
-from core.theme_icons import HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY
+from core.theme_icons import HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY, LAYER_UNLOCKED_OPACITY
 from features.editor.editor_window import ElidedLayerLabel, LayerGroupBadge, _BOARD_LAYER_ROLE
 from features.editor.canvas_items import DesignerBox, RectangleItem
 import test_editor_performance_contracts as contracts
@@ -232,7 +232,7 @@ class LayerReuseTest(unittest.TestCase):
         box.setFlag(box.GraphicsItemFlag.ItemIsMovable, True)
         w.refresh_layer_list()
         self.assertEqual(buttons[0].graphicsEffect().opacity(), 1)
-        self.assertEqual(buttons[-1].graphicsEffect().opacity(), IDLE_ICON_OPACITY)
+        self.assertEqual(buttons[-1].graphicsEffect().opacity(), LAYER_UNLOCKED_OPACITY)
 
     def test_detached_widget_callback_cannot_modify_removed_object(self):
         w = self.editor()
@@ -310,7 +310,7 @@ class LayerReuseTest(unittest.TestCase):
             image = widget.findChildren(QPushButton)[0].icon().pixmap(16,16).toImage()
             return bytes(image.constBits())
         before = pixels()
-        theme_manager().select('light' if original_theme == 'dark' else 'dark')
+        theme_manager().select('light' if original_theme == 'carbon' else 'carbon')
         self.settle()
         self.assertIs(w.layer_list.itemWidget(row),widget)
         self.assertNotEqual(before,pixels())

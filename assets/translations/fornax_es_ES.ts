@@ -2,6 +2,13 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>La imagen prevista tiene {w} × {h} píxeles a {dpi} PPP y supera el límite técnico de {side} píxeles por lado.</translation></message>
+    <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Elija Mosaico en Archivo → Configurar salida: la imagen se divide en hojas y las medidas siguen siendo exactas.</translation></message>
+    <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Cierre otros programas para liberar memoria e inténtelo de nuevo.</translation></message>
+    <message><source>Falta memória livre para gerar esta imagem a {dpi} DPI: ela precisa de cerca de {required:.0f} MB, e o computador tem {budget:.0f} MB disponíveis agora.</source><translation>No hay memoria libre suficiente para generar esta imagen a {dpi} PPP: necesita unos {required:.0f} MB y el equipo tiene {budget:.0f} MB disponibles ahora.</translation></message>
+    <message><source>Não foi possível reservar memória para a geração. A memória livre pode ter mudado durante o processo.</source><translation>No se pudo reservar memoria para la generación. La memoria libre puede haber cambiado durante el proceso.</translation></message>
+    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.</source><translation>Cada dimensión del documento debe ser de hasta 10.000 mm. La exportación es siempre a 300 PPP para que las medidas salgan exactas; lo que no quepa en la memoria puede salir en Mosaico.</translation></message>
+    <message><source>Saída: {dpi} DPI.</source><translation>Salida: {dpi} PPP.</translation></message>
     <message><source>Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.</source><translation>Escriba {{nombre}} en un cuadro de texto para crear la columna nombre en la tabla.</translation></message>
     <message><source>Limpar</source><translation>Limpiar</translation></message>
     <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>

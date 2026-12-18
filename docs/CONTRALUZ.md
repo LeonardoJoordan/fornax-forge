@@ -10,8 +10,9 @@ precisam de nova aprovação.
 
 `core/backlight.py`, função `install_backlight`. A luz nasce atrás do
 controle sólido e contorna a borda, como num eclipse. Fica mais forte rente
-à borda, some em ~7 px, acende em 400 ms e apaga em 240 ms. Só aparece nos
-temas de `BACKLIGHT_THEMES` (hoje, só o Grafite). Testes:
+à borda, some em ~7 px, acende em 400 ms e apaga em 240 ms. Aparece em todos
+os temas (`BACKLIGHT_THEMES = None`; ver
+[CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)). Testes:
 `tests/test_backlight.py`. Custo: ~0,1 ms por repintura com a luz acesa.
 
 **A cor da luz é a cor que a borda já usa naquele estado.** Não inventar
@@ -123,4 +124,16 @@ Botões de página do rodapé: luz no grupo (página + menu), como no ímã, e n
 "+". O seletor ganhou folga lateral (`PAGE_GLOW`), descontada nas contas de
 `FooterSaveAlignment`.
 
-Próximo passo: os demais temas, em [CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md).
+Faixas justas (2026-12-17): o botão de sombra e os de orientação da página
+perdiam a luz em cima e embaixo, porque a faixa em volta tem a altura deles.
+Com `install_backlight(..., host=contêiner)`, quem desenha a luz é o
+contêiner, que tem folga, e o layout não muda. O contêiner pinta o conteúdo (como
+imagem) e depois a luz, recortada no formato do botão: a faixa em volta dele
+tem fundo e cobria a luz nas laterais. Todos os botões largos desse
+estilo (`centered_toggle_button`: link, restaurar original, sombra, contorno,
+imagem variável, máscara) recebem a luz do bloco onde estão. Link e restaurar
+perderam o efeito de opacidade próprio: dentro do bloco com a luz, eles
+ficavam em branco. Indisponíveis, ficam com a aparência de desativados.
+
+Demais temas: aplicados em 2026-12-17, aguardando a conferência do usuário
+(situação em [CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)).

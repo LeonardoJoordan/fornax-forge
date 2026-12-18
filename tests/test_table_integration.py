@@ -22,7 +22,7 @@ class TableIntegrationTest(unittest.TestCase):
         import os
         from core.themes import theme_manager
         canvas.TableCanvasTest.setUpClass.__func__(cls)
-        theme_manager().select(os.environ.get('FORNAX_TEST_THEME','dark'))
+        theme_manager().select(os.environ.get('FORNAX_TEST_THEME','carbon'))
     setUp = canvas.TableCanvasTest.setUp
     tearDown = canvas.TableCanvasTest.tearDown
     editor = canvas.TableCanvasTest.editor

@@ -85,7 +85,7 @@ class GalleryContracts(unittest.TestCase):
     def test_theme_preserves_artwork_colors(self):
         old=theme_manager().theme_id
         try:
-            theme_manager().select('dark'); first=pixels(self.dialog())
+            theme_manager().select('carbon'); first=pixels(self.dialog())
             theme_manager().select('light'); self.assertEqual(first,pixels(self.dialog()))
         finally: theme_manager().select(old)
 
