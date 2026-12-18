@@ -52,10 +52,11 @@ A limpeza se limita à área temporária pertencente ao FORNAX. Modelos, backups
 
 O controle por IA é opcional. A linha de comando e o servidor MCP (`mcp`) só
 executam o que um programa do próprio computador pede, e não abrem portas de
-rede. O controle do programa aberto vem desligado; quando a pessoa marca
-Configurações → Permitir controle por IA, o FORNAX escuta um canal local
-restrito à conta do usuário (soquete em `$XDG_RUNTIME_DIR` no Linux, *named
-pipe* no Windows). A escolha fica nas configurações da interface.
+rede. Enquanto a janela principal está aberta, o FORNAX disponibiliza
+automaticamente um canal local restrito à conta do usuário (soquete em
+`$XDG_RUNTIME_DIR` no Linux, *named pipe* no Windows). Outros programas
+executados nessa conta podem enviar comandos sem autorização individual,
+mesmo que a opção de controle estivesse desmarcada em uma versão anterior.
 
 Esse canal permite ler e preencher a tabela aberta, sempre em memória: o
 FORNAX continua sem gravar a planilha em disco. O FORNAX não envia nada à

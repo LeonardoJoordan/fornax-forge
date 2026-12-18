@@ -1,5 +1,8 @@
+from core.backlight import (
+    BACKLIGHT_THEMES, HOVER_LIGHT, BacklightDelegate, BacklightMenu, install_backlight,
+)
 from core.spinbox_buttons import hide_spin_buttons
-from core.themes import themed_style, themed_window, theme_color, theme_manager
+from core.themes import MENU_STYLE, themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
 from pathlib import Path
 from core.resources import (
@@ -9,20 +12,20 @@ from core.resources import (
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr, current_locale
+from core.model_types import allows_text_flow, allows_back_page, allows_organogram
 from PySide6.QtCore import (
     Qt, QSize, QObject, QEvent, QPoint, QMargins, QTimer, QPropertyAnimation, QEasingCurve,
     QAbstractAnimation, QSignalBlocker,
 )
-from PySide6.QtGui import QColor, QIcon, QPixmap
-from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+from .appearance import InsertAction, document_identity, editor_sheet
 from .canvas_items import RectangleItem, mm_to_px, px_to_mm
 from .live_opacity import connect_live_opacity
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QSplitter, QFrame, QLineEdit, QAbstractSpinBox,
     QDoubleSpinBox, QComboBox, QMenu, QSizePolicy, QListView,
-    QGridLayout, QButtonGroup,
+    QGridLayout, QButtonGroup, QGraphicsOpacityEffect,
 )
 from shiboken6 import isValid
 
@@ -44,30 +47,45 @@ QListView#editorComboOptions::item:hover {
 QListView#editorComboOptions::item:disabled { color: @disabled@; }
 """
 
+# Listas com contraluz: a linha e a luz vêm do BacklightDelegate. O recuo
+# menor compensa a folga da luz, e o texto não perde largura.
+COMBO_POPUP_BACKLIT = """
+QListView#editorComboOptions[backlit="true"]::item { padding: 2px 8px; }
+QListView#editorComboOptions[backlit="true"]::item:selected,
+QListView#editorComboOptions[backlit="true"]::item:hover {
+ background: transparent; border-color: transparent;
+}
+"""
 
-STYLE = """
+
+def _combo_popup_style(theme_id):
+    lit = BACKLIGHT_THEMES is None or theme_id in BACKLIGHT_THEMES
+    return COMBO_POPUP_STYLE + (COMBO_POPUP_BACKLIT if lit else '')
+
+
+STYLE = MENU_STYLE + """
 QWidget { background: @surface@; color: @text@; font-size: 12px; }
 QMainWindow, QWidget#root { background: @window@; }
-QFrame#footer { background: @window@; border: none; }
+QFrame#footer { background: @window@; border: none; border-top: 1px solid @border@; }
+QFrame#toolbarSeparator { background: @border_strong@; border: none; }
+QFrame#documentIdentity { background: transparent; }
+QLabel#forgeName { color: @muted@; font-size: 10px; letter-spacing: 1.5px; font-weight: 700; }
+QLabel#modelTitle { font-size: 14px; font-weight: 600; }
+QLabel#insertTitle { font-size: 14px; font-weight: 600; }
+QLabel#insertDetail { font-size: 11px; color: @muted@; }
+QPushButton[insertAction="true"] {
+ background: @button@; border: 1px solid transparent; border-radius: 10px;
+ padding: 0; min-height: 54px; max-height: 54px;
+}
+QPushButton[insertAction="true"]:hover { background: @hover@; border-color: @border_strong@; }
+QPushButton[insertAction="true"]:pressed { background: @selection@; }
+QPushButton[insertAction="true"]:focus { border-color: @accent@; }
+QPushButton[insertAction="true"]::menu-indicator { image: none; }
 QLabel { background: transparent; }
-QMenu {
- background: @button@; color: @text@; font-size: 12px;
- border: 1px solid @border_strong@; border-radius: 8px; padding: 6px;
-}
-QMenu::item {
- min-height: 18px; padding: 2px 28px; border: 1px solid transparent;
- border-radius: 5px; background: transparent;
-}
-QMenu::item:selected { background: @selection@; border-color: @accent@; }
-QMenu::item:disabled { color: @disabled@; }
-QMenu::separator { height: 1px; background: @border_strong@; margin: 6px 8px; }
-QMenu#shapeMenu::item { padding-left: 36px; }
-QMenu#shapeMenu::icon { left: 10px; }
-
 QLabel#muted { color: @muted@; }
 QFrame#bar { background: @panel@; border-bottom: 1px solid @border@; }
 QWidget#valueField, QWidget#scrubStrip { background: transparent; }
-QFrame#compact { background: @field@; border: 1px solid @border@; border-radius: 6px; }
+QFrame#compact { background: @field@; border: 1px solid @border@; border-radius: 7px; }
 QFrame#compact:hover { border-color: @border_strong@; }
 QFrame#compact[focused="true"] { border-color: @accent@; }
 QFrame#compact QAbstractSpinBox { border: none; background: transparent; padding: 0; min-height: 0; font-size: 12px; }
@@ -82,25 +100,45 @@ QPushButton#pageAdd { padding: 0; min-height: 0; }
 QPushButton#primary { background: @accent@; color: @on_accent@; border: none; }
 QFrame#pageSelector { background: transparent; }
 QFrame#pageButton { background: transparent; border: 1px solid @border@; border-radius: 6px; }
-QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@; }
+QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@;
+    min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#pageButton QPushButton#pageMain { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 QFrame#pageButton QPushButton#pageMore { border-left: 1px solid @border@; border-top-right-radius: 5px; border-bottom-right-radius: 5px; padding: 0; }
+QFrame#pageButton:hover { border-color: @border_strong@; }
 QFrame#pageButton[active="true"] { border-color: @accent@; }
 QFrame#pageButton[active="true"] QPushButton { background: @selection@; }
 QFrame#saveButtonGroup { background: @accent@; border: 1px solid @accent@; border-radius: 6px; }
-QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0; }
+QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0;
+    min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#saveButtonGroup QPushButton:hover { background: @accent_hover@; }
-QFrame#saveButtonGroup QPushButton#saveMain { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+QFrame#saveButtonGroup QPushButton#saveMain { font-weight: 600; border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 QFrame#saveButtonGroup QPushButton#saveSecurity { border-left: 1px solid @on_accent@; border-top-right-radius: 5px; border-bottom-right-radius: 5px; padding: 0; }
 QPushButton[squareControl="true"] {
  padding: 0; min-width: 28px; max-width: 28px;
  min-height: 28px; max-height: 28px; border: 1px solid @border@;
 }
+QPushButton[layerAction="true"], QFrame#bar > QPushButton {
+ background: transparent; border-color: transparent; min-height: 28px;
+}
+QPushButton[layerAction="true"]:hover, QFrame#bar > QPushButton:hover {
+ background: @hover@;
+}
+QFrame#bar > QPushButton:hover { border-color: @border_strong@; }
+QFrame#bar > QPushButton:checked { background: @selection@; border-color: @accent@; }
+QPushButton[lightToggle="true"]:hover { border-color: @border_strong@; }
+QPushButton[lightToggle="true"]:checked { border-color: @accent@; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset:on { border-color: @border_strong@; }
+QMenu#shapeMenu::item:selected { background: transparent; }
 QPushButton#section { text-align: left; background: @panel@;
- border: none; border-bottom: 1px solid @border@; border-radius: 0;
- padding: 12px; font-size: 13px; font-weight: 600; }
+ border: none; border-left: 3px solid transparent; border-radius: 0;
+ padding: 10px 12px; font-size: 14px; font-weight: 600; }
+QPushButton#section:checked { border-left-color: @accent@; }
+QPushButton#section:hover { background: @hover@; }
+QComboBox::drop-down { border: none; width: 24px; }
+QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
 QLineEdit, QAbstractSpinBox, QComboBox, QTextEdit { background: @field@;
- border: 1px solid @border@; border-radius: 5px; padding: 5px; min-height: 20px;
+ border: 1px solid @border@; border-radius: 7px; padding: 5px; min-height: 20px;
  selection-background-color: @selection@; }
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus, QTextEdit:focus { border-color: @accent@; }
 QSpinBox::up-button, QDoubleSpinBox::up-button {
@@ -121,12 +159,22 @@ QWidget:disabled { color: @disabled@; }
 QListWidget { background: @surface@; border: none; outline: none; }
 QListWidget::item { padding: 7px; border-bottom: 1px solid @border@; }
 QListWidget::item:selected { background: @selection@; color: @text@; }
-QListWidget#layers {
- background: @surface@; border: 1px solid @border@; border-radius: 5px;
- padding: 3px; outline: none;
+QListWidget#layers, QListWidget#tableFields {
+ background: @panel@; border: none; border-radius: 9px; padding: 4px; outline: none;
 }
-QListWidget#layers::item { padding: 0; border: none; }
+QListWidget#layers::item, QListWidget#tableFields::item {
+ padding: 0; border: none; border-radius: 5px;
+}
+QListWidget#tableFields::item { padding: 6px 9px; }
+QListWidget#layers::item:hover, QListWidget#tableFields::item:hover { background: @hover@; }
+QListWidget#layers::item:selected, QListWidget#tableFields::item:selected {
+ background: @selection@; color: @text@;
+}
 QListWidget#layers QWidget { background: transparent; }
+QListWidget#layers QLabel, QListWidget#tableFields { font-size: 13px; }
+QLabel#emptyFields {
+ background: @panel@; color: @muted@; border-radius: 9px; padding: 14px;
+}
 QScrollArea { border: none; }
 QScrollBar:vertical { background: @scroll_track@; width: 8px; margin: 0; }
 QScrollBar:horizontal { background: @scroll_track@; height: 8px; margin: 0; }
@@ -266,7 +314,7 @@ def panel_heading(text):
     """Título de bloco das laterais (ex.: Adicionar ao modelo, Camadas)."""
     label = QLabel(sentence_case(text))
     label.setObjectName('panelHeading')
-    themed_style(label, 'color: @text@; font-size: 12px; font-weight: 600;')
+    themed_style(label, 'color: @text@; font-size: 14px; font-weight: 600;')
     return label
 
 
@@ -397,6 +445,7 @@ def build_snap_button(w):
         refresh()
 
     main.toggled.connect(toggle)
+    install_backlight(group, radius=6)
     refresh()
     _connect_theme_callback(group, refresh)
     w.btn_snap = main
@@ -420,7 +469,7 @@ def property_heading(layout, title, *, separated=False):
     heading = QLabel(sentence_case(title))
     heading.setObjectName('propertySectionHeading')
     heading.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-    themed_style(heading, 'color: @muted@; font-size: 11px; font-weight: 600;')
+    themed_style(heading, 'color: @text@; font-size: 12px; font-weight: 600;')
     heading._section_separator = separator
     layout.addWidget(heading)
     return heading
@@ -436,8 +485,29 @@ def compact_sidebar_action(button):
     button.setFixedHeight(22)
 
 
-def centered_toggle_button(layout, button):
-    """Mantém o botão em 65% da largura útil e centralizado."""
+def _light_toggle(button, host=None):
+    """Contraluz nos botões de alternância (com ``host``, em qualquer botão).
+
+    Um efeito dentro do bloco que desenha a luz deixa o botão em branco. Com
+    ``host``, a opacidade que o painel dá aos botões indisponíveis sai (eles
+    ficam com a aparência de desativados; ver ``_opacity_effect_for``). Sem
+    ``host``, botões com outro efeito ficam sem luz: o Qt aceita um só.
+    """
+    if host is not None and isinstance(button.graphicsEffect(), QGraphicsOpacityEffect):
+        button.setGraphicsEffect(None)
+    if button.graphicsEffect() is None and (host is not None or button.isCheckable()):
+        # A regra dos botões quadrados apagava a borda de marcado e de hover.
+        button.setProperty('lightToggle', True)
+        install_backlight(button, radius=6, host=host)
+
+
+def centered_toggle_button(layout, button, host=None):
+    """Mantém o botão em 65% da largura útil e centralizado.
+
+    A faixa tem a altura do botão e cortaria a luz em cima e embaixo. Quem a
+    desenha é o bloco onde a faixa entra (ou ``host``): com os detalhes
+    ocultos, o botão encosta embaixo do bloco, e o pai dele tem folga.
+    """
     wrapper = QWidget()
     wrapper_layout = QHBoxLayout(wrapper)
     wrapper_layout.setContentsMargins(0, 0, 0, 0)
@@ -453,12 +523,14 @@ def centered_toggle_button(layout, button):
     wrapper_layout.addWidget(button, 650)
     wrapper_layout.addStretch(175)
     layout.addWidget(wrapper)
+    _light_toggle(button, host or layout.parentWidget() or wrapper)
     return wrapper
 
 
 def square_control(button):
     button.setProperty('squareControl', True)
     button.setFixedSize(30, 30)
+    _light_toggle(button)
 
 
 def row(layout, *widgets):
@@ -579,10 +651,16 @@ def configure_editor_combo(combo):
         popup = QListView(combo)
         combo.setView(popup)
     popup.setObjectName('editorComboOptions')
-    themed_style(popup, COMBO_POPUP_STYLE)
+    backlit = bool(combo.property('backlitList'))
+    popup.setProperty('backlit', backlit)
+    themed_style(popup, _combo_popup_style)
     popup.setMouseTracking(True)
-    popup.setUniformItemSizes(True)
+    popup.setUniformItemSizes(not backlit)  # com a luz, o separador é mais baixo
     combo.setMaxVisibleItems(12)
+    if backlit:
+        # Como os combos da tela inicial: luz clara no combo e no item apontado.
+        combo.setItemDelegate(BacklightDelegate(HOVER_LIGHT, combo, line='border_strong'))
+        install_backlight(combo, active=HOVER_LIGHT, radius=7, active_on_focus=True)
 
 
 def outline_controls(prefix='shapeOutline'):
@@ -726,6 +804,11 @@ def corner_radius_controls(prefix='shape'):
     return rectangle_radius
 
 
+# Folga lateral do seletor de páginas para a contraluz não ser cortada. As
+# contas de posição do rodapé descontam essa folga: os botões não mudam de lugar.
+PAGE_GLOW = 8
+
+
 class FooterSaveAlignment(QObject):
     """Alinha salvar ao inspetor e páginas ao centro do canvas."""
     def __init__(self, window, sidebar, canvas, footer_bar, footer_layout, button, pages,
@@ -769,30 +852,39 @@ class FooterSaveAlignment(QObject):
         right_margin = round(
             self.footer_bar.width() - sidebar_center - self.button.width() / 2
         )
+        has_zoom = self.zoom is not None and isValid(self.zoom)
+        if has_zoom:
+            self.zoom.adjustSize()
+            # Numa janela estreita, usar também a largura sob os painéis.
+            room = (self.footer_bar.width() - self.button.width() - self.zoom.width()
+                    - (self.pages.width() - 2 * PAGE_GLOW))
+            right_margin = min(right_margin, room - 36)
         self.footer_layout.setContentsMargins(14, 5, max(14, right_margin), 5)
         self.footer_layout.activate()
         canvas_center_global = self.canvas.mapToGlobal(QPoint(self.canvas.width() // 2, 0))
         canvas_center = self.footer_bar.mapFromGlobal(canvas_center_global).x()
+        page_x = round(canvas_center - self.pages.width() / 2)
+        if has_zoom:
+            zoom_limit = self.button.x() - 12 - self.zoom.width()
+            page_x = max(12 - PAGE_GLOW, min(page_x, zoom_limit - 12 - self.pages.width() + PAGE_GLOW))
         self.pages.move(
-            round(canvas_center - self.pages.width() / 2),
+            page_x,
             round((self.footer_bar.height() - self.pages.height()) / 2),
         )
         self.pages.raise_()
-        # Descrição da seleção na borda esquerda do canvas e zoom na direita.
-        canvas_left = self.footer_bar.mapFromGlobal(self.canvas.mapToGlobal(QPoint(0, 0))).x()
-        canvas_right = canvas_left + self.canvas.width()
-        if self.zoom is not None and isValid(self.zoom):
-            self.zoom.adjustSize()
+        if has_zoom:
+            canvas_right = canvas_center + self.canvas.width() // 2
+            zoom_x = max(canvas_right - self.zoom.width() - 12, self.pages.geometry().right() + 12 - PAGE_GLOW)
             self.zoom.move(
-                round(canvas_right - self.zoom.width() - 12),
+                min(zoom_x, zoom_limit),
                 round((self.footer_bar.height() - self.zoom.height()) / 2),
             )
             self.zoom.raise_()
         if self.info is not None and isValid(self.info):
-            available = max(0, self.pages.x() - canvas_left - 24)
+            available = max(0, self.pages.x() + PAGE_GLOW - 26)
             self.info.setFixedWidth(available)
             self.info.setFixedHeight(self.footer_bar.height())
-            self.info.move(round(canvas_left + 12), 0)
+            self.info.move(14, 0)
             self.info.raise_()
 
     def eventFilter(self, watched, event):
@@ -877,7 +969,7 @@ class Section(QWidget):
             self.header.setIcon(themed_svg_icon(navigation_icon_path(
                 'chevron-up' if opened else 'chevron-down'
             )))
-            self.header.setIconSize(QSize(13, 13))
+            self.header.setIconSize(QSize(16, 16))
 
         def finish_animation():
             if self.header.isChecked():
@@ -930,7 +1022,7 @@ class Section(QWidget):
 
 def install_frontend(w):
     # A janela fornece diretamente a cena e os controles funcionais usados aqui.
-    themed_window(w, STYLE)
+    themed_window(w, editor_sheet(STYLE))
     w.resize(1500, 930)
     root, outer = column()
     root.setObjectName('root')
@@ -943,41 +1035,41 @@ def install_frontend(w):
     p = w.caixa_texto_panel
     toolbar = QFrame()
     toolbar.setObjectName('bar')
-    tools = QHBoxLayout(toolbar)
-    # Os campos da barra (30 px + faixa de arraste acima e abaixo) ocupam a
-    # altura toda; botões de 30 px seguem centralizados como antes.
-    tools.setContentsMargins(14, 0, 14, 0)
-    tools.setSpacing(8)
+    w.editor_toolbar = toolbar
+    # Sem rolagem: se faltar largura, a barra quebra em mais linhas.
+    from .toolbar_flow import BREAK_PROPERTY, WrappingToolbarLayout
+    tools = WrappingToolbarLayout(toolbar)
+    # Os campos da barra (30 px + faixa de arraste acima e abaixo) e 4 px em
+    # cima e embaixo: 54 px numa linha, como antes; botões ficam centralizados.
+    tools.setContentsMargins(12, 4, 12, 4)
+    tools.setSpacing(4)
     # O nome do modelo abre a barra; não há mais uma faixa só para o título.
     model_title = QLabel()
     model_title.setObjectName('modelTitle')
-    model_title.setFixedWidth(190)
-    themed_style(model_title, 'font-size: 13px; font-weight: 600;')
+    model_title.setTextFormat(Qt.TextFormat.PlainText)
+    identity = document_identity(model_title)
+    tools.addWidget(identity)
 
     def refresh_model_title(*_):
         name = w._current_model_name or tr('Novo modelo')
+        model_title.ensurePolished()
         model_title.setToolTip(name)
         model_title.setText(model_title.fontMetrics().elidedText(
             name, Qt.TextElideMode.ElideRight, model_title.width()))
 
     w.windowTitleChanged.connect(refresh_model_title)
     refresh_model_title()
-    tools.addWidget(model_title)
-    # A descrição da seleção fica na barra inferior, à esquerda do canvas.
+    # A descrição da seleção fica na barra inferior, sob as camadas.
     selection = QLabel(tr('Nenhum objeto selecionado'))
     selection.setObjectName('selectionSummary')
-    themed_style(selection, 'color: @muted@; font-size: 11px;')
+    themed_style(selection, 'color: @muted@; font-size: 12px;')
     def toolbar_separator():
-        # O layout já fornece 8 px externamente; os 12 px internos completam
-        # os 20 px de respiro desejados em cada lado da linha de 1 px.
-        spacing = QWidget()
-        spacing.setFixedSize(25, 24)
-        themed_style(spacing, 'background: transparent;')
-        separator = QFrame(spacing)
+        # O layout acrescenta respiro dos dois lados quando há espaço.
+        separator = QFrame()
         separator.setObjectName('toolbarSeparator')
-        separator.setGeometry(12, 0, 1, 24)
-        themed_style(separator, 'QFrame#toolbarSeparator { background: @border@; border: none; }')
-        tools.addWidget(spacing)
+        separator.setProperty(BREAK_PROPERTY, True)
+        separator.setFixedSize(1, 22)
+        tools.addWidget(separator)
     moved = [
         p.spin_w, p.spin_h, p.chk_proporcao, p.spin_rot, p.spin_opacity,
         p.btn_rot_minus_90, p.btn_rot_plus_90,
@@ -1071,26 +1163,26 @@ def install_frontend(w):
     refresh_align_icon()
     _connect_theme_callback(align_button, refresh_align_icon)
     tools.addWidget(align_button)
+    for button in toolbar.findChildren(QPushButton, options=Qt.FindChildOption.FindDirectChildrenOnly):
+        install_backlight(button, radius=6)
     w.btn_align = align_button
-    tools.addStretch()
-    scroll = QScrollArea()
-    scroll.setWidgetResizable(True)
-    scroll.setWidget(toolbar)
-    scroll.setFixedHeight(54)
-    outer.addWidget(scroll)
+    policy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+    policy.setHeightForWidth(True)
+    toolbar.setSizePolicy(policy)
+    outer.addWidget(toolbar)
 
     split = QSplitter(Qt.Orientation.Horizontal)
     outer.addWidget(split, 1)
     left, ll = column()
     left.setMinimumWidth(220)
+    ll.setSpacing(8)
     ll.addWidget(panel_heading(tr('ADICIONAR AO MODELO')))
     forms = QPushButton(tr('Elementos'))
     w.btn_elements = forms
     from .draw_shapes import ShapeDrawing
     w.shape_drawing = ShapeDrawing(w)
     forms.setToolTip(tr('Adicionar formas ou uma tabela. Para formas, arraste no canvas; Shift restringe proporções ou ângulo e Esc cancela.'))
-    forms.setAccessibleName(tr('Elementos (formas e tabela)'))
-    shape_menu = QMenu(forms)
+    shape_menu = BacklightMenu(forms)  # o item apontado acende como nos combos
     shape_menu.setObjectName('shapeMenu')
     shape_menu.aboutToShow.connect(lambda: shape_menu.setMinimumWidth(forms.width()))
     for name, kind, asset_name in (
@@ -1104,62 +1196,33 @@ def install_frontend(w):
     w.action_add_table = shape_menu.addAction(themed_svg_icon(object_icon_path('table')), tr('Tabela'))
     w.action_add_table.triggered.connect(lambda _=False: w.table_controller.show_create_dialog())
     forms.setMenu(shape_menu)
-    for button, label, detail, tooltip, path, asset_name, object_name in [
-        (w.btn_add, tr('Texto'), tr('Campo dinâmico'), tr('Adicionar uma caixa de texto ao modelo'), '<path d="M4 5h16M12 5v15M8 20h8"/>', 'text', 'Texto'),
-        (forms, tr('Elementos'), tr('Formas e tabela'), forms.toolTip(), '<rect x="4" y="4" width="16" height="16" rx="3"/>', 'shapes', 'Formas'),
-        (w.btn_add_img, tr('Imagens'), tr('Foto, logo ou QR'), tr('Adicionar uma imagem ao modelo'), '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/>', 'image', 'Imagens'),
-        (w.btn_add_sig, tr('Assinatura'), tr('Imagem opcional'), tr('Adicionar uma assinatura opcional ao modelo'), '<path d="m4 17 3-1L19 4l2 2L9 18l-5 1zM4 22h16"/>', 'signature', 'Assinatura')]:
+    for button, label, detail, tooltip, asset_name, object_name in [
+        (w.btn_add, tr('Texto'), tr('Campo dinâmico'), tr('Adicionar uma caixa de texto ao modelo'), 'text', 'Texto'),
+        (forms, tr('Elementos'), tr('Formas e tabela'), forms.toolTip(), 'shapes', 'Formas'),
+        (w.btn_add_img, tr('Imagens'), tr('Foto, logo ou QR'), tr('Adicionar uma imagem ao modelo'), 'image', 'Imagens'),
+        (w.btn_add_sig, tr('Assinatura'), tr('Imagem opcional'), tr('Adicionar uma assinatura opcional ao modelo'), 'signature', 'Assinatura')]:
         button.setText('')
         button.setToolTip(tooltip)
-        contents = QHBoxLayout(button)
-        contents.setContentsMargins(12, 3, 8, 3)
-        contents.setSpacing(10)
-        leading_icon = QLabel()
-        leading_icon.setFixedSize(20, 20)
-        leading_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        leading_icon.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        def refresh_leading_icon(target=leading_icon, name=asset_name):
-            target.setPixmap(themed_svg_icon(object_icon_path(name)).pixmap(20, 20))
-        refresh_leading_icon()
-        _connect_theme_callback(leading_icon, refresh_leading_icon)
-        contents.addWidget(leading_icon)
-        caption = QLabel(f'<b>{label}</b><br><span style="font-size:9px">{detail}</span>')
-        caption.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        contents.addWidget(caption)
-        contents.addStretch(1)
-        trailing_icon = QLabel()
-        trailing_icon.setFixedSize(20, 20)
-        trailing_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        trailing_icon.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        if button is forms:
-            def refresh_shape_arrow(target=trailing_icon):
-                target.setPixmap(
-                    themed_svg_icon(navigation_icon_path('chevron-down')).pixmap(16, 16)
-                )
-            refresh_shape_arrow()
-            _connect_theme_callback(trailing_icon, refresh_shape_arrow)
-        contents.addWidget(trailing_icon)
+        button.setProperty('insertAction', True)
+        contents = InsertAction(button, asset_name, label, detail, menu=button is forms)
         if button is w.btn_add_sig:
-            w._board_caption = caption
-            w._board_button_icon = leading_icon
-            w._board_button_arrow = trailing_icon
+            w._board_action = contents
             w._board_tool_menu = QMenu(button)
             w._board_tool_menu.aboutToShow.connect(lambda: w._board_tool_menu.setMinimumWidth(w.btn_add_sig.width()))
-            w._board_tool_menu.addAction(tr('Adicionar bloco'), lambda: w.add_board_group())
-            w._board_tool_menu.addAction(tr('Conectar a elemento'), w.start_board_connection)
-            w._board_tool_menu.addAction(tr('Editar bloco selecionado'), lambda: w.edit_board_group())
-            _connect_theme_callback(button, lambda: w.refresh_board_context())
+            w._board_tool_menu.addAction(themed_svg_icon(object_icon_path('organogram')),
+                                         tr('Adicionar bloco'), lambda: w.add_board_group())
+            w._board_tool_menu.addAction(themed_svg_icon(action_icon_path('connect')),
+                                         tr('Conectar a elemento'), w.start_board_connection)
+            w._board_tool_menu.addAction(themed_svg_icon(action_icon_path('edit')),
+                                         tr('Editar bloco selecionado'), lambda: w.edit_board_group())
         button.setIcon(QIcon())
         button.setObjectName('add' + object_name)
-        # QSS mede a área de conteúdo: 36 + 12 de padding + 2 de borda = 50.
-        # Fixar também no estilo evita que o polish restaure o mínimo global.
-        themed_style(button, 'QPushButton#' + button.objectName() + ' { '
-                            'text-align: left; padding: 6px 10px 6px 12px; '
-                            'min-height: 36px; max-height: 36px; } '
-                            'QPushButton#' + button.objectName() + '::menu-indicator { image: none; }')
-        button.setFixedHeight(50)
+        button.setFixedHeight(56)
+        install_backlight(button, active='border_strong', focus='glow_focus', radius=10)
         ll.addWidget(button)
+    ll.addSpacing(4)
     layer_heading = QHBoxLayout()
+    layer_heading.setSpacing(2)
     layer_heading.addWidget(panel_heading(tr('CAMADAS')), 1)
     for b, label, asset_name in [
         (w.btn_ren_layer, tr('Renomear'), 'edit'),
@@ -1173,6 +1236,8 @@ def install_frontend(w):
         b.setMaximumSize(16777215, 16777215)
         themed_style(b, '')
         square_control(b)
+        b.setProperty('layerAction', True)
+        install_backlight(b, radius=6)
         b.setIcon(themed_svg_icon(action_icon_path(asset_name)))
         b.setIconSize(QSize(18, 18))
         layer_heading.addWidget(b)
@@ -1763,6 +1828,7 @@ def install_frontend(w):
         themed_style(button, 'QPushButton { padding: 0; min-width: 28px; max-width: 28px; '
                             'min-height: 28px; max-height: 28px; }')
         button.setFixedSize(30, 30)
+        install_backlight(button, radius=6)
     styles.addStretch()
     t.color_hex = QLineEdit('#000000')
     t.color_hex.setMaxLength(7)
@@ -1804,18 +1870,13 @@ def install_frontend(w):
     alignment_heading = property_heading(tl, tr('ALINHAMENTO'), separated=True)
     t.cbo_align.hide()
     t.cbo_valign.hide()
-    alignment_widget = QWidget()
-    t.alignment_widget = alignment_widget
-    alignment_layout = QHBoxLayout(alignment_widget)
-    alignment_layout.setContentsMargins(0, 0, 0, 0)
+    # Só layouts, sem widgets em volta: um contêiner da altura dos botões
+    # cortaria a contraluz.
+    alignment_layout = QHBoxLayout()
     alignment_layout.setSpacing(0)
-    horizontal_widget = QWidget()
-    horizontal_layout = QHBoxLayout(horizontal_widget)
-    horizontal_layout.setContentsMargins(0, 0, 0, 0)
+    horizontal_layout = QHBoxLayout()
     horizontal_layout.setSpacing(0)
-    vertical_widget = QWidget()
-    vertical_layout = QHBoxLayout(vertical_widget)
-    vertical_layout.setContentsMargins(0, 0, 0, 0)
+    vertical_layout = QHBoxLayout()
     vertical_layout.setSpacing(0)
     horizontal_group = QButtonGroup(t)
     vertical_group = QButtonGroup(t)
@@ -1848,10 +1909,11 @@ def install_frontend(w):
         alignment_button('right-align', tr('Alinhar texto à direita'), horizontal_group, t.cbo_align, 2, horizontal_layout),
         alignment_button('justify', tr('Justificar texto'), horizontal_group, t.cbo_align, 3, horizontal_layout),
     ]
-    alignment_layout.addWidget(horizontal_widget, 4)
+    alignment_layout.addLayout(horizontal_layout, 4)
     align_separator = QFrame()
     align_separator.setObjectName('textAlignmentSeparator')
     align_separator.setFixedSize(1, 22)
+    t.alignment_widget = align_separator  # o tutorial usa a altura do bloco
     themed_style(align_separator, 'QFrame#textAlignmentSeparator { background: @border_strong@; border: none; }')
     alignment_layout.addSpacing(10)
     alignment_layout.addWidget(align_separator)
@@ -1861,7 +1923,7 @@ def install_frontend(w):
         alignment_button('mid-alignment', tr('Alinhar texto ao meio'), vertical_group, t.cbo_valign, 1, vertical_layout),
         alignment_button('bot-alignment', tr('Alinhar texto à base'), vertical_group, t.cbo_valign, 2, vertical_layout),
     ]
-    alignment_layout.addWidget(vertical_widget, 3)
+    alignment_layout.addLayout(vertical_layout, 3)
 
     def sync_alignment_buttons():
         horizontal_index = t.cbo_align.currentIndex()
@@ -1874,22 +1936,40 @@ def install_frontend(w):
     t.cbo_align.currentIndexChanged.connect(sync_alignment_buttons)
     t.cbo_valign.currentIndexChanged.connect(sync_alignment_buttons)
     sync_alignment_buttons()
-    tl.addWidget(alignment_widget)
+    tl.addLayout(alignment_layout)
 
     def icon_value_field(asset_name, tooltip, control, unit=''):
         return compact(align_icon_path(asset_name), control, unit, None, tooltip, tooltip)
 
-    # Entrelinha, recuo e espaçamento entre letras numa única linha.
-    spacing = row(
+    # Dois por linha: em cima os espaços verticais (entrelinha e entre
+    # parágrafos), embaixo os horizontais (recuo e entre letras).
+    paragraph_field = icon_value_field('paragraph-space', tr('Espaço entre parágrafos (em linhas)'), t.spin_ps)
+    # Em tabelas o espaço entre parágrafos some; a entrelinha mantém a largura.
+    policy = paragraph_field.sizePolicy()
+    policy.setRetainSizeWhenHidden(True)
+    paragraph_field.setSizePolicy(policy)
+    spacing = row(tl, icon_value_field('line-space', tr('Entrelinha'), t.spin_lh), paragraph_field)
+    horizontal = row(
         tl,
-        icon_value_field('line-space', tr('Entrelinha'), t.spin_lh),
         icon_value_field('paragraph', tr('Recuo da primeira linha'), t.spin_indent, 'mm'),
         icon_value_field('letter-space', tr('Espaçamento entre letras'), t.spin_ls),
     )
-    spacing.setSpacing(6)
-    for index in range(3):
-        spacing.setStretch(index, 1)
+    for line in (spacing, horizontal):
+        line.setSpacing(6)
+        line.setStretch(0, 1)
+        line.setStretch(1, 1)
     t.text_spacing_row = spacing
+    t.text_spacing_rows = (spacing, horizontal)
+    flow_heading = property_heading(tl, tr('TEXTO CORRIDO'), separated=True)
+    tl.addWidget(t.chk_flow)
+    flow_top = icon_value_field('margin-top', tr('Margem de cima das folhas seguintes'), t.spin_flow_top, 'mm')
+    flow_bottom = icon_value_field('margin-bottom', tr('Margem de baixo de todas as folhas'), t.spin_flow_bottom, 'mm')
+    flow_row = row(tl, flow_top, flow_bottom)
+    flow_row.setSpacing(6)
+    flow_row.setStretch(0, 1)
+    flow_row.setStretch(1, 1)
+    t.flow_widgets = (flow_heading, flow_heading._section_separator, t.chk_flow, flow_top, flow_bottom)
+    t.text_only_widgets = (paragraph_field, *t.flow_widgets)
     def refresh_alignment_icons():
         for button, asset_name in alignment_icon_specs:
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
@@ -1921,21 +2001,31 @@ def install_frontend(w):
     table_fields_heading = property_heading(dl, tr('CAMPOS DA TABELA'), separated=True)
     order_hint = QLabel(tr('Segure e arraste para ajustar a ordem'))
     order_hint.setWordWrap(True)
-    themed_style(order_hint, 'color: @disabled@; font-size: 10px;')
+    order_hint.setObjectName('muted')
     dl.addWidget(order_hint)
     w.lst_placeholders.setObjectName('tableFields')
-    themed_style(w.lst_placeholders, '''
-        QListWidget#tableFields {
-            background: @surface@; border: 1px solid @border@;
-            border-radius: 5px; padding: 3px; outline: none;
-        }
-        QListWidget#tableFields::item { padding: 4px 5px; border: none; }
-        QListWidget#tableFields::item:selected { background: @selection@; color: @text@; }
-        QListWidget#tableFields::item:hover { background: @hover@; }
-    ''')
-    w.lst_placeholders.setFixedHeight(180)
     w.lst_placeholders.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
     dl.addWidget(w.lst_placeholders)
+    empty_fields = QLabel(tr('Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.').format())
+    empty_fields.setWordWrap(True)
+    empty_fields.setObjectName('emptyFields')
+    dl.addWidget(empty_fields)
+
+    def refresh_fields_hint():
+        # O modelo interno também emite modelReset ao destruir a lista.
+        if not isValid(w.lst_placeholders) or not isValid(order_hint):
+            return
+        count = w.lst_placeholders.count()
+        empty_fields.setVisible(count == 0)
+        order_hint.setVisible(count > 1)
+        w.lst_placeholders.setVisible(count > 0)
+        w.lst_placeholders.setFixedHeight(12 + 28 * min(6, max(2, count)))
+
+    field_model = w.lst_placeholders.model()
+    field_model.rowsInserted.connect(refresh_fields_hint)
+    field_model.rowsRemoved.connect(refresh_fields_hint)
+    field_model.modelReset.connect(refresh_fields_hint)
+    refresh_fields_hint()
     document_section = Section(tr('Documento'), doc, True)
     il.insertWidget(0, document_section)
     from .organogram_editor import OrganogramPanel, BoardConnectorItem
@@ -1966,15 +2056,17 @@ def install_frontend(w):
     save_layout = QHBoxLayout(save_group)
     save_layout.setContentsMargins(0, 0, 0, 0)
     save_layout.setSpacing(0)
+    # Moldura de 30 px: 1 px de borda em volta dos botões de 28 px.
+    save_group.setFixedHeight(30)
     w.btn_save.setObjectName('saveMain')
     w.btn_save.setText(tr('Salvar modelo'))
     w.btn_save.setMinimumSize(0, 0)
     w.btn_save.setMaximumSize(16777215, 16777215)
-    w.btn_save.setFixedSize(116, 34)
+    w.btn_save.setFixedSize(116, 28)
     save_layout.addWidget(w.btn_save)
     w.btn_save_security = QPushButton(save_group)
     w.btn_save_security.setObjectName('saveSecurity')
-    w.btn_save_security.setFixedSize(34, 34)
+    w.btn_save_security.setFixedSize(28, 28)
     w.btn_save_security.setIconSize(QSize(16, 16))
     protection_menu = QMenu(w.btn_save_security)
     protection_actions = {}
@@ -1990,7 +2082,7 @@ def install_frontend(w):
         )
         protection_actions[mode] = action
     protection_menu.addSeparator()
-    change_password = protection_menu.addAction(tr('Alterar senha'))
+    change_password = protection_menu.addAction(themed_svg_icon(state_icon_path('lock')), tr('Alterar senha'))
     change_password.triggered.connect(w.change_fornax_password)
     protection_menu.aboutToShow.connect(w.refresh_protection_control)
     w.protection_actions = protection_actions
@@ -2008,15 +2100,15 @@ def install_frontend(w):
     page_selector = QFrame(footer_bar)
     page_selector.setObjectName('pageSelector')
     page_layout = QHBoxLayout(page_selector)
-    page_layout.setContentsMargins(0, 0, 0, 0)
+    page_layout.setContentsMargins(PAGE_GLOW, 5, PAGE_GLOW, 5)
     page_layout.setSpacing(6)
 
     def show_page_menu(page_id, anchor):
         menu = QMenu(anchor)
-        clear_action = menu.addAction(tr('Limpar página'))
+        clear_action = menu.addAction(themed_svg_icon(action_icon_path('erase')), tr('Limpar página'))
         clear_action.triggered.connect(lambda: w.clear_model_page(page_id))
         if w._model_document and (len(w._model_document.get('pages', [])) > 1 or page_id == 'organogram'):
-            remove_action = menu.addAction(tr('Remover página'))
+            remove_action = menu.addAction(themed_svg_icon(action_icon_path('delete')), tr('Remover página'))
             remove_action.triggered.connect(lambda: w.remove_model_page(page_id))
         menu.exec(anchor.mapToGlobal(QPoint(0, anchor.height())))
 
@@ -2030,6 +2122,10 @@ def install_frontend(w):
             page_ids.append('organogram')
         signature = (tuple(page_ids), w._active_page_id, current_locale(), QApplication.font().key(),
                      tuple(sorted(theme_manager().current['colors'].items())))
+        kind = w.model_kind()
+        # Cada tipo mostra só as próprias ferramentas.
+        w.editor_texto_panel.set_flow_allowed(allows_text_flow(kind))
+        signature += (kind,)
         if signature == page_selector_signature:
             return
         while page_layout.count():
@@ -2043,20 +2139,21 @@ def install_frontend(w):
             group = QFrame(page_selector)
             group.setObjectName('pageButton')
             group.setProperty('active', page_id == w._active_page_id)
+            group.setFixedHeight(30)  # 1 px de borda em volta dos botões de 28 px
             group_layout = QHBoxLayout(group)
             group_layout.setContentsMargins(0, 0, 0, 0)
             group_layout.setSpacing(0)
             label = tr('Organograma') if page_id == 'organogram' else tr('Página {numero}').format(numero=index)
             main = QPushButton(label, group)
             main.setObjectName('pageMain')
-            main.setFixedHeight(34)
+            main.setFixedHeight(28)
             main.setMinimumWidth(82)
             main.setAccessibleName(label)
             main.setToolTip(tr('Exibir a página {numero} no editor').format(numero=index))
             main.clicked.connect(lambda _checked=False, target=page_id: w.switch_model_page(target))
             more = QPushButton(group)
             more.setObjectName('pageMore')
-            more.setFixedSize(28, 34)
+            more.setFixedSize(28, 28)
             more.setIcon(themed_svg_icon(action_icon_path('more-vertical')))
             more.setIconSize(QSize(14, 14))
             more.setToolTip(tr('Ações da página'))
@@ -2064,29 +2161,40 @@ def install_frontend(w):
             more.clicked.connect(lambda _checked=False, target=page_id, anchor=more: show_page_menu(target, anchor))
             group_layout.addWidget(main)
             group_layout.addWidget(more)
+            # Página e menu formam um botão só, como o ímã: a luz vai no grupo.
+            install_backlight(group, radius=6)
             page_layout.addWidget(group)
-        if len(page_ids) < 2:
+        add_actions = []
+        if len(page_ids) < 2 and allows_back_page(kind):
+            add_actions.append((tr('Adicionar página'), w.add_model_page))
+        if len(page_ids) < 2 and allows_organogram(kind):
+            add_actions.append((tr('Adicionar organograma'), w.add_model_organogram))
+        if add_actions:
             add_page = QPushButton(page_selector)
             add_page.setObjectName('pageAdd')
-            add_page.setFixedSize(34, 34)
+            add_page.setFixedSize(30, 30)
             add_page.setIcon(themed_svg_icon(navigation_icon_path('plus')))
             add_page.setIconSize(QSize(20, 20))
-            add_page.setToolTip(tr('Adicionar página ou organograma'))
-            add_page.setAccessibleName(tr('Adicionar página ou organograma'))
-            add_menu = QMenu(add_page)
-            add_menu.addAction(tr('Adicionar página'), w.add_model_page)
-            add_menu.addAction(tr('Adicionar organograma'), w.add_model_organogram)
-            def show_add_menu(_checked=False, anchor=add_page, menu=add_menu):
-                menu.ensurePolished()
-                menu.popup(anchor.mapToGlobal(QPoint(0, -menu.sizeHint().height())))
-            add_page.clicked.connect(show_add_menu)
+            add_page.setToolTip(add_actions[0][0])
+            add_page.setAccessibleName(add_actions[0][0])
+            if len(add_actions) == 1:
+                add_page.clicked.connect(lambda _checked=False, action=add_actions[0][1]: action())
+            else:
+                add_menu = QMenu(add_page)
+                for text, action in add_actions:
+                    add_menu.addAction(text, action)
+                def show_add_menu(_checked=False, anchor=add_page, menu=add_menu):
+                    menu.ensurePolished()
+                    menu.popup(anchor.mapToGlobal(QPoint(0, -menu.sizeHint().height())))
+                add_page.clicked.connect(show_add_menu)
+            install_backlight(add_page, radius=6)
             page_layout.addWidget(add_page)
         page_layout.invalidate()
         page_layout.activate()
         widgets = [page_layout.itemAt(i).widget() for i in range(page_layout.count())]
         width = sum(widget.sizeHint().width() for widget in widgets)
-        width += page_layout.spacing() * max(0, len(widgets) - 1)
-        height = max((widget.sizeHint().height() for widget in widgets), default=34)
+        width += page_layout.spacing() * max(0, len(widgets) - 1) + 2 * PAGE_GLOW
+        height = max((widget.sizeHint().height() for widget in widgets), default=34) + 10
         page_selector.resize(width, height)
         if hasattr(w, '_footer_save_alignment'):
             w._footer_save_alignment.schedule()
@@ -2127,7 +2235,8 @@ def install_frontend(w):
     for percent in (50, 75, 100, 150, 200, 400):
         zoom_menu.addAction(f'{percent}%', lambda value=percent: w.set_zoom_percent(value))
     zoom_menu.addSeparator()
-    zoom_menu.addAction(tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
+    zoom_menu.addAction(themed_svg_icon(action_icon_path('zoom-fit')),
+                        tr('Ajustar à janela (Ctrl 0)'), w._zoom_to_fit)
     zoom_value.clicked.connect(
         lambda: zoom_menu.exec(zoom_value.mapToGlobal(QPoint(0, -zoom_menu.sizeHint().height() - 4))))
     zoom_layout.addWidget(zoom_value)
@@ -2186,7 +2295,8 @@ def install_frontend(w):
             t.txt_content, t.cbo_font, t.spin_size, t.btn_bold,
             t.btn_italic, t.btn_underline, t.cbo_align, t.cbo_valign,
             *t.alignment_buttons,
-            t.spin_lh, t.spin_indent, t.spin_ls, t.btn_color, t.color_hex, text_alpha,
+            t.spin_lh, t.spin_indent, t.spin_ls, t.spin_ps, t.chk_flow,
+            t.spin_flow_top, t.spin_flow_bottom, t.btn_color, t.color_hex, text_alpha,
         )
         previous = [(control, control.blockSignals(True)) for control in controls]
         try:
@@ -2202,6 +2312,10 @@ def install_frontend(w):
             t.spin_lh.lineEdit().clear()
             t.spin_indent.lineEdit().clear()
             t.spin_ls.lineEdit().clear()
+            t.spin_ps.lineEdit().clear()
+            t.chk_flow.setChecked(False)
+            t.spin_flow_top.lineEdit().clear()
+            t.spin_flow_bottom.lineEdit().clear()
             t.color_hex.clear()
             text_alpha.lineEdit().clear()
             themed_style(t.btn_color, 'background: @field@; border: 1px solid @border@; border-radius: 5px;')

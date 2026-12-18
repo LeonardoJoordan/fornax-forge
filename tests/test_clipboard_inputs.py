@@ -98,6 +98,46 @@ class ClipboardInputsTest(unittest.TestCase):
         result = cb.router('<p><b>João</b> <i>Silva</i></p>', 'João Silva')
         self.assertEqual(result[0][0].rich_html, '<b>João</b> <i>Silva</i>')
 
+    def test_pasted_paragraphs_stay_separate(self):
+        writer = ('<meta name="generator" content="LibreOffice 24.2">'
+                  '<p style="margin-bottom: 0in">Primeiro <b>parágrafo</b>.</p>'
+                  '<p style="margin-bottom: 0in">Segundo.</p><p><br></p><p>Terceiro.</p>')
+        docs = '<b style="font-weight:normal;" id="docs-guid"><p><span>Um.</span></p><br><p><span>Dois.</span></p></b>'
+        for html, rich, text in (
+                (writer, 'Primeiro <b>parágrafo</b>.<br>Segundo.<br><br>Terceiro.',
+                 'Primeiro parágrafo.\nSegundo.\n\nTerceiro.'),
+                (docs, 'Um.<br>Dois.', 'Um.\nDois.'),
+                ('<div>Só um bloco</div>', 'Só um bloco', 'Só um bloco')):
+            with self.subTest(html=html):
+                [[cell]] = cb.router(html, '')
+                self.assertEqual(cell.rich_html, rich)
+                self.assertEqual(cell.plain, text)
+
+    def test_text_fields_paste_only_text_emphasis_and_paragraphs(self):
+        import os
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtWidgets import QApplication
+        from features.spreadsheet.delegates import RichTextEditor
+        from features.spreadsheet.frontend import CellContentEditor
+        QApplication.instance() or QApplication([])
+        # Como os navegadores copiam: cor e fundo em cada trecho.
+        html = ('<p><span style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255); '
+                'font-family: Arial; font-size: 18px">Primeiro <b>trecho</b>.</span></p>'
+                '<p><span style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)">Segundo.</span></p>')
+        for editor_class in (CellContentEditor, RichTextEditor):
+            with self.subTest(editor=editor_class.__name__):
+                editor = editor_class()
+                mime = QMimeData()
+                mime.setHtml(html)
+                mime.setText('Primeiro trecho.\nSegundo.')
+                editor.insertFromMimeData(mime)
+                self.assertEqual(editor.toPlainText(), 'Primeiro trecho.\nSegundo.')
+                body = editor.toHtml().split('<body', 1)[1].split('>', 1)[1]
+                for leaked in ('color', 'background', 'Arial', 'font-size'):
+                    self.assertNotIn(leaked, body)
+                self.assertTrue(editor.document().find('trecho').charFormat().fontWeight() >= 700)
+
     def test_empty_or_truncated_html_can_use_available_text(self):
         for html in ('<table></table>', '<table><tr><td>', '<meta name="generator" content="Microsoft Excel">'):
             with self.subTest(html=html):

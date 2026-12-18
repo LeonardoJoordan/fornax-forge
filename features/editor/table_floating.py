@@ -16,7 +16,6 @@ class TableFloatingBar(FloatingBar):
 
     def __init__(self, controller):
         super().__init__(controller)
-        table_icon = themed_svg_icon(object_icon_path('table'))
         for axis, label, operations in (
             ('rows', tr('Linhas'), (
                 ('row_before', tr('Adicionar acima')), ('row_after', tr('Adicionar abaixo')),
@@ -24,7 +23,8 @@ class TableFloatingBar(FloatingBar):
             ('columns', tr('Colunas'), (
                 ('column_before', tr('Adicionar à esquerda')), ('column_after', tr('Adicionar à direita')),
                 ('remove_columns', tr('Remover colunas'))))):
-            button = self.button(axis, label, table_icon, label, label_mode='horizontal')
+            path = object_icon_path('table-rows') if axis == 'rows' else object_icon_path('table-columns')
+            button = self.button(axis, label, themed_svg_icon(path), label, label_mode='horizontal')
             menu = self.menu(button)
             for key, text in operations:
                 action = menu.addAction(text)
@@ -107,6 +107,7 @@ class TableFloatingBar(FloatingBar):
             self.buttons[key].setEnabled(states[key])
         for key in ('remove_rows', 'remove_columns'):
             self.actions[key].setEnabled(states[key])
+        self.buttons['fill'].set_swatch(self.controller.panel.fill.text())
         text_panel = self.controller.window.editor_texto_panel
         for axis, combo, values in (
             ('align', text_panel.cbo_align, ('left', 'center', 'right')),

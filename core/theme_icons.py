@@ -9,6 +9,9 @@ from core.themes import theme_color
 # livre) são o estado comum e ficam mais discretos.
 HIDDEN_ICON_OPACITY = 0.6
 IDLE_ICON_OPACITY = 0.4
+# Cadeado aberto na lista de Camadas: repete em toda linha, por isso mais
+# discreto que os demais (pedido do usuário, 2026-12-17).
+LAYER_UNLOCKED_OPACITY = 0.3
 # Nome e tipo de uma camada oculta ficam atenuados na lista.
 HIDDEN_LAYER_TEXT_OPACITY = 0.5
 

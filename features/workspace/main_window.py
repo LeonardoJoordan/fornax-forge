@@ -12,7 +12,7 @@ from shiboken6 import isValid
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
                                 QSplitter, QPushButton, QApplication, QMessageBox,
                                   QLineEdit, QLabel, QFileDialog, QProgressBar,
-                                  QComboBox, QTableWidgetItem, QInputDialog)
+                                  QComboBox, QTableWidgetItem)
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QThread
 from PySide6.QtGui import QPainter, QImage, QPixmap, QIcon, QPageLayout, QPalette, QColor, QBrush
 
@@ -44,7 +44,7 @@ from features.generator.job import (
 from features.generator.image_output import export_choices, raster_format, restored_export_mode
 from features.generator.production_plan import build_imposition_plan
 from features.workspace.settings_dialogs import ExportConfigDialog, ThemeDialog
-from core.performance import load_performance
+from core.performance import ExportPerformance
 from features.generator.preset_warnings import warning_display_name, warning_tooltip
 from features.workspace.import_models_dialog import ImportModelsDialog
 from features.workspace.export_models_dialog import ExportModelsDialog
@@ -105,6 +105,21 @@ from core.organogram import (BLOCK_DESTINATION_KEY, DISABLED_ROW_KEY, block_name
                              assignment_plan, assignment_issue_text)
 
 
+
+
+def ask_discard_long_text(parent) -> bool:
+    """Pergunta se o texto digitado (e não gerado) de um texto longo pode ser descartado."""
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Warning)
+    box.setWindowTitle(tr("Texto não gerado"))
+    box.setText(tr("O texto digitado ainda não foi gerado."))
+    box.setInformativeText(tr("Por segurança, o FORNAX não guarda os dados digitados. "
+                              "Se continuar, o texto será descartado."))
+    discard = box.addButton(tr("Descartar"), QMessageBox.ButtonRole.DestructiveRole)
+    cancel = box.addButton(tr("Cancelar"), QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(cancel)
+    box.exec()
+    return box.clickedButton() is discard
 
 
 def _same_file(first: Path, second: Path) -> bool:
@@ -220,6 +235,8 @@ class MainWindow(QMainWindow):
         self.table_panel.table.itemChanged.connect(self._on_preview_data_changed)
         self.table_panel.table.dataBatchChanged.connect(self._on_preview_batch_changed)
         self.table_panel.table.quantityLimited.connect(self._on_quantity_limited)
+        if hasattr(self.table_panel, "clearRequested"):
+            self.table_panel.clearRequested.connect(self._on_clear_data_requested)
         self.table_panel.table.signatureColumnToggled.connect(
             lambda *_: self._on_preview_data_changed()
         )
@@ -248,35 +265,10 @@ class MainWindow(QMainWindow):
 
         from features.workspace.live_control import LiveControlServer
         self.live_control = LiveControlServer(self)
-        if self.live_control_enabled():
-            self._set_live_control(True, remember=False)
-
-    def live_control_enabled(self) -> bool:
-        from features.workspace.live_control import SETTINGS_KEY
-        return str(self.settings.value(SETTINGS_KEY, "false")).casefold() in ("true", "1")
-
-    def _set_live_control(self, enabled: bool, *, remember: bool = True) -> bool:
-        """Liga ou desliga o controle por IA do programa aberto (desligado por padrão)."""
-        from features.workspace.live_control import SETTINGS_KEY
-        if enabled:
-            started = self.live_control.start()
-            if started:
-                self.log_panel.append(tr("🤖 Controle por IA ativo neste computador."))
-            else:
-                self.log_panel.append(tr("AVISO: o controle por IA já está ativo em outra janela do FORNAX."))
+        if self.live_control.start():
+            self.log_panel.append(tr("🤖 Controle por IA ativo neste computador."))
         else:
-            if self.live_control.active:
-                self.log_panel.append(tr("Controle por IA desativado."))
-            self.live_control.stop()
-        if remember:
-            self.settings.setValue(SETTINGS_KEY, bool(enabled))
-            self.settings.sync()
-        action = getattr(self, "live_control_action", None)
-        if action is not None:
-            action.blockSignals(True)
-            action.setChecked(bool(enabled))
-            action.blockSignals(False)
-        return self.live_control.active
+            self.log_panel.append(tr("Não foi possível iniciar o canal local de controle por IA."))
 
     def _ensure_starter_pack(self):
         from core.initial_library import ensure_initial_library
@@ -302,6 +294,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Salva a posição, tamanho e estado do splitter ao fechar o programa."""
+        if not self._confirm_discard_long_text():
+            event.ignore()
+            return
         self._session_maintenance_timer.stop()
         live_control = getattr(self, "live_control", None)
         if live_control is not None:
@@ -512,6 +507,15 @@ class MainWindow(QMainWindow):
                 )
 
     def _reload_models_from_disk(self, select_name: str | None = None):
+        # Releituras da biblioteca (salvar no editor, importar, excluir...) não
+        # são escolhas da pessoa: não pedem para descartar o texto digitado.
+        self._reloading_library = True
+        try:
+            self._reload_models_from_disk_now(select_name)
+        finally:
+            self._reloading_library = False
+
+    def _reload_models_from_disk_now(self, select_name: str | None = None):
         self.preview_panel.cbo_models.blockSignals(True)
         self.preview_panel.cbo_models.clear()
 
@@ -626,21 +630,21 @@ class MainWindow(QMainWindow):
         self.settings.sync()
 
     def _request_fornax_password(self, title: str) -> str | None:
-        password, accepted = QInputDialog.getText(
+        password, accepted = dialog_get_text(
             self, title, tr("Senha do modelo:"), QLineEdit.EchoMode.Password,
         )
         return password if accepted else None
 
     def _request_new_fornax_password(self) -> str | None:
         while True:
-            password, accepted = QInputDialog.getText(
+            password, accepted = dialog_get_text(
                 self, tr("Criar senha"),
                 tr("Digite uma senha de 8 a 64 caracteres:"),
                 QLineEdit.EchoMode.Password,
             )
             if not accepted:
                 return None
-            confirmation, accepted = QInputDialog.getText(
+            confirmation, accepted = dialog_get_text(
                 self, tr("Confirmar senha"), tr("Digite novamente a senha:"),
                 QLineEdit.EchoMode.Password,
             )
@@ -1836,7 +1840,72 @@ class MainWindow(QMainWindow):
         self._output_config_action.setEnabled(loaded)
         self._model_actions_button.setEnabled(bool(getattr(self, 'active_model_name', '')))
 
+    # -- textos longos: um documento por vez, nunca gravado em disco ----------
+
+    def _data_signature(self):
+        """Conteúdo digitado na tabela (sem assinaturas), para saber se mudou."""
+        table = self.table_panel.table
+        signature = []
+        for row in range(table.rowCount()):
+            for column in range(table.columnCount()):
+                item = table.item(row, column)
+                if item is not None and not is_signature_header(table.horizontalHeaderItem(column)):
+                    signature.append((row, column, item.text(), item.data(table.RICH_ROLE)))
+        return tuple(signature)
+
+    def _long_text_unsaved(self):
+        """Há texto digitado num texto longo que ainda não foi gerado?"""
+        table = self.table_panel.table
+        if not getattr(table, "single_row", False):
+            return False
+        signature = self._data_signature()
+        if not any(text.strip() for _row, _column, text, _rich in signature):
+            return False
+        return signature != getattr(self, "_generated_data_signature", None)
+
+    def _confirm_discard_long_text(self):
+        if getattr(self, "_discard_without_prompt", False) or not self._long_text_unsaved():
+            return True
+        return ask_discard_long_text(self)
+
+    def _restore_model_selection(self):
+        combo = self.preview_panel.cbo_models
+        index = combo.findData(getattr(self, "_active_model_key", None))
+        if index < 0:
+            index = combo.findText(getattr(self, "active_model_name", "") or "")
+        if index >= 0:
+            with QSignalBlocker(combo):
+                combo.setCurrentIndex(index)
+
+    def _on_clear_data_requested(self):
+        table = self.table_panel.table
+        if any(text.strip() for _r, _c, text, _rich in self._data_signature()):
+            answer = QMessageBox.question(
+                self, tr("Limpar dados"), tr("Apagar todos os dados digitados?"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        signatures = {column: table.item(row, column).checkState()
+                      for row in range(min(1, table.rowCount())) for column in table._signature_columns()
+                      if table.item(row, column) is not None}
+        with QSignalBlocker(table):
+            table.clearContents()
+            if table.rowCount() == 0:
+                table.setRowCount(1)
+            table._initialize_functional_cells(0, signatures)
+        self._generated_data_signature = None
+        table.viewport().update()
+        table.dataBatchChanged.emit(None)
+
     def _on_model_changed(self, name: str):
+        if (name != getattr(self, "active_model_name", None)
+                and not getattr(self, "_reloading_library", False)
+                and not self._confirm_discard_long_text()):
+            self._restore_model_selection()
+            return
+        self._active_model_key = self.preview_panel.cbo_models.currentData()
         self._preview_generation = getattr(self, "_preview_generation", 0) + 1
         generation = self._preview_generation
         self.preview_renderer = None
@@ -1941,7 +2010,8 @@ class MainWindow(QMainWindow):
 
                     placeholders = document.get("placeholders", [])
                     signatures = document_signatures(document)
-                    self._update_table_columns(placeholders, signatures, organogram=document.get("organogram"))
+                    self._update_table_columns(placeholders, signatures, organogram=document.get("organogram"),
+                                               document=document)
                     
                     self.cached_model_data = data
                     self.cached_model_document = document
@@ -2022,7 +2092,8 @@ class MainWindow(QMainWindow):
         self.cached_model_document = document
         self.cached_model_data = data
         self._update_table_columns(
-            document.get("placeholders", []), document_signatures(document), organogram=document.get("organogram")
+            document.get("placeholders", []), document_signatures(document), organogram=document.get("organogram"),
+            document=document,
         )
         self._configure_dynamic_images_for_model(document)
         self._setup_text_overflow(document)
@@ -2137,7 +2208,15 @@ class MainWindow(QMainWindow):
         self._overflow_scan = None
         self._publish_text_overflow(scan['result'])
 
-    def _update_table_columns(self, placeholders, signatures=None, *, organogram=None):
+    def _update_table_columns(self, placeholders, signatures=None, *, organogram=None, document=None):
+        from core.model_types import model_type, allows_copies, adaptive_fields
+        kind = model_type(document if document is not None else {"organogram": organogram})
+        # Cópias só nos cartões; nos textos longos, os campos da caixa adaptativa
+        # vão para a área grande, abaixo da linha com os demais.
+        quantity = allows_copies(kind)
+        long_fields = adaptive_fields(document) if document is not None else []
+        placeholders = [name for name in placeholders if name not in long_fields] + long_fields
+        self._generated_data_signature = None
         if hasattr(self, '_overflow_timer'):
             self._overflow_step_timer.stop()
             self._overflow_scan = None
@@ -2151,10 +2230,12 @@ class MainWindow(QMainWindow):
         self.table_panel.table.set_block_names(
             [group["name"] for group in organogram["groups"]] if has_board else []
         )
-        column_count = 1 + len(signatures) + int(has_board) + len(placeholders)
+        first = int(quantity)
+        column_count = first + len(signatures) + int(has_board) + len(placeholders)
         self.table_panel.table.setColumnCount(column_count)
-        self.table_panel.table.setHorizontalHeaderItem(0, QTableWidgetItem(quantity_header_label()))
-        for offset, signature in enumerate(signatures, start=1):
+        if quantity:
+            self.table_panel.table.setHorizontalHeaderItem(0, QTableWidgetItem(quantity_header_label()))
+        for offset, signature in enumerate(signatures, start=first):
             label = str(signature.get("custom_name") or "").strip() or tr("Assinatura {numero}").format(numero=offset)
             header = QTableWidgetItem(label)
             header.setData(SIGNATURE_ID_ROLE, signature["signature_id"])
@@ -2170,16 +2251,18 @@ class MainWindow(QMainWindow):
             header.setData(BLOCK_DESTINATION_ROLE, True)
             names = ", ".join(group["name"] for group in organogram["groups"])
             header.setToolTip(tr("Clique na célula para escolher o destino do registro no organograma.\nBlocos disponíveis: {nomes}").format(nomes=names))
-            self.table_panel.table.setHorizontalHeaderItem(1 + len(signatures), header)
-        for offset, placeholder in enumerate(placeholders, start=1 + len(signatures) + int(has_board)):
+            self.table_panel.table.setHorizontalHeaderItem(first + len(signatures), header)
+        first_field = first + len(signatures) + int(has_board)
+        for offset, placeholder in enumerate(placeholders, start=first_field):
             self.table_panel.table.setHorizontalHeaderItem(offset, QTableWidgetItem(placeholder))
         
         # Ajuste de larguras iniciais
-        self.table_panel.table.setColumnWidth(0, 70) # Cópias
-        for column in range(1, 1 + len(signatures)):
+        if quantity:
+            self.table_panel.table.setColumnWidth(0, 70) # Cópias
+        for column in range(first, first + len(signatures)):
             self.table_panel.table.setColumnWidth(column, 110)
         if has_board:
-            self.table_panel.table.setColumnWidth(1 + len(signatures), 150)
+            self.table_panel.table.setColumnWidth(first + len(signatures), 150)
         status = getattr(self.table_panel, "lbl_board_status", None)
         if status is not None:
             status.setVisible(has_board)
@@ -2189,15 +2272,28 @@ class MainWindow(QMainWindow):
         self.table_panel.table.setRowCount(1)
         
         # 1. Configura a célula de Quantidade (Index 0)
-        qty_item = QTableWidgetItem("1")
-        qty_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.table_panel.table.setItem(0, 0, qty_item)
+        if quantity:
+            qty_item = QTableWidgetItem("1")
+            qty_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.table_panel.table.setItem(0, 0, qty_item)
         
-        for column, signature in enumerate(signatures, start=1):
+        for column, signature in enumerate(signatures, start=first):
             state = Qt.CheckState.Checked if signature.get("visible", True) else Qt.CheckState.Unchecked
             self.table_panel.table.setItem(
                 0, column, self.table_panel.table._signature_item(state)
             )
+        from core.model_types import LONG_TEXT
+        panel = self.table_panel
+        if hasattr(panel, "set_long_text_mode"):
+            long_text = kind == LONG_TEXT and document is not None
+            panel.set_long_text_mode(
+                [(name, first_field + placeholders.index(name)) for name in long_fields]
+                if long_text else None
+            )
+            if long_text and panel.table.columnCount():
+                # A prévia mostra a linha atual; com uma linha só, ela já vem escolhida.
+                visible = [c for c in range(panel.table.columnCount()) if not panel.table.isColumnHidden(c)]
+                panel.table.setCurrentCell(0, visible[0] if visible else 0)
 
     @preview_update
     def _on_table_selection(self, *, preserve_index=False):
@@ -2923,11 +3019,6 @@ class MainWindow(QMainWindow):
         dlg = ThemeDialog(self)
         dlg.exec()
 
-    def _open_performance_dialog(self):
-        from features.workspace.settings_dialogs import PerformanceDialog
-        dlg = PerformanceDialog(self.settings, self.cached_model_document or self.cached_model_data, self)
-        dlg.exec()
-
     def _select_output_folder(self):
         start_dir = self.txt_output_path.text() or ""
         folder = QFileDialog.getExistingDirectory(self, tr("Selecionar pasta de saída"), start_dir)
@@ -3236,6 +3327,9 @@ class MainWindow(QMainWindow):
         if not rows_plain:
             self.log_panel.append(tr("AVISO: a tabela está vazia. Nada a gerar."))
             return
+        # Só vale como "gerado" se a geração terminar sem erro.
+        self._pending_generated_signature = self._data_signature()
+        self._generation_failed = False
 
         current_name = self.preview_panel.cbo_models.currentText()
         if not current_name:
@@ -3338,7 +3432,7 @@ class MainWindow(QMainWindow):
             output_base=custom_path,
             export_mode=mode,
             settings=self.settings,
-            performance=load_performance(self.settings),
+            performance=ExportPerformance(),
             # O padrão é o que o usuário definiu; vazio usa {modelo}.
             filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
             tiling_settings=self._model_tiling_settings(document),
@@ -3470,7 +3564,7 @@ class MainWindow(QMainWindow):
             output_base=output_path,
             export_mode=self.cbo_export_format.currentData(),
             settings=self.settings,
-            performance=load_performance(self.settings),
+            performance=ExportPerformance(),
             filename_pattern=self.current_filename_suffix or DEFAULT_FILENAME_PATTERN,
             tiling_settings=self._model_tiling_settings(document),
             asset_provider=asset_provider,
@@ -3511,6 +3605,7 @@ class MainWindow(QMainWindow):
             return
         self.log_panel.append(tr("=== Processo finalizado ==="))
         self.log_panel.append(tr("⏱️ Tempo total: {tempo}").format(tempo=time_str))
+        self._generated_data_signature = getattr(self, "_pending_generated_signature", None)
         
     def _refresh_imposition_presets(self):
         """Atualiza a lista de presets rápidos na tela principal baseada no modelo atual."""

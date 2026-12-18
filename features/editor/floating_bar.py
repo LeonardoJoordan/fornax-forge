@@ -4,13 +4,14 @@ from PySide6.QtCore import Qt, QEvent, QTimer, QSize, QPoint, QRect, QRectF
 from PySide6.QtGui import QColor, QPainter, QAction
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QVBoxLayout, QBoxLayout, QLayout, QWidget,
                               QPushButton, QMenu, QGraphicsItem, QGraphicsOpacityEffect,
-                              QLabel, QWidgetAction, QAbstractSpinBox, QComboBox)
+                              QLabel, QWidgetAction, QAbstractSpinBox, QComboBox,
+                              QStyle, QStyleOptionButton, QStylePainter)
 from shiboken6 import isValid
 
 from core.i18n import tr
 from core.resources import align_icon_path, state_icon_path, navigation_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import themed_style, theme_color, theme_manager
+from core.themes import MENU_STYLE, graphite_sheet, sheet_color, themed_style, theme_manager
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,58 @@ class BarPresentation:
     hint: str = ''
     dockable: bool = True
     collapsible: bool = True
+
+
+class FloatingButton(QPushButton):
+    """Amostra de cor ou indicador de seleção, sem mudar o ícone da ferramenta."""
+    _swatch = None
+
+    def set_swatch(self, value):
+        color = QColor(value)
+        if not color.isValid():  # Células com preenchimentos diferentes.
+            color = None
+        if color != self._swatch:
+            self._swatch = color
+            self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        swatch = self._swatch
+        if not self.isChecked() and swatch is None:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        x, y = self.width()/2, self.height()-5
+        if swatch is not None:
+            # O filete mantém a amostra legível até quando ela tem a cor do botão.
+            painter.setBrush(QColor(sheet_color('border_strong')))
+            painter.drawRoundedRect(QRectF(x-10, y-2, 20, 5), 2, 2)
+            painter.setBrush(swatch)
+            painter.drawRoundedRect(QRectF(x-9, y-1, 18, 3), 1, 1)
+        else:
+            painter.setBrush(QColor(sheet_color('accent')))
+            painter.drawRoundedRect(QRectF(x-6, y, 12, 2), 1, 1)
+        painter.end()
+
+
+class FloatingValueButton(QPushButton):
+    """Preserva os decimais mesmo na barra estreita, sem deslocá-la durante o ajuste."""
+    def paintEvent(self, event):
+        width = self.fontMetrics().horizontalAdvance(self.text())
+        available = self.width() - 4
+        if width <= available or available <= 0:
+            return super().paintEvent(event)
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        option.text = ''
+        painter = QStylePainter(self)
+        painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
+        painter.setPen(self.palette().buttonText().color())
+        painter.translate(2, 0)
+        painter.scale(available / width, 1)
+        painter.drawText(QRect(0, 0, width, self.height()), Qt.AlignmentFlag.AlignCenter, self.text())
+        painter.end()
 
 
 class FloatingBarGrip(QWidget):
@@ -39,7 +92,8 @@ class FloatingBarGrip(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(theme_color('muted')))
+        active = self.underMouse() or self.bar._dragging
+        painter.setBrush(QColor(sheet_color('accent' if active else 'text')))
         vertical = self.bar.is_vertical
         for column in range(3 if vertical else 2):
             for row in range(2 if vertical else 3):
@@ -69,6 +123,8 @@ class FloatingBarGrip(QWidget):
             event.accept()
 
     def event(self, event):
+        if event.type() in (QEvent.Type.Enter, QEvent.Type.Leave):
+            self.update()
         if event.type() == QEvent.Type.UngrabMouse and self.bar._dragging:
             self.bar.end_dock_drag(restore_focus=False)
         return super().event(event)
@@ -102,6 +158,7 @@ class FloatingBar(QWidget):
         self._button_labels = {}
         self._menu_target = None
         self.dock_side = 'top'
+        self._user_docked = False
         self.compact_layout = False
         self.collapsed = False
         self._dragging = False
@@ -155,40 +212,52 @@ class FloatingBar(QWidget):
 
     def refresh_surface_style(self):
         self._size_cache.clear()
-        # Transparência só na superfície; os controles mantêm contraste integral.
-        def surface_color(role):
-            color = QColor(theme_color(role))
-            return f'rgba({color.red()}, {color.green()}, {color.blue()}, 191)'
+        # No Grafite, a arte contribui com 1/3 da cor do fundo. Aplicar o alfa
+        # só à superfície preserva os botões opacos, inclusive nos seletores.
+        alpha = 170 if theme_manager().theme_id == 'graphite' else 191
 
-        themed_style(self, '''
-            QWidget#tableFloatingBar { background: SURFACE; border: 1px solid OUTLINE; border-radius: 8px; }
-            QWidget#tableFloatingBar QPushButton { background: @button@; color: @text@;
-                border: 1px solid transparent; border-radius: 5px; padding: 4px 6px;
-                min-height: 24px; font-size: 12px; }
-            QWidget#tableFloatingBar QPushButton:hover { background: @hover@; border-color: @border_strong@; }
-            QWidget#tableFloatingBar QPushButton:checked { background: @selection@; border-color: @accent@; }
+        def surface_color(role):
+            color = QColor(sheet_color(role))
+            return f'rgba({color.red()}, {color.green()}, {color.blue()}, {alpha})'
+
+        surface = (f'background: {surface_color("panel")}; border: 1px solid {surface_color("border")}; '
+                   'border-radius: 10px;')
+        themed_style(self, graphite_sheet('''
+            QWidget#tableFloatingBar { SURFACE }
+            QWidget#tableFloatingBar QPushButton { background: @surface@; color: @text@;
+                border: 1px solid transparent; border-radius: 6px; padding: 4px 6px;
+                min-height: 24px; font-size: 12px; font-weight: 500; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_collapse:!hover:!pressed { background: @panel@; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_text_size {
+                padding: 4px 1px; font-size: 13px; font-weight: 600; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_text_size:!hover { background: @field@; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_text_color,
+            QWidget#tableFloatingBar QPushButton#tableFloating_fill { padding: 2px 6px 6px; }
+            QWidget#tableFloatingBar QPushButton:hover { background: @hover@; }
+            QWidget#tableFloatingBar QPushButton:checked { background: @selection@; }
+            QWidget#tableFloatingBar QPushButton:checked:hover { border-color: @border_strong@; }
+            QWidget#tableFloatingBar QPushButton:pressed { background: @field@; }
             QWidget#tableFloatingBar QPushButton:disabled { color: @disabled@; background: @panel@; }
-            QWidget#tableFloatingBar QFrame#tableFloatingSeparator { background: @border@; border: none; }
-        '''.replace('SURFACE', surface_color('panel'))
-            .replace('OUTLINE', surface_color('border_strong'))
-            .replace('tableFloatingBar', self.objectName()))
+            QWidget#tableFloatingBar QPushButton#tableFloating_mask_finish {
+                color: @on_accent@; background: @accent@; font-weight: 600; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_mask_finish:hover { background: @accent_hover@; }
+            QWidget#tableFloatingBar QPushButton#tableFloating_mask_finish:pressed { background: @accent@; }
+            QWidget#tableFloatingBar QFrame#tableFloatingSeparator { background: @muted@; border: none; }
+        '''.replace('SURFACE', surface).replace('tableFloatingBar', self.objectName())))
         for menu in self.alignment_menus.values():
             themed_style(menu, '''
-                QMenu#tableFloatingAlignmentMenu {
-                    background: SURFACE; border: 1px solid OUTLINE;
-                    border-radius: 8px; padding: 0px; margin: 0px;
-                }
+                QMenu#tableFloatingAlignmentMenu { SURFACE padding: 0px; margin: 0px; }
                 QMenu#tableFloatingAlignmentMenu::item {
                     background: transparent; border: none; padding: 0px; margin: 0px;
                 }
                 QMenu#tableFloatingAlignmentMenu::item:selected { background: transparent; }
                 QWidget#tableFloatingAlignmentPicker { background: transparent; border: none; }
-            '''.replace('SURFACE', surface_color('panel'))
-                .replace('OUTLINE', surface_color('border_strong')))
+            '''.replace('SURFACE', surface))
         self.schedule()
 
     def button(self, key, text, icon, tooltip, *, label_mode='compact'):
-        button = QPushButton(text, self)
+        button_type = FloatingValueButton if label_mode == 'value' else FloatingButton
+        button = button_type(text, self)
         button.setObjectName('tableFloating_'+key)
         button.setIcon(icon)
         button.setIconSize(QSize(18, 18))
@@ -215,15 +284,17 @@ class FloatingBar(QWidget):
         self._separators.append(separator)
         self._layout.addWidget(separator)
 
-    def menu(self, button):
+    def menu(self, button, *, picker=False):
         menu = QMenu(self)
+        if not picker:
+            themed_style(menu, graphite_sheet(MENU_STYLE))
         self.menus.append(menu)
         button.clicked.connect(lambda: self.popup(button, menu))
         return menu
 
     def picker(self, key):
         """Popup de controles com a mesma superfície e opacidade da barra."""
-        menu = self.menu(self.buttons[key])
+        menu = self.menu(self.buttons[key], picker=True)
         menu.setObjectName('tableFloatingAlignmentMenu')
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         menu.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint, True)
@@ -248,9 +319,9 @@ class FloatingBar(QWidget):
             action = QAction(icon, label, menu)
             action.setCheckable(True)
             self.actions[key+'_'+value] = action
-            choice = QPushButton(icon, '', picker)
+            choice = FloatingButton(icon, '', picker)
             choice.setObjectName('tableFloatingChoice_'+key+'_'+value)
-            choice.setFixedSize(32, 34)
+            choice.setFixedSize(32, 30)
             choice.setIconSize(QSize(18, 18))
             choice.setToolTip(label)
             choice.setAccessibleName(label)
@@ -440,6 +511,8 @@ class FloatingBar(QWidget):
             if label_mode == 'always':
                 width = button.fontMetrics().horizontalAdvance(button.text()) + button.iconSize().width() + 28
                 button.setFixedWidth(width)
+            elif label_mode == 'value' and not vertical and not compact:
+                button.setFixedWidth(50)
             elif vertical or compact or label_mode != 'horizontal':
                 button.setFixedWidth(28 if compact and not vertical else 32)
             else:
@@ -606,8 +679,10 @@ class FloatingBar(QWidget):
             side = self.target_at(self.parentWidget().mapFromGlobal(global_position))
             if side is not None:
                 self.dock_side = side
+                self._user_docked = True
         self._dragging = False
         self.grip.setCursor(Qt.CursorShape.OpenHandCursor)
+        self.grip.update()
         for target in self._dock_targets.values():
             target.hide()
         if QWidget.mouseGrabber() is self.grip:
@@ -616,6 +691,9 @@ class FloatingBar(QWidget):
             self.reposition()
         if restore_focus:
             self.restore_focus()
+
+    def preferred_geometry(self, rectangle, available):
+        return self.dock_geometries(rectangle, available).get(self.dock_side)
 
     def reposition(self):
         if not isValid(self.view) or not isValid(self.controller.window):
@@ -637,7 +715,7 @@ class FloatingBar(QWidget):
             if self.target_key(item) == self._drag_target_id:
                 return
             self.end_dock_drag(restore_focus=False, reposition=False)
-        geometry = self.dock_geometries(rectangle, available).get(self.dock_side)
+        geometry = self.preferred_geometry(rectangle, available)
         if geometry is None:
             self.dismiss()
             return

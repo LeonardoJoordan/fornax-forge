@@ -41,12 +41,12 @@ from core.render_cache import ensure_background_proxy, publish_thumbnail_cache
 from core.resources import (action_icon_path, align_icon_path, application_icon_path, state_icon_path,
                             navigation_icon_path, object_icon_path)
 from core.theme_icons import (HIDDEN_ICON_OPACITY, HIDDEN_LAYER_TEXT_OPACITY, IDLE_ICON_OPACITY,
-                               themed_svg_icon)
+                               LAYER_UNLOCKED_OPACITY, themed_svg_icon)
 from core.themes import themed_style, theme_color
 from core.i18n import tr
 from core.branding import application_window_title
 from core.dialog_buttons import (get_text as dialog_get_text, style_message_box,
-                                 style_dialog_button_box, NEUTRAL_STYLE)
+                                 style_dialog_button_box, style_form, NEUTRAL_STYLE)
 from core.fornax_container import (
     FULL_MODE, PUBLIC_MODE, SIGNATURES_MODE, FornaxError,
     open_public_fornax, password_bytes, save_protected_fornax,
@@ -54,6 +54,9 @@ from core.fornax_container import (
 )
 from core.fornax_session import FornaxExternalChangeError
 from core.ui_font import DOCUMENT_FONT_FAMILY
+from core.text_units import FONT_SIZE_MIN, clean_size
+from core.text_layout import box_font_size
+from core.model_types import TYPE_KEY, model_type, allows_text_flow
 from core.html_utils import TextOnlyDocument, sanitize_text_html
 from core.model_document import (
     adapt_model_page,
@@ -93,7 +96,7 @@ def _scaled_rich_text_html(html, factor):
         cursor.setPosition(position)
         cursor.setPosition(position + length, QTextCursor.MoveMode.KeepAnchor)
         char_format = QTextCharFormat()
-        char_format.setFontPointSize(max(1.0, size * factor))
+        char_format.setFontPointSize(max(FONT_SIZE_MIN, clean_size(size * factor)))
         cursor.mergeCharFormat(char_format)
     return document.toHtml()
 
@@ -1169,8 +1172,16 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._last_saved_state = saved_scene
         self._last_saved_document_state = saved_document
 
+    def model_kind(self):
+        """Tipo do modelo aberto (cartões, textos longos ou organograma)."""
+        return model_type(self._model_document)
+
     def _load_document_into_scene(self, document):
         document = normalize_model_document(document)
+        # Modelos anteriores aos tipos recebem o tipo deduzido da estrutura,
+        # para ele não mudar enquanto a pessoa edita (por exemplo, ao desmarcar
+        # a caixa adaptativa de um texto longo).
+        document.setdefault(TYPE_KEY, model_type(document))
         self._finish_page_interaction()
         self._invalidate_recovery()
         self._history_capture_cache = None
@@ -1509,7 +1520,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Alterar senha"))
         layout = QVBoxLayout(dialog)
+        style_form(dialog, state_icon_path('lock'), 470)
         form = QFormLayout()
+        form.setSpacing(10)
         current = QLineEdit(dialog)
         new = QLineEdit(dialog)
         confirmation = QLineEdit(dialog)
@@ -2209,7 +2222,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             elif isinstance(item, DesignerBox):
                 item.setRect(0, 0, new_w, new_h)
                 text = snapshot['text']
-                item.state.font_size = max(1, round(text['font_size'] * scale))
+                item.state.font_size = max(FONT_SIZE_MIN, clean_size(text['font_size'] * scale))
                 item.state.indent_px = text['indent_px'] * scale
                 if text['rich']:
                     item.state.html_content = _scaled_rich_text_html(text['html'], scale)
@@ -3092,7 +3105,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 lambda: self.rename_layer() if self.layer_list.currentItem() else None,
                 enabled=single, shortcut='F2')
         else:
-            add(None, tr('Selecionar tudo'), self.select_all_items, shortcut='Ctrl+A')
+            add(action_icon_path('select-all'), tr('Selecionar tudo'), self.select_all_items, shortcut='Ctrl+A')
             add(action_icon_path('zoom-fit'), tr('Ajustar à janela'), self._zoom_to_fit, shortcut='Ctrl+0')
         return menu
 
@@ -3366,6 +3379,34 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             return
         box = self._get_selected()
         if box: box.set_block_format(line_height=val)
+
+    def update_paragraph_spacing(self, val):
+        box = self._get_selected()
+        if isinstance(box, DesignerBox):
+            box.set_block_format(paragraph_spacing=val)
+
+    def update_text_flow(self, enabled):
+        """Marca a caixa como adaptativa; só uma caixa do modelo pode ser."""
+        box = self._get_selected()
+        if not isinstance(box, DesignerBox):
+            return
+        if enabled and not allows_text_flow(self.model_kind()):
+            return  # Texto corrido é só dos modelos de textos longos.
+        if enabled:
+            for item in self.scene.items():
+                if isinstance(item, DesignerBox) and item is not box and item.state.flow:
+                    item.state.flow = False
+                    item.update()
+        box.state.flow = bool(enabled)
+        box.update()
+        self.save_snapshot()
+
+    def update_text_flow_margins(self, top_mm, bottom_mm):
+        box = self._get_selected()
+        if isinstance(box, DesignerBox):
+            box.state.flow_margin_top_mm = max(0.0, float(top_mm))
+            box.state.flow_margin_bottom_mm = max(0.0, float(bottom_mm))
+            box.update()
 
     def restore_item_state(self):
         item = self._get_selected()
@@ -3642,21 +3683,27 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     def _on_click_add_image(self):
         path, _ = QFileDialog.getOpenFileName(self, tr("Selecionar imagem"), "", tr("Imagens (*.png *.jpg *.jpeg)"))
         if path:
-            img = ImageItem(path)
-            img.custom_name = self._unique_layer_name(Path(path).stem or "Imagem")
+            self.add_image_file(path)
+
+    def add_image_file(self, path, *, center=None, snapshot=True):
+        """Uma imagem nova acima dos objetos, centrada em ``center`` (cena).
+
+        Usada pelo botão Imagens (centro da área visível) e por arrastar e
+        soltar arquivos no canvas (ponto onde o mouse soltou).
+        """
+        img = ImageItem(path)
+        if img.pixmap().isNull():
+            return None
+        img.custom_name = self._unique_layer_name(Path(path).stem or "Imagem")
+        if center is None:
             center = self.view.mapToScene(self.view.viewport().rect().center())
-            img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
-            
-            # Trava automática no Z-Value topo da faixa de Imagens
-            base_z = 1
-            for item in self.scene.items():
-                if isinstance(item, ImageItem) and not isinstance(item, BackgroundItem) and item.zValue() >= base_z:
-                    base_z = int(item.zValue()) + 1
-            img.setZValue(self._next_object_z())
-            
-            self.scene.addItem(img)
+        img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
+        img.setZValue(self._next_object_z())
+        self.scene.addItem(img)
+        if snapshot:
             self.refresh_layer_list()
             self.save_snapshot()
+        return img
 
     def _on_content_updated(self, html):
         self.update_text_html(html)
@@ -4242,7 +4289,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         if getattr(widget, '_layer_visual_signature', None) == signature:
             return
         label.set_full_text(display_name)
-        themed_style(label, 'color: @disabled@; font-style: italic;' if is_locked else '')
+        themed_style(label, 'color: @muted@; font-style: italic;' if is_locked else '')
         if widget._layer_link_icon is not None:
             widget._layer_link_icon.setPixmap(themed_svg_icon(navigation_icon_path('layer-child')).pixmap(14, 14))
         type_icon = getattr(widget, '_layer_type_icon', None)
@@ -4254,7 +4301,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         visible_effect.setOpacity(1.0 if is_visible else HIDDEN_ICON_OPACITY)
         self._dim_hidden_layer_row(widget, not is_visible)
         locked.setIcon(themed_svg_icon(state_icon_path('lock' if is_locked else 'unlock')))
-        locked_effect.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
+        locked_effect.setOpacity(1.0 if is_locked else LAYER_UNLOCKED_OPACITY)
         for badge in widget.findChildren(LayerGroupBadge):
             badge.setStyleSheet(
                 f"QPushButton {{ border: 1px solid {theme_color('accent')}; border-radius: 5px; "
@@ -4345,9 +4392,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                         else Qt.MouseButton.LeftButton | Qt.MouseButton.RightButton
                     )
                 
-            effect.setOpacity(1.0 if new_locked else IDLE_ICON_OPACITY)
+            effect.setOpacity(1.0 if new_locked else LAYER_UNLOCKED_OPACITY)
             button.setIcon(themed_svg_icon(state_icon_path("lock" if new_locked else "unlock")))
-            themed_style(label, "color: @disabled@; font-style: italic;" if new_locked else "")
+            themed_style(label, "color: @muted@; font-style: italic;" if new_locked else "")
             button.parentWidget()._layer_visual_signature = None
             self.save_snapshot()
 
@@ -4390,8 +4437,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 
                 w = QWidget()
                 ly = QHBoxLayout(w)
-                ly.setContentsMargins(5, 0, 5, 0)
-                ly.setSpacing(2) # Espaçamento curto entre os elementos
+                ly.setContentsMargins(4, 1, 4, 1)
+                ly.setSpacing(4)
                 
                 # --- Botão Visibilidade (Olho - ESQUERDA) ---
                 btn_vis = QPushButton()
@@ -4433,7 +4480,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 lbl = ElidedLayerLabel(display_name)
                 is_locked = not bool(item.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
                 if is_locked:
-                    themed_style(lbl, "color: @disabled@; font-style: italic;")
+                    themed_style(lbl, "color: @muted@; font-style: italic;")
                 ly.addWidget(lbl, 1) # Toma todo o espaço restante
 
                 def add_group_badge(number, tooltip, callback):
@@ -4485,7 +4532,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     tr("Bloquear ou desbloquear a edição desta camada"))
                 
                 effect_lock = QGraphicsOpacityEffect()
-                effect_lock.setOpacity(1.0 if is_locked else IDLE_ICON_OPACITY)
+                effect_lock.setOpacity(1.0 if is_locked else LAYER_UNLOCKED_OPACITY)
                 btn_lock.setGraphicsEffect(effect_lock)
                 
                 btn_lock.clicked.connect(lambda checked=False, itm=item, eff=effect_lock, l=lbl, b=btn_lock: toggle_item_lock(itm, eff, l, b))
@@ -4614,6 +4661,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     "indent_px": item.state.indent_px,
                     "line_height": item.state.line_height,
                     **({'letter_spacing': item.state.letter_spacing} if item.state.letter_spacing else {}),
+                    **({'paragraph_spacing': item.state.paragraph_spacing} if item.state.paragraph_spacing else {}),
+                    **({'flow': True,
+                        'flow_margin_top_mm': item.state.flow_margin_top_mm,
+                        'flow_margin_bottom_mm': item.state.flow_margin_bottom_mm}
+                       if item.state.flow and allows_text_flow(self.model_kind()) else {}),
                     **({'shadow': copy.deepcopy(item.state.shadow)} if item.state.shadow else {}),
                     "layer_id": getattr(item, 'layer_id', None),
                     "group_id": getattr(item, 'group_id', None),
@@ -4883,14 +4935,19 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 str(b.get("font_family") or DOCUMENT_FONT_FAMILY).strip()
                 or DOCUMENT_FONT_FAMILY
             )
-            box.state.font_size = b.get("font_size", 16)
+            box.state.font_size = box_font_size(b)
             box.state.font_color = b.get("font_color", "#000000")
             box.state.vertical_align = b.get("vertical_align", "top")
             box.state.align = b.get("align", "left")
             box.state.indent_px = b.get("indent_px", 0)
             box.state.line_height = b.get("line_height", 1.15)
-            from core.text_layout import letter_spacing_percent
+            from core.text_layout import letter_spacing_percent, paragraph_spacing_lines
+            from core.text_flow import margin_mm
             box.state.letter_spacing = letter_spacing_percent(b)
+            box.state.paragraph_spacing = paragraph_spacing_lines(b)
+            box.state.flow = bool(b.get("flow", False)) and allows_text_flow(self.model_kind())
+            box.state.flow_margin_top_mm = margin_mm(b, "flow_margin_top_mm")
+            box.state.flow_margin_bottom_mm = margin_mm(b, "flow_margin_bottom_mm")
             if 'shadow' in b:
                 from core.text_effects import normalize_shadow
                 box.state.shadow = normalize_shadow(b['shadow'])

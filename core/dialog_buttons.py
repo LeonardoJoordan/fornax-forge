@@ -1,18 +1,98 @@
 """Padrão visual portátil para ações de aceitar e cancelar em diálogos."""
 
-from PySide6.QtCore import QEvent, QObject, QTimer, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, QTimer, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
+    QFormLayout, QFrame, QHBoxLayout,
     QInputDialog,
     QLineEdit,
     QMessageBox,
     QLabel, QSpacerItem, QSizePolicy,
 )
 
-from core.themes import themed_style
+from core.backlight import install_backlight
+from core.resources import state_icon_path
+from core.theme_icons import themed_svg_icon
+from core.themes import graphite_sheet, keep_fixed_size, themed_style, theme_manager
 from core.i18n import tr
+
+
+_FORM = """
+QDialog { background: @surface@; color: @text@; }
+QLabel { background: transparent; color: @text@; font-size: 13px; }
+QFrame#dialogHeader { background: transparent; border-bottom: 1px solid @border@; }
+QLabel#dialogMark { background: @selection@; border-radius: 9px; }
+QLabel#dialogTitle { font-size: 17px; font-weight: 600; }
+QLabel#dialogHint { color: @muted@; font-size: 12px; }
+QLabel#dialogNote { background: @panel@; color: @muted@; padding: 10px 12px;
+    border-radius: 6px; font-size: 12px; }
+QLineEdit, QComboBox, QAbstractSpinBox {
+    background: @field@; color: @text@; border: 1px solid @border@;
+    padding: 6px 9px; min-height: 20px; border-radius: 6px; font-size: 13px;
+    selection-background-color: @selection@;
+}
+QSpinBox, QDoubleSpinBox { padding: 5px 24px 5px 9px; }
+QAbstractSpinBox QLineEdit { border: none; padding: 0 0 0 7px; min-height: 0; }
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    background: @button@; border: none; border-top-right-radius: 6px;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    background: @button@; border: none; border-bottom-right-radius: 6px;
+}
+QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: @hover@; }
+QLineEdit:hover, QComboBox:hover, QAbstractSpinBox:hover { border-color: @border_strong@; }
+QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus { border-color: @accent@; }
+"""
+
+_FORM_GRAPHITE = """
+QLabel#dialogMark { background: #294458; }
+QLabel#dialogNote { color: #B7D9FF; background: #253547; }
+QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus { border-color: #78B8FA; }
+"""
+
+
+class _DialogMark(QLabel):
+    def __init__(self, path):
+        super().__init__()
+        self.setObjectName('dialogMark')
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setFixedSize(34, 34)
+        self.icon = themed_svg_icon(path)
+        theme_manager().changed.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        self.setPixmap(self.icon.pixmap(QSize(21, 21), self.devicePixelRatioF()))
+
+
+def style_form(dialog, icon_path, width, *, extra='', graphite=''):
+    """Cabeçalho e espaçamento dos formulários, sem interferir nos campos."""
+    dialog.setMinimumWidth(width)
+    layout = dialog.layout()
+    layout.setContentsMargins(22, 20, 22, 18)
+    layout.setSpacing(14)
+    header = QFrame()
+    header.setObjectName('dialogHeader')
+    row = QHBoxLayout(header)
+    row.setContentsMargins(0, 0, 0, 13)
+    row.setSpacing(11)
+    row.addWidget(_DialogMark(icon_path))
+    title = QLabel(dialog.windowTitle())
+    title.setTextFormat(Qt.TextFormat.PlainText)
+    title.setObjectName('dialogTitle')
+    row.addWidget(title, 1)
+    if isinstance(layout, QFormLayout):
+        layout.insertRow(0, header)
+        layout.setFormAlignment(Qt.AlignmentFlag.AlignTop)
+        layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        layout.setVerticalSpacing(10)
+    else:
+        layout.insertWidget(0, header)
+    themed_style(dialog, graphite_sheet(_FORM + extra, _FORM_GRAPHITE + graphite))
 
 
 class _DialogButtonStyleFilter(QObject):
@@ -30,7 +110,26 @@ class _DialogButtonStyleFilter(QObject):
                 style_message_box(window)
             else:
                 style_dialog_button_box(watched)
+            _fit_height(window)
         return False
+
+
+def _fit_height(window):
+    """Aumenta a janela se o rodapé não couber depois do estilo.
+
+    A janela calcula a altura antes de os botões ganharem 34 px. Com um texto
+    que quebra linha (altura pela largura), o Qt não a corrige sozinho, e os
+    botões saíam com a parte de baixo cortada.
+    """
+    layout = window.layout()
+    if layout is None or not window.isWindow():
+        return
+    layout.activate()
+    width = window.width()
+    needed = (window.heightForWidth(width) if layout.hasHeightForWidth()
+              else window.minimumSizeHint().height())
+    if needed > window.height():
+        window.resize(width, needed)
 
 
 _style_filter = None
@@ -65,7 +164,11 @@ def style_message_layout(message_box):
     heading.setTextFormat(Qt.TextFormat.PlainText)
     heading.setWordWrap(True)
     layout.addWidget(heading, 0, 0, 1, layout.columnCount())
-    themed_style(heading, 'QLabel { color: @text@; font-size: 16px; font-weight: 600; }')
+    # Alterar a folha da própria QMessageBox durante Polish recria a grade do Qt.
+    themed_style(heading, graphite_sheet("""
+        QLabel { background: transparent; color: @text@; font-size: 17px;
+            font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid @border@; }
+    """))
     screen = message_box.screen()
     available = screen.availableGeometry().width() if screen else 800
     content_width = max(240, min(432, available - 96))
@@ -76,6 +179,20 @@ def style_message_layout(message_box):
     for label in message_box.findChildren(QLabel):
         if label.objectName() in ('qt_msgbox_label', 'qt_msgbox_informativelabel'):
             label.setWordWrap(True)
+            if label.objectName() == 'qt_msgbox_label' and not message_box.informativeText():
+                # O ícone ocupa duas linhas. Centralizar a mensagem ao lado dele.
+                icon = message_box.findChild(QLabel, 'qt_msgboxex_icon_label')
+                if icon and layout.indexOf(icon) >= 0 and layout.indexOf(label) >= 0:
+                    row, column, _, span = layout.getItemPosition(layout.indexOf(label))
+                    icon_row, _, rows, _ = layout.getItemPosition(layout.indexOf(icon))
+                    if row == icon_row and rows > 1:
+                        layout.removeWidget(label)
+                        layout.addWidget(label, row, column, rows, span, Qt.AlignmentFlag.AlignVCenter)
+            themed_style(label, graphite_sheet(
+                'QLabel { background: transparent; color: @text@; font-size: 13px; }'
+                if label.objectName() == 'qt_msgbox_label' else
+                'QLabel { background: transparent; color: @muted@; font-size: 12px; }'
+            ))
     button_box = message_box.findChild(QDialogButtonBox)
     if button_box is not None:
         button_box.setCenterButtons(True)
@@ -152,6 +269,19 @@ QPushButton:disabled { background: @surface@; color: @disabled@; border-color: @
 """
 
 
+_PRIMARY = graphite_sheet(ACCEPT_STYLE, """
+QPushButton:enabled { background: #D3A64F; border-color: #D3A64F; color: #0E1622; }
+QPushButton:enabled:hover { background: #E0B866; border-color: #E0B866; }
+QPushButton:enabled:pressed { background: #C49A45; border-color: #C49A45; }
+QPushButton:enabled:focus { border: 2px solid #F1DDA6; }
+""")
+_SECONDARY = graphite_sheet(CANCEL_STYLE, """
+QPushButton:enabled:hover { color: #EEF2F7; background: #383F4C; border-color: #636F83; }
+QPushButton:enabled:pressed { color: #EEF2F7; background: #284A73; }
+QPushButton:enabled:focus { border-color: #78B8FA; }
+""")
+
+
 def style_action_pair(accept_buttons, cancel_buttons):
     """Remove ícones e iguala todos os botões do conjunto."""
     accept_buttons = [button for button in accept_buttons if button is not None]
@@ -164,14 +294,20 @@ def style_action_pair(accept_buttons, cancel_buttons):
         button.setIcon(QIcon())
         themed_style(
             button,
-            ACCEPT_STYLE if button in accept_buttons else CANCEL_STYLE,
+            _PRIMARY if button in accept_buttons else _SECONDARY,
         )
+        # Cores das bordas de cada estado (ver _GLOWS em core/backlight.py).
+        if button in accept_buttons:
+            install_backlight(button, active='glow_confirm', hover='glow_primary_hover',
+                              focus='glow_primary_focus')
+        else:
+            install_backlight(button, active='border_strong', hover='glow_cancel', focus='glow_focus')
 
     # O cálculo ocorre depois que os textos traduzidos foram aplicados.
     width = max(96, max(button.sizeHint().width() for button in buttons))
     height = max(30, max(button.sizeHint().height() for button in buttons))
     for button in buttons:
-        button.setFixedSize(width, height)
+        keep_fixed_size(button, width, height)
 
 
 def style_dialog_button_box(button_box):
@@ -222,13 +358,14 @@ def style_message_box(message_box):
               if button not in accepts and button not in cancels]
     for button in others:
         button.setIcon(QIcon())
-        themed_style(button, NEUTRAL_STYLE)
+        themed_style(button, graphite_sheet(NEUTRAL_STYLE))
+        install_backlight(button)
     buttons = accepts + cancels + others
     if buttons:
         width = max(96, *(button.sizeHint().width() for button in buttons))
         height = max(30, *(button.sizeHint().height() for button in buttons))
         for button in buttons:
-            button.setFixedSize(width, height)
+            keep_fixed_size(button, width, height)
 
 
 def style_standard_dialog_later(dialog):
@@ -248,9 +385,16 @@ def get_text(parent, title, label, echo=QLineEdit.EchoMode.Normal, text=""):
     dialog.setLabelText(label)
     dialog.setTextEchoMode(echo)
     dialog.setTextValue(text)
+    if echo == QLineEdit.EchoMode.Password:
+        dialog.sizeHint()  # O Qt monta o layout do QInputDialog sob demanda.
+        style_form(dialog, state_icon_path('lock'), 420)
+        dialog.resize(420, dialog.sizeHint().height())
     button_box = dialog.findChild(QDialogButtonBox)
     if button_box is not None:
         style_dialog_button_box(button_box)
     style_standard_dialog_later(dialog)
     accepted = dialog.exec() == QDialog.DialogCode.Accepted
-    return dialog.textValue(), accepted
+    value = dialog.textValue()
+    if echo == QLineEdit.EchoMode.Password:
+        dialog.deleteLater()
+    return value, accepted

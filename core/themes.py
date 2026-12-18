@@ -6,8 +6,8 @@ import weakref
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal, QSaveFile, QIODevice
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtCore import Qt, QObject, Signal, QSaveFile, QIODevice
+from PySide6.QtGui import QColor, QPalette, QPen
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
@@ -16,7 +16,11 @@ from core.resources import PROJECT_ROOT, navigation_icon_path
 
 TOKEN = re.compile(r"@([a-z][a-z0-9_]*)@")
 DEFAULT_THEME_ID = 'graphite'
-BUILTIN_THEME_IDS = ('carbon', 'dark', 'graphite', 'rose', 'light')
+BUILTIN_THEME_IDS = ('carbon', 'graphite', 'rose', 'light')
+# Temas que deixaram de existir e o tema que os substitui. O Marinho ('dark')
+# foi misturado ao Grafite em 2026-12-17: escuros do Grafite, claros e
+# destaques do Marinho.
+RETIRED_THEME_IDS = {'dark': 'graphite'}
 CUSTOM_THEME_ID = re.compile(r'custom-[0-9a-f]{32}')
 THEME_NAME_LIMIT = 60
 # Contraste mínimo para texto comum (WCAG AA).
@@ -51,6 +55,20 @@ WINDOW_TEMPLATE = '''
     QRadioButton::indicator:disabled { border: 1px solid @disabled@; background: @button@; }
     QRadioButton::indicator:checked:disabled { background: @disabled@; }
 '''
+
+MENU_STYLE = """
+QMenu { background: @surface@; color: @text@; font-size: 13px; border: 1px solid @border@; padding: 6px; }
+QMenu::item { padding: 9px 28px 9px 18px; border-radius: 6px; }
+QMenu::icon { left: 10px; }
+QMenu::item:selected { background: @selection@; }
+QMenu::item:disabled { color: @disabled@; }
+QMenu::separator { height: 1px; background: @border@; margin: 5px 10px; }
+QMenu::indicator { width: 15px; height: 15px; left: 9px; }
+QMenu::indicator:checked { border: 1px solid @accent@; image: url(@check@); background: @accent@; border-radius: 4px; }
+QMenu::indicator:unchecked { background: @field@; border: 1px solid @border_strong@; border-radius: 4px; }
+QMenu::indicator:exclusive { border-radius: 8px; }
+QMenu::indicator:exclusive:checked { image: url(@radio_dot@); }
+"""
 
 # Cores calculadas a partir de outra enquanto a pessoa não as escolhe à mão.
 DERIVED_COLORS = {
@@ -141,7 +159,8 @@ class ThemeManager(QObject):
 
     def __init__(self):
         super().__init__()
-        self.dark = load_theme(PROJECT_ROOT / 'assets/themes/dark.json')
+        # Cores de reserva para temas incompletos (os criados pela pessoa).
+        self.dark = load_theme(PROJECT_ROOT / 'assets/themes/graphite.json')
         self.light = load_theme(PROJECT_ROOT / 'assets/themes/light.json', self.dark['colors'])
         self.builtins = {}
         self._applied = False
@@ -192,6 +211,10 @@ class ThemeManager(QObject):
         widget.setStyleSheet(self._widget_style(widget, template))
 
     def _widget_style(self, widget, template):
+        # Uma janela pode especializar a folha para um tema sem mudar a paleta
+        # global nem precisar de uma segunda aplicação após o sinal changed.
+        if callable(template):
+            template = template(self.theme_id)
         css = self.resolve(template)
         if widget.property('fornaxThemeWindow'):
             # Antes das regras da janela: elas prevalecem nos empates.
@@ -204,6 +227,7 @@ class ThemeManager(QObject):
         return css
 
     def select(self, theme_id, data=None):
+        theme_id = RETIRED_THEME_IDS.get(theme_id, theme_id)
         if data is None:
             if theme_id in self.builtins:
                 data = self.builtins[theme_id]
@@ -243,7 +267,7 @@ class ThemeManager(QObject):
         default = DEFAULT_THEME_ID
         if settings.contains('dark_mode'):
             # Conservar a escolha das instalações anteriores ao seletor de temas.
-            default = 'dark' if settings.value('dark_mode', True, type=bool) else 'light'
+            default = 'graphite' if settings.value('dark_mode', True, type=bool) else 'light'
         chosen = settings.value('theme/id', default)
         try:
             self.select(chosen)
@@ -314,8 +338,76 @@ def theme_manager():
     return _manager
 
 
+# O cobre vem do fogo da marca. O azul continua identificando a seleção e
+# os controles ativos, inclusive no desenho. Estes papéis são locais ao QSS.
+_GRAPHITE = {
+    'surface': '#20232B', 'window': '#171A20', 'panel': '#191C23',
+    'button': '#2D323D', 'hover': '#383F4C', 'field': '#15181F',
+    'border': '#333944', 'border_strong': '#636F83', 'disabled': '#80899A',
+    'text': '#EEF2F7', 'muted': '#A3AFC0', 'selection': '#284A73',
+    'grid': '#303641', 'alternate': '#1B1F27', 'header': '#292F3A',
+    'scroll_track': '#1B1E25', 'scroll_handle': '#414955',
+}
+
+
+def graphite_sheet(template, details=''):
+    """Usa o mesmo Grafite no editor e na janela principal, sem alterar os demais temas."""
+    graphite = template
+    for role, color in _GRAPHITE.items():
+        graphite = graphite.replace(f'@{role}@', color)
+    graphite += details
+    return lambda theme_id: graphite if theme_id == 'graphite' else template
+
+
+def paint_paper_shadow(painter, page, exposed):
+    """Contorno em coordenadas da tela, sem imagem intermediária ou item na cena."""
+    if page is None or page.contains(exposed) or theme_manager().theme_id != 'graphite':
+        return
+    painter.save()
+    sheet = painter.worldTransform().mapRect(page)
+    painter.resetTransform()
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    # Contornos concêntricos de baixa opacidade, com peso maior sob a folha.
+    for spread, alpha in ((14, 6), (10, 10), (7, 15), (4, 24), (2, 36)):
+        painter.setPen(QPen(QColor(0, 0, 0, alpha), spread * 2))
+        painter.drawRect(sheet.translated(0, spread * .3))
+    painter.restore()
+
+
 def themed_style(widget, template):
     theme_manager().style(widget, template)
+
+
+class _FixedSize(QObject):
+    """Devolve o tamanho fixo do controle depois de cada troca de tema."""
+
+    def __init__(self, widget):
+        super().__init__(widget)
+        self.width = self.height = None
+        theme_manager().changed.connect(self.apply)
+
+    def apply(self):
+        widget = self.parent()
+        if self.width is not None:
+            widget.setFixedWidth(self.width)
+        if self.height is not None:
+            widget.setFixedHeight(self.height)
+
+
+def keep_fixed_size(widget, width=None, height=None):
+    """Fixa a largura e/ou a altura e as mantém nas trocas de tema.
+
+    A troca refaz o estilo, e o ``min-height`` das folhas das janelas passa
+    por cima do ``setFixedSize``: um botão de 34 px encolhia para ~22 px.
+    """
+    keeper = getattr(widget, '_fornax_fixed_size', None)
+    if keeper is None:
+        keeper = widget._fornax_fixed_size = _FixedSize(widget)
+    if width is not None:
+        keeper.width = width
+    if height is not None:
+        keeper.height = height
+    keeper.apply()
 
 
 def themed_window(widget, template):
@@ -325,3 +417,11 @@ def themed_window(widget, template):
 
 def theme_color(role):
     return theme_manager().color(role)
+
+
+def sheet_color(role):
+    """Cor que as folhas do tema atual usam, com os ajustes de ``graphite_sheet``."""
+    manager = theme_manager()
+    if manager.theme_id == 'graphite' and role in _GRAPHITE:
+        return _GRAPHITE[role]
+    return manager.color(role)

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication, QMessageBox, QDialog
+from PySide6.QtWidgets import QApplication, QMessageBox, QDialog, QTableWidgetItem
 
 from core.initial_library import ensure_initial_library
 from core.fornax_container import save_public_fornax, open_public_fornax
@@ -44,6 +44,44 @@ class InitialLibraryTest(unittest.TestCase):
         w = MainWindow()
         self.addCleanup(w.close)
         return w
+
+    def test_workspace_actions_fit_when_narrow_and_return_to_one_row(self):
+        w = self.window()
+        w.show()
+        panel = w.table_panel
+        w.cbo_export_format.setCurrentIndex(w.cbo_export_format.count() - 1)
+        for width, narrow in ((1440, False), (1024, True), (1440, False)):
+            with self.subTest(width=width):
+                w.resize(width, 720)
+                w.splitter.setSizes([width // 2, width // 2])
+                for _ in range(4):
+                    self.app.processEvents()
+                for button in (panel.btn_add_rows, panel.btn_duplicate_row, panel.btn_delete_rows,
+                               panel.btn_toggle_wrap, w.btn_generate_cards):
+                    self.assertTrue(button.isVisible())
+                    self.assertGreaterEqual(button.width(), button.sizeHint().width(), button.text())
+                    self.assertTrue(button.parentWidget().rect().contains(button.geometry()), button.text())
+                self.assertEqual(panel.btn_toggle_wrap.y() > panel.btn_delete_rows.geometry().bottom(), narrow)
+                self.assertEqual(w.btn_generate_cards.y() > w.cbo_export_format.geometry().bottom(), narrow)
+
+    def test_collapse_and_expand_preserve_data_and_preview(self):
+        w = self.window()
+        w.show()
+        self.app.processEvents()
+        table = w.table_panel.table
+        table.setItem(0, 1, QTableWidgetItem('Teste'))
+        table.setCurrentCell(0, 1)
+        w._workspace_data_toggle.click()
+        self.app.processEvents()
+        self.assertFalse(w.table_panel.isVisible())
+        w._workspace_data_toggle.click()
+        self.app.processEvents()
+        self.assertTrue(w.table_panel.isVisible())
+        self.assertEqual(table.item(0, 1).text(), 'Teste')
+        preview = w.preview_panel.preview
+        self.assertFalse(preview.pixmap().isNull())
+        self.assertLessEqual(preview.pixmap().width(), preview.contentsRect().width())
+        self.assertLessEqual(preview.pixmap().height(), preview.contentsRect().height())
 
     def test_first_use_has_one_public_birthday_model_matching_the_gallery(self):
         w = self.window()
@@ -127,7 +165,7 @@ class InitialLibraryTest(unittest.TestCase):
         files = selected_files()
         self.assertIn(PROJECT_ROOT / 'assets/templates/models/birthday-personnel.fornax', files)
         fornax = [p.relative_to(PROJECT_ROOT).as_posix() for p in files if p.suffix == '.fornax']
-        self.assertEqual(len(fornax), 5)
+        self.assertEqual(len(fornax), 6)
         self.assertTrue(all(path.startswith('assets/templates/models/') for path in fornax))
         self.assertFalse(any(p.is_relative_to(get_models_dir()) for p in files))
 

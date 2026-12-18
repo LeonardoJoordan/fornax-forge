@@ -46,7 +46,7 @@ class SpinBoxButtonsTest(unittest.TestCase):
         manager = theme_manager()
         original = manager.theme_id
         try:
-            for theme_id in ('light', 'dark'):
+            for theme_id in ('light', 'carbon'):
                 manager.select(theme_id)
                 self.app.processEvents()
                 self.assertGreater(spin.lineEdit().width(), 30, theme_id)

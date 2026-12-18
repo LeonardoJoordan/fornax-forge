@@ -163,7 +163,7 @@ troca de tema precisa re-estilizar todas elas.
 
 O mesmo executável cria e edita modelos e gera material sem abrir janelas,
 para automações e assistentes de IA. Inclui um servidor MCP e o controle do
-programa aberto, desligado por padrão. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md)
+programa aberto, disponível automaticamente para a mesma conta de usuário. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md)
 e [Controle por IA](docs/CONTROLE_POR_IA.md).
 
 ```bash

@@ -1,15 +1,57 @@
-from core.themes import themed_style
+from core.themes import graphite_sheet, themed_style
+from core.backlight import install_backlight
+from core.resources import action_icon_path, object_icon_path
+from core.theme_icons import themed_svg_icon
 from core.dialog_buttons import get_text as dialog_get_text, style_dialog_button_box
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QLineEdit,
                                QPushButton, QHBoxLayout, QGridLayout,
-                               QDialogButtonBox, QGroupBox, QDoubleSpinBox,
+                               QDialogButtonBox, QDoubleSpinBox,
                                QWidget, QScrollArea, QTabWidget,
                                QComboBox, QMessageBox)
 from copy import deepcopy
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSize
 from .output_layout import from_legacy_preset, effective_settings
 from .preset_warnings import warning_display_name, warning_tooltip, with_model_ratio_snapshot
 from core.i18n import tr
+
+
+_OUTPUT_STYLE = """
+QDialog, QWidget#outputPage, QScrollArea, QScrollArea > QWidget > QWidget {
+    background: @surface@; color: @text@; border: none;
+}
+QLabel { color: @text@; background: transparent; }
+QLabel#muted { color: @muted@; font-size: 13px; }
+QLabel#section { font-size: 14px; font-weight: 600; }
+QTabWidget::pane { border: none; border-top: 1px solid @border@; }
+QTabBar::tab {
+    background: transparent; color: @muted@; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; border-bottom: 2px solid transparent;
+}
+QTabBar::tab:hover { background: @button@; color: @text@; }
+QTabBar::tab:selected { color: @text@; border-bottom-color: @accent@; }
+QWidget#outputPage QPushButton {
+    color: @text@; background: @button@; padding: 0 10px; border: 1px solid @border@;
+    border-radius: 6px; min-height: 30px; font-size: 12px; font-weight: 600;
+}
+QWidget#outputPage QPushButton:hover { background: @hover@; border-color: @border_strong@; }
+QWidget#outputPage QPushButton:focus, QWidget#outputPage QPushButton:pressed { border-color: @accent@; }
+QWidget#outputPage QPushButton:disabled { color: @disabled@; background: @surface@; }
+QPushButton#removePreset:enabled:hover { color: @danger@; border-color: @danger@; }
+QPushButton#variable { min-height: 36px; font-size: 13px; }
+QComboBox, QLineEdit#pattern {
+    color: @text@; background: @field@; border: 1px solid @border@;
+    padding: 0 9px; min-height: 30px; border-radius: 6px;
+    selection-color: @text@; selection-background-color: @selection@;
+}
+QComboBox:hover, QLineEdit#pattern:hover { border-color: @border_strong@; }
+QComboBox:focus, QComboBox:on, QLineEdit#pattern:focus { border-color: @accent@; }
+QComboBox::drop-down { width: 24px; border: none; }
+QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
+QComboBox QAbstractItemView { color: @text@; background: @button@; border: 1px solid @border@;
+    selection-background-color: @selection@; selection-color: @text@; outline: none; }
+QLineEdit#pattern { font-size: 14px; padding: 0 12px; min-height: 38px; }
+"""
+
 
 class ConfigDialog(QDialog):
     def __init__(self, parent, model_slug: str, available_vars: list[str],
@@ -18,6 +60,7 @@ class ConfigDialog(QDialog):
                  current_imposition: dict = None, tile_renderer=None, current_tiling=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Configurar saída"))
+        themed_style(self, graphite_sheet(_OUTPUT_STYLE))
 
         self.model_slug = model_slug
         self.result_pattern = current_pattern
@@ -42,79 +85,89 @@ class ConfigDialog(QDialog):
             self.active_preset_name = self.SYSTEM_PRESET_NAME
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(18, 8, 18, 16)
+        main_layout.setSpacing(12)
 
         self.tabs = QTabWidget()
+        self.tabs.setIconSize(QSize(18, 18))
         main_layout.addWidget(self.tabs, 1)
 
         # --- ABA 1: Nomenclatura ---
-        tab_naming = QWidget()
+        tab_naming = QWidget(objectName='outputPage')
         ly_naming = QVBoxLayout(tab_naming)
-        ly_naming.setSpacing(15)
-        ly_naming.setContentsMargins(15, 15, 15, 15)
+        ly_naming.setSpacing(12)
+        ly_naming.setContentsMargins(8, 22, 8, 8)
+        tab_naming.setAccessibleName(tr("Nomenclatura"))
 
-        lbl_patern_title = QLabel(tr("<b>Padrão de nomenclatura:</b>"))
-        lbl_patern_title.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
-        lbl_patern_title.setToolTip(tr("Define o nome dos arquivos usando campos como {Nome}."))
-        ly_naming.addWidget(lbl_patern_title)
+        pattern_title = QLabel(tr("<b>Padrão de nomenclatura:</b>"), objectName='section')
+        pattern_title.setToolTip(tr("Define o nome dos arquivos usando campos como {Nome}."))
+        ly_naming.addWidget(pattern_title)
+        explanation = QLabel(pattern_title.toolTip(), objectName='muted')
+        explanation.setWordWrap(True)
+        ly_naming.addWidget(explanation)
         ly_preview = QHBoxLayout()
 
         self.txt_pattern = QLineEdit()
+        self.txt_pattern.setObjectName('pattern')
         self.txt_pattern.setPlaceholderText(tr("Ex.: {modelo}_{nome}"))
         self.txt_pattern.setText(current_pattern)
-        self.txt_pattern.setMinimumHeight(34)
-
-        lbl_ext = QLabel(".png / .jpg / .pdf")
-        themed_style(lbl_ext, "font-size: 14px; opacity: 0.7;")
+        lbl_ext = QLabel(".png / .jpg / .pdf", objectName='muted')
+        ly_preview.setSpacing(12)
 
         ly_preview.addWidget(self.txt_pattern)
         ly_preview.addWidget(lbl_ext)
         ly_naming.addLayout(ly_preview)
 
-        lbl_vars_title = QLabel(tr("Variáveis disponíveis:"))
+        ly_naming.addSpacing(10)
+        lbl_vars_title = QLabel(tr("Variáveis disponíveis:"), objectName='section')
         lbl_vars_title.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
         lbl_vars_title.setToolTip(tr("Clique em um campo para inseri-lo no padrão de nomenclatura."))
         ly_naming.addWidget(lbl_vars_title)
         grid_vars = QGridLayout()
+        grid_vars.setSpacing(10)
         col, row = 0, 0
         if not available_vars:
             ly_naming.addWidget(QLabel(tr("<i>(Nenhuma coluna encontrada)</i>")))
         else:
+            hint = QLabel(lbl_vars_title.toolTip(), objectName='muted')
+            hint.setWordWrap(True)
+            ly_naming.addWidget(hint)
             for var in available_vars:
-                btn = QPushButton(f"{{{var}}}")
+                btn = QPushButton(f"{{{var}}}", objectName='variable')
                 btn.setCursor(Qt.CursorShape.PointingHandCursor)
-                btn.setMinimumHeight(30)
                 btn.setToolTip(tr("Inserir este campo no padrão de nomenclatura"))
                 btn.clicked.connect(lambda checked, v=var: self._insert_variable(v))
                 grid_vars.addWidget(btn, row, col)
                 col += 1
                 if col > 3: col, row = 0, row + 1
             ly_naming.addLayout(grid_vars)
-        naming_group = QGroupBox(tr("Nomenclatura"))
-        naming_layout = QVBoxLayout(naming_group)
-        naming_layout.setContentsMargins(8, 10, 8, 8)
-        naming_layout.addWidget(tab_naming)
-        naming_layout.addStretch(1)
+        ly_naming.addStretch(1)
         naming_scroll = QScrollArea()
         naming_scroll.setWidgetResizable(True)
         naming_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        naming_scroll.setWidget(naming_group)
+        naming_scroll.setWidget(tab_naming)
 
         # Banner de Aviso para Hiperlinks
         self.lbl_link_warning = QLabel(tr("⚠️ Links ativos detectados. Use PDF por item para preservá-los."))
         themed_style(self.lbl_link_warning, "color: @warning@; font-weight: bold; padding: 5px; border: 1px solid @warning@; border-radius: 4px;")
         self.lbl_link_warning.setVisible(False)
+        self.lbl_link_warning.setWordWrap(True)
         ly_naming.insertWidget(0, self.lbl_link_warning)
 
         # --- ABA 2: Impressão e Imposição ---
-        tab_print = QWidget()
+        tab_print = QWidget(objectName='outputPage')
+        tab_print.setAccessibleName(tr("Disposição dos arquivos"))
         ly_print = QVBoxLayout(tab_print)
-        ly_print.setSpacing(10)
+        ly_print.setContentsMargins(0, 14, 0, 2)
+        ly_print.setSpacing(6)
 
         # --- PRESETS UI (No topo da aba de Impressão) ---
-        ly_presets_v = QVBoxLayout()
         ly_combo_row = QHBoxLayout()
+        ly_combo_row.setContentsMargins(8, 0, 8, 0)
+        ly_combo_row.setSpacing(8)
         self.cmb_presets = QComboBox()
+        self.cmb_presets.setMinimumContentsLength(12)
+        self.cmb_presets.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_presets.currentIndexChanged.connect(self._on_preset_selected)
         lbl_preset = QLabel(tr("<b>Predefinição:</b>"))
         lbl_preset.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
@@ -124,7 +177,6 @@ class ConfigDialog(QDialog):
         self.cmb_presets.setToolTip(self._preset_combo_base_tooltip)
         ly_combo_row.addWidget(self.cmb_presets, 1)
 
-        ly_buttons_row = QHBoxLayout()
         self.btn_new_preset = QPushButton(tr("Criar nova predefinição"))
         self.btn_new_preset.clicked.connect(self._save_new_preset)
         self.btn_rename_preset = QPushButton(tr("Renomear"))
@@ -132,14 +184,14 @@ class ConfigDialog(QDialog):
         self.btn_del_preset = QPushButton(tr("Excluir"))
         self.btn_del_preset.clicked.connect(self._delete_preset)
 
-        ly_buttons_row.addWidget(self.btn_new_preset)
-        ly_buttons_row.addStretch()
-        ly_buttons_row.addWidget(self.btn_rename_preset)
-        ly_buttons_row.addWidget(self.btn_del_preset)
-
-        ly_presets_v.addLayout(ly_combo_row)
-        ly_presets_v.addLayout(ly_buttons_row)
-        ly_print.addLayout(ly_presets_v)
+        self.btn_del_preset.setObjectName('removePreset')
+        for button, glyph in ((self.btn_new_preset, 'plus'), (self.btn_rename_preset, 'edit'),
+                              (self.btn_del_preset, 'delete')):
+            button.setIcon(themed_svg_icon(action_icon_path(glyph)))
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            install_backlight(button, radius=6)
+            ly_combo_row.addWidget(button)
+        ly_print.addLayout(ly_combo_row)
         ly_print.addSpacing(10) # Respiro visual
 
         from .tiling_panel import TilingPanel
@@ -157,12 +209,9 @@ class ConfigDialog(QDialog):
             initial = self._preset_configuration(self.active_preset_name)
         self.resize(980, 740)
         self.tiling_panel = TilingPanel(tile_renderer, initial=initial, automatic=True)
-        ly_print.addWidget(self.tiling_panel)
-        output_group = QGroupBox(tr("Disposição dos arquivos"))
-        output_layout = QVBoxLayout(output_group)
-        output_layout.addWidget(tab_print)
-        self.tabs.addTab(output_group, tr('Disposição'))
-        self.tabs.addTab(naming_scroll, tr('Nomes dos arquivos'))
+        ly_print.addWidget(self.tiling_panel, 1)
+        self.tabs.addTab(tab_print, themed_svg_icon(object_icon_path('table')), tr('Disposição'))
+        self.tabs.addTab(naming_scroll, themed_svg_icon(action_icon_path('edit')), tr('Nomes dos arquivos'))
         self._load_presets_ui()
 
         # Botões

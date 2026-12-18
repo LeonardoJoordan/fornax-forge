@@ -34,7 +34,11 @@ A posição mais próxima deixa 20 px entre o objeto e a barra. A segunda deixa,
 além desses 20 px, a espessura da barra e mais 30 px, evitando sobrepor os dois
 destinos. Essas distâncias são da interface e não são medidas do documento.
 
-O fundo e o contorno da barra usam 75% de opacidade; os botões ficam opacos.
+Os botões são opacos. O fundo e o contorno da barra deixam parte da arte
+visível, com 67% de opacidade no Grafite e 75% nos outros temas.
+A amostra sob a paleta indica a cor do texto ou do preenchimento. Se as
+células selecionadas tiverem cores diferentes, a amostra desaparece.
+
 Durante o arraste, os destinos têm 35% de opacidade e o destino sob o mouse,
 50%. O destaque mantém a espessura da barra, mas seu comprimento pode ser
 limitado pela largura ou altura do objeto. A barra conserva seu tamanho ao encaixar.

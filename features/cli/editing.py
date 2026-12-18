@@ -24,7 +24,9 @@ from core.model_document import (
     persistent_model_document,
     remove_model_page,
 )
-from core.text_layout import LETTER_SPACING_RANGE, PLACEHOLDER_PATTERN
+from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLACEHOLDER_PATTERN
+from core.text_flow import MAX_MARGIN_MM
+from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
 DPI = 300.0
 COLLECTIONS = ("boxes", "images", "shapes", "tables", "signatures")
@@ -228,7 +230,7 @@ def _rewrite_html(box: dict, *, text=None, family=None, size=None, color=None,
         if not box.get("html"):
             base = QTextCharFormat()
             base.setFontFamilies([box.get("font_family") or "Inter 18pt"])
-            base.setFontPointSize(float(box.get("font_size") or 16))
+            base.setFontPointSize(float(box.get("font_size") or DEFAULT_FONT_SIZE))
             base.setForeground(QColor(box.get("font_color") or "#000000"))
         cursor.select(QTextCursor.SelectionType.Document)
         cursor.insertText(str(text), base)
@@ -262,7 +264,7 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     family = op.get("fonte")
     if family is not None and (not isinstance(family, str) or not family.strip()):
         raise EditError("invalid_value", "'fonte' deve ser o nome de uma família de fonte.")
-    size = _number(op, "tamanho", minimum=1, maximum=999)
+    size = _number(op, "tamanho", minimum=FONT_SIZE_MIN, maximum=FONT_SIZE_MAX)
     color = _color(op.get("cor"), "cor")
     flags = {}
     for key, name in (("negrito", "bold"), ("italico", "italic"), ("sublinhado", "underline")):
@@ -279,7 +281,7 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     if family:
         box["font_family"] = family
     if size is not None:
-        box["font_size"] = int(round(size))
+        box["font_size"] = clean_size(size)
     if color:
         box["font_color"] = color
     if "alinhamento" in op:
@@ -299,8 +301,42 @@ def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
             box["letter_spacing"] = spacing
         else:
             box.pop("letter_spacing", None)
+    paragraph = _number(op, "espaco_paragrafos", minimum=PARAGRAPH_SPACING_RANGE[0],
+                        maximum=PARAGRAPH_SPACING_RANGE[1])
+    if paragraph is not None:
+        if paragraph:
+            box["paragraph_spacing"] = paragraph
+        else:
+            box.pop("paragraph_spacing", None)
+    if "texto_corrido" in op:
+        if not isinstance(op["texto_corrido"], bool):
+            raise EditError("invalid_value", "'texto_corrido' deve ser true ou false.")
+        if op["texto_corrido"]:
+            box["flow"] = True
+            box.setdefault("flow_margin_top_mm", 20.0)
+            box.setdefault("flow_margin_bottom_mm", 20.0)
+        else:
+            for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
+                box.pop(key, None)
+    for key, field in (("margem_cima_mm", "flow_margin_top_mm"), ("margem_baixo_mm", "flow_margin_bottom_mm")):
+        margin = _number(op, key, minimum=0, maximum=MAX_MARGIN_MM)
+        if margin is not None:
+            if not box.get("flow"):
+                raise EditError("invalid_value", f"'{key}' só vale com texto_corrido: true.")
+            box[field] = margin
     if text is not None:
         box["id"] = text.replace("{", "").replace("}", "").strip()[:200]
+
+
+def _single_flow_box(document: dict, box: dict) -> None:
+    """Só uma caixa adaptativa por modelo, como no editor."""
+    if not box.get("flow"):
+        return
+    for page in document.get("pages", []):
+        for other in page.get("boxes", []):
+            if other is not box and other.get("flow"):
+                for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
+                    other.pop(key, None)
 
 
 # ---------------------------------------------------------------------------
@@ -466,7 +502,7 @@ def _op_add_text(document, op, units, context):
         "id": "", "html": "", "rich_text_version": 1,
         "visible": True, "opacity": 1.0, "locked": False,
         "x": 0.0, "y": 0.0, "w": units.x(60), "h": units.y(10), "rotation": 0.0,
-        "font_family": "Inter 18pt", "font_size": 16, "font_color": "#000000",
+        "font_family": "Inter 18pt", "font_size": DEFAULT_FONT_SIZE, "font_color": "#000000",
         "has_link": False, "link_key": "", "align": "left", "vertical_align": "top",
         "indent_px": 0.0, "line_height": 1.15, "group_id": None, "keep_proportion": False,
         "z_value": 0.0,
@@ -481,6 +517,7 @@ def _op_add_text(document, op, units, context):
     else:
         box["h"] = _fit_text_height(box)
     page["boxes"].append(box)
+    _single_flow_box(document, box)
     _insert_layer(page, box["object_id"])
     return {"criado": box["object_id"], "altura_mm": round(box["h"] / units.sy, 2)}
 
@@ -539,12 +576,14 @@ def _op_change(document, op, units, context):
     page, collection, item = _find(document, op.get("alvo"), op.get("pagina"))
     if collection == "boxes":
         _apply_text_fields(item, op, units)
+        _single_flow_box(document, item)
         _apply_common(item, collection, op, units)
         if op.get("ajustar_altura") is True:
             item["h"] = _fit_text_height(item)
     else:
         text_only = {"texto", "fonte", "tamanho", "negrito", "italico", "sublinhado",
-                     "alinhamento", "vertical", "entrelinha", "recuo_mm", "espacamento_letras"}
+                     "alinhamento", "vertical", "entrelinha", "recuo_mm", "espacamento_letras",
+                     "espaco_paragrafos", "texto_corrido", "margem_cima_mm", "margem_baixo_mm"}
         misplaced = sorted(text_only & set(op))
         if misplaced:
             raise EditError("invalid_value", f"{', '.join(misplaced)} só valem para camadas de texto.")
@@ -734,9 +773,12 @@ OPERATIONS = {
 
 OPERATION_HELP = {
     "adicionar_texto": "texto (obrigatório; {campo} para dados), x_mm, y_mm, largura_mm, altura_mm "
-                       "(sem ela, ajusta ao texto), fonte, tamanho (pt), cor, negrito, italico, sublinhado, "
+                       "(sem ela, ajusta ao texto), fonte, tamanho (pt de verdade, como no Word; aceita decimais, ex.: 12.5), cor, negrito, italico, sublinhado, "
                        "alinhamento (esquerda|centro|direita|justificado), vertical (topo|meio|base), "
-                       "entrelinha, recuo_mm, espacamento_letras (%), rotacao, opacidade (%), nome, sombra, link, pagina",
+                       "entrelinha, recuo_mm, espacamento_letras (%), espaco_paragrafos (linhas), "
+                       "texto_corrido (true: o texto continua em novas folhas e o que está abaixo da caixa "
+                       "acompanha o fim dele; só uma caixa por modelo de uma página), margem_cima_mm e "
+                       "margem_baixo_mm (das folhas, com texto_corrido), rotacao, opacidade (%), nome, sombra, link, pagina",
     "adicionar_forma": "forma (retangulo|elipse|linha), x_mm, y_mm, largura_mm, altura_mm, cor_preenchimento, "
                        "opacidade_preenchimento (%), contorno {cor, espessura_mm, opacidade, posicao}, raio_mm, "
                        "campo_imagem (coluna das fotos), ajuste_imagem (cobrir|conter), rotacao, opacidade, nome, sombra",
@@ -767,6 +809,10 @@ def apply_operations(document: dict, operations, *, base_dir: Path | None = None
     except ModelDocumentError as error:
         raise EditError("invalid_document", str(error)) from error
     working.pop("__source_schema_version", None)
+    # O tipo fica gravado antes das operações: elas não podem trocá-lo
+    # (texto corrido só em textos longos, verso só em cartões).
+    from core.model_types import TYPE_KEY, model_type
+    working.setdefault(TYPE_KEY, model_type(working))
     context = {"base_dir": base_dir, "new_files": []}
     report = []
     for index, op in enumerate(operations):

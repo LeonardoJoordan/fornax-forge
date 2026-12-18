@@ -1,8 +1,7 @@
 """Controle do programa aberto por automações e agentes de IA.
 
-Recurso opcional e desligado por padrão (Configurações → Permitir controle por
-IA). Quando ligado, a janela principal escuta um canal local acessível só ao
-usuário do computador (``QLocalServer`` em pasta privada). Nada passa pela rede.
+A janela principal abre automaticamente um canal local restrito à conta do
+usuário (QLocalServer). Nada passa pela rede.
 
 Protocolo: cada pedido é uma linha JSON ``{"acao": "...", ...}``; cada resposta
 é uma linha JSON ``{"ok": true, ...}`` ou ``{"ok": false, "erro": {...}}``.
@@ -24,7 +23,6 @@ from pathlib import Path
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QTimer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-SETTINGS_KEY = "ai/live_control"
 FLATPAK_APP_ID = "com.leobelisario.FornaxForge"
 SOCKET_NAME = "fornax-control"
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
@@ -98,7 +96,10 @@ class LiveControlServer(QObject):
             return True
         name = server_names()[0]
         if os.path.isabs(name):
-            Path(name).parent.mkdir(parents=True, exist_ok=True)
+            try:
+                Path(name).parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                return False
         server = QLocalServer(self)
         server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
         if not server.listen(name):
@@ -228,6 +229,8 @@ class LiveControlServer(QObject):
             "acesso": getattr(getattr(status, "state", None), "name", None),
             "modelos": self._models(),
             "planilha": {"colunas": list(_column_lookup(table)), "linhas": table.rowCount()},
+            "tipo_de_modelo": self._model_type(),
+            "texto_nao_gerado": window._long_text_unsaved(),
             "formato": window.cbo_export_format.currentData(),
             "pasta_saida": window.txt_output_path.text().strip() or None,
             "pasta_imagens": window.table_panel.txt_dynamic_image_dir.text().strip() or None,
@@ -237,6 +240,11 @@ class LiveControlServer(QObject):
             "editor_aberto": editor_open,
             "mensagens": lines[-count:] if count else [],
         }
+
+    def _model_type(self):
+        from core.model_types import CLI_NAMES, model_type
+        document = getattr(self.window, "cached_model_document", None)
+        return CLI_NAMES[model_type(document)] if document is not None else None
 
     def action_modelos(self, _request):
         return {"modelos": self._models(), "ativo": self.window.preview_panel.cbo_models.currentText()}
@@ -252,7 +260,17 @@ class LiveControlServer(QObject):
             raise LiveControlError("model_not_found", f"Modelo '{name}' não está na lista.",
                                    details={"modelos": models})
         self._ensure_idle()
-        combo.setCurrentIndex(matches[0])
+        window = self.window
+        if (models[matches[0]] != combo.currentText() and window._long_text_unsaved()
+                and request.get("descartar") is not True):
+            raise LiveControlError("unsaved_text", "O texto digitado neste texto longo ainda não foi "
+                                   "gerado e seria descartado. Gere antes ou repita com "
+                                   "\"descartar\": true.")
+        window._discard_without_prompt = True
+        try:
+            combo.setCurrentIndex(matches[0])
+        finally:
+            window._discard_without_prompt = False
         return {"ativo": combo.currentText(),
                 "colunas": list(_column_lookup(self.window.table_panel.table))}
 
@@ -341,6 +359,9 @@ class LiveControlServer(QObject):
                                    details={"colunas": list(columns)})
         checkable = set(table._signature_columns())
         append = request.get("acrescentar") is True
+        if getattr(table, "single_row", False) and (append or len(rows) != 1):
+            raise LiveControlError("single_row", "Modelos de textos longos têm um documento por vez: "
+                                   "envie exatamente uma linha, sem 'acrescentar'.")
         start = table.rowCount() if append else 0
         if not append:
             table.clearContents()
@@ -387,6 +408,9 @@ class LiveControlServer(QObject):
         for hook in ("_queue_all_row_heights",):
             if hasattr(table, hook):
                 getattr(table, hook)()
+        area = getattr(window.table_panel, "long_text_area", None)
+        if area is not None:
+            area.refresh_from_table()
         window._refresh_dynamic_image_status()
         window._on_preview_rows_changed()
         window._schedule_text_overflow()
@@ -534,6 +558,6 @@ def send_request(request: dict, *, timeout_ms: int = 15_000) -> dict:
         return json.loads(line.decode("utf-8"))
     raise LiveControlError(
         "app_not_running",
-        "Não foi possível falar com o FORNAX aberto. Abra o programa e ative "
-        "Configurações → Permitir controle por IA." + (f" ({last_error})" if last_error else ""),
+        "Não foi possível falar com o FORNAX. Verifique se o programa está aberto "
+        "na mesma conta de usuário." + (f" ({last_error})" if last_error else ""),
     )

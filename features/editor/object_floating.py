@@ -170,7 +170,7 @@ class ObjectFloatingBar(FloatingBar):
         button = self.button('mask_cancel', tr('Cancelar'), themed_svg_icon(action_icon_path('cancel')),
                              tr('Cancelar'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(False))
-        button = self.button('mask_finish', tr('Concluir'), themed_svg_icon(action_icon_path('confirm')),
+        button = self.button('mask_finish', tr('Concluir'), themed_svg_icon(action_icon_path('confirm'), 'on_accent'),
                              tr('Concluir'), label_mode='always')
         button.clicked.connect(lambda: self.finish_mask(True))
         self.finish_setup()
@@ -241,6 +241,54 @@ class ObjectFloatingBar(FloatingBar):
             bounds = rectangle if bounds.isNull() else bounds.united(rectangle)
         return self.view.mapFromScene(bounds).boundingRect() if items else QRect()
 
+    def preferred_geometry(self, rectangle, available):
+        slots = self.dock_geometries(rectangle, available)
+        default = slots.get(self.dock_side)
+        if (default is None or self.kind != 'text' or self._user_docked
+                or self.dock_side != 'top'):
+            return default
+        # Antes de a pessoa escolher uma ancoragem, procurar uma faixa livre
+        # perto do texto. Medir sempre aberta para o puxador não pular ao recolher.
+        if self.collapsed:
+            slots = self.dock_geometries(rectangle, available, collapsed=False)
+            if 'top' not in slots:
+                return default
+        top = slots['top']
+        limit = top.height() * 3 + 8
+        paper = self.view.mapFromScene(self.window._get_document_rect()).boundingRect()
+        for side, direction in (('top', -1), ('bottom', 1)):
+            candidate = QRect(slots[side])
+            band = candidate.united(candidate.translated(0, limit * direction))
+            obstacles = []
+            for item in self.view.items(band, Qt.ItemSelectionMode.IntersectsItemBoundingRect):
+                if not isinstance(item, (DesignerBox, SignatureItem, TableItem, ImageItem)):
+                    continue
+                bounds = self.view.mapFromScene(item.sceneBoundingRect()).boundingRect()
+                # Evitar logotipos, sem tratar molduras ou fotos de fundo como
+                # obstáculos que inviabilizariam qualquer posição sobre a folha.
+                if isinstance(item, ImageItem) and (isinstance(item, BackgroundItem)
+                        or getattr(item, 'is_document_background', False) or bounds.height() > band.height()):
+                    continue
+                obstacles.append(bounds.adjusted(-4, -5, 4, 5))
+            for bounds in sorted(obstacles, key=QRect.top if direction > 0 else QRect.bottom,
+                                 reverse=direction < 0):
+                if candidate.intersects(bounds):
+                    if direction < 0:
+                        candidate.moveBottom(bounds.top() - 1)
+                    else:
+                        candidate.moveTop(bounds.bottom() + 1)
+            # Se a barra cruza a borda do papel e há margem suficiente,
+            # terminar de tirá-la da folha sem cobrir objetos fora dela.
+            if direction < 0 and candidate.top() < paper.top() <= candidate.bottom():
+                outside = QRect(candidate)
+                outside.moveBottom(paper.top() - 8)
+                if (available.contains(outside) and band.contains(outside)
+                        and not any(outside.intersects(b) for b in obstacles)):
+                    candidate = outside
+            if band.contains(candidate) and available.contains(candidate) and not candidate.intersects(rectangle):
+                return default.translated(0, candidate.top() - top.top())
+        return default
+
     def tool_keys(self):
         align = self.OBJECT_ALIGN_KEY
         return {'shape': ('fill', 'outline', 'opacity', 'mask', align),
@@ -294,7 +342,7 @@ class ObjectFloatingBar(FloatingBar):
             mask.setChecked(masked)
             mask.setEnabled(True)
             mask.setToolTip(tr('Remover máscara') if masked else tr('Usar como máscara'))
-            themed_style(self.buttons['fill'], 'border: 1px solid '+item.fill_color+';')
+            self.buttons['fill'].set_swatch(item.fill_color)
         elif self.kind == 'image':
             masked = isinstance(items[0].parentItem(), RectangleItem)
             self.buttons['mask'].setChecked(masked)

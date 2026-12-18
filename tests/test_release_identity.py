@@ -75,5 +75,25 @@ class ReleaseIdentityTest(unittest.TestCase):
                         self.assertEqual((reopened / model.name / name).read_bytes(), content)
 
 
+    def test_linux_package_carries_input_methods_for_accents(self):
+        # Sem compose/IBus no AppImage, ´ seguido de a não formava á no Linux.
+        from scripts.release_tools import qt_plugin_families, remove_unavailable_input_plugins
+        self.assertIn('platforminputcontexts', qt_plugin_families('Linux').split(','))
+        for system in ('Windows', 'Darwin'):
+            self.assertNotIn('platforminputcontexts', qt_plugin_families(system))
+        script = (ROOT / 'script_nuitka.py').read_text(encoding='utf-8')
+        self.assertIn('--include-qt-plugins={qt_plugin_families(', script)
+        self.assertIn('remove_unavailable_input_plugins(standalone)', script)
+        with TemporaryDirectory() as folder:
+            plugins = Path(folder) / 'PySide6' / 'qt-plugins' / 'platforminputcontexts'
+            plugins.mkdir(parents=True)
+            names = ('libcomposeplatforminputcontextplugin.so', 'libibusplatforminputcontextplugin.so',
+                     'libqtvirtualkeyboardplugin.so')
+            for name in names:
+                (plugins / name).write_bytes(b'')
+            remove_unavailable_input_plugins(Path(folder))
+            self.assertEqual(sorted(path.name for path in plugins.iterdir()), sorted(names[:2]))
+
+
 if __name__ == '__main__':
     unittest.main()

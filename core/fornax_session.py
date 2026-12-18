@@ -445,9 +445,14 @@ class FornaxSessionManager:
         selected_mode = mode or session.descriptor.mode
         provider = asset_provider or session.opened.asset
         model_id = None if new_identity else session.descriptor.model_id
+        # Modelo de antes da 1.4.0: na primeira gravação, o arquivo como estava
+        # fica guardado ao lado (core/text_units.py), com a regra do .bak.
+        original = (session.opened.source_schema_version
+                    if target == Path(session.descriptor.path).resolve() else None)
         if selected_mode == PUBLIC_MODE:
             descriptor = save_public_fornax(
                 document, target, asset_provider=provider, model_id=model_id,
+                original_schema_version=original,
             )
             opened = open_public_fornax(descriptor)
             new_state = AccessState.PUBLIC_ACTIVE
@@ -459,6 +464,7 @@ class FornaxSessionManager:
                 document, target, bytes(session.kek), session.descriptor.salt,
                 mode=selected_mode, asset_provider=provider,
                 model_id=model_id or session.descriptor.model_id,
+                original_schema_version=original,
             )
             opened = _unlock_fornax_with_retained_kek(descriptor, bytes(session.kek))
             new_state = AccessState.AUTHORIZED_ACTIVE

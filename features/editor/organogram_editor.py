@@ -8,7 +8,7 @@ import re
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, QPointF, QTimer, QRectF, QSignalBlocker, QEvent, QSize
-from PySide6.QtGui import QColor, QPen, QPainterPath, QBrush, QPainter, QPixmap, QShortcut, QPainterPathStroker, QDrag, QMouseEvent, QIcon
+from PySide6.QtGui import QColor, QPen, QPainterPath, QBrush, QPainter, QShortcut, QPainterPathStroker, QDrag, QMouseEvent, QIcon
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QFormLayout, QLabel, QPushButton, QSpinBox,
     QDoubleSpinBox, QLineEdit, QComboBox, QTreeWidget, QTreeWidgetItem,
@@ -29,10 +29,10 @@ from core.board_routing import board_routes, SIDES
 from core.board_borders import (border_style, bordered_group_bounds, paint_group_borders,
                                 card_clip_path, APPEARANCE_KEYS)
 from core.model_document import adapt_model_page, ModelValidationError
-from core.dialog_buttons import style_dialog_button_box
-from core.resources import object_icon_path, navigation_icon_path
+from core.dialog_buttons import style_dialog_button_box, style_form
+from core.resources import object_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import theme_color, theme_manager, themed_style
+from core.themes import paint_paper_shadow, theme_color, theme_manager, themed_style
 from shiboken6 import isValid
 from .canvas_items import _snap_board_position, _board_snap_step
 
@@ -131,6 +131,7 @@ class BoardGraphicsView(QGraphicsView):
         super().drawBackground(painter, rect)
         grid = getattr(self.scene(), "_board_grid", 0)
         if not grid:
+            paint_paper_shadow(painter, getattr(self.scene(), "_document_rect", None), rect)
             return
         # A grade visual reduz a densidade ao afastar; o encaixe continua em 5 mm.
         zoom = max(0.001, abs(self.transform().m11()))
@@ -1353,6 +1354,9 @@ class OrganogramEditorMixin:
         return False
 
     def add_model_organogram(self, *, show_chooser=True):
+        from core.model_types import allows_organogram
+        if not allows_organogram(self.model_kind()):
+            return  # O organograma é só dos modelos do tipo organograma.
         self._finish_page_interaction()
         self.save_snapshot()
         if show_chooser:
@@ -1404,6 +1408,7 @@ class OrganogramEditorMixin:
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Adicionar bloco") if create else tr("Editar bloco"))
         form = QFormLayout(dialog)
+        style_form(dialog, object_icon_path('organogram'), 480)
         name = QLineEdit(data.get("name", tr("Bloco")))
         name.setObjectName("boardBlockName")
         form.addRow(tr("Nome do bloco"), name)
@@ -1422,6 +1427,7 @@ class OrganogramEditorMixin:
             form.addRow(label, control)
         hint = QLabel(tr("A altura acompanha a proporção da página 1. Use este nome na coluna Bloco da tabela para enviar os registros a este destino, na ordem das linhas. O nome deve ser único e não cria um título na arte."))
         hint.setWordWrap(True)
+        hint.setObjectName('dialogNote')
         form.addRow(hint)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         style_dialog_button_box(buttons)
@@ -1582,11 +1588,10 @@ class OrganogramEditorMixin:
         if not hasattr(self, "organogram_panel"):
             return
         self._organogram_section.setVisible(active)
-        self._board_caption.setText(
-            f'<b>{tr("Quadro")}</b><br><span style="font-size:9px">{tr("Blocos e conexões")}</span>' if active else
-            f'<b>{tr("Assinatura")}</b><br><span style="font-size:9px">{tr("Imagem opcional")}</span>')
-        self._board_button_icon.setPixmap(themed_svg_icon(object_icon_path("organogram" if active else "signature")).pixmap(20, 20))
-        self._board_button_arrow.setPixmap(themed_svg_icon(navigation_icon_path("chevron-down")).pixmap(16, 16) if active else QPixmap())
+        if active:
+            self._board_action.set_content("organogram", tr("Quadro"), tr("Blocos e conexões"), True)
+        else:
+            self._board_action.set_content("signature", tr("Assinatura"), tr("Imagem opcional"), False)
         self.btn_add_sig.setMenu(self._board_tool_menu if active else None)
         self.btn_add_sig.setToolTip(tr("Blocos e conexões do quadro") if active else tr("Adicionar uma assinatura opcional ao modelo"))
         if active:

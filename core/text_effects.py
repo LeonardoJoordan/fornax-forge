@@ -259,6 +259,9 @@ def paint_text_shadow(painter, doc, data, cache=None):
     if image is None:
         image = _image(width, height)
         mask_doc = doc.clone()
+        # O clone não leva o dispositivo de 300 pontos por polegada que define
+        # o tamanho das letras (core/text_layout.py): sem ele, a máscara sai menor.
+        mask_doc.documentLayout().setPaintDevice(doc.documentLayout().paintDevice())
         cursor = QTextCursor(mask_doc)
         cursor.select(QTextCursor.SelectionType.Document)
         fmt = QTextCharFormat()

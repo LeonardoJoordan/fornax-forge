@@ -1,0 +1,139 @@
+# Contraluz nos botões — roteiro de aplicação
+
+Experimento do tema Grafite (branch `interface/grafite-fornax`, 2026-12-17).
+O usuário aprovou o efeito no seletor de modelo e em Frente/Verso da prévia
+e quer levá-lo, como padrão, aos **botões que já indicam o estado mudando a
+cor da borda**. Outros usos (campos, painéis, listas) ficam para depois e
+precisam de nova aprovação.
+
+## O efeito
+
+`core/backlight.py`, função `install_backlight`. A luz nasce atrás do
+controle sólido e contorna a borda, como num eclipse. Fica mais forte rente
+à borda, some em ~7 px, acende em 400 ms e apaga em 240 ms. Aparece em todos
+os temas (`BACKLIGHT_THEMES = None`; ver
+[CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)). Testes:
+`tests/test_backlight.py`. Custo: ~0,1 ms por repintura com a luz acesa.
+
+**A cor da luz é a cor que a borda já usa naquele estado.** Não inventar
+cores nem mudar intensidade, curva ou tempo sem pedido do usuário.
+
+| Estado no QSS do botão | Parâmetro |
+|---|---|
+| `:checked` / `:pressed` → `border-color: @accent@` | `active='accent'` (padrão) |
+| `:hover` | padrão `HOVER_LIGHT` (mais clara que a borda, para aparecer) |
+| `:focus` → `border-color: #78B8FA` | `focus='#78B8FA'` |
+| `:hover` só muda o fundo | `hover=None` |
+| `border-radius: 10px` | `radius=10` (padrão 5) |
+
+Papéis do tema (`'accent'`, `'danger'`, `'success'`...) são lidos a cada
+desenho e já incluem os ajustes de `graphite_sheet`. Cor fixa só quando o
+QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
+(Tab), mesmo que o QSS mostre a borda também ao clicar.
+
+## Regras
+
+1. **Só botões.** Nunca `QFrame`, painel, grupo ou área de rolagem: o efeito
+   passaria a valer para todos os filhos. `QFrame#pageButton`,
+   `QFrame#saveButtonGroup` e `QFrame#compact` ficam de fora.
+2. **Não tocar em widgets que já têm efeito.** `install_backlight` levanta
+   `ValueError` nesses casos; não contornar removendo o efeito antigo.
+   Conhecidos: em `features/editor/properties.py`, `chk_proporcao`,
+   `btn_restore`, `btn_rot_minus_90`, `btn_rot_plus_90` e `chk_link`
+   (`QGraphicsOpacityEffect`); em `features/editor/floating_bar.py`, os
+   separadores e as áreas de encaixe.
+3. **Só botões cujo estado aparece na borda.** Ficam de fora os que só
+   trocam o fundo (`layerAction`, `QFrame#bar > QPushButton:hover`, o botão
+   principal laranja do Grafite), os de borda lateral (`QPushButton#section`)
+   e os de borda transparente sem mudança de cor.
+4. **Folga para a luz.** Ela sai ~8 px do botão. Se o pai cortar a luz
+   (margem menor), anotar o caso e seguir; não mexer em margens ou layout.
+5. **Instalar onde o botão é criado**, depois de `setCheckable` e do estilo.
+   Para muitos botões iguais, uma função auxiliar no próprio arquivo.
+6. **Uma fase por vez.** Ao fim de cada fase: `tests/run_tests.py` completo,
+   commit próprio e a lista do que foi aplicado e do que ficou de fora (com o
+   motivo). O usuário confere a tela antes da fase seguinte.
+
+## Fases
+
+**Fase 1 — botões de alternância (marcado = borda `@accent@`).**
+
+- `features/editor/properties.py` (~linha 181): botões quadrados do painel
+  de propriedades, exceto os da regra 2.
+- `features/editor/floating_bar.py` (~linha 170): botões da barra flutuante
+  de tabela.
+- `features/editor/frontend.py` (~linha 105): `QFrame#bar > QPushButton`
+  marcáveis da barra superior, com `hover=None` (o hover deles só muda o
+  fundo).
+- `features/generator/tiling_panel.py` (~linhas 449 e 464): `_mode_button`
+  com `active='success'`; `_option_button` com o padrão.
+- `features/workspace/import_models_dialog.py` (~linha 66): botões marcáveis.
+
+**Fase 2 — os quatro botões de criação do editor** (`insertAction`,
+`features/editor/frontend.py` ~linha 58, `radius=10`). São a entrada dos
+iniciantes (decisão em `AGENTS.md`): conferir com o usuário antes.
+
+**Fase 3 — botões de diálogo** (`core/dialog_buttons.py`): neutro (`hover`
+padrão), cancelar (`active='border_strong'`, `focus='#78B8FA'`), principal do Grafite
+(`focus='#FFE1C9'`). Os de `QMessageBox` são estilizados durante `Polish`;
+ler a nota sobre isso em `AGENTS.md` antes. Também os botões do tutorial
+(`features/tutorial/coach_marks.py` ~linha 171).
+
+**Depois, só com aprovação:** botões genéricos das janelas
+(`QPushButton:hover` de `features/workspace/frontend.py` e
+`features/editor/frontend.py`), `QToolButton#dataRailToggle`, campos e
+outros temas.
+
+## Situação (2026-12-17)
+
+Fases 1 a 3 aplicadas a pedido do usuário, ainda sem a conferência visual dele
+e sem commit. Ficaram de fora:
+
+- **Barra flutuante** (`features/editor/floating_bar.py`, botões e menus de
+  alinhamento): `tests/test_table_floating_drag.py` exige que a barra e os
+  botões não tenham efeito, e com a luz os testes de pintura incremental
+  (`tests/test_editor_paint_updates.py`) acusaram diferença de pixels.
+- Botões de link e restaurar, que usam `QGraphicsOpacityEffect`.
+- Botão de página (a borda é do `QFrame`), seções (borda lateral), botões
+  sem marcação (amostras de cor, ações de máscara) e os genéricos das janelas.
+- Cancelar dos diálogos: no Grafite a borda do hover é `#636F83`, não a de
+  perigo; a luz segue a borda.
+
+Depois, a pedido do usuário: toda a barra superior do editor (inclusive o
+ímã, com a luz no grupo) e a proporção do documento. Botão que também esmaece
+usa `setOpacity` da própria `Backlight`. Os de alinhamento de texto ficam em
+layouts sem widget em volta: **um contêiner da altura do botão corta a luz**.
+
+Também a pedido: luz de hover mais visível (0,8, azul claro) e nos quatro
+ícones das Camadas.
+
+Tela inicial (também a pedido): barra do modelo, navegação da prévia, pasta e
+"Gerar material", botões da tabela de dados, inclusive dos textos longos.
+Ficaram de fora a faixa que recolhe a tabela, os menus e as listas.
+
+Lista aberta do seletor de modelo: `BacklightDelegate` (cores claras do
+"Editar modelo", como o seletor fechado; mesmos tempos dos botões, luz dentro da faixa do item). Só essa lista, para o usuário testar.
+
+O mesmo vale para as listas de Formato, Predefinição e Item (fechadas e
+abertas).
+
+Editor: lista de tamanhos do documento (`backlitList` em `configure_editor_combo`)
+e menu de Elementos (`BacklightMenu`), com o mesmo comportamento das listas
+da tela inicial.
+Botões de página do rodapé: luz no grupo (página + menu), como no ímã, e no
+"+". O seletor ganhou folga lateral (`PAGE_GLOW`), descontada nas contas de
+`FooterSaveAlignment`.
+
+Faixas justas (2026-12-17): o botão de sombra e os de orientação da página
+perdiam a luz em cima e embaixo, porque a faixa em volta tem a altura deles.
+Com `install_backlight(..., host=contêiner)`, quem desenha a luz é o
+contêiner, que tem folga, e o layout não muda. O contêiner pinta o conteúdo (como
+imagem) e depois a luz, recortada no formato do botão: a faixa em volta dele
+tem fundo e cobria a luz nas laterais. Todos os botões largos desse
+estilo (`centered_toggle_button`: link, restaurar original, sombra, contorno,
+imagem variável, máscara) recebem a luz do bloco onde estão. Link e restaurar
+perderam o efeito de opacidade próprio: dentro do bloco com a luz, eles
+ficavam em branco. Indisponíveis, ficam com a aparência de desativados.
+
+Demais temas: aplicados em 2026-12-17, aguardando a conferência do usuário
+(situação em [CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)).

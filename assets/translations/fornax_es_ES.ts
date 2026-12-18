@@ -2,6 +2,39 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>La imagen prevista tiene {w} × {h} píxeles a {dpi} PPP y supera el límite técnico de {side} píxeles por lado.</translation></message>
+    <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Elija Mosaico en Archivo → Configurar salida: la imagen se divide en hojas y las medidas siguen siendo exactas.</translation></message>
+    <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Cierre otros programas para liberar memoria e inténtelo de nuevo.</translation></message>
+    <message><source>Falta memória livre para gerar esta imagem a {dpi} DPI: ela precisa de cerca de {required:.0f} MB, e o computador tem {budget:.0f} MB disponíveis agora.</source><translation>No hay memoria libre suficiente para generar esta imagen a {dpi} PPP: necesita unos {required:.0f} MB y el equipo tiene {budget:.0f} MB disponibles ahora.</translation></message>
+    <message><source>Não foi possível reservar memória para a geração. A memória livre pode ter mudado durante o processo.</source><translation>No se pudo reservar memoria para la generación. La memoria libre puede haber cambiado durante el proceso.</translation></message>
+    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.</source><translation>Cada dimensión del documento debe ser de hasta 10.000 mm. La exportación es siempre a 300 PPP para que las medidas salgan exactas; lo que no quepa en la memoria puede salir en Mosaico.</translation></message>
+    <message><source>Saída: {dpi} DPI.</source><translation>Salida: {dpi} PPP.</translation></message>
+    <message><source>Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.</source><translation>Escriba {{nombre}} en un cuadro de texto para crear la columna nombre en la tabla.</translation></message>
+    <message><source>Limpar</source><translation>Limpiar</translation></message>
+    <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>
+    <message><source>DADOS</source><translation>DATOS</translation></message>
+    <message><source>Texto do campo {campo}</source><translation>Texto del campo {campo}</translation></message>
+    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Escribe o pega aquí el texto de {campo}. Enter comienza un nuevo párrafo.</translation></message>
+    <message><source>Texto não gerado</source><translation>Texto no generado</translation></message>
+    <message><source>O texto digitado ainda não foi gerado.</source><translation>El texto escrito todavía no se ha generado.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si continúas, el texto se descartará.</translation></message>
+    <message><source>Descartar</source><translation>Descartar</translation></message>
+    <message><source>Limpar dados</source><translation>Limpiar datos</translation></message>
+    <message><source>Apagar todos os dados digitados?</source><translation>¿Borrar todos los datos escritos?</translation></message>
+    <message><source>Cartões, certificados e diplomas</source><translation>Tarjetas, certificados y diplomas</translation></message>
+    <message><source>Textos longos</source><translation>Textos largos</translation></message>
+    <message><source>Organogramas</source><translation>Organigramas</translation></message>
+    <message><source>Crachás, convites, certificados e diplomas. Cada linha da tabela vira um item, de um em um ou centenas de uma vez.</source><translation>Credenciales, invitaciones, certificados y diplomas. Cada fila de la tabla se convierte en un elemento, de uno en uno o cientos a la vez.</translation></message>
+    <message><source>Referências elogiosas, declarações, ofícios e cartas. O texto continua sozinho em quantas folhas precisar, e o que vem abaixo dele acompanha o fim.</source><translation>Menciones elogiosas, declaraciones, oficios y cartas. El texto continúa solo en tantas hojas como necesite, y lo que está debajo acompaña su final.</translation></message>
+    <message><source>Carômetros, quadros de pessoal, salas de aula e equipes, montados a partir de um cartão.</source><translation>Paneles de fotos, cuadros de personal, aulas y equipos, armados a partir de una tarjeta.</translation></message>
+    <message><source>Que tipo de modelo você vai criar?</source><translation>¿Qué tipo de plantilla vas a crear?</translation></message>
+    <message><source>Cada tipo abre um editor com as ferramentas da sua finalidade. O tipo não muda depois.</source><translation>Cada tipo abre un editor con las herramientas para su finalidad. El tipo no cambia después.</translation></message>
+    <message><source>Voltar à escolha do tipo de modelo</source><translation>Volver a la elección del tipo de plantilla</translation></message>
+    <message><source>Novo modelo — {tipo}</source><translation>Nueva plantilla — {tipo}</translation></message>
+    <message><source>Escreva aqui o texto do documento.</source><translation>Escribe aquí el texto del documento.</translation></message>
+    <message><source>Texto do documento</source><translation>Texto del documento</translation></message>
+    <message><source>Referência elogiosa</source><translation>Mención elogiosa</translation></message>
+    <message><source>Referência elogiosa em A4, com o texto e a data personalizáveis. O texto continua em novas folhas quando precisa, e a assinatura acompanha o fim.</source><translation>Mención elogiosa en A4, con el texto y la fecha personalizables. El texto continúa en nuevas hojas cuando hace falta, y la firma acompaña su final.</translation></message>
     <message><source>Geração de material personalizado em lote</source><translation>Generación de material personalizado por lotes</translation></message>
     <message><source>Editor de modelos</source><translation>Editor de plantillas</translation></message>
     <message><source>Versão {version}</source><translation>Versión {version}</translation></message>
@@ -3075,8 +3108,8 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
       <translation>Este es el menú Texto de la barra lateral derecha. Aquí ajustas fuente, tamaño, color, estilo, alineación, interlineado y sangría.</translation>
     </message>
     <message>
-      <source>Altere o tamanho para 45 para criar um cartão fácil de ler.</source>
-      <translation>Cambie el tamaño a 45 para crear una tarjeta fácil de leer.</translation>
+      <source>Altere o tamanho para 14 para criar um cartão fácil de ler.</source>
+      <translation>Cambie el tamaño a 14 para crear una tarjeta fácil de leer.</translation>
     </message>
     <message>
       <source>Arraste um marcador novamente até que o conteúdo fique bem distribuído e legível.</source>
@@ -3155,8 +3188,8 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
       <translation>Ctrl+A selecciona todas las filas. El botón Eliminar quita las filas seleccionadas y también puede usarse con una o varias filas.</translation>
     </message>
     <message>
-      <source>Defina o tamanho da fonte como 45</source>
-      <translation>Defina el tamaño de fuente en 45</translation>
+      <source>Defina o tamanho da fonte como 14</source>
+      <translation>Defina el tamaño de fuente en 14</translation>
     </message>
     <message>
       <source>Dê dois cliques, pressione Ctrl+A e depois Ctrl+V</source>
@@ -5499,6 +5532,13 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribuir horizontalmente (3 o más objetos)</translation></message>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribuir verticalmente (3 o más objetos)</translation></message>
     <message><source>Encaixar em</source><translation>Ajustar a</translation></message>
+    <message><source>Caixa adaptativa (texto corrido)</source><translation>Caja adaptable (texto continuo)</translation></message>
+    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>El texto continúa en hojas nuevas, que repiten solo el fondo. Lo que esté debajo de esta caja sigue el final del texto.</translation></message>
+    <message><source>Espaço entre parágrafos (em linhas)</source><translation>Espacio entre párrafos (en líneas)</translation></message>
+    <message><source>TEXTO CORRIDO</source><translation>TEXTO CONTINUO</translation></message>
+    <message><source>Margem de cima das folhas seguintes</source><translation>Margen superior de las hojas siguientes</translation></message>
+    <message><source>Margem de baixo de todas as folhas</source><translation>Margen inferior de todas las hojas</translation></message>
+    <message><source>Texto corrido: cada registro sai em folhas próprias, sem imposição.</source><translation>Texto continuo: cada registro sale en hojas propias, sin imposición.</translation></message>
     <message><source>Espaçamento entre letras</source><translation>Espaciado entre letras</translation></message>
     <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>Este texto no cabe en el espacio reservado en la plantilla y puede quedar cortado o superponerse a otros elementos en el arte final.</translation></message>
     <message><source>Formas e linhas</source><translation>Formas y líneas</translation></message>
@@ -5520,10 +5560,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Espaçamento interno das células</source><translation>Espaciado interno de las celdas</translation></message>
     <message><source>Arraste para ajustar</source><translation>Arrastre para ajustar</translation></message>
     <message><source>🤖 Controle por IA ativo neste computador.</source><translation>🤖 Control por IA activo en este equipo.</translation></message>
-    <message><source>AVISO: o controle por IA já está ativo em outra janela do FORNAX.</source><translation>AVISO: el control por IA ya está activo en otra ventana de FORNAX.</translation></message>
-    <message><source>Controle por IA desativado.</source><translation>Control por IA desactivado.</translation></message>
-    <message><source>Permitir controle por IA</source><translation>Permitir control por IA</translation></message>
-    <message><source>Permite que automações e assistentes de IA deste computador controlem o programa aberto.</source><translation>Permite que automatizaciones y asistentes de IA de este equipo controlen el programa abierto.</translation></message>
+    <message><source>Não foi possível iniciar o canal local de controle por IA.</source><translation>No se pudo iniciar el canal local de control por IA.</translation></message>
     <message><source>Acompanha "{cor}" até você escolher outra.</source><translation>Sigue a "{cor}" hasta que elija otro.</translation></message>
     <message><source>Alças</source><translation>Tiradores</translation></message>
     <message><source>As cores mudam na interface na hora, para você conferir. Cancelar volta ao tema anterior.</source><translation>Los colores cambian en la interfaz al instante para que pueda comprobarlos. Cancelar vuelve al tema anterior.</translation></message>

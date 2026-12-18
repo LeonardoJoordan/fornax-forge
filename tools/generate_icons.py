@@ -76,6 +76,22 @@ def corner(rounded):
 
 ICONS = {
     # --- ações ---------------------------------------------------------
+    'actions/library': T('M3 7V5.5A2.5 2.5 0 0 1 5.5 3h4L12 6h6.5A2.5 2.5 0 0 1 21 8.5V10H3z')
+        + T('M3 10h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+    'actions/import': P('M12 3v12m-5-5 5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3'),
+    'actions/export': P('M12 15V3M7 8l5-5 5 5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3'),
+    'actions/adjust': P('M3 7h4m5 0h9M3 17h9m5 0h4') + C(9.5, 7, 2.5, True) + C(14.5, 17, 2.5, True),
+    'actions/exit': P('M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-4-4 4 4-4 4'),
+    'actions/pin': T('M9 3h10v3l-2 1v5l3 3v1H6v-1l3-3V7L7 6V3z', transform='rotate(38 12 12)')
+        + P('M13 16v6', transform='rotate(38 12 12)'),
+    'actions/info': C(12, 12, 9, True) + DOT(12, 8, 1) + P('M11 12h1v4h1'),
+    'actions/help': C(12, 12, 9, True) + P('M9.2 9a2.8 2.8 0 1 1 4.3 2.4c-1.3.8-1.5 1.1-1.5 2.3') + DOT(12, 17, 1),
+    'actions/tutorial': R(3, 4, 18, 16, tint=True) + T('M10 8.5l5 3.5-5 3.5z'),
+    'actions/language': C(12, 12, 9, True) + P('M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z'),
+    'actions/license': T('M5 3h9l5 5v13H5z') + P('M14 3v5h5M9 12h6m-6 4h4'),
+    'actions/sort': P('M6 4v16m-3-3 3 3 3-3M11 5h10m-10 6h7m-7 6h4'),
+    'actions/select-all': P('M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5') + R(7, 7, 10, 10, 1.5, True),
+    'actions/erase': T('M3 14 14 3l7 7-10 10H9z') + P('M8 9l7 7m-5 4h11'),
     'actions/cancel': P('M6 6l12 12M18 6L6 18'),
     'actions/confirm': P('M4.5 12.5l4.75 4.75L19.5 7'),
     'actions/connect': R(3, 3, 7, 6, 1.75, True) + R(14, 15, 7, 6, 1.75, True)
@@ -122,6 +138,12 @@ ICONS = {
     'align/type': P('M5 7.5V5h14v2.5M12 5v14M9 19h6'),
     'align/paragraph': P('M3 5h5m-2-2l2 2-2 2') + P('M11 5h10M3 10h18M3 15h18M3 20h12'),
     'align/line-space': P('M5.5 5v14M3.5 7l2-2 2 2M3.5 17l2 2 2-2') + P('M10.5 6h10M10.5 12h10M10.5 18h10'),
+    'align/paragraph-space': P('M4 4.5h16M4 8h10') + P('M4 16h16M4 19.5h10')
+        + P('M18.5 9.5v4.5M17 11l1.5-1.5 1.5 1.5M17 12.5l1.5 1.5 1.5-1.5'),
+    'align/margin-top': R(5, 3, 14, 18, 2.5) + P('M5 8.5h14', stroke_dasharray='2 1.6')
+        + P('M9 12.5h6M9 15.5h6M9 18.5h3.5'),
+    'align/margin-bottom': R(5, 3, 14, 18, 2.5) + P('M5 15.5h14', stroke_dasharray='2 1.6')
+        + P('M9 6.5h6M9 9.5h6M9 12.5h3.5'),
     'align/left-align': P('M4 6h16M4 10h10M4 14h16M4 18h10'),
     'align/center-align': P('M4 6h16M7 10h10M4 14h16M7 18h10'),
     'align/right-align': P('M4 6h16M10 10h10M4 14h16M10 18h10'),
@@ -189,6 +211,8 @@ ICONS = {
     'objects/square': R(4, 4, 16, 16, 2.5, True),
     'objects/square-user-round': R(3, 3, 18, 18, 3, True) + C(12, 10, 3.25)
         + P('M6.75 20.5a5.5 5.5 0 0 1 10.5 0'),
+    'objects/table-rows': R(3, 3, 18, 18, tint=True) + P('M3 9h18M3 15h18'),
+    'objects/table-columns': R(3, 3, 18, 18, tint=True) + P('M9 3v18M15 3v18'),
     'objects/table': T('M5.5 4h13A2.5 2.5 0 0 1 21 6.5V9H3V6.5A2.5 2.5 0 0 1 5.5 4z', stroke='none')
         + R(3, 4, 18, 16, 2.5) + P('M3 9h18M3 14.5h18M9 9v11M15 9v11'),
     'objects/text': P('M7 4h10M7 20h10M4 7v10M20 7v10', stroke_opacity=FADE)

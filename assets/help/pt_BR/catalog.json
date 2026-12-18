@@ -579,7 +579,7 @@
     },
     {
       "id": "UI-20",
-      "title": "Controle por IA: permitir que assistentes operem o programa aberto.",
+      "title": "Controle por IA no programa aberto.",
       "category": "editor-02",
       "keywords": [
         "inteligência artificial",
@@ -3726,7 +3726,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -3747,7 +3747,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -3770,7 +3770,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -3791,7 +3791,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -3812,7 +3812,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -3905,7 +3905,7 @@
         "3 metros",
         "qualidade",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "dimensoes-documento-paginas.md",
@@ -5649,7 +5649,7 @@
         "organograma",
         "cartao quadro folha impressao",
         "limite de exportação",
-        "limite por imagem",
+        "falta de memória",
         "RAM"
       ],
       "file": "cartao-quadro-folha-impressao.md",

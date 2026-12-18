@@ -79,6 +79,8 @@ def save_document(document: dict, destination: Path, *, model=None, replace: boo
     provider = combined_asset_provider(model)
     destination.parent.mkdir(parents=True, exist_ok=True)
     try:
+        # Modelo de antes da 1.4.0: o original fica guardado na primeira gravação.
+        original = model.source_schema_version if same_file else None
         if protection != PUBLIC_MODE:
             if not model.unlocked or not model.password:
                 raise SaveError(
@@ -88,9 +90,11 @@ def save_document(document: dict, destination: Path, *, model=None, replace: boo
                     password=True,
                 )
             save_protected_fornax(document, destination, model.password, mode=protection,
-                                  asset_provider=provider, model_id=model_id)
+                                  asset_provider=provider, model_id=model_id,
+                                  original_schema_version=original)
         else:
-            save_public_fornax(document, destination, asset_provider=provider, model_id=model_id)
+            save_public_fornax(document, destination, asset_provider=provider, model_id=model_id,
+                               original_schema_version=original)
     except FornaxError as error:
         raise SaveError("save_failed", f"Não foi possível gravar o modelo: {error}") from error
     return destination

@@ -27,6 +27,10 @@ DLLs/SOs por tentativa: conferir dependências nativas e executar a validação.
 O handler `qpdf` é removido da saída standalone porque Essentials o inclui
 sem sua dependência QtPdf; o FORNAX não usa esse handler e continua gerando PDFs
 com pypdf. O inventário final registra a saída após essa remoção.
+No Linux, o pacote inclui os plugins de método de entrada (`platforminputcontexts`:
+compose e IBus). Sem eles, as teclas mortas não formam acentos no AppImage. O
+plugin do teclado virtual sai depois da compilação pelo mesmo motivo do `qpdf`:
+a biblioteca dele (QtVirtualKeyboard) não está nos Essentials.
 A redução do conjunto Qt não equivale a uma auditoria completa de suas licenças.
 
 ## Renderização de fontes no Windows
@@ -68,7 +72,7 @@ em Linux não substituem essa validação.
 
 ## Versão e atualização
 
-A versão do produto é `1.3.4`, definida em `core/version.py`. Manter o
+A versão do produto é `1.4.0`, definida em `core/version.py`. Manter o
 `AppVersion` de `instalador.iss` sincronizado; a tela Sobre, os pontos de entrada
 Qt e os metadados Nuitka usam a constante Python. Essa versão não é a versão do
 formato dos documentos: não alterar o schema apenas por lançar uma release.

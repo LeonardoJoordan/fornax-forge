@@ -360,21 +360,27 @@ class LiveControlTest(Base):
     def window(self):
         from features.workspace.main_window import MainWindow
         self.enterContext(patch("features.workspace.main_window.get_app_settings", return_value=self.settings))
+        self.enterContext(patch("features.workspace.live_control.server_names",
+                                return_value=[str(self.root / "canal")]))
         window = MainWindow()
         self.addCleanup(window.close)
         return window
 
-    def test_disabled_by_default_and_toggle_is_remembered(self):
+    def test_live_control_starts_without_a_menu_even_with_legacy_opt_out(self):
+        self.settings.setValue("ai/live_control", False)
         window = self.window()
+        self.assertTrue(window.live_control.active)
+        self.assertFalse(hasattr(window, "live_control_action"))
+        settings_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "Configurações")
+        self.assertNotIn("Permitir controle por IA", [a.text() for a in settings_menu.actions()])
+        window.close()
         self.assertFalse(window.live_control.active)
-        self.assertFalse(window.live_control_action.isChecked())
-        with patch("features.workspace.live_control.server_names", return_value=[str(self.root / "s")]):
-            window.live_control_action.setChecked(True)
-            self.assertTrue(window.live_control.active)
-            self.assertTrue(window.live_control_enabled())
-            window.live_control_action.setChecked(False)
+
+    def test_unavailable_channel_does_not_prevent_startup(self):
+        with patch("features.workspace.live_control.LiveControlServer.start", return_value=False):
+            window = self.window()
         self.assertFalse(window.live_control.active)
-        self.assertFalse(window.live_control_enabled())
+        self.assertGreater(window.preview_panel.cbo_models.count(), 0)
 
     def test_actions_drive_the_sheet_in_memory(self):
         window = self.window()
@@ -435,16 +441,14 @@ class LiveControlTest(Base):
             "with patch.object(lc, 'server_names', return_value=[sys.argv[1]]):\n"
             "    print(json.dumps(lc.send_request({'acao': 'modelos'})))\n"
         )
-        with patch("features.workspace.live_control.server_names", return_value=[address]):
-            self.assertTrue(window._set_live_control(True))
-            client = subprocess.Popen([sys.executable, "-c", script, address], cwd=ROOT,
-                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            deadline = time.monotonic() + 30
-            while client.poll() is None and time.monotonic() < deadline:
-                self.app.processEvents()
-                time.sleep(0.01)
-            output, errors = client.communicate(timeout=5)
-            window._set_live_control(False)
+        self.assertTrue(window.live_control.active)
+        client = subprocess.Popen([sys.executable, "-c", script, address], cwd=ROOT,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        deadline = time.monotonic() + 30
+        while client.poll() is None and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.01)
+        output, errors = client.communicate(timeout=5)
         reply = json.loads(output.strip().splitlines()[-1]) if output.strip() else {"erro": errors}
         self.assertTrue(reply.get("ok"), reply)
         self.assertIn("Cartão de aniversário de pessoal", reply["modelos"])

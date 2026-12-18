@@ -41,7 +41,6 @@ class SheetPreviewWorker(QThread):
             # e do tamanho lógico dos cartões. O layout continua em milímetros.
             settings = dict(self.settings)
             settings.pop('export_dpi', None)
-            settings.pop('pixel_limit', None)
             preview_dpi = max(1, min(300, int(1800 * 25.4 / max(
                 settings.get('sheet_w_mm', 210), settings.get('sheet_h_mm', 297)))))
             plan = build_imposition_plan(self.rows, settings, validate_output=False)

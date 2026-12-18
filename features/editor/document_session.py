@@ -155,6 +155,9 @@ class DocumentSessionMixin(PageScenesMixin):
         self._refresh_page_controls()
 
     def add_model_page(self):
+        from core.model_types import allows_back_page
+        if not allows_back_page(self.model_kind()):
+            return  # Só cartões, certificados e diplomas têm verso.
         self._finish_page_interaction()
         self.save_snapshot()
         self._page_selection[self._active_page_id] = self._selection_keys()

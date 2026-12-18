@@ -335,8 +335,7 @@ class ThemeDialog(QDialog):
         self.choice.blockSignals(True)
         self.choice.clear()
         builtin_names = {
-            'carbon': tr('FORNAX Carbono'), 'dark': tr('FORNAX Marinho'),
-            'graphite': tr('FORNAX Grafite'), 'light': tr('FORNAX Pérola'),
+            'carbon': tr('FORNAX Carbono'), 'graphite': tr('FORNAX Grafite'), 'light': tr('FORNAX Pérola'),
             'rose': tr('FORNAX Rosê'),
         }
         for theme_id, data in self.manager.builtins.items():

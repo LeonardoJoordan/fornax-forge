@@ -26,9 +26,9 @@ assistente escolhido pela organização, não o FORNAX.
 - **Modelos protegidos continuam protegidos.** Uma edição só é gravada com a
   senha, e o modelo é regravado no mesmo modo de proteção. Sem a senha, nada é
   alterado: as assinaturas protegidas não se perdem.
-- **Controle do programa aberto desligado por padrão.** Ele é ligado em
-  Configurações → **Permitir controle por IA** e usa um canal local acessível
-  só à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
+- **Canal local automático.** Ao abrir a janela principal, o FORNAX aceita
+  comandos de programas da mesma conta, sem ativação no menu ou autorização
+  individual por aplicativo. O canal fica restrito à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
   Windows, um *named pipe* restrito ao usuário).
 - **Confirmações explícitas.** Gerar mais de 2.000 itens, exportar imagens de
   um modelo com links e excluir modelos exigem confirmação explícita da IA
@@ -75,7 +75,8 @@ servidor (`"env": {"FORNAX_SENHA": "…"}` na configuração) e passe
 
 `editar` (e `criar --ops`) recebe uma lista de operações em JSON. As medidas
 são em **milímetros**, a partir do canto superior esquerdo; o tamanho da fonte
-é em pt, como no editor; opacidade em %. `alvo` aceita o identificador da
+é em pt de verdade, como no editor e no Word (12 = 12 pt impresso; aceita
+decimais, como 12.5); opacidade em %. `alvo` aceita o identificador da
 camada (`text:3`, `shape:5`) ou o nome mostrado em Camadas. Use `inspecionar`
 para ver os dois.
 
@@ -119,13 +120,13 @@ em pixels da cena (300 por polegada).
 
 ## Controle do programa aberto
 
-Com **Permitir controle por IA** marcado, o comando `app` (e a ferramenta MCP
-`fornax_app`) envia ações ao programa aberto:
+Com o FORNAX aberto, use o comando `app` ou a ferramenta MCP `fornax_app`.
+O canal encerra quando a janela principal fecha.
 
 | Ação | Parâmetros | Efeito |
 |---|---|---|
-| `estado` | `mensagens` (quantas linhas do registro) | Modelo ativo, colunas, formato, pastas, progresso, última pasta gerada, editor aberto |
-| `modelos`, `selecionar_modelo` | `nome` | Lista e escolhe o modelo |
+| `estado` | `mensagens` (quantas linhas do registro) | Modelo ativo, tipo de modelo, colunas, texto não gerado, formato, pastas, progresso, última pasta gerada, editor aberto |
+| `modelos`, `selecionar_modelo` | `nome`, `descartar` | Lista e escolhe o modelo |
 | `recarregar` | — | Relê a biblioteca, inclusive modelos alterados pela CLI |
 | `desbloquear` | senha via `--senha-env`/`--senha-stdin` | Desbloqueia o modelo protegido ativo |
 | `planilha_ler` | `limite` | Lê a tabela (em memória) |
@@ -135,6 +136,13 @@ Com **Permitir controle por IA** marcado, o comando `app` (e a ferramenta MCP
 | `gerar`, `parar` | `confirmar` | Inicia ou interrompe a geração; acompanhe com `estado` |
 | `abrir_editor` | — | Abre o editor do modelo ativo |
 | `captura` | `janela` (`principal`/`editor`), `saida` | Imagem da janela, em PNG |
+
+Nos **textos longos**, a tabela tem uma linha só (um documento por vez): os
+campos da caixa adaptativa aparecem numa área grande abaixo dela, mas continuam
+sendo colunas para `planilha_definir` e `planilha_ler`, que aceitam exatamente
+uma linha. A coluna `Cópias` só existe nos cartões. Se houver texto digitado e
+ainda não gerado, `selecionar_modelo` recusa a troca (`unsaved_text`) até
+gerar ou repetir com `"descartar": true`; na interface, a pessoa vê um aviso.
 
 ```bash
 main.py --json app selecionar_modelo --parametros '{"nome": "Crachá"}'

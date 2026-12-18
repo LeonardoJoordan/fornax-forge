@@ -32,6 +32,7 @@ from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 
 from core.file_transactions import file_lock, publish_new, sync_directory
 from core.json_limits import MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_OBJECTS
+from core.text_units import keep_original_copy, original_copy_path
 
 from core.model_document import (
     UnsupportedSchemaError,
@@ -123,6 +124,9 @@ class OpenedFornax:
     _document: dict
     _assets: Mapping[str, bytes]
     public_changed: bool = False
+    # Formato do documento como estava gravado, antes da conversão na memória.
+    # Decide a cópia do original no primeiro salvamento (core/text_units.py).
+    source_schema_version: int | None = None
 
     def document(self) -> dict:
         return deepcopy(self._document)
@@ -488,6 +492,33 @@ def _validate_image_asset(data: bytes, *, reference: str) -> None:
         raise FornaxLimitError(f"Dimensões do asset excedem o limite: {reference!r}.")
 
 
+SAVED_WITH_KEY = "saved_with_version"
+
+
+def _document_bytes(document: dict) -> bytes:
+    """JSON gravado do documento, com a versão do programa que o gravou.
+
+    A marca é só informação (quem decide conversões é ``schema_version``) e
+    fica fora do documento lógico: ao abrir, ela é retirada, para o modelo
+    reaberto ser igual ao salvo.
+    """
+    from core.version import APP_VERSION
+    return _json_bytes({**document, SAVED_WITH_KEY: APP_VERSION})
+
+
+def _without_saved_with(source):
+    if isinstance(source, dict) and SAVED_WITH_KEY in source:
+        source = {key: value for key, value in source.items() if key != SAVED_WITH_KEY}
+    return source
+
+
+def _source_schema_version(source) -> int | None:
+    if not isinstance(source, dict):
+        return None
+    version = source.get("schema_version", 3)
+    return version if type(version) is int else None
+
+
 def open_public_fornax(path_or_descriptor: str | Path | FornaxDescriptor) -> OpenedFornax:
     """Abre o modo público em memória, validando todos os bytes referenciados."""
     if isinstance(path_or_descriptor, FornaxDescriptor):
@@ -523,7 +554,7 @@ def open_public_fornax(path_or_descriptor: str | Path | FornaxDescriptor) -> Ope
         if not isinstance(source, dict):
             raise FornaxFormatError("O documento público deve ser um objeto JSON.")
         try:
-            document = persistent_model_document(normalize_model_document(source))
+            document = persistent_model_document(normalize_model_document(_without_saved_with(source)))
         except UnsupportedSchemaError as exc:
             raise UnsupportedFornaxFeature(str(exc)) from exc
         except (TypeError, ValueError) as exc:
@@ -558,7 +589,8 @@ def open_public_fornax(path_or_descriptor: str | Path | FornaxDescriptor) -> Ope
         }
         for reference, data in assets.items():
             _validate_image_asset(data, reference=reference)
-    return OpenedFornax(descriptor, document, MappingProxyType(assets))
+    return OpenedFornax(descriptor, document, MappingProxyType(assets),
+                        source_schema_version=_source_schema_version(source))
 
 
 def _source_asset_path(reference: str, source_dir: Path | None) -> Path:
@@ -614,6 +646,7 @@ def save_public_fornax(
     model_id: str | None = None,
     _commit=None,
     _store_compressed_images=False,
+    original_schema_version: int | None = None,
 ) -> FornaxDescriptor:
     """Publica atomicamente um modelo público em um único ``.fornax``."""
     destination = Path(destination)
@@ -646,7 +679,7 @@ def save_public_fornax(
     _canonical_uuid(selected_model_id, field="model_id")
     revision_id = str(uuid4())
     manifest_bytes = _json_bytes(_manifest(selected_model_id, revision_id, version=version))
-    document_bytes = _json_bytes(rewritten)
+    document_bytes = _document_bytes(rewritten)
     if len(manifest_bytes) > MAX_MANIFEST_BYTES or len(document_bytes) > MAX_JSON_BYTES:
         raise FornaxLimitError("Metadados do modelo excedem o limite do formato.")
     total = len(manifest_bytes) + len(document_bytes) + sum(map(len, assets.values()))
@@ -662,7 +695,7 @@ def save_public_fornax(
 
     entries = {MANIFEST_PATH: manifest_bytes, PUBLIC_DOCUMENT_PATH: document_bytes, **assets}
     _publish_package(destination, entries, verify, expected_stamp=expected_stamp, commit=_commit,
-                     store_images=_store_compressed_images)
+                     store_images=_store_compressed_images, original_schema_version=original_schema_version)
     return FornaxDescriptor(
         destination.resolve(), PUBLIC_MODE, selected_model_id, revision_id, version
     )
@@ -970,16 +1003,25 @@ def _file_stamp(path):
 
 
 def _publish_package(destination: Path, entries: Mapping[str, bytes], verify, *, expected_stamp, commit=None,
-                     store_images=False) -> None:
+                     store_images=False, original_schema_version=None) -> None:
     with file_lock(destination.with_name(f".{destination.name}.write.lock")):
         if _file_stamp(destination) != expected_stamp:
             raise FornaxFormatError("O destino mudou durante o salvamento; nada foi substituído.")
-        _publish_package_locked(destination, entries, verify, expected_stamp, commit, store_images=store_images)
+        _publish_package_locked(destination, entries, verify, expected_stamp, commit, store_images=store_images,
+                                original_schema_version=original_schema_version)
 
 
 def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], verify, expected_stamp, commit=None,
-                            *, store_images=False) -> None:
+                            *, store_images=False, original_schema_version=None) -> None:
+    """Publica o pacote; ``original_schema_version`` é o formato do arquivo regravado.
+
+    Um modelo de antes do formato 7 guarda o arquivo como estava numa cópia
+    permanente (core/text_units.py), com a mesma regra do ``.bak``: aumentar a
+    proteção ou trocar a senha não deixa ao lado uma cópia aberta ou com a
+    senha antiga, e apaga a cópia que existir.
+    """
     destination.parent.mkdir(parents=True, exist_ok=True)
+    credentials_raised = False
     temporary_path = None
     backup_temporary = None
     try:
@@ -1013,6 +1055,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
                 previous.mode != following.mode or previous.salt != following.salt
             ):
                 backup_source = temporary_path
+                credentials_raised = True
             fd, backup_name = tempfile.mkstemp(
                 prefix=f".{destination.name}.backup-", suffix=".tmp",
                 dir=destination.parent,
@@ -1037,6 +1080,10 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
                 expected_stamp[:-1] if expected_stamp is not None else None
             ):
                 raise FornaxFormatError("O destino mudou antes da publicação; nada foi substituído.")
+            if credentials_raised:
+                original_copy_path(destination).unlink(missing_ok=True)
+            elif keep_original_copy(destination, original_schema_version) is not None:
+                _fsync_directory(destination.parent)
             if backup_temporary is not None:
                 os.replace(backup_temporary, destination.with_name(destination.name + ".bak"))
                 backup_temporary = None
@@ -1085,6 +1132,7 @@ def _save_protected_fornax(
     retained_salt: bytes | None = None,
     _commit=None,
     _store_compressed_images=False,
+    original_schema_version: int | None = None,
 ) -> FornaxDescriptor:
     """Cria um pacote parcial ou integral com uma nova chave por revisão."""
     if mode not in PROTECTED_MODES:
@@ -1111,13 +1159,13 @@ def _save_protected_fornax(
             normalized, prefix=INNER_ASSET_PREFIX, source_dir=source_root,
             asset_provider=asset_provider,
         )
-        inner_entries = {INNER_DOCUMENT_PATH: _json_bytes(protected_document), **protected_assets}
+        inner_entries = {INNER_DOCUMENT_PATH: _document_bytes(protected_document), **protected_assets}
         expected_document = protected_document
     else:
         public, public_assets, protected, protected_assets = _split_signatures(
             normalized, source_dir=source_root, asset_provider=asset_provider,
         )
-        public_bytes = _json_bytes(public)
+        public_bytes = _document_bytes(public)
         protected["public_reference"] = _public_hashes(public_bytes, public_assets)
         inner_entries = {INNER_SIGNATURES_PATH: _json_bytes(protected), **protected_assets}
         outer_entries = {PUBLIC_DOCUMENT_PATH: public_bytes, **public_assets}
@@ -1149,7 +1197,7 @@ def _save_protected_fornax(
             raise FornaxFormatError("A verificação lógica do pacote protegido falhou.")
 
     _publish_package(destination, outer_entries, verify, expected_stamp=expected_stamp, commit=_commit,
-                     store_images=_store_compressed_images)
+                     store_images=_store_compressed_images, original_schema_version=original_schema_version)
     return descriptor.__class__(
         destination.resolve(), descriptor.mode, descriptor.model_id,
         descriptor.revision_id, descriptor.version, descriptor.crypto_profile,
@@ -1167,11 +1215,13 @@ def save_protected_fornax(
     source_dir: str | Path | None = None,
     asset_provider=None,
     model_id: str | None = None,
+    original_schema_version: int | None = None,
 ) -> FornaxDescriptor:
     """Cria um pacote protegido a partir de uma senha fornecida pelo usuário."""
     return _save_protected_fornax(
         document, destination, password, mode=mode, source_dir=source_dir,
         asset_provider=asset_provider, model_id=model_id,
+        original_schema_version=original_schema_version,
     )
 
 
@@ -1186,12 +1236,14 @@ def save_protected_fornax_with_key(
     model_id: str,
     _commit=None,
     _store_compressed_images=False,
+    original_schema_version: int | None = None,
 ) -> FornaxDescriptor:
     """Publica nova revisão com a KEK da sessão, sem reter ou pedir senha."""
     return _save_protected_fornax(
         document, destination, None, mode=mode, asset_provider=asset_provider,
         model_id=model_id, retained_kek=kek, retained_salt=salt, _commit=_commit,
         _store_compressed_images=_store_compressed_images,
+        original_schema_version=original_schema_version,
     )
 
 
@@ -1306,7 +1358,7 @@ def _validated_full_document(metadata: Any, assets: Mapping[str, bytes]) -> dict
     if not isinstance(metadata, dict):
         raise FornaxFormatError("document.json protegido deve ser um objeto.")
     try:
-        document = persistent_model_document(normalize_model_document(metadata))
+        document = persistent_model_document(normalize_model_document(_without_saved_with(metadata)))
     except (TypeError, ValueError) as exc:
         raise FornaxFormatError(f"Documento protegido inválido: {exc}.") from exc
     references = set(_document_asset_references(document))
@@ -1433,6 +1485,7 @@ def _unlock_fornax_with_retained_kek(
         document = _validated_full_document(metadata, protected_assets)
         return OpenedFornax(
             descriptor, document, MappingProxyType(dict(protected_assets)), False,
+            source_schema_version=_source_schema_version(metadata),
         )
     public_opened = open_public_fornax(descriptor)
     changed = _public_reference_changed(
@@ -1443,7 +1496,8 @@ def _unlock_fornax_with_retained_kek(
     assets = {**public_assets, **protected_assets}
     if set(_document_asset_references(document)) != set(assets):
         raise FornaxAssetError("Os assets recombinados não correspondem ao documento.")
-    return OpenedFornax(descriptor, document, MappingProxyType(assets), changed)
+    return OpenedFornax(descriptor, document, MappingProxyType(assets), changed,
+                        source_schema_version=public_opened.source_schema_version)
 
 
 def _unlock_fornax_with_key(
@@ -1471,6 +1525,7 @@ def _unlock_fornax_with_key(
         document = _validated_full_document(metadata, protected_assets)
         return OpenedFornax(
             descriptor, document, MappingProxyType(dict(protected_assets)), False,
+            source_schema_version=_source_schema_version(metadata),
         ), kek
     public_opened = open_public_fornax(descriptor)
     changed = _public_reference_changed(
@@ -1482,7 +1537,8 @@ def _unlock_fornax_with_key(
     assets = {**public_assets, **protected_assets}
     if references != set(assets):
         raise FornaxAssetError("Os assets recombinados não correspondem ao documento.")
-    return OpenedFornax(descriptor, document, MappingProxyType(assets), changed), kek
+    return OpenedFornax(descriptor, document, MappingProxyType(assets), changed,
+                        source_schema_version=public_opened.source_schema_version), kek
 
 
 def reencrypt_fornax(

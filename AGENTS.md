@@ -29,10 +29,70 @@
   exemplo em boletins escolares: sem dados armazenados, não há o que vazar, e
   outra pessoa não reaproveita dados por acidente. Não tratar isso como defeito
   e não propor persistência da planilha.
-- **O controle por IA é um recurso opcional.** Cada organização decide se o usa.
-  A automação deve cobrir tudo o que uma pessoa faz na interface.
+- **O uso de IA é opcional, o canal local é automático** (2026-12-17).
+  Ao abrir o FORNAX, programas da mesma conta podem controlá-lo, mesmo com
+  a antiga preferência desmarcada. A opção saiu de Configurações a pedido do
+  usuário. A automação deve cobrir tudo o que uma pessoa faz na interface.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
+- **Saída sempre a 300 DPI** (regra de segurança do usuário, não universal):
+  a medida pedida tem de sair exata. Exemplo: o círculo de 12 cm impresso
+  para ficar sobre um CD. Mudar a resolução já fez o programa errar as
+  dimensões finais. Não oferecer resolução menor como saída para falta de
+  memória; usar Ladrilhos, que mantêm as medidas.
+- **Foco em computadores antigos** (10 a 15 anos): cartões e documentos até
+  A4 têm de rodar liso neles. Formatos grandes (carômetros de organograma com
+  centenas de pessoas) são raros.
+- **Sem "Limite de exportação"** (2026-12-17, pedido do usuário): o teto em MP
+  escolhido em Configurações saiu. Vale só a memória livre de verdade e o
+  limite técnico por lado; se não couber, a mensagem orienta a fechar
+  programas ou usar Ladrilhos.
+- **Entrada no editor para iniciantes** (2026-12-17). Manter grandes e à
+  vista os quatro botões de criação acima de Camadas. A ideia é que até quem
+  nunca usou um computador encontre por onde começar. A lista de camadas e a
+  ordenação dos campos da tabela são simples de propósito.
+
+## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
+
+- `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em
+  `0845829`. Começou como teste só no computador. Em 2026-12-18 o usuário
+  aprovou o resultado e pediu para levá-la à `main` e lançar a **1.4.0
+  oficial** (sem pré-release), com AppImage e Flatpak. O instalador Windows
+  da pré-release de 10/12 saiu da release por estar desatualizado (decisão
+  do usuário). Windows e macOS ficam na 1.3.4 até serem compilados nesta
+  versão.
+- O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
+  na tela inicial e nos menus, preservando os fluxos. A paleta experimental
+  e o contorno da folha são compartilhados em `core/themes.py` pelas funções
+  `graphite_sheet` e `paint_paper_shadow`. A disposição dos controles é comum
+  aos temas. Em painéis estreitos, a barra da tabela e a área de saída ganham
+  uma linha para manter os comandos legíveis.
+- Os menus das duas janelas usam `MENU_STYLE` em `core/themes.py`. Informações
+  do modelo, senha, tabela e bloco compartilham
+  `style_form` em `core/dialog_buttons.py`. Em `QMessageBox`, estilizar os
+  componentes individuais durante `Polish`. Trocar a folha da janela nesse
+  momento faz o Qt recriar a grade enquanto ela ainda está em uso.
+- A barra de texto procura espaço livre até a pessoa escolher manualmente
+  uma ancoragem. O exemplo de campo no painel vazio é uma dica visual,
+  sem adicionar campos ao modelo.
+- **Marinho misturado ao Grafite** (2026-12-17, pedido do usuário): o tema
+  Marinho (`dark`) saiu. O Grafite ficou com os escuros dele (fundos,
+  painéis, campos, bordas, rolagem, tela) e com os claros e destaques do
+  Marinho (texto, ícones, dourado, seleção, perigo, sucesso, alças). O
+  laranja fixo do Grafite (botões principais, Salvar modelo, nome FORNAX
+  FORGE, barra de progresso) virou o dourado; o azul claro do foco ficou.
+  Quem tinha o Marinho salvo abre no Grafite (`RETIRED_THEME_IDS` em
+  `core/themes.py`). Botões de 34 px passaram a 30 px; os campos seguem
+  com 34 px.
+- Contraluz (`core/backlight.py`): luz atrás do controle sólido, contornando
+  a borda, que acende em 400 ms. Aprovada no seletor de modelo e em
+  Frente/Verso (dourado). O usuário quer levá-la aos botões que já marcam o
+  estado pela borda, com a cor dessa borda, em fases conferidas por ele.
+  Roteiro e regras: [docs/CONTRALUZ.md](docs/CONTRALUZ.md). Fases 1 a 3
+  aplicadas, aguardando conferência; a barra flutuante fica sem a luz.
+  Estendida a todos os temas, inclusive os criados, com as cores de cada
+  um (nos claros, um halo suave); o Grafite ficou igual. Aguarda a
+  conferência do usuário: [docs/CONTRALUZ_TEMAS.md](docs/CONTRALUZ_TEMAS.md).
 
 ## Último direcionamento do usuário — 2026-12-07
 
@@ -74,8 +134,8 @@
 - Servidor MCP via stdio (`main.py mcp`, `features/cli/mcp_server.py`), com
   ferramentas geradas do parser da CLI; senha só por variável de ambiente.
 - Controle do programa aberto (`features/workspace/live_control.py`, comando
-  `app`): **desligado por padrão**, ligado em Configurações → Permitir
-  controle por IA; canal local restrito ao usuário. A planilha continua só em
+  `app`): na 1.3.1, exigia ativação no menu. Na experiência de 2026-12-17,
+  inicia automaticamente e segue restrito à conta do usuário. A planilha continua só em
   memória. Documentação: `docs/CONTROLE_POR_IA.md`; ajuda UI-20.
 
 ## Versão 1.3.2 — correção do Windows — 2026-12-08
@@ -128,6 +188,128 @@
   corrige; resumo das correções X.Y.Z anteriores; principais novidades da X.Y
   e resumo das X.(Y-1) até X.0; por último, visão geral da versão X. Não
   focar só na última versão. Detalhes em [docs/RELEASE.md](docs/RELEASE.md).
+
+## Versão 1.4.0 (pré-release) — texto corrido — 2026-12-10
+
+- Branch `documento/texto-adaptativo`. Começou local e experimental; depois
+  dos primeiros testes, o usuário pediu correções e um **pré-release 1.4.0**,
+  com o GitHub atualizado "do jeito padrão". Por isso a branch foi enviada,
+  a tag `v1.4.0` ficou nela, e a release está marcada como pré-release (Linux:
+  AppImage e Flatpak). Em 2026-12-18 foi à `main` junto com a interface
+  Grafite e virou a 1.4.0 oficial (ver acima).
+  **Enquanto a 1.4.0 não for lançada oficialmente, tudo o que sair em
+  pré-release é teste da própria 1.4.0** (decisão do usuário): não há 1.4.1
+  antes do lançamento. Assim, a 2ª leva (tipos de modelo, tabela dos textos
+  longos, fonte em pt e o resto abaixo) saiu em 2026-12-10 na mesma
+  pré-release: a tag `v1.4.0` foi movida para o novo commit, e os pacotes
+  Linux e as notas foram refeitos.
+- Correções da mesma leva, pedidas pelo usuário:
+  - Recuo da primeira linha durante a edição: o editor oculto do painel
+    (`txt_content`) devolvia uma cópia sem fontes por cima do texto. Agora
+    o recuo não mexe nele.
+  - `apply_state` preserva a seleção durante a edição.
+  - Tamanho da fonte na barra flutuante: prévia a cada passo, Esc desfaz.
+  - Prévia com a coluna do texto corrido vazia: corrigida a recursão infinita.
+  - Parágrafos colados (Writer, Word, navegador) viram quebras na célula.
+  - O campo Fx e a célula em edição colam só texto, negrito, itálico,
+    sublinhado e parágrafos (`paste_into_text_editor`). As cores e os fundos
+    da origem deixavam letras pretas e um "destaque" preso na tabela.
+- Depois do pré-release, a pedido do usuário (2026-12-10):
+  - **Acentos no Linux:** o AppImage saía sem os plugins de método de
+    entrada do Qt (compose e IBus), e as teclas mortas não formavam
+    acentos. `qt_plugin_families` (`scripts/release_tools.py`) inclui
+    `platforminputcontexts` no Linux. O plugin do teclado virtual é tirado
+    depois da compilação, porque falta a biblioteca dele.
+  - **Barra superior do editor:** em telas pequenas, a barra quebra em duas
+    ou mais linhas, em vez de rolar (`features/editor/toolbar_flow.py`).
+    Ela só quebra nos separadores, para os grupos ficarem juntos, e as
+    linhas saem equilibradas.
+  - **Arrastar imagens para o canvas** (PNG/JPG locais): cada imagem solta
+    vira **sempre uma imagem nova**, nunca substitui outra (decisão do
+    usuário); para tirar uma foto, exclui-se a imagem
+    (`features/editor/image_drop.py`).
+  - **Guias com Magnetismo** (pedido do usuário): a guia puxada da régua já
+    gruda durante o arraste. Ela e a guia movida usam os alvos e as opções do
+    Magnetismo dos objetos (`guide_targets`/`snap_guide` em
+    `features/editor/smart_guides.py`). Antes, a guia movida só grudava na
+    página, mesmo com o Magnetismo desligado.
+- **Tipos de modelo** (decisão do usuário, 2026-12-10): "Novo modelo" abre
+  três botões grandes — **Cartões, certificados e diplomas**, **Textos
+  longos** (nome preferido a "Documentos", que também se fazem nos cartões) e
+  **Organogramas** — e depois a galeria do tipo, com "Voltar". Cada tipo é
+  **travado** (sem conversão, por enquanto) e o editor mostra só as
+  ferramentas dele: texto corrido só em textos longos, verso só em cartões,
+  organograma só em organogramas. O tipo fica no documento (`model_type`,
+  `core/model_types.py`) e é validado em `validate_model_document`; modelos
+  antigos são classificados pela estrutura e recebem o tipo ao abrir. Linha de
+  comando: `criar --tipo`, `exemplos` e `inspecionar` mostram o tipo; `aplicar`
+  e `--base`/`--exemplo` não trocam o tipo. Novo exemplo de texto longo:
+  `praise-reference` (Fornax Corporation, fictícia).
+  - **Não há campos fixos** em lugar nenhum: os campos (`{cidade}`, `{dia}`...)
+    são sempre criados pela pessoa; o modelo em branco de texto longo traz só
+    um texto de exemplo, sem campos.
+  - **Tabela de dados dos textos longos** (decisões do usuário): em cima, a
+    tabela de sempre com **uma linha só** para os campos comuns; embaixo, uma
+    área grande para os campos que estão dentro da caixa adaptativa (negrito,
+    itálico e sublinhado; colar mantém só isso). Por baixo, cada um continua
+    sendo uma coluna (oculta) da mesma linha, então geração, prévia, cópia e
+    controle por IA não mudam (`features/spreadsheet/long_text.py`). O texto
+    **continua lá depois de gerar**; o botão **Limpar** fica onde ficam os de
+    adicionar/excluir linhas. Imagens variáveis e prévia: como sempre.
+  - **Cópias só nos cartões** (`allows_copies`): textos longos e organogramas
+    saem uma vez e se imprimem quantas vezes quiser. No organograma, uma linha
+    vazia continua reservando a posição no bloco.
+  - **Aviso antes de descartar** texto digitado e não gerado ao trocar de
+    modelo ou fechar (`ask_discard_long_text`); releituras da biblioteca não
+    perguntam. Nada é gravado em disco. Controle por IA: `selecionar_modelo`
+    recusa (`unsaved_text`) sem `"descartar": true`; `planilha_definir` aceita
+    uma linha só.
+  - Entrada de dados dos organogramas: o usuário ainda não decidiu. Mostrar o
+    tipo na biblioteca: "podemos experimentar" (ler cada modelo é lento, e os
+    protegidos não abrem sem senha).
+- **Tamanho da fonte em pt de verdade — formato 7** (decisões do usuário,
+  2026-12-10): o "pt" das caixas de texto era desenhado a 96 por polegada num
+  canvas de 300 (o 12 do Word era 37,5 no programa; as tabelas já usavam o pt
+  de verdade). Agora o texto é montado a 300 por polegada, como nas tabelas
+  (`text_device` em `core/text_layout.py`), e o tamanho aceita decimais
+  (passo 0,5; digitar 12,16 guarda 12,16). Caixa nova: **12 pt**.
+  - Segurança pedida pelo usuário: o número do formato (`schema_version` 7,
+    e não a versão do programa) decide a conversão. Formato 6 ou menor é
+    convertido **na memória** ao abrir (× 0,32, `core/text_units.py`), uma vez
+    só; o arquivo só muda quando a pessoa salva. Na primeira gravação, o
+    original fica em `modelo.fornax.antes-1.4.bak`, com a regra do `.bak`
+    (aumentar a proteção ou trocar a senha não deixa cópia aberta ou com a
+    senha antiga). O arquivo registra `saved_with_version` (só informação).
+    As versões 1.3.x recusam o formato 7.
+  - Prova: `tests/test_text_points.py` compara pixel a pixel o desenho antigo
+    (num processo à parte: o cache de fontes do Qt mistura os dois caminhos)
+    com o novo. Único desvio conhecido: margens de parágrafo em px diferentes
+    de zero (o Qt só guarda inteiros), até 0,13 mm, só em HTML escrito à mão
+    ou colado em versões antigas. Detalhes em
+    [docs/GUIA_MODELOS_FORNAX.md](docs/GUIA_MODELOS_FORNAX.md).
+- Pedido original: referências elogiosas e documentos parecidos, com texto
+  longo que continua em várias folhas. Discutiu-se plugin, e concluiu-se que
+  o recurso é geral e vai no programa.
+- Decisões do usuário: o modelo tem **uma página**; uma caixa de texto é
+  marcada como **adaptativa** (só uma por modelo) e define as margens de cima
+  e de baixo das folhas (as laterais vêm da própria caixa). As folhas seguintes
+  repetem **só o fundo**. O **cabeçalho nunca se move**; tudo o que está
+  abaixo da caixa acompanha o fim do texto mantendo as distâncias do modelo.
+  Sem rodapé. A última folha tem **pelo menos 2 linhas** antes da data e da
+  assinatura (mais linhas não têm problema); folha nova só quando falta espaço
+  para a assinatura. Quando é preciso ajustar, três ajustes vão **juntos**:
+  folhas com menos linhas (corpo encolhido por igual em cima e embaixo, a
+  última folha começa na mesma altura e não é centralizada), entrelinha um
+  pouco maior e mais espaço entre parágrafos. Apertar só quando muito
+  necessário e no máximo 10% ("texto apertado soa mal feito"). Texto colado
+  mantém só negrito, itálico e sublinhado; o resto vem do modelo.
+- Implementação: `core/text_flow.py` (medição, folhas e ajustes; as faixas
+  de cada ajuste são constantes no topo), `row_page_renderers` em
+  `features/generator/renderer.py` (número de folhas por registro) e o
+  espaço entre parágrafos (`paragraph_spacing`, em linhas) em
+  `core/text_layout.py`. Imposição e modo híbrido ficam desligados nesses
+  modelos. Na caixa adaptativa, cada quebra de linha da planilha vira
+  parágrafo. Ajuda (UI) ainda não escrita: esperar a validação do usuário.
 
 ## Branch `interface/temas` — 2026-12-08
 

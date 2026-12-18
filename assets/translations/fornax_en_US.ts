@@ -2,6 +2,39 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>The planned image is {w} × {h} pixels at {dpi} DPI and exceeds the technical limit of {side} pixels per side.</translation></message>
+    <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Choose Tiles in File → Configure output: the image is split into sheets and the measurements stay exact.</translation></message>
+    <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Close other programs to free memory and try again.</translation></message>
+    <message><source>Falta memória livre para gerar esta imagem a {dpi} DPI: ela precisa de cerca de {required:.0f} MB, e o computador tem {budget:.0f} MB disponíveis agora.</source><translation>There is not enough free memory to generate this image at {dpi} DPI: it needs about {required:.0f} MB, and the computer has {budget:.0f} MB available right now.</translation></message>
+    <message><source>Não foi possível reservar memória para a geração. A memória livre pode ter mudado durante o processo.</source><translation>Could not allocate memory for generation. Free memory may have changed during the process.</translation></message>
+    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação é sempre a 300 DPI, para as medidas saírem exatas; o que não couber na memória pode sair em Ladrilhos.</source><translation>Each document dimension must be up to 10,000 mm. Export is always at 300 DPI so the measurements come out exact; anything that does not fit in memory can be exported as Tiles.</translation></message>
+    <message><source>Saída: {dpi} DPI.</source><translation>Output: {dpi} DPI.</translation></message>
+    <message><source>Digite {{nome}} em uma caixa de texto para criar a coluna nome na tabela.</source><translation>Type {{name}} in a text box to create the name column in the table.</translation></message>
+    <message><source>Limpar</source><translation>Clear</translation></message>
+    <message><source>Apagar todos os dados digitados</source><translation>Erase all typed data</translation></message>
+    <message><source>DADOS</source><translation>DATA</translation></message>
+    <message><source>Texto do campo {campo}</source><translation>Text of field {campo}</translation></message>
+    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Type or paste the text of {campo} here. Enter starts a new paragraph.</translation></message>
+    <message><source>Texto não gerado</source><translation>Text not generated</translation></message>
+    <message><source>O texto digitado ainda não foi gerado.</source><translation>The typed text has not been generated yet.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>For security, FORNAX does not keep typed data. If you continue, the text will be discarded.</translation></message>
+    <message><source>Descartar</source><translation>Discard</translation></message>
+    <message><source>Limpar dados</source><translation>Clear data</translation></message>
+    <message><source>Apagar todos os dados digitados?</source><translation>Erase all typed data?</translation></message>
+    <message><source>Cartões, certificados e diplomas</source><translation>Cards, certificates and diplomas</translation></message>
+    <message><source>Textos longos</source><translation>Long texts</translation></message>
+    <message><source>Organogramas</source><translation>Organization charts</translation></message>
+    <message><source>Crachás, convites, certificados e diplomas. Cada linha da tabela vira um item, de um em um ou centenas de uma vez.</source><translation>Badges, invitations, certificates and diplomas. Each table row becomes an item, one at a time or hundreds at once.</translation></message>
+    <message><source>Referências elogiosas, declarações, ofícios e cartas. O texto continua sozinho em quantas folhas precisar, e o que vem abaixo dele acompanha o fim.</source><translation>Commendations, statements, official letters and letters. The text continues on as many sheets as it needs, and whatever is below it follows its end.</translation></message>
+    <message><source>Carômetros, quadros de pessoal, salas de aula e equipes, montados a partir de um cartão.</source><translation>Photo boards, staff charts, classrooms and teams, built from a card.</translation></message>
+    <message><source>Que tipo de modelo você vai criar?</source><translation>What kind of template will you create?</translation></message>
+    <message><source>Cada tipo abre um editor com as ferramentas da sua finalidade. O tipo não muda depois.</source><translation>Each type opens an editor with the tools for its purpose. The type cannot be changed later.</translation></message>
+    <message><source>Voltar à escolha do tipo de modelo</source><translation>Back to choosing the template type</translation></message>
+    <message><source>Novo modelo — {tipo}</source><translation>New template — {tipo}</translation></message>
+    <message><source>Escreva aqui o texto do documento.</source><translation>Write the document text here.</translation></message>
+    <message><source>Texto do documento</source><translation>Document text</translation></message>
+    <message><source>Referência elogiosa</source><translation>Commendation</translation></message>
+    <message><source>Referência elogiosa em A4, com o texto e a data personalizáveis. O texto continua em novas folhas quando precisa, e a assinatura acompanha o fim.</source><translation>A4 commendation with customizable text and date. The text continues on new sheets when needed, and the signature follows its end.</translation></message>
     <message><source>Geração de material personalizado em lote</source><translation>Batch generation of personalized materials</translation></message>
     <message><source>Editor de modelos</source><translation>Template editor</translation></message>
     <message><source>Versão {version}</source><translation>Version {version}</translation></message>
@@ -3075,8 +3108,8 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>This is the Text menu in the right sidebar. Here you adjust font, size, color, style, alignment, line spacing, and indentation.</translation>
     </message>
     <message>
-      <source>Altere o tamanho para 45 para criar um cartão fácil de ler.</source>
-      <translation>Set the size to 45 to create an easy-to-read card.</translation>
+      <source>Altere o tamanho para 14 para criar um cartão fácil de ler.</source>
+      <translation>Set the size to 14 to create an easy-to-read card.</translation>
     </message>
     <message>
       <source>Arraste um marcador novamente até que o conteúdo fique bem distribuído e legível.</source>
@@ -3155,8 +3188,8 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>Ctrl+A selects all rows. The Delete button removes the selected rows and can also be used with one or several rows.</translation>
     </message>
     <message>
-      <source>Defina o tamanho da fonte como 45</source>
-      <translation>Set the font size to 45</translation>
+      <source>Defina o tamanho da fonte como 14</source>
+      <translation>Set the font size to 14</translation>
     </message>
     <message>
       <source>Dê dois cliques, pressione Ctrl+A e depois Ctrl+V</source>
@@ -5499,6 +5532,13 @@ Available blocks: {nomes}</translation>
     <message><source>Distribuir na horizontal (3 ou mais objetos)</source><translation>Distribute horizontally (3 or more objects)</translation></message>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribute vertically (3 or more objects)</translation></message>
     <message><source>Encaixar em</source><translation>Snap to</translation></message>
+    <message><source>Caixa adaptativa (texto corrido)</source><translation>Adaptive box (flowing text)</translation></message>
+    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>The text continues on new sheets, which repeat only the background. Whatever is below this box follows the end of the text.</translation></message>
+    <message><source>Espaço entre parágrafos (em linhas)</source><translation>Space between paragraphs (in lines)</translation></message>
+    <message><source>TEXTO CORRIDO</source><translation>FLOWING TEXT</translation></message>
+    <message><source>Margem de cima das folhas seguintes</source><translation>Top margin of the following sheets</translation></message>
+    <message><source>Margem de baixo de todas as folhas</source><translation>Bottom margin of every sheet</translation></message>
+    <message><source>Texto corrido: cada registro sai em folhas próprias, sem imposição.</source><translation>Flowing text: each record comes out on its own sheets, without imposition.</translation></message>
     <message><source>Espaçamento entre letras</source><translation>Letter spacing</translation></message>
     <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>This text does not fit the space reserved in the template and may be cut off or overlap other elements in the final artwork.</translation></message>
     <message><source>Formas e linhas</source><translation>Shapes and lines</translation></message>
@@ -5520,10 +5560,7 @@ Available blocks: {nomes}</translation>
     <message><source>Espaçamento interno das células</source><translation>Cell inner padding</translation></message>
     <message><source>Arraste para ajustar</source><translation>Drag to adjust</translation></message>
     <message><source>🤖 Controle por IA ativo neste computador.</source><translation>🤖 AI control is active on this computer.</translation></message>
-    <message><source>AVISO: o controle por IA já está ativo em outra janela do FORNAX.</source><translation>WARNING: AI control is already active in another FORNAX window.</translation></message>
-    <message><source>Controle por IA desativado.</source><translation>AI control turned off.</translation></message>
-    <message><source>Permitir controle por IA</source><translation>Allow AI control</translation></message>
-    <message><source>Permite que automações e assistentes de IA deste computador controlem o programa aberto.</source><translation>Lets automations and AI assistants on this computer control the open program.</translation></message>
+    <message><source>Não foi possível iniciar o canal local de controle por IA.</source><translation>Could not start the local AI control channel.</translation></message>
     <message><source>Acompanha "{cor}" até você escolher outra.</source><translation>Follows "{cor}" until you choose another one.</translation></message>
     <message><source>Alças</source><translation>Handles</translation></message>
     <message><source>As cores mudam na interface na hora, para você conferir. Cancelar volta ao tema anterior.</source><translation>Colors change across the interface right away so you can check them. Cancel restores the previous theme.</translation></message>

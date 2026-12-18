@@ -241,6 +241,6 @@ class PageReuseTest(PageBehaviorTest):
         document=deepcopy(w._document_with_active_page())
         w.switch_model_page('back')
         try:
-            manager.select('light' if original!='light' else 'dark'); w.switch_model_page('front')
+            manager.select('light' if original!='light' else 'carbon'); w.switch_model_page('front')
             self.assertIsNot(w.scene,scene); self.assertEqual(w._document_with_active_page(),document)
         finally: manager.select(original)

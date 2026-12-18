@@ -78,3 +78,22 @@ class MathDoubleSpinBox(QDoubleSpinBox):
             raise ValueError(f"Operador unário não suportado: {op_type}")
         else:
             raise ValueError(f"Tipo de nó não suportado: {type(node)}")
+
+class FontSizeSpinBox(MathDoubleSpinBox):
+    """Tamanho da fonte das caixas de texto, em pt de verdade.
+
+    Setas, rodinha e arraste andam de 0,5 em 0,5 (o arraste com Shift, de 0,05);
+    digitar 12,16 guarda 12,16, sem arredondar. Mostra 12 em vez de 12,00.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        from core.text_units import FONT_SIZE_DECIMALS, FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP
+        self.setDecimals(FONT_SIZE_DECIMALS)
+        self.setRange(FONT_SIZE_MIN, FONT_SIZE_MAX)
+        self.setSingleStep(FONT_SIZE_STEP)
+        self.setProperty('scrubStep', FONT_SIZE_STEP)
+
+    def textFromValue(self, value):
+        text = f"{value:.{self.decimals()}f}".rstrip("0").rstrip(".")
+        return text.replace(".", self.locale().decimalPoint())

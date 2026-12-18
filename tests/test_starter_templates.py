@@ -37,12 +37,14 @@ class StarterTemplatesTest(unittest.TestCase):
 
     editor = fixtures.OrganogramTest.editor
 
-    def pick(self, identity, *, columns=None, rows=None, cancel=False):
+    def pick(self, identity, *, columns=None, rows=None, cancel=False, model_type="cards"):
         def choose():
             dialog = self.app.activeModalWidget()
             if cancel:
                 dialog.reject()
                 return
+            if dialog.pages.currentWidget() is dialog.type_page:
+                dialog.type_buttons[model_type].click()
             for row in range(dialog.gallery.count()):
                 if dialog.gallery.item(row).data(Qt.ItemDataRole.UserRole) == identity:
                     dialog.gallery.setCurrentRow(row)
@@ -55,7 +57,10 @@ class StarterTemplatesTest(unittest.TestCase):
         QTimer.singleShot(0, choose)
 
     def test_all_bundled_models_open_as_unnamed_editable_independent_copies(self):
-        self.assertEqual(len(starter_catalog("model")), 5)
+        self.assertEqual(len(starter_catalog("model")), 6)
+        self.assertEqual([t.id for t in starter_catalog("model", model_type="long_text")], ["praise-reference"])
+        self.assertEqual([t.id for t in starter_catalog("model", model_type="organogram")],
+                         ["corporate-organogram"])
         self.assertNotIn("class", [template.id for template in starter_catalog("model")])
         self.assertEqual(starter_catalog("model")[-1].id, "corporate-organogram")
         for template in starter_catalog("model"):
@@ -112,7 +117,7 @@ class StarterTemplatesTest(unittest.TestCase):
                 self.assertFalse(starter_thumbnail(result).isNull())
 
     def test_grid_selection_creates_configured_block_and_undo_redo_preserve_card(self):
-        window = self.editor(fixtures.card_document())
+        window = self.editor(fixtures.organogram_card_document())
         front = deepcopy(window._model_document["pages"])
         self.pick("personnel-board", columns=4, rows=10)
         window.add_model_organogram()
@@ -230,7 +235,7 @@ class StarterTemplatesTest(unittest.TestCase):
         self.assertGreater(title["w"], outer_width)
 
     def test_cancel_does_not_add_composition_and_blank_remains_available(self):
-        window = self.editor(fixtures.card_document())
+        window = self.editor(fixtures.organogram_card_document())
         previous = deepcopy(window._model_document)
         self.pick(None, cancel=True)
         window.add_model_organogram()
@@ -271,6 +276,7 @@ class StarterTemplatesTest(unittest.TestCase):
         self.assertCountEqual(editor._model_document["placeholders"], ["nome", "data", "cargo"])
         self.assertIsNone(editor._current_model_name)
         self.assertIsNone(editor._fornax_path)
+        self.assertEqual(editor.model_kind(), "cards")
 
     def test_grid_limit_is_reported_and_missing_catalog_still_allows_blank(self):
         dialog = StarterDialog("organogram", document=fixtures.card_document())
@@ -288,10 +294,12 @@ class StarterTemplatesTest(unittest.TestCase):
         with patch("features.editor.starter_dialog.starter_catalog", side_effect=FileNotFoundError("Catálogo ausente")):
             fallback = StarterDialog("model")
             self.addCleanup(fallback.deleteLater)
+            fallback.choose_model_type("cards")
             self.assertEqual(fallback.gallery.count(), 1)
             fallback.accept()
             self.assertEqual(fallback.result(), QDialog.DialogCode.Accepted)
-            self.assertIsNone(fallback.result_document)
+            # Em branco também sai um documento, já com o tipo escolhido.
+            self.assertEqual(fallback.result_document["model_type"], "cards")
 
     def test_public_fornax_with_images_can_be_used_and_saved_without_changing_source(self):
         document = fixtures.card_document()

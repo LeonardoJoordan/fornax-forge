@@ -7,8 +7,10 @@ from features.workspace.transfer_dialog import TransferDialog
 class ExportModelsDialog(TransferDialog):
     def __init__(self, parent=None, models=None):
         super().__init__(parent, tr('Exportar modelos'), tr(
-            'Escolha os modelos que deseja compartilhar. Os originais permanecem na sua biblioteca.'))
+            'Escolha os modelos que deseja compartilhar. Os originais permanecem na sua biblioteca.'), icon='export')
         self.list_widget = QListWidget()
+        self.list_widget.setUniformItemSizes(True)
+        self.list_widget.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.body.addWidget(self.list_widget, 1)
         for model in models or []:
             key, name = model if isinstance(model, (tuple, list)) and len(model) == 2 else (model, model)

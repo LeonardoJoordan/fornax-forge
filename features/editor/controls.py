@@ -3,10 +3,11 @@
 from PySide6.QtCore import Qt, QRectF, QTimer
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import (
-    QAbstractItemView, QGraphicsItem, QGraphicsOpacityEffect, QGraphicsScene,
+    QAbstractItemView, QGraphicsItem, QGraphicsScene,
     QGraphicsView, QGraphicsRectItem, QListWidget, QPushButton,
 )
 
+from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
 from core.model_document import DEFAULT_NEW_MODEL_SIZE_MM
 from core.themes import theme_color
@@ -37,15 +38,13 @@ def initialize_editor_controls(window):
     window.btn_toggle_guides.setCheckable(True)
     window.btn_toggle_guides.setChecked(True)
     window.btn_toggle_guides.toggled.connect(window.toggle_guides_visibility)
-    window.op_eye = QGraphicsOpacityEffect(window.btn_toggle_guides)
-    window.btn_toggle_guides.setGraphicsEffect(window.op_eye)
+    window.op_eye = install_backlight(window.btn_toggle_guides, radius=6)
     window.op_eye.setOpacity(1.0)
 
     window.btn_lock_guides = QPushButton(window)
     window.btn_lock_guides.setCheckable(True)
     window.btn_lock_guides.toggled.connect(window.toggle_guides_lock)
-    window.op_lock = QGraphicsOpacityEffect(window.btn_lock_guides)
-    window.btn_lock_guides.setGraphicsEffect(window.op_lock)
+    window.op_lock = install_backlight(window.btn_lock_guides, radius=6)
     window.op_lock.setOpacity(IDLE_ICON_OPACITY)
 
     window.btn_add = QPushButton(window)
@@ -93,6 +92,8 @@ def initialize_editor_controls(window):
     window.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
     window.view.installEventFilter(window)
     window.view.viewport().installEventFilter(window)
+    from .image_drop import ImageDrop
+    window.image_drop = ImageDrop(window)  # Arrastar imagens do computador.
 
     window._selection_frame = SelectionTransformFrame(window)
     window.scene.addItem(window._selection_frame)
@@ -143,8 +144,7 @@ def initialize_editor_controls(window):
     window.chk_doc_proporcao.setCheckable(True)
     window.chk_doc_proporcao.setChecked(True)
     window.chk_doc_proporcao.toggled.connect(window._on_doc_proportion_toggled)
-    window.op_doc_proporcao = QGraphicsOpacityEffect(window.chk_doc_proporcao)
-    window.chk_doc_proporcao.setGraphicsEffect(window.op_doc_proporcao)
+    window.op_doc_proporcao = install_backlight(window.chk_doc_proporcao, radius=6)
     window.op_doc_proporcao.setOpacity(1.0)
     window._refresh_doc_proportion_button()
 
@@ -181,6 +181,9 @@ def initialize_editor_controls(window):
     window.editor_texto_panel.indentChanged.connect(window.update_indent)
     window.editor_texto_panel.lineHeightChanged.connect(window.update_line_height)
     window.editor_texto_panel.letterSpacingChanged.connect(window.update_letter_spacing)
+    window.editor_texto_panel.paragraphSpacingChanged.connect(window.update_paragraph_spacing)
+    window.editor_texto_panel.textFlowChanged.connect(window.update_text_flow)
+    window.editor_texto_panel.textFlowMarginsChanged.connect(window.update_text_flow_margins)
     window.editor_texto_panel.snapshotRequested.connect(window.save_snapshot)
 
     window.btn_save = QPushButton(window)

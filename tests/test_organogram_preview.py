@@ -58,7 +58,10 @@ class OrganogramPreviewTest(unittest.TestCase):
 
     def paste(self, window):
         table = window.table_panel.table
-        table.setCurrentCell(0, 1)
+        from features.spreadsheet.headers import is_block_header
+        # Organogramas não têm a coluna Cópias: o Bloco é a primeira coluna.
+        block = next(c for c in range(table.columnCount()) if is_block_header(table.horizontalHeaderItem(c)))
+        table.setCurrentCell(0, block)
         name = window.cached_model_document['organogram']['groups'][0]['name']
         self.app.clipboard().setText(f'{name}\tAna\tComandante\n{name}\tBruno\tSubcomandante')
         table._paste_from_clipboard()
@@ -111,24 +114,24 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.mode(window, 'item')
         self.assert_card(window)
 
-    def test_empty_rows_with_block_and_quantity_show_layout_then_switch_to_actual_data(self):
+    def test_empty_rows_with_block_show_layout_then_switch_to_actual_data(self):
+        # Organogramas não têm a coluna Cópias: Bloco é a coluna 0 e uma linha
+        # vazia reserva a posição.
         window = self.workspace()
         table = window.table_panel.table
         table.setRowCount(1)
         name = window.cached_model_document['organogram']['groups'][0]['name']
-        table.setItem(0, 1, QTableWidgetItem(name))
-        table.setItem(0, 0, QTableWidgetItem('0'))
+        table.setItem(0, 0, QTableWidgetItem(name))
         self.mode(window, 'sheet')
         QTest.qWait(150)
         self.assert_board(window, layout_preview=True)
         # A prévia de layout não passa a gerar cartões vazios na exportação.
         plain, rich = window._scrape_table_data()
         self.assertFalse(OrganogramRenderer(window.cached_model_document, plain, rich).slots)
-        table.setItem(0, 0, QTableWidgetItem('1'))
-        table.setItem(0, 2, QTableWidgetItem('Ana'))
+        table.setItem(0, 1, QTableWidgetItem('Ana'))
         QTest.qWait(150)
         self.assertEqual(len(self.assert_board(window).slots), 1)
-        table.item(0, 2).setText('')
+        table.item(0, 1).setText('')
         QTest.qWait(150)
         self.assertEqual(len(self.assert_board(window, layout_preview=True).slots), 2)
 
@@ -137,7 +140,7 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.paste(window)
         table = window.table_panel.table
         for row in range(table.rowCount()):
-            table.item(row, 1).setText('Bloco inexistente')
+            table.item(row, 0).setText('Bloco inexistente')  # Bloco é a coluna 0.
         self.mode(window, 'sheet')
         QTest.qWait(150)
         self.assertIsNone(window.preview_panel.preview._pixmap)

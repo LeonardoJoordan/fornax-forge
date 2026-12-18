@@ -1,13 +1,16 @@
 """Atalhos de texto na estrutura flutuante já usada pelos objetos do canvas."""
 from PySide6.QtCore import Qt, QSignalBlocker, QObject, QEvent
 from PySide6.QtGui import QColor, QIcon, QTextCursor
-from PySide6.QtWidgets import QFontComboBox, QSpinBox
+from PySide6.QtWidgets import QFontComboBox
 
 from core.color_dialog import get_color
+from core.custom_widgets import FontSizeSpinBox
+from core.text_units import clean_size, format_size
 from core.i18n import tr
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import themed_style
+
+from .live_opacity import preview_property
 
 
 class TextFloatingTools(QObject):
@@ -18,6 +21,7 @@ class TextFloatingTools(QObject):
         self.bar = bar
         self._closing = False
         self._presentation = None
+        self._size_session = None
         self.menus = {}
         self.choices = {}
         self.panel = bar.window.editor_texto_panel
@@ -34,11 +38,9 @@ class TextFloatingTools(QObject):
         self.font.activated.connect(lambda _: self.apply('family', self.font.currentFont()))
         self.font.lineEdit().returnPressed.connect(lambda: self.apply('family', self.font.currentFont()))
 
-        button = bar.button('text_size', '16', QIcon(), tr('Alterar o tamanho da fonte'))
-        themed_style(button, 'QPushButton { padding-left: 2px; padding-right: 2px; }')
+        bar.button('text_size', format_size(12), QIcon(), tr('Alterar o tamanho da fonte'), label_mode='value')
         picker, layout = self.picker('text_size')
-        self.size = QSpinBox(picker)
-        self.size.setRange(self.panel.spin_size.minimum(), self.panel.spin_size.maximum())
+        self.size = FontSizeSpinBox(picker)
         self.size.setKeyboardTracking(False)
         self.size.installEventFilter(self)
         self.size.lineEdit().installEventFilter(self)
@@ -46,6 +48,9 @@ class TextFloatingTools(QObject):
         layout.addWidget(compact('', self.size, 'pt', 88, tr('Tamanho')))
         bar.set_popup_focus('text_size', self.size)
         self.size.editingFinished.connect(self.apply_size)
+        # Como na lateral: cada passo (arraste, rodinha, setas) aparece na hora.
+        self.size.valueChanged.connect(self.preview_size)
+        self.menus['text_size'].aboutToHide.connect(self.commit_size)
 
         for key, label, options in (
             ('text_align', tr('Alinhamento horizontal'), (
@@ -97,7 +102,7 @@ class TextFloatingTools(QObject):
             return
         fmt = self.current_format(box)
         font = fmt.font().resolve(box.text_item.document().defaultFont())
-        size = round(fmt.fontPointSize() or box.state.font_size)
+        size = clean_size(fmt.fontPointSize() or box.state.font_size)
         color = fmt.foreground().color()
         presentation = (id(box), font.toString(), size, box.state.align,
                         box.state.vertical_align, color.rgba())
@@ -112,20 +117,53 @@ class TextFloatingTools(QObject):
             with QSignalBlocker(self.size):
                 self.size.setValue(size)
         self.bar.buttons['text_font'].setToolTip(tr('Fonte') + ': ' + font.family())
-        self.bar.buttons['text_size'].setText(str(size))
-        self.bar.buttons['text_size'].setToolTip(tr('Tamanho') + f': {size} pt')
+        self.bar.buttons['text_size'].setText(format_size(size))
+        self.bar.buttons['text_size'].setToolTip(tr('Tamanho') + f': {format_size(size)} pt')
         for key in ('text_font', 'text_size'):
             self.bar.buttons[key].setAccessibleName(self.bar.buttons[key].toolTip())
         for key, current in (('text_align', box.state.align), ('text_valign', box.state.vertical_align)):
             for value, button in self.choices[key].items():
                 button.setChecked(value == current)
             self.bar.buttons[key].setIcon(self.choices[key][current].icon())
-        themed_style(self.bar.buttons['text_color'], 'border: 1px solid ' + color.name() + ';')
+        self.bar.buttons['text_color'].set_swatch(color.name())
 
     def popup(self, button, menu):
         self.refresh(force=True)
         self.bar._menu_target = self.bar.target_key(self.selected())
         self.bar.show_menu(button, menu)
+
+    def preview_size(self, value):
+        box = self.selected()
+        if (self._closing or box is None or not self.menus['text_size'].isVisible()
+                or self.bar.target_key(box) != self.bar._menu_target):
+            return
+        if self._size_session is None:
+            state = box.state
+            self._size_session = (box, self.bar.target_key(box), state.html_content,
+                                  state.font_size, getattr(state, 'rich_text_version', 0))
+        # Sem checkpoints a cada passo: o histórico recebe só o valor final.
+        preview_property(self.bar.window, self.bar.window.update_font_size, value)
+        self.bar.buttons['text_size'].setText(format_size(value))
+
+    def commit_size(self):
+        # Fechar o popup confirma a prévia, como na opacidade; Esc desfaz antes.
+        session, self._size_session = self._size_session, None
+        box = self.selected()
+        if session and box is session[0] and box.state.html_content != session[2]:
+            self.bar.window.save_snapshot()
+
+    def cancel_size(self):
+        session, self._size_session = self._size_session, None
+        if not session:
+            return
+        box, key, html, size, rich = session
+        if self.selected() is not box or self.bar.target_key(box) != key:
+            return
+        box.state.html_content, box.state.font_size = html, size
+        box.state.rich_text_version = rich
+        preview_property(self.bar.window, box.apply_state)
+        if self.bar.window.canvas_edit.box is box:
+            self.bar.window.canvas_edit.sync_panel()
 
     def apply_size(self):
         # Esc e a troca de seleção não confirmam um valor pendente.
@@ -142,6 +180,7 @@ class TextFloatingTools(QObject):
 
     def eventFilter(self, source, event):
         if event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
+            self.cancel_size()
             self.close_menus()
             self.bar.restore_focus()
             return True
@@ -151,6 +190,8 @@ class TextFloatingTools(QObject):
         box = self.selected()
         if self._closing or box is None or self.bar.target_key(box) != self.bar._menu_target:
             return
+        if kind == 'size':
+            self._size_session = None  # O valor final é aplicado e gravado abaixo.
         self.close_menus()
         window = self.bar.window
         source = box.text_item.textCursor()
