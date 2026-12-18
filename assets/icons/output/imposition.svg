@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="72" viewBox="0 0 96 72">
+  <defs>
+    <linearGradient id="sheet" x2=".3" y2="1">
+      <stop stop-color="#fcfbff"/><stop offset="1" stop-color="#d3c6ff"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".2" y2="1">
+      <stop stop-color="#aa92f5"/><stop offset="1" stop-color="#7859ca"/>
+    </linearGradient>
+    <g id="badge">
+      <rect width="28" height="18" rx="3" fill="url(#ink)"/>
+      <circle cx="8" cy="6.5" r="3" fill="#fff"/>
+      <path d="M3 15a5 5 0 0 1 10 0z" fill="#eae3ff"/>
+      <path d="M15 7h9m-9 4h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g transform="rotate(9 49 34)">
+    <rect x="16" y="9" width="67" height="50" rx="6" fill="#7852ba" stroke="#af96f6" stroke-width="2"/>
+  </g>
+  <g transform="rotate(-7 44 38)">
+    <rect x="10" y="17" width="70" height="50" rx="6" fill="#17152a" opacity=".45"/>
+    <rect x="10" y="14" width="70" height="50" rx="6" fill="url(#sheet)" stroke="#fff" stroke-width="1.6"/>
+    <use xlink:href="#badge" x="15" y="19"/><use xlink:href="#badge" x="47" y="19"/>
+    <use xlink:href="#badge" x="15" y="41"/><use xlink:href="#badge" x="47" y="41"/>
+  </g>
+  <path d="M8 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7M88 53l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#baa8ff"/>
+</svg>

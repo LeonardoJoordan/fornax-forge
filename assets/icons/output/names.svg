@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 0 128 96">
+  <defs>
+    <linearGradient id="folder" x2=".2" y2="1">
+      <stop stop-color="#ffde99"/><stop offset="1" stop-color="#ff9b4c"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-6 62 50)">
+    <path d="M13 76V22q0-6 6-6h23l12 10h46q6 0 6 6v44z" fill="#dd7532" stroke="#ffad61" stroke-width="2"/>
+    <rect x="37" y="16" width="60" height="48" rx="4" fill="#fff5d8" transform="rotate(11 67 40)"/>
+    <rect x="21" y="31" width="77" height="38" rx="4" fill="#fff"/>
+    <path d="M13 42q0-5 5-5h87q6 0 5 6l-6 33q-1 6-7 6H20q-7 0-7-7z" fill="url(#folder)" stroke="#ffe2ad" stroke-width="2"/>
+    <path d="M26 50h27m-27 8h17" stroke="#c36332" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(18 90 70)">
+    <path d="M64 70l13-14h36q4 0 4 4v20q0 4-4 4H77z" fill="#7e58c2" stroke="#e8deff" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="78" cy="70" r="4" fill="#ffe8be"/>
+    <path d="M89 67h19m-19 7h12" stroke="#f8f4ff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M112 4q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffb06a"/>
+</svg>

@@ -1,15 +1,17 @@
 """Configuração de folhas e ladrilhamento com uma prévia interativa compartilhada."""
 from copy import deepcopy
-from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QSignalBlocker, QTimer
-from PySide6.QtGui import QPainter, QPixmap, QImage, QColor, QPen, QPainterPath
+from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QSignalBlocker, QTimer, QSize, QRect
+from PySide6.QtGui import QPainter, QPixmap, QImage, QColor, QPen, QPainterPath, QIcon
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
                               QLabel, QComboBox, QCheckBox, QGroupBox, QPushButton,
-                              QScrollArea, QButtonGroup)
+                              QScrollArea, QButtonGroup, QSizePolicy)
 
 from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
 from core.i18n import tr
-from core.themes import themed_style, theme_color
+from core.resources import ICONS_DIR, action_icon_path
+from core.theme_icons import themed_svg_icon
+from core.themes import graphite_sheet, themed_style, sheet_color, paint_paper_shadow
 from core.tiling import (build_tile_plan, tile_sheet_rect, tile_crop_mark_segments, UNITS_PER_MM,
                         BLEED_MARGIN_MM, sheet_margins, reserved_margin_mm)
 from .imposition import DPI
@@ -25,7 +27,16 @@ class TileMap(QWidget):
         super().__init__(parent)
         self.bounds = QRectF(bounds)
         self.image = None
-        self.message = ''
+        self.error = QLabel()
+        self.error.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.error.setWordWrap(True)
+        self.error.setTextFormat(Qt.TextFormat.PlainText)
+        self.error.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.error.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        themed_style(self.error, 'background: transparent; color: @warning@; font-size: 14px; font-weight: 600;')
+        notice = QVBoxLayout(self)
+        notice.setContentsMargins(24, 20, 24, 20)
+        notice.addWidget(self.error)
         self.plan = None
         self.assembler = None
         self.selected = 0
@@ -37,6 +48,10 @@ class TileMap(QWidget):
         self._translation = QPointF()
         self.setMinimumSize(280, 300)
         self.setToolTip(tr("Arraste o desenho para ajustar sua posição nas folhas."))
+
+    @property
+    def message(self):
+        return self.error.text()
 
     def scene_bounds(self):
         if self._drag_scene is not None:
@@ -137,21 +152,21 @@ class TileMap(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.fillRect(self.rect(), QColor(theme_color('panel')))
+        painter.fillRect(self.rect(), QColor(sheet_color('panel')))
         if self.message:
-            painter.setPen(QColor(theme_color('warning')))
-            painter.drawText(self.rect().adjusted(20, 20, -20, -20),
-                             Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.message)
             return
         if self.image is None:
-            painter.setPen(QColor(theme_color('muted')))
+            painter.setPen(QColor(sheet_color('muted')))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, tr("Carregando prévia…"))
             return
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         if self.sheet or not self.has_layout:
+            paint_paper_shadow(painter, self.image_rect(), QRectF(event.rect()))
             painter.drawPixmap(self.image_rect(), self.image, QRectF(self.image.rect()))
             self._paint_bleed(painter)
             return
+        if self.assembler:
+            paint_paper_shadow(painter, self.map_rect(self.paper_rects()[0][0]), QRectF(event.rect()))
         for rect, _ in self.paper_rects():
             painter.fillRect(self.map_rect(rect), QColor('white'))
         painter.save()
@@ -193,7 +208,7 @@ class TileMap(QWidget):
             painter.restore()
         for index, (paper, name) in enumerate(self.paper_rects()):
             rect = self.map_rect(paper)
-            pen = QPen(QColor(theme_color('accent' if index == self.selected else 'border_strong')), 1)
+            pen = QPen(QColor(sheet_color('accent' if index == self.selected else 'border_strong')), 1)
             pen.setStyle(Qt.PenStyle.DashLine)
             painter.setPen(pen)
             painter.drawRect(rect)
@@ -265,6 +280,65 @@ class TileMap(QWidget):
         super().focusOutEvent(event)
 
 
+class _ModeButton(QPushButton):
+    """Ilustra a disposição e identifica a escolha também pelo visto."""
+
+    def __init__(self, text, mode):
+        super().__init__(text)
+        self.setCheckable(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setIcon(QIcon(str(ICONS_DIR / 'output' / f'{mode}.svg')))
+        self.setIconSize(QSize(64, 48))
+        self.check = themed_svg_icon(action_icon_path('confirm'), 'success')
+        tint = '#393451' if mode == 'imposition' else '#213F40'
+        themed_style(self, graphite_sheet("""
+            QPushButton { background: @button@; color: @text@; font-size: 15px; font-weight: 600;
+                border: 1px solid @border@; border-radius: 11px; padding: 0 30px;
+                min-height: 64px; max-height: 64px; }
+            QPushButton:hover { background: @hover@; border-color: @border_strong@; }
+            QPushButton:focus { border-color: @accent@; }
+            QPushButton:checked { border-color: @success@; }
+        """, f"""
+            QPushButton:!hover {{ background: qlineargradient(x1:0, y1:0, x2:0.85, y2:0,
+                stop:0 {tint}, stop:1 #2D323D); }}
+        """))
+        install_backlight(self, active='success', radius=11)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self.isChecked():
+            with QPainter(self) as painter:
+                self.check.paint(painter, QRect(self.width() - 36, (self.height() - 22) // 2, 22, 22))
+
+
+def _dimension_pair(first, second, first_name, second_name):
+    from features.editor.frontend import compact
+    row = QHBoxLayout()
+    row.setSpacing(8)
+    for label, spin in ((first_name, first), (second_name, second)):
+        row.addWidget(compact(label, spin, width=None), 1)
+    return row
+
+
+_PANEL_STYLE = """
+QWidget#printControls, QWidget#valueField, QWidget#scrubStrip { background: transparent; }
+QFrame#compact { background: @field@; border: 1px solid @border@; border-radius: 7px; }
+QFrame#compact:hover { border-color: @border_strong@; }
+QFrame#compact[focused="true"] { border-color: @accent@; }
+QFrame#compact QAbstractSpinBox, QFrame#compact QLineEdit {
+    border: none; background: transparent; padding: 0; min-height: 0; color: @text@; font-size: 12px;
+}
+QFrame#compact QLabel { color: @muted@; font-size: 11px; }
+QFrame#compact QAbstractSpinBox:disabled, QFrame#compact QLineEdit:disabled { color: @muted@; }
+QGroupBox { border: none; border-top: 1px solid @border@; border-radius: 0; margin-top: 10px;
+    padding-top: 12px; font-size: 13px; font-weight: 600; }
+QGroupBox::title { subcontrol-origin: margin; left: 0; padding: 0 8px 0 0;
+    background: @surface@; color: @text@; font-size: 14px; font-weight: 600; }
+QLabel#originalMessage { color: @text@; font-size: 17px; font-weight: 600; }
+QLabel#originalSize { color: @muted@; font-size: 13px; }
+"""
+
+
 class TilingPanel(QWidget):
     changed = Signal()
     def __init__(self, renderer, parent=None, *, initial=None, imposition_settings=None, automatic=False):
@@ -290,16 +364,19 @@ class TilingPanel(QWidget):
         self._preview_timer.timeout.connect(self._render_preview)
         initial, presets = initial or {}, imposition_settings or {}
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setContentsMargins(8, 8, 8, 0)
+        outer.setSpacing(10)
+        themed_style(self, graphite_sheet(_PANEL_STYLE))
         self.tiling = QCheckBox(tr("Dividir em ladrilhos"))
         self.tiling.setChecked(bool(initial.get('enabled', initial.get("tiling", False))))
         if automatic:
             self.mode_buttons = QButtonGroup(self)
             mode_row = QHBoxLayout()
+            mode_row.setSpacing(14)
             self.items_button = self._mode_button(tr('Itens por folha'), 'imposition')
             self.tiles_button = self._mode_button(tr('Ladrilhos'), 'tiles')
-            mode_row.addWidget(self.items_button)
-            mode_row.addWidget(self.tiles_button)
+            mode_row.addWidget(self.items_button, 1)
+            mode_row.addWidget(self.tiles_button, 1)
             outer.addLayout(mode_row)
             self.tiling.hide()
             self._check_mode_button()
@@ -308,13 +385,15 @@ class TilingPanel(QWidget):
         self.details = QWidget()
         body = QHBoxLayout(self.details)
         body.setContentsMargins(0, 0, 0, 0)
-        self.details.setMinimumHeight(360)
+        body.setSpacing(12)
         outer.addWidget(self.details, 1)
-        controls = QWidget()
-        controls.setMinimumWidth(270)
+        controls = QWidget(objectName='printControls')
         settings_layout = QVBoxLayout(controls)
-        settings_layout.setContentsMargins(0, 0, 10, 0)
+        settings_layout.setContentsMargins(0, 0, 8, 0)
+        settings_layout.setSpacing(9)
         scroll = QScrollArea()
+        scroll.setMinimumWidth(372)
+        scroll.setMaximumWidth(416)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -323,22 +402,25 @@ class TilingPanel(QWidget):
         size = renderer.bounds
         size_label = QLabel(tr("Original: {largura:.1f} × {altura:.1f} mm").format(
             largura=size.width() / UNITS_PER_MM, altura=size.height() / UNITS_PER_MM,
-            quantidade=len(renderer.slots)))
+            quantidade=len(renderer.slots)), objectName='originalSize')
         size_label.setWordWrap(True)
         settings_layout.addWidget(size_label)
         self.target_width, self.target_height = self.measure(1, 50000), self.measure(1, 50000)
         target_width = initial.get("target_size_mm", [size.width() / UNITS_PER_MM, size.height() / UNITS_PER_MM])[0]
         self.target_width.setValue(target_width)
         self.target_height.setValue(target_width * size.height() / size.width())
-        dimensions = QFormLayout()
-        dimensions.addRow(tr("Largura final"), self.target_width)
-        dimensions.addRow(tr("Altura final"), self.target_height)
+        settings_layout.addLayout(_dimension_pair(self.target_width, self.target_height,
+                                                   tr("Largura final"), tr("Altura final")))
         self.restore_size = QPushButton(tr("Restaurar tamanho original"))
+        self.restore_size.setIcon(themed_svg_icon(action_icon_path('undo')))
         self.restore_size.clicked.connect(self._restore_original_size)
-        dimensions.addRow(self.restore_size)
-        settings_layout.addLayout(dimensions)
+        settings_layout.addWidget(self.restore_size)
         self.paper_group = QGroupBox(tr("Folha de saída"))
         form = self.paper_form = QFormLayout(self.paper_group)
+        form.setContentsMargins(0, 8, 0, 0)
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(8)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         self.paper = QComboBox()
         for name, size in (('A4', (210, 297)), ('A3', (297, 420)), ('A5', (148, 210)),
                            ('Carta', (215.9, 279.4)), ('Personalizado', None)):
@@ -355,22 +437,28 @@ class TilingPanel(QWidget):
         self.height.setValue(initial.get('paper', preset_paper)[1])
         form.addRow(tr('Papel'), self.paper)
         form.addRow(tr('Orientação'), self.orientation)
-        form.addRow(tr('Largura'), self.width)
-        form.addRow(tr('Altura'), self.height)
+        form.addRow(_dimension_pair(self.width, self.height, tr('Largura'), tr('Altura')))
         self.margin_enabled = self._option_button(tr('Margem de sangria')) if automatic else QCheckBox(tr('Habilitar margem na folha'))
         self.margin_enabled.setChecked(initial.get('margin_enabled', presets.get('bleed_margin', False)))
         self.margin = self.measure(0, 2000)
         self.margin.setValue(BLEED_MARGIN_MM if automatic else initial.get('margin_value', 5))
-        form.addRow(self.margin_enabled)
         if automatic:
             self.margin.hide()
         else:
+            form.addRow(self.margin_enabled)
             form.addRow(tr('Margem da folha'), self.margin)
         self.margin_enabled.setToolTip(tr('Reserva 5 mm em cada lado da folha. A faixa vermelha é mostrada apenas na prévia.'))
         self.crop_marks = self._option_button(tr('Marcas de corte')) if automatic else QCheckBox(tr('Habilitar marcas de corte'))
         self.crop_marks.setChecked(initial.get('crop_marks', presets.get('crop_marks', False)))
         self.crop_marks.setToolTip(tr('Reserva mais 5 mm em cada lado: marcas de 3 mm, separadas do item por 2 mm.'))
-        form.addRow(self.crop_marks)
+        if automatic:
+            options = QHBoxLayout()
+            options.setSpacing(8)
+            options.addWidget(self.margin_enabled, 1)
+            options.addWidget(self.crop_marks, 1)
+            form.addRow(options)
+        else:
+            form.addRow(self.crop_marks)
         # Older standalone settings may contain repeated artwork for assembly.
         # The current UI uses only each sheet's own margin, without extra overlap.
         self._legacy_overlap_mm = initial.get('overlap_mm', 0)
@@ -382,13 +470,30 @@ class TilingPanel(QWidget):
         self.offset_x.hide()
         self.offset_y.hide()
         self.optimize = QPushButton(tr('Otimizar disposição'))
+        self.optimize.setIcon(themed_svg_icon(action_icon_path('zoom-fit')))
         self.optimize.clicked.connect(self._optimize)
         form.addRow(self.optimize)
         settings_layout.addWidget(self.paper_group)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
-        themed_style(self.summary, 'color: @text@; font-weight: bold; padding: 4px 0;')
+        themed_style(self.summary, 'color: @text@; font-size: 14px; font-weight: 600; min-height: 17px;')
         outer.insertWidget(1, self.summary)
+        self.original = QWidget()
+        original = QVBoxLayout(self.original)
+        original.setSpacing(10)
+        printer = QLabel()
+        art = QIcon(str(ICONS_DIR / 'output' / 'printer.svg'))
+        printer.setPixmap(art.pixmap(QSize(224, 160), self.devicePixelRatioF()))
+        original.addStretch()
+        original.addWidget(printer, 0, Qt.AlignmentFlag.AlignCenter)
+        self.original_message = QLabel(tr('Um item por página, no tamanho original do modelo.'),
+                                       objectName='originalMessage')
+        self.original_message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.original_message.setWordWrap(True)
+        original.addWidget(self.original_message)
+        original.addWidget(QLabel(size_label.text(), objectName='originalSize'), 0, Qt.AlignmentFlag.AlignCenter)
+        original.addStretch()
+        outer.addWidget(self.original, 1)
         self.hint = QLabel(tr('O tamanho final é preservado: itens menores são distribuídos na folha; '
                              'desenhos maiores são divididos em ladrilhos A1, B1, A2… '
                              'Arraste o desenho sobre as folhas para ajustar a posição. '
@@ -401,16 +506,18 @@ class TilingPanel(QWidget):
         body.addLayout(right, 3)
         self.view_mode = QComboBox()
         self.view_mode.addItems([tr('Mapa das folhas'), tr('Folha selecionada')])
-        right.addWidget(self.view_mode)
+        navigation = QHBoxLayout()
+        navigation.addWidget(self.view_mode, 1)
+        right.addLayout(navigation)
         self.preview = TileMap(renderer.bounds)
+        self.preview.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         right.addWidget(self.preview, 1)
         self.position = QComboBox()
         self.position.setMaxVisibleItems(12)
-        right.addWidget(self.position)
-        self.error = QLabel()
-        self.error.setWordWrap(True)
-        themed_style(self.error, 'color: @warning@;')
-        outer.addWidget(self.error)
+        self.position.setMinimumWidth(92)
+        navigation.addWidget(self.position)
+        # O aviso ocupa a própria prévia sem deslocar os campos durante a edição.
+        self.error = self.preview.error
         self.paper.currentIndexChanged.connect(self._paper_changed)
         self.orientation.currentIndexChanged.connect(self._orientation_changed)
         for widget in (self.width, self.height, self.margin, self.offset_x, self.offset_y):
@@ -440,15 +547,7 @@ class TilingPanel(QWidget):
         return 'tiles' if not self.repeat else 'imposition'
 
     def _mode_button(self, text, mode):
-        button = QPushButton(text)
-        button.setCheckable(True)
-        button.setMinimumHeight(32)
-        button.setCursor(Qt.CursorShape.PointingHandCursor)
-        themed_style(button, '''QPushButton { background: @button@; color: @text@;
-            border: 1px solid @border@; border-radius: 4px; padding: 4px 12px; }
-            QPushButton:hover { background: @hover@; }
-            QPushButton:checked { background: @success@; color: @field@; border-color: @success@; }''')
-        install_backlight(button, active='success', hover=None, radius=4)
+        button = _ModeButton(text, mode)
         self.mode_buttons.addButton(button)
         button.clicked.connect(lambda: self._switch_mode(mode))
         return button
@@ -459,11 +558,11 @@ class TilingPanel(QWidget):
         button.setCheckable(True)
         button.setFixedHeight(33)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        themed_style(button, '''QPushButton { background: @button@; color: @muted@;
+        themed_style(button, graphite_sheet('''QPushButton { background: @button@; color: @muted@;
             border: 1px solid @border@; border-radius: 4px; padding: 0 10px;
             min-height: 31px; max-height: 31px; }
             QPushButton:hover { background: @hover@; }
-            QPushButton:checked { background: @selection@; color: @text@; border-color: @accent@; }''')
+            QPushButton:checked { background: @selection@; color: @text@; border-color: @accent@; }'''))
         install_backlight(button, hover=None, radius=4)
         return button
 
@@ -596,6 +695,7 @@ class TilingPanel(QWidget):
             self._positioned = True
         self._mode_controls()
         self.details.setVisible(self.tiling.isChecked())
+        self.original.setVisible(not self.tiling.isChecked())
 
         self.margin.setEnabled(self.margin_enabled.isChecked())
         self.view_mode.setEnabled(self.tiling.isChecked())
@@ -631,11 +731,13 @@ class TilingPanel(QWidget):
                         self.offset_x.setValue(offset[0])
                         self.offset_y.setValue(offset[1])
             else:
-                self.summary.setText(tr('Um item por página, no tamanho original do modelo.'))
+                self.summary.setText(self.original_message.text())
         except ValueError as problem:
             error = str(problem)
             self.summary.clear()
+        self.summary.setVisible(self.tiling.isChecked())
         self.error.setText(error or self._preview_error)
+        self.error.setVisible(bool(self.error.text()))
         self._plan_error = error
         self.changed.emit()
         with QSignalBlocker(self.position):
@@ -665,8 +767,7 @@ class TilingPanel(QWidget):
         if self._closing or not self.tiling.isChecked():
             self._preview_timer.stop()
             return
-        self.preview.message = self._plan_error or self._preview_error
-        if self.preview.message:
+        if self._plan_error or self._preview_error:
             # Não substituir uma folha inválida pelo cartão isolado: isso faria
             # o cartão parecer ser a folha, escondendo a falta de margem.
             self._preview_timer.stop()
@@ -719,6 +820,7 @@ class TilingPanel(QWidget):
         except Exception as error:
             self._preview_error = tr('Não foi possível gerar a prévia: {erro}').format(erro=error)
             self.error.setText(self._preview_error)
+            self.error.show()
             self._request_preview()
             self.changed.emit()
 
