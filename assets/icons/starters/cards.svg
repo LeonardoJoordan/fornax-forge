@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112">
+  <defs>
+    <linearGradient id="card" x2="0.25" y2="1">
+      <stop stop-color="#f6f1ff"/>
+      <stop offset="1" stop-color="#c6b7ff"/>
+    </linearGradient>
+    <linearGradient id="badge" x2="0.4" y2="1">
+      <stop stop-color="#ac96f3"/>
+      <stop offset="1" stop-color="#7054bd"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(11 95 45)">
+    <rect x="49" y="17" width="89" height="60" rx="7" fill="#20193a" opacity=".32"/>
+    <rect x="49" y="14" width="89" height="60" rx="7" fill="url(#badge)" stroke="#c5b0ff" stroke-width="1.5"/>
+    <rect x="55" y="20" width="77" height="48" rx="3" fill="none" stroke="#e4dcff" opacity=".65"/>
+    <path d="M71 29h44m-34 7h24" fill="none" stroke="#ece6ff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-8 69 65)">
+    <rect x="22" y="37" width="94" height="61" rx="8" fill="#16132a" opacity=".4"/>
+    <rect x="22" y="33" width="94" height="61" rx="8" fill="url(#card)" stroke="#fcfaff" stroke-width="1.5"/>
+    <rect x="31" y="44" width="30" height="35" rx="5" fill="#9079d7"/>
+    <circle cx="46" cy="55" r="6.7" fill="#f6f1ff"/>
+    <path d="M35 75c0-14 22-14 22 0z" fill="#f6f1ff"/>
+    <path d="M71 50h32" stroke="#594396" stroke-width="5" stroke-linecap="round"/>
+    <path d="M71 61h24m-24 8h16" fill="none" stroke="#9780d9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M96 83l-2 15 7-4 6 4-1-15" fill="#db8844"/>
+    <circle cx="101" cy="82" r="10.5" fill="#f8bd62" stroke="#fff1b8" stroke-width="2"/>
+    <path d="M101 76l1.8 3.7 4.2.6-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4.2-.6z" fill="#fff2c6"/>
+  </g>
+  <path d="M26 13q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9M137 86l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#bca4ff"/>
+</svg>
