@@ -1,15 +1,15 @@
 """Configuração de folhas e ladrilhamento com uma prévia interativa compartilhada."""
 from copy import deepcopy
-from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QSignalBlocker, QTimer, QSize, QRect
-from PySide6.QtGui import QPainter, QPixmap, QImage, QColor, QPen, QPainterPath, QIcon
+from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QSignalBlocker, QTimer, QSize, QRect, QLocale
+from PySide6.QtGui import QPainter, QPixmap, QImage, QColor, QPen, QPainterPath
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
                               QLabel, QComboBox, QCheckBox, QGroupBox, QPushButton,
                               QScrollArea, QButtonGroup, QSizePolicy)
 
 from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
-from core.i18n import tr
-from core.resources import ICONS_DIR, action_icon_path
+from core.i18n import current_locale, tr
+from core.resources import action_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, sheet_color, paint_paper_shadow
 from core.tiling import (build_tile_plan, tile_sheet_rect, tile_crop_mark_segments, UNITS_PER_MM,
@@ -280,29 +280,60 @@ class TileMap(QWidget):
         super().focusOutEvent(event)
 
 
+class _PageDimensions(QWidget):
+    """Mostra a proporção da página original e suas cotas, sem renderizar o modelo."""
+
+    def __init__(self, bounds):
+        super().__init__()
+        self.page_size = bounds.size()
+        self.setFixedSize(360, 236)
+
+    def paintEvent(self, event):
+        size = self.page_size.scaled(300, 180, Qt.AspectRatioMode.KeepAspectRatio)
+        page = QRectF(0, 0, size.width(), size.height())
+        page.moveCenter(QPointF(self.width() / 2 + 20, self.height() / 2 + 17))
+        with QPainter(self) as painter:
+            painter.setPen(QColor(sheet_color('border_strong')))
+            painter.setBrush(QColor(sheet_color('button')))
+            painter.drawRect(page)
+            painter.translate(page.topLeft())
+            self._dimension(painter, page.width(), self.page_size.width())
+            painter.translate(0, page.height())
+            painter.rotate(-90)
+            self._dimension(painter, page.height(), self.page_size.height())
+
+    @staticmethod
+    def _dimension(painter, length, units):
+        value = f'{units / UNITS_PER_MM:.2f}'.rstrip('0').rstrip('.')
+        label = value.replace('.', QLocale(current_locale()).decimalPoint()) + ' mm'
+        painter.setPen(QColor(sheet_color('border_strong')))
+        painter.drawLine(QPointF(0, -12), QPointF(length, -12))
+        for x in (0, length):
+            painter.drawLine(QPointF(x, -17), QPointF(x, -7))
+        painter.setPen(QColor(sheet_color('text')))
+        painter.drawText(QRectF(length / 2 - 80, -41, 160, 22), Qt.AlignmentFlag.AlignCenter, label)
+
+
 class _ModeButton(QPushButton):
-    """Ilustra a disposição e identifica a escolha também pelo visto."""
+    """Identifica o modo ativo pela borda e pelo visto."""
 
     def __init__(self, text, mode):
         super().__init__(text)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setIcon(QIcon(str(ICONS_DIR / 'output' / f'{mode}.svg')))
-        self.setIconSize(QSize(64, 48))
+        glyph = object_icon_path('table') if mode == 'imposition' else action_icon_path('split-cells')
+        self.setIcon(themed_svg_icon(glyph))
+        self.setIconSize(QSize(20, 20))
         self.check = themed_svg_icon(action_icon_path('confirm'), 'success')
-        tint = '#393451' if mode == 'imposition' else '#213F40'
         themed_style(self, graphite_sheet("""
-            QPushButton { background: @button@; color: @text@; font-size: 15px; font-weight: 600;
-                border: 1px solid @border@; border-radius: 11px; padding: 0 30px;
-                min-height: 64px; max-height: 64px; }
+            QPushButton { background: @button@; color: @text@; font-size: 14px; font-weight: 600;
+                border: 1px solid @border@; border-radius: 7px; padding: 0 30px;
+                min-height: 42px; max-height: 42px; }
             QPushButton:hover { background: @hover@; border-color: @border_strong@; }
             QPushButton:focus { border-color: @accent@; }
             QPushButton:checked { border-color: @success@; }
-        """, f"""
-            QPushButton:!hover {{ background: qlineargradient(x1:0, y1:0, x2:0.85, y2:0,
-                stop:0 {tint}, stop:1 #2D323D); }}
         """))
-        install_backlight(self, active='success', radius=11)
+        install_backlight(self, active='success', radius=7)
 
     def paintEvent(self, event):
         super().paintEvent(event)
@@ -334,7 +365,7 @@ QGroupBox { border: none; border-top: 1px solid @border@; border-radius: 0; marg
     padding-top: 12px; font-size: 13px; font-weight: 600; }
 QGroupBox::title { subcontrol-origin: margin; left: 0; padding: 0 8px 0 0;
     background: @surface@; color: @text@; font-size: 14px; font-weight: 600; }
-QLabel#originalMessage { color: @text@; font-size: 17px; font-weight: 600; }
+QLabel#originalMessage { color: @muted@; font-size: 14px; }
 QLabel#originalSize { color: @muted@; font-size: 13px; }
 """
 
@@ -481,17 +512,15 @@ class TilingPanel(QWidget):
         self.original = QWidget()
         original = QVBoxLayout(self.original)
         original.setSpacing(10)
-        printer = QLabel()
-        art = QIcon(str(ICONS_DIR / 'output' / 'printer.svg'))
-        printer.setPixmap(art.pixmap(QSize(224, 160), self.devicePixelRatioF()))
+        dimensions = _PageDimensions(renderer.bounds)
+        dimensions.setAccessibleName(size_label.text())
         original.addStretch()
-        original.addWidget(printer, 0, Qt.AlignmentFlag.AlignCenter)
+        original.addWidget(dimensions, 0, Qt.AlignmentFlag.AlignCenter)
         self.original_message = QLabel(tr('Um item por página, no tamanho original do modelo.'),
                                        objectName='originalMessage')
         self.original_message.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.original_message.setWordWrap(True)
         original.addWidget(self.original_message)
-        original.addWidget(QLabel(size_label.text(), objectName='originalSize'), 0, Qt.AlignmentFlag.AlignCenter)
         original.addStretch()
         outer.addWidget(self.original, 1)
         self.hint = QLabel(tr('O tamanho final é preservado: itens menores são distribuídos na folha; '

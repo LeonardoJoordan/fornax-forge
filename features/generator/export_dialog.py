@@ -1,16 +1,15 @@
 from core.themes import graphite_sheet, themed_style
 from core.backlight import install_backlight
-from core.resources import ICONS_DIR, action_icon_path, object_icon_path
+from core.resources import action_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.dialog_buttons import get_text as dialog_get_text, style_dialog_button_box
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QLineEdit,
                                QPushButton, QHBoxLayout, QGridLayout,
-                               QDialogButtonBox, QFrame, QDoubleSpinBox,
+                               QDialogButtonBox, QDoubleSpinBox,
                                QWidget, QScrollArea, QTabWidget,
                                QComboBox, QMessageBox)
 from copy import deepcopy
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QIcon
 from .output_layout import from_legacy_preset, effective_settings
 from .preset_warnings import warning_display_name, warning_tooltip, with_model_ratio_snapshot
 from core.i18n import tr
@@ -23,8 +22,6 @@ QDialog, QWidget#outputPage, QScrollArea, QScrollArea > QWidget > QWidget {
 QLabel { color: @text@; background: transparent; }
 QLabel#muted { color: @muted@; font-size: 13px; }
 QLabel#section { font-size: 14px; font-weight: 600; }
-QLabel#title { font-size: 21px; font-weight: 700; }
-QFrame#nameHeader { background: @button@; border-radius: 12px; }
 QTabWidget::pane { border: none; border-top: 1px solid @border@; }
 QTabBar::tab {
     background: transparent; color: @muted@; padding: 10px 16px;
@@ -99,33 +96,15 @@ class ConfigDialog(QDialog):
         tab_naming = QWidget(objectName='outputPage')
         ly_naming = QVBoxLayout(tab_naming)
         ly_naming.setSpacing(12)
-        ly_naming.setContentsMargins(6, 16, 6, 8)
+        ly_naming.setContentsMargins(8, 22, 8, 8)
+        tab_naming.setAccessibleName(tr("Nomenclatura"))
 
-        header = QFrame(objectName='nameHeader')
-        header_row = QHBoxLayout(header)
-        header_row.setContentsMargins(16, 12, 22, 12)
-        header_row.setSpacing(18)
-        folder = QLabel()
-        icon = QIcon(str(ICONS_DIR / 'output' / 'names.svg'))
-        folder.setPixmap(icon.pixmap(QSize(112, 84), self.devicePixelRatioF()))
-        header_row.addWidget(folder)
-        heading = QVBoxLayout()
-        heading.setSpacing(6)
-        heading.addStretch()
-        heading.addWidget(QLabel(tr("Nomenclatura"), objectName='title'))
-        explanation = QLabel(tr("Define o nome dos arquivos usando campos como {Nome}."), objectName='muted')
+        pattern_title = QLabel(tr("<b>Padrão de nomenclatura:</b>"), objectName='section')
+        pattern_title.setToolTip(tr("Define o nome dos arquivos usando campos como {Nome}."))
+        ly_naming.addWidget(pattern_title)
+        explanation = QLabel(pattern_title.toolTip(), objectName='muted')
         explanation.setWordWrap(True)
-        heading.addWidget(explanation)
-        heading.addStretch()
-        header_row.addLayout(heading, 1)
-        ly_naming.addWidget(header)
-        ly_naming.addSpacing(8)
-
-        lbl_patern_title = QLabel(tr("<b>Padrão de nomenclatura:</b>"))
-        lbl_patern_title.setObjectName('section')
-        lbl_patern_title.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
-        lbl_patern_title.setToolTip(tr("Define o nome dos arquivos usando campos como {Nome}."))
-        ly_naming.addWidget(lbl_patern_title)
+        ly_naming.addWidget(explanation)
         ly_preview = QHBoxLayout()
 
         self.txt_pattern = QLineEdit()
@@ -173,7 +152,7 @@ class ConfigDialog(QDialog):
         themed_style(self.lbl_link_warning, "color: @warning@; font-weight: bold; padding: 5px; border: 1px solid @warning@; border-radius: 4px;")
         self.lbl_link_warning.setVisible(False)
         self.lbl_link_warning.setWordWrap(True)
-        ly_naming.insertWidget(1, self.lbl_link_warning)
+        ly_naming.insertWidget(0, self.lbl_link_warning)
 
         # --- ABA 2: Impressão e Imposição ---
         tab_print = QWidget(objectName='outputPage')
