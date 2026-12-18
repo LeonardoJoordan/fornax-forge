@@ -12,7 +12,10 @@ from PySide6.QtWidgets import (
 )
 
 from core.dialog_buttons import get_text, install_dialog_button_style
+from core.template_manager import slugify_model_name
 from core.themes import theme_manager
+from features.workspace.export_models_dialog import ExportModelsDialog
+from features.workspace.import_models_dialog import ImportModelsDialog
 from features.workspace.model_info_dialog import ModelInfoDialog
 
 
@@ -80,3 +83,47 @@ class DialogAppearanceTest(unittest.TestCase):
             self.assertIn('Atualizado', [label.text() for label in tabs.currentWidget().findChildren(QLabel)])
             self.assertEqual(len(tabs.currentWidget().findChildren(QTreeWidget)), 2)
             self.assertTrue(dialog.findChild(QDialogButtonBox).isVisible())
+
+    def test_import_compact_layout_preserves_conflict_choices(self):
+        models = [('a', 'Certificado', 'Modelo integralmente protegido'),
+                  ('b', 'Convite', 'Sem proteção')]
+        dialog = ImportModelsDialog(None, models, {slugify_model_name('Certificado')})
+        self.addCleanup(dialog.close)
+        dialog.show()
+        self.app.processEvents()
+        self.assertFalse(dialog.get_decisions()['a']['import'])
+        self.assertTrue(dialog.get_decisions()['b']['import'])
+        dialog.resize(600, 420)
+        self.app.processEvents()
+        self.assertTrue(dialog.table.isColumnHidden(1))
+        self.assertEqual(dialog.table.horizontalScrollBar().maximum(), 0)
+        dialog.select_all.click()
+        dialog.replace_all.click()
+        expected = dialog.get_decisions()
+        self.assertEqual(expected['a'], {'import': True, 'action': 'replace'})
+        self.assertTrue(dialog.summary.property('replacing'))
+        dialog.resize(940, 600)
+        self.app.processEvents()
+        self.assertFalse(dialog.table.isColumnHidden(1))
+        self.assertEqual(dialog.get_decisions(), expected)
+        dialog.copy_all.click()
+        self.assertFalse(dialog.summary.property('replacing'))
+        self.assertEqual(dialog.get_decisions()['a']['action'], 'rename')
+
+    def test_export_search_keeps_selections_and_original_keys(self):
+        dialog = ExportModelsDialog(models=[('a', 'Certificado'), ('b', 'Convite')])
+        self.addCleanup(dialog.close)
+        dialog.show()
+        self.app.processEvents()
+        self.assertFalse(dialog.primary.isEnabled())
+        dialog.list_widget.setCurrentRow(0)
+        QTest.keyClick(dialog.list_widget, Qt.Key.Key_Space)
+        self.assertEqual(dialog.get_selected_models(), ['a'])
+        dialog.search.setText('conv')
+        self.assertTrue(dialog.list_widget.item(0).isHidden())
+        self.assertTrue(dialog.primary.isEnabled())
+        dialog.list_widget.item(1).setCheckState(Qt.CheckState.Checked)
+        self.assertEqual(dialog.get_selected_models(), ['a', 'b'])
+        self.assertIn('ZIP', dialog.summary.text())
+        dialog.clear_selection.click()
+        self.assertFalse(dialog.primary.isEnabled())
