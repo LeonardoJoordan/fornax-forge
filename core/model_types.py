@@ -118,9 +118,3 @@ def allows_back_page(kind) -> bool:
 
 def allows_organogram(kind) -> bool:
     return kind == ORGANOGRAM
-
-
-def allows_imposition(kind) -> bool:
-    # Organogramas mantêm a saída que já tinham; textos longos saem em folhas
-    # próprias, um documento por vez.
-    return kind != LONG_TEXT

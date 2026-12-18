@@ -90,13 +90,14 @@ def history_inputs(window):
                          'board_behind', 'keep_proportion', '_drag_start', '_resizing_from_handle',
                          '_board_cutout_owner', 'resize_handles', 'rotation_zones', 'handle_br',
                          '_pending_cell', '_overlays_enabled', '_selected_cell_ids', '_ctrl_cell_selection',
-                         '_ctrl_cell_drag', '_ctrl_cell_grabbed', '_shadow_token'}
+                         '_ctrl_cell_drag', '_ctrl_cell_grabbed', '_shadow_token', 'sheet_background'}
                 if set(vars(item)) - known:
                     return None
                 # Toda a fonte persistente, não a revisão nem o cache Qt. Assim,
                 # alterações Python sem sinal também invalidam a comparação.
                 for name in ('data','custom_name','layer_id','group_id','board_behind','keep_proportion'):
                     attrs.append((name, _freeze(getattr(item,name))))
+                attrs.append(('sheet_background', _freeze(getattr(item, 'sheet_background', False))))
             for name, value in (() if kind is TableItem else vars(item).items()):
                 if name in _NATIVE_FIELDS or name in _TRANSIENT_FIELDS:
                     continue

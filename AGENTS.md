@@ -52,6 +52,38 @@
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
 
+## Branch `documento/fundo-e-predefinicao` — 2026-12-18
+
+- Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
+  do lançamento. Ainda não foi para a `main` nem tem versão.
+- **Régua "Fundo das folhas"** (desenho aprovado pelo usuário). Nos textos
+  longos, a lista de Camadas tem uma linha arrastável: o que fica abaixo
+  dela se repete em todas as folhas, no mesmo lugar. Antes, só contava como
+  fundo o que cobria a página inteira. A caixa do texto corrido fica sempre
+  acima. Trazer para a frente e enviar para trás agem dentro de cada lado,
+  como no organograma. Nos modelos existentes, a régua começa onde o fundo
+  já estava (escolha do usuário), para saírem iguais.
+  - A régua fica em `flow_background_top`, no documento; a regra está em
+    `flow_roles` (`core/text_flow.py`).
+  - Na linha de comando, é a operação `fundo_das_folhas`. Detalhes em
+    [docs/GUIA_MODELOS_FORNAX.md](docs/GUIA_MODELOS_FORNAX.md).
+- **Predefinição nos textos longos** (defeito crítico): a geração desligava a
+  imposição nesses modelos e saía a folha inteira, sem as margens. Agora cada
+  folha do texto entra na folha de impressão, na geração e na prévia
+  (`flow_page_items` em `features/generator/renderer.py`). Ladrilhos também
+  seguem as folhas do texto. A prévia da janela de exportação mostra a
+  primeira folha (`_painted_card` em `features/generator/tiled_document.py`);
+  antes, pintava o modelo inteiro e o texto cobria a data e a assinatura.
+  Cartões e organogramas foram conferidos e estavam certos.
+- **Imagens dos modelos sem `QImageReader` sobre `QBuffer` do Python.** Com
+  uma geração ou prévia rodando, essa leitura trava o programa: a thread
+  segura uma trava do Qt e espera o Python, e a outra segura o Python e
+  espera a trava. Use `decode_image_bytes` (`core/image_bytes.py`), que
+  aplica a orientação EXIF. O defeito existia desde a primeira versão. É
+  uma causa provável de janelas travadas no Windows.
+- Linha de comando: depois de gerar, espera as threads do gerador
+  terminarem; antes, o processo podia fechar com o código 134.
+
 ## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 
 - `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em

@@ -18,6 +18,11 @@ O texto é medido uma vez, com as quebras de linha prontas, e cada folha
 desenha a faixa de linhas que lhe cabe. Assim a continuação de um parágrafo
 sai exatamente como a linha de baixo: sem recuo e, no justificado, ainda
 justificada.
+
+O fundo das folhas é marcado por uma régua na lista de camadas: a camada
+indicada em ``SHEET_BACKGROUND_KEY`` e tudo o que está abaixo dela se repete
+em todas as folhas, no mesmo lugar. Modelos sem a régua seguem a regra
+antiga (o plano de fundo e o que cobre a página inteira, abaixo da caixa).
 """
 from dataclasses import dataclass
 import math
@@ -136,6 +141,23 @@ def _item_bounds(kind, item):
     return x, y, w, h
 
 
+# Chave do documento com a camada mais alta do fundo das folhas ("" = só o
+# plano de fundo). Sem ela, vale a regra antiga, para os modelos já feitos
+# saírem iguais.
+SHEET_BACKGROUND_KEY = "flow_background_top"
+
+
+def _sheet_ruler_index(template, entries):
+    """Posição da régua em ``entries``: -1 sem fundo, None na regra antiga."""
+    anchor = template.get(SHEET_BACKGROUND_KEY)
+    if not isinstance(anchor, str):
+        return None
+    if not anchor:
+        return -1
+    # Camada que não existe mais (arquivo editado à mão): regra antiga.
+    return next((index for index, (key, _, _) in enumerate(entries) if key == anchor), None)
+
+
 def flow_roles(template, box):
     """Papel de cada objeto da página: fundo, cabeçalho, bloco ou a caixa.
 
@@ -148,6 +170,7 @@ def flow_roles(template, box):
     box_bottom = float(box.get("y", 0) or 0) + float(box.get("h", 0) or 0)
     entries = layer_entries(template)
     flow_index = next((index for index, (_, _, item) in enumerate(entries) if item is box), len(entries))
+    ruler = _sheet_ruler_index(template, entries)
     shapes = {item.get("object_id"): item for item in template.get("shapes", [])}
     roles = {}
     block_bottom = box_bottom
@@ -160,12 +183,16 @@ def flow_roles(template, box):
             masked.append(item)
             continue
         x, y, w, h = _item_bounds(kind, item)
-        covers_page = (
-            canvas_w > 0 and canvas_h > 0
-            and x <= canvas_w * 0.01 and y <= canvas_h * 0.01
-            and x + w >= canvas_w * 0.99 and y + h >= canvas_h * 0.99
-        )
-        if item.get("is_document_background") or (covers_page and index < flow_index):
+        if ruler is None:
+            covers_page = (
+                canvas_w > 0 and canvas_h > 0
+                and x <= canvas_w * 0.01 and y <= canvas_h * 0.01
+                and x + w >= canvas_w * 0.99 and y + h >= canvas_h * 0.99
+            )
+            background = covers_page and index < flow_index
+        else:
+            background = index <= ruler
+        if item.get("is_document_background") or background:
             roles[id(item)] = "background"
         elif y >= box_bottom - 0.5:
             roles[id(item)] = "block"
@@ -176,6 +203,27 @@ def flow_roles(template, box):
     for item in masked:
         roles[id(item)] = roles.get(id(shapes[item["mask_shape_id"]]), "header")
     return roles, max(0.0, block_bottom - box_bottom)
+
+
+def sheet_background_top(template):
+    """Camada mais alta do fundo das folhas, como a geração entende hoje.
+
+    Com a régua gravada, é a dela. Sem a régua, é onde a regra antiga põe o
+    fundo, para o editor mostrar a régua no lugar certo ao abrir modelos
+    antigos. "" quando só o plano de fundo se repete.
+    """
+    entries = layer_entries(template)
+    ruler = _sheet_ruler_index(template, entries)
+    if ruler is not None:
+        return entries[ruler][0] if ruler >= 0 else ""
+    box = flow_box_of(template) or {}
+    roles, _height = flow_roles(template, box)
+    top = ""
+    for key, kind, item in entries:
+        if (roles.get(id(item)) == "background" and not item.get("is_document_background")
+                and not (kind == "image" and item.get("mask_shape_id"))):
+            top = key
+    return top
 
 
 def flow_geometry(template, box, block_height):

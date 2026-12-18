@@ -59,6 +59,25 @@ Abertura por duplo clique depende da associação instalada pelo sistema; sua
 validação nos pacotes está pendente. O ícone previsto é o do programa, sem
 miniatura personalizada nesta versão.
 
+## Fundo das folhas (textos longos)
+
+Na lista de Camadas dos textos longos há uma linha dourada, **Fundo das
+folhas**. O que fica abaixo dela se repete em todas as folhas, no mesmo
+lugar: várias imagens e formas podem compor o fundo. O que fica acima segue
+as regras do texto corrido (o cabeçalho só na primeira folha; o que está
+abaixo da caixa acompanha o fim do texto). Arrasta-se a linha para mudar o
+fundo. A caixa do texto corrido fica sempre acima dela. Trazer para a frente
+e enviar para trás agem dentro de cada lado, como no organograma.
+
+- O documento guarda a camada mais alta do fundo em `flow_background_top`
+  (`""` = só o plano de fundo).
+- Modelos sem essa chave seguem a regra antiga: o plano de fundo e o que
+  cobre a página inteira abaixo da caixa. O editor abre a régua nesse lugar,
+  então eles saem iguais. A chave só é gravada ao salvar no editor.
+- Exceção rara: uma camada pequena entre duas que cobrem a página passa a
+  ser fundo ao salvar, porque a régua separa o fundo em um bloco só.
+- A 1.4.0 ignora a chave e usa a regra antiga, sem recusar o arquivo.
+
 ## Copiar dados para outra planilha
 
 Selecione células, linhas pelos números ou colunas pelos cabeçalhos e use

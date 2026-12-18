@@ -6,7 +6,7 @@ from PySide6.QtCore import QThread, Signal, Qt
 from PySide6.QtGui import QPageLayout
 
 from features.generator.production_plan import build_imposition_plan
-from features.generator.renderer import NativeRenderer, renderers_for_document
+from features.generator.renderer import NativeRenderer, flow_page_items, renderers_for_document
 
 
 class SheetPreviewWorker(QThread):
@@ -43,9 +43,6 @@ class SheetPreviewWorker(QThread):
             settings.pop('export_dpi', None)
             preview_dpi = max(1, min(300, int(1800 * 25.4 / max(
                 settings.get('sheet_w_mm', 210), settings.get('sheet_h_mm', 297)))))
-            plan = build_imposition_plan(self.rows, settings, validate_output=False)
-            if not plan.sheets:
-                return
             if "pages" in self.template:
                 renderers = renderers_for_document(
                     self.template, asset_provider=self.asset_provider,
@@ -54,6 +51,12 @@ class SheetPreviewWorker(QThread):
                 renderers = [NativeRenderer(
                     self.template, asset_provider=self.asset_provider,
                 )]
+            # Texto corrido: cada folha do registro ocupa um lugar na folha
+            # de impressão, como na geração.
+            rows = flow_page_items(renderers, self.rows, plain_index=0, rich_index=1)
+            plan = build_imposition_plan(rows, settings, validate_output=False)
+            if not plan.sheets:
+                return
             # Configure a malha após planejá-la: a orientação/capacidade são
             # físicas, e não dependem da densidade raster.
             a = plan.assembler

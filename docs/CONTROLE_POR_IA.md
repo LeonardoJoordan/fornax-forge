@@ -105,6 +105,7 @@ para ver os dois.
 | `verso` | Adicionar ou remover a segunda página. |
 | `guia` | Guia vertical ou horizontal, em mm. |
 | `campos_internos` | Recurso avançado: grava campos internos da camada, sem conversão de unidades. |
+| `fundo_das_folhas` | Textos longos: escolhe a camada mais alta do fundo (`alvo`), que se repete em todas as folhas com as de baixo; `"nenhum": true` deixa só o plano de fundo. |
 
 A lista completa de parâmetros sai de `main.py --json operacoes`. As
 operações valem juntas: se uma falhar, nada é gravado, e o erro indica qual

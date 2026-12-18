@@ -358,6 +358,12 @@ def _run_worker(args, app, started, item_count, mode, warnings):
         heartbeat.stop()
     if hasattr(worker, "wait"):
         worker.wait()
+    # O gerenciador avisa o fim quando o último item fica pronto, mas as
+    # threads ainda saem de run(). Sem esperar, o processo termina com elas
+    # rodando e o Qt aborta (código 134), mesmo com os arquivos gravados.
+    for thread in [*getattr(worker, "workers", []), getattr(worker, "assembler_worker", None)]:
+        if thread is not None and hasattr(thread, "wait"):
+            thread.wait()
     app.processEvents()
 
     files = sorted(str(path) for path in started.output_dir.rglob("*") if path.is_file()
