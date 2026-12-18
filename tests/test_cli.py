@@ -204,6 +204,17 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(names, ["Ana - Analista.png", "Ana - Analista_01.png"])
         self.assertFalse(QImage(result["arquivos"][0]).isNull())
 
+    def test_refusal_while_planning_returns_the_error_instead_of_waiting(self):
+        from PySide6.QtCore import QEventLoop
+        # Pouca memória livre: a geração é recusada antes de começar.
+        with (patch("core.performance.available_memory_bytes", return_value=1024**2),
+              patch.object(QEventLoop, "exec", side_effect=AssertionError("Esperou um sinal que já passou"))):
+            code, result = run_cli("gerar", BIRTHDAY, "--dados", self.data, "--saida", self.root / "out",
+                                   "--formato", "png")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(result["ok"])
+        self.assertIn("Falta memória livre", json.dumps(result, ensure_ascii=False))
+
     def test_dry_run_and_item_limit_do_not_create_files(self):
         code, result = run_cli("gerar", BIRTHDAY, "--dados", self.data, "--saida", self.root / "out",
                                "--simular")

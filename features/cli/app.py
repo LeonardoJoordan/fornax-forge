@@ -334,14 +334,23 @@ def _run_worker(args, app, started, item_count, mode, warnings):
     worker.progress_updated.connect(on_progress)
     worker.log_updated.connect(lambda message: _log(args, message))
     worker.error_occurred.connect(errors.append)
-    worker.finished_process.connect(loop.quit)
+    # Uma recusa no planejamento termina dentro de ``start()``, antes do laço:
+    # sem esta marca, o laço esperaria para sempre por um sinal que já passou.
+    finished = [False]
+
+    def on_finished():
+        finished[0] = True
+        loop.quit()
+
+    worker.finished_process.connect(on_finished)
     # Mantém o Python atento a Ctrl+C enquanto o laço do Qt está ativo.
     heartbeat = QTimer()
     heartbeat.start(200)
     heartbeat.timeout.connect(lambda: None)
     worker.start()
     try:
-        loop.exec()
+        if not finished[0]:
+            loop.exec()
     except KeyboardInterrupt:
         worker.stop()
         errors.append("Geração interrompida pelo usuário.")
