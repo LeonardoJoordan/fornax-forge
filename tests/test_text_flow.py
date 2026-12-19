@@ -329,9 +329,11 @@ class FlowImpositionTest(FlowTestCase):
             image = QImage(str(path))
             self.assertEqual((image.width(), image.height()), (2480, 3508))
             # Margem da predefinição: o canto da folha fica em branco, e o
-            # fundo bege do modelo começa depois dela.
+            # fundo bege do modelo começa depois dela. O bege é conferido na
+            # lateral, fora da coluna do texto: no centro, conforme as fontes
+            # do sistema, o ponto pode cair numa letra.
             self.assertEqual(image.pixelColor(20, 20).name(), "#ffffff")
-            self.assertEqual(image.pixelColor(1240, 1754).name(), "#f3ecd9")
+            self.assertEqual(image.pixelColor(250, 1754).name(), "#f3ecd9")
 
     def test_grouped_pdf_has_one_print_sheet_per_flow_sheet(self):
         from pypdf import PdfReader
@@ -368,7 +370,13 @@ class FlowImpositionTest(FlowTestCase):
         self.assertEqual([path.name for path in files],
                          [f"Ana_pag{number}_A1.png" for number in range(1, expected + 1)])
         # Cada folha mostra a sua parte do texto, não o modelo repetido.
-        digests = {sha256(bytes(QImage(str(path)).constBits())).hexdigest() for path in files}
+        # A imagem fica numa variável: ler os bytes de um QImage temporário
+        # derrubava o processo no Windows (memória já liberada).
+        digests = set()
+        for path in files:
+            image = QImage(str(path))
+            self.assertFalse(image.isNull(), path.name)
+            digests.add(sha256(bytes(image.constBits())).hexdigest())
         self.assertEqual(len(digests), expected)
 
     def test_export_dialog_preview_shows_the_first_flow_sheet(self):

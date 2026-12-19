@@ -142,6 +142,15 @@ class SignaturePreviewTest(unittest.TestCase):
 
     def dispose_workspace(self, window):
         window._preview_refresh_timer.stop()
+        # Como o closeEvent da janela: apagar a janela com prévias ainda
+        # rodando derrubava o processo (pyside6.abi3.dll) no Windows.
+        for worker in (*getattr(window, "_sheet_preview_workers", ()),
+                       *getattr(window, "_preview_workers", ())):
+            if hasattr(worker, "stop"):
+                worker.stop()
+            worker.requestInterruption()
+            worker.wait()
+        self.app.processEvents()
         window.deleteLater()
         self.app.processEvents()
 

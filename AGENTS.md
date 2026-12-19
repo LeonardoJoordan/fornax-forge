@@ -79,10 +79,35 @@
   uma geração ou prévia rodando, essa leitura trava o programa: a thread
   segura uma trava do Qt e espera o Python, e a outra segura o Python e
   espera a trava. Use `decode_image_bytes` (`core/image_bytes.py`), que
-  aplica a orientação EXIF. O defeito existia desde a primeira versão. É
-  uma causa provável de janelas travadas no Windows.
+  aplica a orientação EXIF. O defeito existia desde a primeira versão.
 - Linha de comando: depois de gerar, espera as threads do gerador
   terminarem; antes, o processo podia fechar com o código 134.
+- **Fechamentos sem aviso no Windows** (relato de um amigo do usuário,
+  investigado em 2026-12-18; registro completo em
+  [docs/TRAVAMENTOS_E_FECHAMENTOS.md](docs/TRAVAMENTOS_E_FECHAMENTOS.md)).
+  O 1.4.0 instalado travou de vez numa geração em PDF, pelo `QBuffer` acima:
+  é uma causa provada. A pedido do usuário, corrigiu-se o resto do padrão (exame
+  das imagens ao abrir o modelo e captura de tela do controle por IA) e a
+  janela parada por segundos na geração de PDF (pypdf em no máximo 2 threads,
+  migração da pasta de dados uma vez por processo e `app.log` em lotes). O
+  total de threads não foi limitado: no PNG ele acelera a geração. Ainda
+  há paradas na geração de PDF ao repintar a janela: `QPainter.drawImage` num
+  `QPdfWriter` segura o GIL enquanto comprime cada cartão. Gravar essas
+  páginas sem o `QPainter` foi proposto e aguarda decisão do usuário.
+  - **Segunda causa provada, só na 1.4.0:** o coletor de lixo desfaz a
+    contraluz antes do controle, que ainda lhe manda eventos; o
+    `AttributeError` abria "Erro fatal" em laço aninhado até estourar a
+    pilha, e o programa sumia sem aviso. Corrigido com a guarda `_ready` em
+    `core/backlight.py` e com o aviso de erro que não se empilha e não abre
+    janela fora da thread da interface (`features/workspace/main.py`).
+    Objetos Python com métodos chamados pelo Qt (filtros, efeitos, `paint`)
+    devem tolerar atributos já limpos.
+  - **Nunca** usar `QImageReader`, `QImageWriter` nem `QImage.save/load` com
+    `QBuffer` ou outro `QIODevice` criado pelo Python. Pelo caminho do arquivo
+    não há problema.
+  - O roteiro `tools/diagnostico_travamentos.py` repete os testes. O usuário
+    quer repeti-los no Linux e no macOS em oportunidade futura.
+  - Registro de falhas nativas com `faulthandler`: proposto, aguarda decisão.
 
 ## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 

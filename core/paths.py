@@ -134,12 +134,24 @@ def _migrate_data(source, destination):
     _save_migration(marker, state)
 
 
+# Pastas já migradas neste processo. Sem isso, cada linha do registro e cada
+# modelo aberto relia o arquivo de migração e recriava a pasta. Na geração,
+# com muitas threads disputando o GIL, cada chamada ao disco feita pela
+# interface esperava a vez do GIL de novo e somava atraso à janela.
+_MIGRATED_DIRS = set()
+
+
 def get_app_data_dir() -> Path:
     """Migra uma vez; retomadas respeitam unidades concluídas e conflitos."""
     name = WINDOWS_APP_DIR if platform.system() == "Windows" else APP_ID
     app_dir = _data_home() / name
+    legacy_dir = get_legacy_app_data_dir()
+    key = (str(app_dir), str(legacy_dir))
+    if key in _MIGRATED_DIRS and app_dir.is_dir():
+        return app_dir
     app_dir.mkdir(parents=True, exist_ok=True)
-    _migrate_data(get_legacy_app_data_dir(), app_dir)
+    _migrate_data(legacy_dir, app_dir)
+    _MIGRATED_DIRS.add(key)
     return app_dir
 
 def get_logs_dir() -> Path:

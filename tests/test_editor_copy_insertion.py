@@ -238,8 +238,10 @@ class CopyWorkTest(CopyBehaviorTest):
         perform_copy(w,'copy_duplicate_plain')
         copies=w.scene.selectedItems();self.assertEqual(len(copies),len(sources))
         self.assertTrue(all(not i.pixmap().isNull() for i in copies))
-        self.assertEqual(sorted(sha256(bytes(i.pixmap().toImage().constBits())).hexdigest() for i in copies),
-                         sorted(sha256(bytes(i.pixmap().toImage().constBits())).hexdigest() for i in sources))
+        def digest(item):
+            image=item.pixmap().toImage()  # em variável: bytes de um QImage temporário derrubam o processo
+            return sha256(bytes(image.constBits())).hexdigest()
+        self.assertEqual(sorted(digest(i) for i in copies),sorted(digest(i) for i in sources))
 
     def test_canvas_paper_is_tracked_during_clear_and_garbage_collection(self):
         import gc

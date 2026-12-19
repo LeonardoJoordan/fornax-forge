@@ -243,5 +243,37 @@ class BacklightTest(unittest.TestCase):
         self.assertEqual(strip.graphicsEffect().lights, [])
         window.close()
 
+    def test_light_torn_down_by_the_garbage_collector_stays_quiet(self):
+        # O coletor de lixo limpa os atributos da luz antes de o Qt destruir o
+        # controle, que ainda lhe manda eventos e pinturas. Cada AttributeError
+        # abria "Erro fatal" num laço aninhado, e o programa caía sem aviso.
+        import gc
+        from PySide6.QtCore import QEvent
+        from PySide6.QtWidgets import QVBoxLayout
+        errors = []
+        previous = sys.excepthook
+        sys.excepthook = lambda kind, value, trace: errors.append(value)
+        self.addCleanup(setattr, sys, 'excepthook', previous)
+        for hosted in (False, True):
+            window = QWidget()
+            strip = QWidget(window)
+            QVBoxLayout(window).addWidget(strip)
+            button = QPushButton('Gerar', strip)
+            QHBoxLayout(strip).addWidget(button)
+            effect = install_backlight(button, host=strip if hosted else None)
+            window._cycle = effect  # ciclo Python como o dos diálogos descartados
+            effect._window = window
+            window.show()
+            self.app.processEvents()
+            effect.__dict__.clear()  # o que o coletor faz antes de apagar o controle
+            for kind in (QEvent.Type.Enter, QEvent.Type.FocusIn, QEvent.Type.Leave):
+                QApplication.sendEvent(button, QEvent(kind))
+            window.grab()
+            window.hide()
+            del window, strip, button, effect
+            gc.collect()
+            self.app.processEvents()
+        self.assertEqual(errors, [])
+
 if __name__ == '__main__':
     unittest.main()
