@@ -52,10 +52,13 @@
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
 
-## Branch `documento/fundo-e-predefinicao` — 2026-12-18
+## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
 
 - Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
-  do lançamento. Ainda não foi para a `main` nem tem versão.
+  do lançamento. A pedido do usuário, foi para a `main` como **1.4.1**, com
+  release no GitHub só com o instalador Windows. Os pacotes Linux (AppImage
+  e Flatpak) e o macOS ficam na 1.4.0 até serem compilados nesta versão; as
+  notas dizem isso.
 - **Régua "Fundo das folhas"** (desenho aprovado pelo usuário). Nos textos
   longos, a lista de Camadas tem uma linha arrastável: o que fica abaixo
   dela se repete em todas as folhas, no mesmo lugar. Antes, só contava como
@@ -116,8 +119,8 @@
   aprovou o resultado e pediu para levá-la à `main` e lançar a **1.4.0
   oficial** (sem pré-release), com AppImage e Flatpak. O instalador Windows
   da pré-release de 10/12 saiu da release por estar desatualizado (decisão
-  do usuário). Windows e macOS ficam na 1.3.4 até serem compilados nesta
-  versão.
+  do usuário). Os instaladores Windows e macOS da 1.4.0 foram compilados
+  depois e anexados à mesma release.
 - O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
   na tela inicial e nos menus, preservando os fluxos. A paleta experimental
   e o contorno da folha são compartilhados em `core/themes.py` pelas funções
