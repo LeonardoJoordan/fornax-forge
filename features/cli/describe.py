@@ -97,8 +97,16 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
     return layer
 
 
+def _sheet_background_layers(template) -> list[str]:
+    from core.document_layers import layer_entries
+    from core.text_flow import flow_box_of, flow_roles
+    roles, _height = flow_roles(template, flow_box_of(template) or {})
+    return [key for key, _kind, item in layer_entries(template)
+            if roles.get(id(item)) == "background" and not item.get("is_document_background")]
+
+
 def describe_model(model) -> dict:
-    from core.model_types import CLI_NAMES, model_type
+    from core.model_types import CLI_NAMES, LONG_TEXT, model_type
     document = model.document
     front = adapt_model_page(document, "front")
     width_mm, height_mm = model_print_size_mm(front)
@@ -117,6 +125,9 @@ def describe_model(model) -> dict:
         order = {object_id: index for index, object_id in enumerate(page.get("layer_order") or [])}
         layers.sort(key=lambda layer: order.get(layer["id"], len(order)))
         pages.append({"pagina": page.get("page_id"), "camadas": layers})
+    if model_type(document) == LONG_TEXT and pages:
+        # Camadas que se repetem em todas as folhas (abaixo da régua).
+        pages[0]["fundo_das_folhas"] = _sheet_background_layers(front)
 
     organogram = document.get("organogram")
     modes = [{"modo": mode, "nome": label} for label, mode, _tip in export_choices()]

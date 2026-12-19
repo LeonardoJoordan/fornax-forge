@@ -1,9 +1,10 @@
 from PySide6.QtGui import QPainter, QImage, QPixmap, QFont, QImageReader
-from PySide6.QtCore import Qt, QPointF, QRectF, QBuffer, QByteArray, QIODevice
+from PySide6.QtCore import Qt, QPointF, QRectF
 from html import unescape
 import math
 import re
 from pathlib import Path
+from core.image_bytes import decode_image_bytes
 from core.render_cache import get_background_proxy_path, infer_model_dir
 from core.model_document import (
     adapt_model_page, normalize_model_document, validate_raster_dimensions, validate_canvas_dimensions, MAX_STATIC_BASE_PIXELS,
@@ -95,6 +96,30 @@ def row_page_renderers(renderers, row_plain, row_rich) -> list:
     return list(renderers)
 
 
+# Chave interna da linha de dados: qual folha do texto corrido desenhar. Na
+# imposição e na prévia das folhas, cada folha de um registro vira um item.
+FLOW_PAGE_KEY = "\x00flow_page"
+
+
+def flow_page_items(renderers, items, *, plain_index, rich_index):
+    """Repete cada item uma vez por folha do texto corrido.
+
+    ``items`` são tuplas com os dados da linha nas posições indicadas. Fora
+    do texto corrido, a lista volta como está.
+    """
+    if len(renderers) != 1 or getattr(renderers[0], "flow_box", None) is None:
+        return list(items)
+    renderer = renderers[0]
+    expanded = []
+    for item in items:
+        row_plain, row_rich = item[plain_index], item[rich_index]
+        for page in range(renderer.flow_page_count(row_plain, row_rich)):
+            entry = list(item)
+            entry[plain_index] = {**row_plain, FLOW_PAGE_KEY: page}
+            expanded.append(tuple(entry))
+    return expanded
+
+
 def renderers_for_document(
     document: dict, dynamic_image_dir=None, asset_provider=None,
 ) -> list["NativeRenderer"]:
@@ -144,16 +169,27 @@ class NativeRenderer:
             if self.tpl.get("__flow_enabled") and not self.tpl.get("__flow_page") else None
         )
 
+    def _flow_plan(self, row_rich):
+        box = self.flow_box
+        html = resolved_box_html(box, row_rich)
+        if html is None:
+            return None, None
+        roles, block_height = flow_roles(self.tpl, box)
+        return roles, plan_text_flow(box, html, flow_geometry(self.tpl, box, block_height))
+
+    def flow_page_count(self, row_plain, row_rich) -> int:
+        """Quantas folhas o registro ocupa, sem montar as folhas."""
+        if self.flow_box is None:
+            return 1
+        _roles, plan = self._flow_plan(row_rich)
+        return 1 if plan is None else len(plan.pages)
+
     def flow_page_renderers(self, row_plain, row_rich) -> list:
         """Uma folha por renderizador, com o texto corrido já distribuído."""
         if self.flow_box is None:
             return [self]
         box = self.flow_box
-        html = resolved_box_html(box, row_rich)
-        if html is None:
-            return [self]
-        roles, block_height = flow_roles(self.tpl, box)
-        plan = plan_text_flow(box, html, flow_geometry(self.tpl, box, block_height))
+        roles, plan = self._flow_plan(row_rich)
         if plan is None:
             return [self]
         box_bottom = float(box.get("y", 0) or 0) + float(box.get("h", 0) or 0)
@@ -262,12 +298,9 @@ class NativeRenderer:
         img = QImage()
         if self.asset_provider is not None and not external:
             try:
-                encoded = QByteArray(self.asset_provider(path_str))
-                buffer = QBuffer(encoded)
-                if buffer.open(QIODevice.OpenModeFlag.ReadOnly):
-                    reader = QImageReader(buffer)
-                    reader.setAutoTransform(True)
-                    img = reader.read()
+                # Sem QBuffer do Python: nas threads da geração, ele trava
+                # com quem grava PDF ou imagem (ver core/image_bytes.py).
+                img = decode_image_bytes(self.asset_provider(path_str))
             except Exception:
                 img = QImage()
         else:
@@ -429,6 +462,13 @@ class NativeRenderer:
     
 
     def render_to_qimage(self, row_plain: dict, row_rich: dict, out_links: list = None) -> QImage:
+        if row_plain and FLOW_PAGE_KEY in row_plain:
+            row_plain = dict(row_plain)
+            index = row_plain.pop(FLOW_PAGE_KEY)
+            if self.flow_box is not None:
+                pages = self.flow_page_renderers(row_plain, row_rich)
+                page = pages[min(max(0, index), len(pages) - 1)]
+                return page.render_to_qimage(row_plain, row_rich, out_links=out_links)
         if self._static_base_cache is not None:
             image = self._static_base_cache.copy()
         else:

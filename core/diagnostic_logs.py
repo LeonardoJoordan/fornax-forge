@@ -59,6 +59,27 @@ def append_diagnostic_log(
     return _append_log(path, content, max_bytes=max_bytes, backups=backups, durable=durable)
 
 
+def append_diagnostic_entries(filename: str, entries) -> Path | None:
+    """Grava de uma vez várias linhas ``(quando, mensagem)``, já com a hora certa.
+
+    O painel de registro junta as linhas e grava em lotes: abrir o arquivo a
+    cada cartão gerado custava à interface uma espera pelo GIL a cada chamada
+    ao disco.
+    """
+    if Path(filename).name != filename or not filename:
+        raise ValueError("Nome de log inválido.")
+    lines = "".join(
+        f"[{when:%Y-%m-%d %H:%M:%S}] {sanitize_log_message(message)}\n" for when, message in entries
+    )
+    if not lines:
+        return None
+    path = get_logs_dir() / filename
+    _rotate(path, len(lines.encode("utf-8")), max_bytes=MAX_LOG_BYTES, backups=LOG_BACKUPS)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(lines)
+    return path
+
+
 def _append_log(path, content, *, max_bytes, backups, durable=False):
     line = f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {content}\n"
     encoded = line.encode("utf-8")

@@ -331,6 +331,7 @@ class MainWindow(QMainWindow):
         self._pending_external_files.clear()
         self._fornax_sessions.close()
         self._external_models_dir.cleanup()
+        self.log_panel.flush()
         super().closeEvent(event)
 
     def handle_external_files(self, paths):

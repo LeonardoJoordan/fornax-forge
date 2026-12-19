@@ -215,6 +215,43 @@ class CommandLineTest(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertIn("Falta memória livre", json.dumps(result, ensure_ascii=False))
 
+    def test_generation_threads_finish_before_the_command_returns(self):
+        # Com imposição, o gerenciador avisa o fim antes de as threads saírem
+        # de run(); o processo fechava com elas rodando (código 134).
+        from features.generator import job
+        original, started = job.prepare_generation, []
+
+        def recording(request, **kwargs):
+            result = original(request, **kwargs)
+            started.append(result.worker)
+            return result
+
+        layout = dict(layout_mode="auto", enabled=True, paper=[210, 297], auto_orientation=True,
+                      target_size_mm=[148, 105], margin_enabled=False, margin_value=3, crop_marks=False,
+                      positioned=False, offset_mm=[0, 0], overlap_mm=0, dpi=300)
+        import time
+        from features.generator import workers
+        slow = {}
+        for name in ("PageRenderWorker", "DirectRenderWorker"):
+            cls = getattr(workers, name)
+
+            def run(self, _original=cls.run):
+                _original(self)
+                time.sleep(0.3)  # sai de run() depois de avisar o fim do último item
+            slow[name] = patch.object(cls, "run", run)
+        with (patch.object(job, "prepare_generation", side_effect=recording),
+              patch.object(job, "stored_tiling_settings", return_value=layout),
+              slow["PageRenderWorker"], slow["DirectRenderWorker"]):
+            code, result = run_cli("gerar", BIRTHDAY, "--dados", self.data, "--saida", self.root / "out",
+                                   "--formato", "png")
+        self.assertEqual(code, 0, result)
+        image = QImage(result["arquivos"][0])
+        self.assertEqual(sorted((image.width(), image.height())), [2480, 3508])
+        manager = started[0]
+        threads = [*manager.workers, getattr(manager, "assembler_worker", None)]
+        self.assertTrue(threads)
+        self.assertFalse([thread for thread in threads if thread is not None and thread.isRunning()])
+
     def test_dry_run_and_item_limit_do_not_create_files(self):
         code, result = run_cli("gerar", BIRTHDAY, "--dados", self.data, "--saida", self.root / "out",
                                "--simular")

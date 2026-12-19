@@ -9,6 +9,7 @@ from pathlib import Path
 # Imports corrigidos para a nova arquitetura
 from core.naming_engine import build_output_filename, sanitize_filename, unique_filename
 from .production_plan import build_imposition_plan
+from .renderer import flow_page_items
 from .imposition import SheetAssembler
 from .pdf_naming import grouped_pdf_name, face_labels, sheet_page_labels
 from .image_output import JPEG_QUALITY
@@ -111,9 +112,6 @@ class RenderManager(QObject):
         self.imposition_settings = dict(imposition_settings or {"enabled": False})
         # Texto corrido: cada registro sai com o número de folhas que o texto pede.
         self.is_flow = len(self.page_renderers) == 1 and getattr(self.renderer, "flow_box", None) is not None
-        self._flow_without_imposition = self.is_flow and bool(self.imposition_settings.get("enabled", False))
-        if self._flow_without_imposition:
-            self.imposition_settings = {**self.imposition_settings, "enabled": False}
         self.is_imposition = self.imposition_settings.get("enabled", False)
         
         self.workers = []
@@ -149,8 +147,6 @@ class RenderManager(QObject):
             return
         
         self.log_updated.emit(tr("📋 Planejando produção…"))
-        if self._flow_without_imposition:
-            self.log_updated.emit(tr("Texto corrido: cada registro sai em folhas próprias, sem imposição."))
         if self.performance:
             settings = self.imposition_settings
             settings.update(export_dpi=self.performance.dpi)
@@ -237,6 +233,16 @@ class RenderManager(QObject):
         # Gera a base estática de forma síncrona na Thread Principal antes de acionar os Workers
         for page_renderer in self.page_renderers:
             page_renderer.pre_render_static_base()
+
+        if self.is_flow and self.is_imposition:
+            # Cada folha do texto corrido entra na folha de impressão como um
+            # item, no tamanho e nas margens da predefinição.
+            records = len(all_tasks_data)
+            all_tasks_data = flow_page_items(self.page_renderers, all_tasks_data,
+                                             plain_index=3, rich_index=4)
+            self.total_cards = len(all_tasks_data)
+            self.log_updated.emit(tr("Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.").format(
+                folhas=len(all_tasks_data), registros=records))
 
         flow_grouped_pdf = self.is_flow and self.single_pdf and self.export_format == "PDF"
         if (self.protected_content and self.single_pdf and self.export_format == "PDF") or large_grouped_pdf or flow_grouped_pdf:

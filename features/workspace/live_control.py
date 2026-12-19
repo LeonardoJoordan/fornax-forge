@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QTimer
+from PySide6.QtCore import QObject, QTimer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 FLATPAK_APP_ID = "com.leobelisario.FornaxForge"
@@ -523,12 +523,12 @@ class LiveControlServer(QObject):
             if not pixmap.save(str(path), "PNG"):
                 raise LiveControlError("write_failed", f"Não foi possível salvar {path}.")
             return {"arquivo": str(path.resolve()), "largura_px": pixmap.width(), "altura_px": pixmap.height()}
-        data = QByteArray()
-        buffer = QBuffer(data)
-        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        pixmap.save(buffer, "PNG")
-        buffer.close()
-        return {"png_base64": base64.b64encode(bytes(data)).decode("ascii"),
+        # Sem ``QBuffer`` do Python: gravar nele durante uma geração podia
+        # travar o programa (ver core/image_bytes.py). Nada vai para o disco,
+        # porque a captura pode mostrar a planilha.
+        from core.image_bytes import encode_png
+        data = encode_png(pixmap.toImage())
+        return {"png_base64": base64.b64encode(data).decode("ascii"),
                 "largura_px": pixmap.width(), "altura_px": pixmap.height()}
 
 

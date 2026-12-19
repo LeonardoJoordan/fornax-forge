@@ -19,13 +19,14 @@ from pathlib import Path
 
 from core.model_document import (
     ModelDocumentError,
+    adapt_model_page,
     add_blank_back_page,
     normalize_model_document,
     persistent_model_document,
     remove_model_page,
 )
 from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLACEHOLDER_PATTERN
-from core.text_flow import MAX_MARGIN_MM
+from core.text_flow import MAX_MARGIN_MM, SHEET_BACKGROUND_KEY, flow_box_of, flow_roles
 from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
 DPI = 300.0
@@ -187,6 +188,37 @@ def _insert_layer(page: dict, object_id: str, *, above: str | None = None) -> No
         order.insert(order.index(above) + 1, object_id)
     else:
         order.append(object_id)
+    _renumber(page)
+
+
+def _sheet_background(document: dict) -> list[str] | None:
+    """Camadas do fundo das folhas, de baixo para cima; None fora da régua.
+
+    Só vale nos textos longos com a régua gravada; sem ela, a regra antiga
+    (o que cobre a página) não depende da ordem e nada precisa ser mantido.
+    """
+    from core.document_layers import layer_entries
+    from core.model_types import allows_text_flow, model_type
+    if not allows_text_flow(model_type(document)) or not isinstance(document.get(SHEET_BACKGROUND_KEY), str):
+        return None
+    template = adapt_model_page(document, "front")
+    roles, _height = flow_roles(template, flow_box_of(template) or {})
+    return [key for key, _kind, item in layer_entries(template)
+            if roles.get(id(item)) == "background" and not item.get("is_document_background")]
+
+
+def _keep_sheet_background(document: dict, background: list[str] | None) -> None:
+    """Depois de mexer na ordem, o fundo continua o mesmo e embaixo, como no editor."""
+    if background is None:
+        return
+    page = document["pages"][0]
+    order = page.get("layer_order", [])
+    items = {_item_id(item): item for collection in COLLECTIONS for item in page.get(collection, [])}
+    floor = [key for key in order if items.get(key, {}).get("is_document_background")]
+    kept = [key for key in order if key in background]
+    page["layer_order"] = floor + kept + [key for key in order if key not in floor and key not in kept]
+    roots = [key for key in kept if not items.get(key, {}).get("mask_shape_id")]
+    document[SHEET_BACKGROUND_KEY] = roots[-1] if roots else ""
     _renumber(page)
 
 
@@ -600,6 +632,7 @@ def _op_change(document, op, units, context):
 
 
 def _op_remove(document, op, units, context):
+    sheet_background = _sheet_background(document)
     page, collection, item = _find(document, op.get("alvo"), op.get("pagina"))
     object_id = _item_id(item)
     page[collection].remove(item)
@@ -609,6 +642,7 @@ def _op_remove(document, op, units, context):
     removed = {object_id, *(_item_id(image) for image in masked)}
     page["layer_order"] = [value for value in page.get("layer_order", []) if value not in removed]
     _renumber(page)
+    _keep_sheet_background(document, sheet_background)
     return {"removido": sorted(removed)}
 
 
@@ -630,6 +664,7 @@ def _op_duplicate(document, op, units, context):
 
 
 def _op_order(document, op, units, context):
+    sheet_background = _sheet_background(document)
     page, _collection, item = _find(document, op.get("alvo"), op.get("pagina"))
     move = op.get("para")
     if move not in ORDER_MOVES:
@@ -653,7 +688,35 @@ def _op_order(document, op, units, context):
     else:
         order.insert(max(floor, index - 1), object_id)
     _renumber(page)
-    return {"ordem": list(order)}
+    # Nos textos longos, a ordem muda dentro do fundo ou acima dele; só a
+    # régua (fundo_das_folhas) muda o que é fundo.
+    _keep_sheet_background(document, sheet_background)
+    return {"ordem": list(page["layer_order"])}
+
+
+def _op_sheet_background(document, op, units, context):
+    from core.model_types import allows_text_flow, model_type
+    if not allows_text_flow(model_type(document)):
+        raise EditError("unsupported", "O fundo das folhas só existe nos modelos de textos longos.")
+    page = document["pages"][0]
+    order = page.get("layer_order", [])
+    if op.get("nenhum") is True:
+        if op.get("alvo") is not None:
+            raise EditError("invalid_value", "Use 'alvo' ou 'nenhum', não os dois.")
+        document[SHEET_BACKGROUND_KEY] = ""
+        return {"fundo_das_folhas": []}
+    _page_, _collection, item = _find(document, op.get("alvo"), "frente")
+    object_id = _item_id(item)
+    if item.get("mask_shape_id"):
+        raise EditError("invalid_target", "Imagens de uma máscara acompanham a forma: use a forma como alvo.")
+    if object_id not in order:
+        raise EditError("unsupported", "Esta camada não participa da ordem de camadas.")
+    box = flow_box_of(page)
+    if box is not None and _item_id(box) in order[:order.index(object_id) + 1]:
+        raise EditError("invalid_target", "A caixa do texto corrido não pode ficar no fundo das folhas: "
+                        "escolha uma camada abaixo dela.")
+    document[SHEET_BACKGROUND_KEY] = object_id
+    return {"fundo_das_folhas": _sheet_background(document)}
 
 
 def _op_document(document, op, units, context):
@@ -769,6 +832,7 @@ OPERATIONS = {
     "verso": _op_back,
     "guia": _op_guide,
     "campos_internos": _op_raw,
+    "fundo_das_folhas": _op_sheet_background,
 }
 
 OPERATION_HELP = {
@@ -794,6 +858,8 @@ OPERATION_HELP = {
     "verso": "acao (adicionar|remover)",
     "guia": "orientacao (vertical|horizontal), posicao_mm",
     "campos_internos": "alvo, campos {chave interna: valor} — sem conversão de unidades (avançado)",
+    "fundo_das_folhas": "textos longos: alvo (a camada mais alta do fundo; ela e as de baixo se repetem "
+                        "em todas as folhas, no mesmo lugar) ou nenhum: true (só o plano de fundo)",
 }
 
 

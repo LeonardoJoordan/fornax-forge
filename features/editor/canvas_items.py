@@ -7,11 +7,12 @@ from pathlib import Path
 from PySide6.QtWidgets import (QGraphicsLineItem, QGraphicsRectItem, QGraphicsTextItem,
                                QGraphicsItem, QInputDialog, QLineEdit, QGraphicsPixmapItem,
                                QStyle, QStyleOptionGraphicsItem)
-from PySide6.QtCore import Qt, QPointF, QRectF, QLineF, QSize, QBuffer, QByteArray, QIODevice
+from PySide6.QtCore import Qt, QPointF, QRectF, QLineF, QSize
 from PySide6.QtGui import (QPen, QBrush, QColor, QTextCursor, QGuiApplication,
                            QPixmap, QPainterPathStroker,
                            QImageReader, QPainterPath, QPainter,
                            QImageIOHandler)
+from core.image_bytes import decode_image_bytes
 from core.text_layout import configure_text_document, text_geometry, variables_in_html
 from core.text_state import TextState
 from .rotation_drag import (
@@ -89,19 +90,13 @@ def _load_proxy_pixmap(path):
 
 def _load_proxy_pixmap_bytes(data):
     """Decodifica um asset autorizado sem materializá-lo no sistema de arquivos."""
-    encoded = QByteArray(bytes(data or b""))
-    buffer = QBuffer(encoded)
-    if not buffer.open(QIODevice.OpenModeFlag.ReadOnly):
-        return _load_proxy_pixmap(None)
-    reader = QImageReader(buffer)
-    reader.setAutoTransform(True)
-    raw_size = reader.size()
-    image = reader.read()
+    # Sem QBuffer do Python: com uma geração rodando, ele pode travar a
+    # janela (ver core/image_bytes.py). A imagem já vem na orientação do EXIF.
+    image = decode_image_bytes(data)
     if image.isNull():
         return _load_proxy_pixmap(None)
-    logical = _reader_logical_size(reader, raw_size) if raw_size.isValid() else image.size()
-    logical_w = float(logical.width() or image.width())
-    logical_h = float(logical.height() or image.height())
+    logical_w = float(image.width())
+    logical_h = float(image.height())
     longest = max(logical_w, logical_h)
     proxy_scale = min(1.0, 2048.0 / longest) if longest > 0 else 1.0
     if proxy_scale < 1.0:

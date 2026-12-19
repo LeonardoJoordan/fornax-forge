@@ -2,6 +2,9 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Fundo das folhas</source><translation>Sheet background</translation></message>
+    <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Sheet background: the layers below this line repeat on every sheet, in the same place. Drag the line to choose what is background. The flowing text box always stays above it.</translation></message>
+    <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Flowing text: {folhas} sheet(s) from {registros} record(s) on the print sheet.</translation></message>
     <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>The planned image is {w} × {h} pixels at {dpi} DPI and exceeds the technical limit of {side} pixels per side.</translation></message>
     <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Choose Tiles in File → Configure output: the image is split into sheets and the measurements stay exact.</translation></message>
     <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Close other programs to free memory and try again.</translation></message>

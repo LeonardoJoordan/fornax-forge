@@ -2,6 +2,9 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Fundo das folhas</source><translation>Fondo de las hojas</translation></message>
+    <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Fondo de las hojas: las capas debajo de esta línea se repiten en todas las hojas, en el mismo lugar. Arrastre la línea para elegir qué es fondo. El cuadro del texto continuo siempre queda encima de ella.</translation></message>
+    <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Texto continuo: {folhas} hoja(s) de {registros} registro(s) en la hoja de impresión.</translation></message>
     <message><source>A imagem prevista tem {w} × {h} pixels a {dpi} DPI e passa do limite técnico de {side} pixels por lado.</source><translation>La imagen prevista tiene {w} × {h} píxeles a {dpi} PPP y supera el límite técnico de {side} píxeles por lado.</translation></message>
     <message><source>Escolha Ladrilhos em Arquivo → Configurar saída: a imagem é dividida em folhas e as medidas continuam exatas.</source><translation>Elija Mosaico en Archivo → Configurar salida: la imagen se divide en hojas y las medidas siguen siendo exactas.</translation></message>
     <message><source>Feche outros programas para liberar memória e tente de novo.</source><translation>Cierre otros programas para liberar memoria e inténtelo de nuevo.</translation></message>

@@ -52,6 +52,66 @@
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
 
+## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
+
+- Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
+  do lançamento. A pedido do usuário, foi para a `main` como **1.4.1**, com
+  release no GitHub só com o instalador Windows. Os pacotes Linux (AppImage
+  e Flatpak) e o macOS ficam na 1.4.0 até serem compilados nesta versão; as
+  notas dizem isso.
+- **Régua "Fundo das folhas"** (desenho aprovado pelo usuário). Nos textos
+  longos, a lista de Camadas tem uma linha arrastável: o que fica abaixo
+  dela se repete em todas as folhas, no mesmo lugar. Antes, só contava como
+  fundo o que cobria a página inteira. A caixa do texto corrido fica sempre
+  acima. Trazer para a frente e enviar para trás agem dentro de cada lado,
+  como no organograma. Nos modelos existentes, a régua começa onde o fundo
+  já estava (escolha do usuário), para saírem iguais.
+  - A régua fica em `flow_background_top`, no documento; a regra está em
+    `flow_roles` (`core/text_flow.py`).
+  - Na linha de comando, é a operação `fundo_das_folhas`. Detalhes em
+    [docs/GUIA_MODELOS_FORNAX.md](docs/GUIA_MODELOS_FORNAX.md).
+- **Predefinição nos textos longos** (defeito crítico): a geração desligava a
+  imposição nesses modelos e saía a folha inteira, sem as margens. Agora cada
+  folha do texto entra na folha de impressão, na geração e na prévia
+  (`flow_page_items` em `features/generator/renderer.py`). Ladrilhos também
+  seguem as folhas do texto. A prévia da janela de exportação mostra a
+  primeira folha (`_painted_card` em `features/generator/tiled_document.py`);
+  antes, pintava o modelo inteiro e o texto cobria a data e a assinatura.
+  Cartões e organogramas foram conferidos e estavam certos.
+- **Imagens dos modelos sem `QImageReader` sobre `QBuffer` do Python.** Com
+  uma geração ou prévia rodando, essa leitura trava o programa: a thread
+  segura uma trava do Qt e espera o Python, e a outra segura o Python e
+  espera a trava. Use `decode_image_bytes` (`core/image_bytes.py`), que
+  aplica a orientação EXIF. O defeito existia desde a primeira versão.
+- Linha de comando: depois de gerar, espera as threads do gerador
+  terminarem; antes, o processo podia fechar com o código 134.
+- **Fechamentos sem aviso no Windows** (relato de um amigo do usuário,
+  investigado em 2026-12-18; registro completo em
+  [docs/TRAVAMENTOS_E_FECHAMENTOS.md](docs/TRAVAMENTOS_E_FECHAMENTOS.md)).
+  O 1.4.0 instalado travou de vez numa geração em PDF, pelo `QBuffer` acima:
+  é uma causa provada. A pedido do usuário, corrigiu-se o resto do padrão (exame
+  das imagens ao abrir o modelo e captura de tela do controle por IA) e a
+  janela parada por segundos na geração de PDF (pypdf em no máximo 2 threads,
+  migração da pasta de dados uma vez por processo e `app.log` em lotes). O
+  total de threads não foi limitado: no PNG ele acelera a geração. Ainda
+  há paradas na geração de PDF ao repintar a janela: `QPainter.drawImage` num
+  `QPdfWriter` segura o GIL enquanto comprime cada cartão. Gravar essas
+  páginas sem o `QPainter` foi proposto e aguarda decisão do usuário.
+  - **Segunda causa provada, só na 1.4.0:** o coletor de lixo desfaz a
+    contraluz antes do controle, que ainda lhe manda eventos; o
+    `AttributeError` abria "Erro fatal" em laço aninhado até estourar a
+    pilha, e o programa sumia sem aviso. Corrigido com a guarda `_ready` em
+    `core/backlight.py` e com o aviso de erro que não se empilha e não abre
+    janela fora da thread da interface (`features/workspace/main.py`).
+    Objetos Python com métodos chamados pelo Qt (filtros, efeitos, `paint`)
+    devem tolerar atributos já limpos.
+  - **Nunca** usar `QImageReader`, `QImageWriter` nem `QImage.save/load` com
+    `QBuffer` ou outro `QIODevice` criado pelo Python. Pelo caminho do arquivo
+    não há problema.
+  - O roteiro `tools/diagnostico_travamentos.py` repete os testes. O usuário
+    quer repeti-los no Linux e no macOS em oportunidade futura.
+  - Registro de falhas nativas com `faulthandler`: proposto, aguarda decisão.
+
 ## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 
 - `interface/grafite-fornax` partiu de `documento/texto-adaptativo` em
@@ -59,8 +119,8 @@
   aprovou o resultado e pediu para levá-la à `main` e lançar a **1.4.0
   oficial** (sem pré-release), com AppImage e Flatpak. O instalador Windows
   da pré-release de 10/12 saiu da release por estar desatualizado (decisão
-  do usuário). Windows e macOS ficam na 1.3.4 até serem compilados nesta
-  versão.
+  do usuário). Os instaladores Windows e macOS da 1.4.0 foram compilados
+  depois e anexados à mesma release.
 - O usuário aprovou a direção visual do editor e pediu o mesmo tratamento
   na tela inicial e nos menus, preservando os fluxos. A paleta experimental
   e o contorno da folha são compartilhados em `core/themes.py` pelas funções

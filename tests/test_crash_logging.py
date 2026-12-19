@@ -131,6 +131,50 @@ os._exit(1)
         self.assertNotIn("Dados da linha", backup)
         self.assertIn("Segunda operacao", first.read_text(encoding="utf-8"))
 
+    def test_log_panel_writes_in_batches_with_the_original_times(self):
+        # Uma linha por cartão gravada na hora fazia a interface disputar o
+        # GIL com a geração a cada chamada ao disco.
+        from datetime import datetime
+        from PySide6.QtWidgets import QApplication
+        from shared.log_panel import LogPanel
+        QApplication.instance() or QApplication([])
+        panel = LogPanel()
+        self.addCleanup(panel.deleteLater)
+        log = self.primary / "app.log"
+        with patch("shared.log_panel.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 18, 7, 0, 1)
+            panel.append("[1/2] Salvo: Ana.png")
+            clock.now.return_value = datetime(2026, 12, 18, 7, 0, 2)
+            panel.append("Operacao /home/usuario/arquivo.png")
+        self.assertFalse(log.exists())
+        self.assertIn("Operacao", panel.text.toPlainText())
+        self.assertTrue(panel._flush_timer.isActive())
+        panel.flush()
+        self.assertEqual(log.read_text(encoding="utf-8").splitlines(), [
+            "[2026-12-18 07:00:01] [1/2] Salvo: [detalhes omitidos]",
+            "[2026-12-18 07:00:02] Operacao [caminho omitido]",
+        ])
+        panel.append("Descartada pela limpeza")
+        panel.clear()
+        panel.flush()
+        self.assertFalse(log.exists())
+
+    def test_data_folder_is_migrated_once_per_process(self):
+        import core.paths as paths
+        with patch.dict(os.environ, {"APPDATA": str(self.root), "XDG_DATA_HOME": str(self.root)}), \
+                patch("core.paths.Path.home", return_value=self.root), \
+                patch.object(paths, "_MIGRATED_DIRS", set()), \
+                patch("core.paths._migrate_data", wraps=paths._migrate_data) as migrate:
+            first = paths.get_app_data_dir()
+            self.assertEqual(paths.get_app_data_dir(), first)
+            self.assertEqual(migrate.call_count, 1)
+            # Pasta apagada com o programa aberto: volta a ser criada.
+            import shutil
+            shutil.rmtree(first)
+            self.assertEqual(paths.get_app_data_dir(), first)
+            self.assertTrue(first.is_dir())
+            self.assertEqual(migrate.call_count, 2)
+
     def test_dialog_confirms_a_file_saved_before_being_displayed(self):
         kind, value, trace = self.exception()
         with patch("features.workspace.main.QMessageBox") as box:
@@ -153,6 +197,41 @@ os._exit(1)
             information = box.return_value.setInformativeText.call_args.args[0]
             self.assertIn(str(self.fallback / "crash_log.txt"), information)
             self.assertNotIn(str(self.primary / "crash_log.txt"), information)
+
+    def test_errors_while_the_dialog_is_open_do_not_stack_dialogs(self):
+        # O exec() do aviso roda um laço de eventos. Um aviso novo a cada erro
+        # desse laço estourava a pilha, e o programa sumia sem mostrar nada.
+        kind, value, trace = self.exception()
+        with patch("features.workspace.main.QMessageBox") as box:
+            message = box.return_value
+            message.exec.side_effect = lambda: global_exception_handler(kind, value, trace)
+            global_exception_handler(kind, value, trace)
+            message.exec.assert_called_once()
+        self.assertEqual((self.primary / "crash_log.txt").read_text(encoding="utf-8").count("RuntimeError"), 2)
+        with patch("features.workspace.main.QMessageBox") as box:
+            global_exception_handler(kind, value, trace)  # fechado o aviso, o próximo aparece
+            box.return_value.exec.assert_called_once()
+
+    def test_error_in_another_thread_is_shown_by_the_interface_thread(self):
+        # Janela criada fora da thread da interface derruba o Qt.
+        import threading
+        from PySide6.QtWidgets import QApplication
+        import features.workspace.main as app_main
+        application = QApplication.instance() or QApplication([])
+        relay = app_main._FatalErrorRelay()
+        self.addCleanup(relay.deleteLater)
+        self.enterContext(patch.object(app_main, "_fatal_relay", relay))
+        kind, value, trace = self.exception()
+        shown_in = []
+        with patch("features.workspace.main.QMessageBox") as box:
+            box.return_value.exec.side_effect = lambda: shown_in.append(threading.current_thread())
+            worker = threading.Thread(target=global_exception_handler, args=(kind, value, trace))
+            worker.start()
+            worker.join()
+            self.assertEqual(shown_in, [])
+            self.assertIn("RuntimeError", (self.primary / "crash_log.txt").read_text(encoding="utf-8"))
+            application.processEvents()
+            self.assertEqual(shown_in, [threading.main_thread()])
 
     def test_dialog_reports_unsaved_crash_and_keeps_original_details(self):
         self.primary_lookup.side_effect = PermissionError("principal bloqueado")

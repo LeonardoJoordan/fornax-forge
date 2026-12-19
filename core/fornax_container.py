@@ -23,14 +23,14 @@ import zipfile
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice
-from PySide6.QtGui import QImageReader
+from PySide6.QtGui import QImage
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 
 from core.file_transactions import file_lock, publish_new, sync_directory
+from core.image_bytes import raster_size, svg_size
 from core.json_limits import MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_OBJECTS
 from core.text_units import keep_original_copy, original_copy_path
 
@@ -476,18 +476,21 @@ def _validate_image_asset(data: bytes, *, reference: str) -> None:
         _validate_svg(data, reference=reference)
     elif suffix not in {".png", ".jpg", ".jpeg"}:
         raise FornaxFormatError(f"Tipo de asset gráfico não permitido: {reference!r}.")
-    buffer = QBuffer()
-    buffer.setData(QByteArray(data))
-    if not buffer.open(QIODevice.OpenModeFlag.ReadOnly):
-        raise FornaxFormatError(f"Não foi possível examinar o asset: {reference!r}.")
-    reader = QImageReader(buffer)
-    size = reader.size()
-    if not size.isValid() or size.width() <= 0 or size.height() <= 0:
+    # Sem ``QImageReader`` sobre um ``QBuffer`` do Python: com uma geração ou
+    # prévia rodando, essa leitura trava o programa (ver core/image_bytes.py).
+    size = svg_size(data) if suffix == ".svg" else raster_size(data)
+    if size is None and suffix != ".svg":
+        # Formato que o cabeçalho não identifica: o Qt decodifica, limitado
+        # pela reserva máxima de memória dos leitores de imagem.
+        image = QImage.fromData(bytes(data))
+        size = None if image.isNull() else (image.width(), image.height())
+    if size is None or size[0] <= 0 or size[1] <= 0:
         raise FornaxFormatError(f"Asset gráfico inválido: {reference!r}.")
+    width, height = size
     if (
-        size.width() > MAX_IMAGE_DIMENSION
-        or size.height() > MAX_IMAGE_DIMENSION
-        or size.width() * size.height() > MAX_IMAGE_PIXELS
+        width > MAX_IMAGE_DIMENSION
+        or height > MAX_IMAGE_DIMENSION
+        or width * height > MAX_IMAGE_PIXELS
     ):
         raise FornaxLimitError(f"Dimensões do asset excedem o limite: {reference!r}.")
 

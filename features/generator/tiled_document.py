@@ -1,5 +1,5 @@
 """Ladrilhamento de páginas comuns usando a mesma pintura nativa do quadro."""
-from copy import deepcopy
+from copy import copy, deepcopy
 from io import BytesIO
 import math
 from pathlib import Path
@@ -44,6 +44,11 @@ class PageTilingRenderer(OrganogramRenderer):
                  dynamic_image_dir=None):
         self.document = normalize_model_document(document)
         page = adapt_model_page(self.document, page_id or self.document['pages'][0]['page_id'])
+        from core.model_types import allows_text_flow, model_type
+        if len(self.document['pages']) == 1 and allows_text_flow(model_type(self.document)):
+            # Como em renderers_for_document: o texto longo continua nas folhas
+            # seguintes também quando cada folha sai em ladrilhos.
+            page['__flow_enabled'] = True
         self.card = NativeRenderer(page, asset_provider=asset_provider)
         self.card.set_dynamic_image_directory(dynamic_image_dir)
         canvas = page['canvas_size']
@@ -54,15 +59,42 @@ class PageTilingRenderer(OrganogramRenderer):
         self.row_rich = row_rich if row_rich is not None else self.row_plain
         self.slots = []
 
+    def flow_sheets(self, row_plain, row_rich):
+        """Uma cópia por folha do texto corrido do registro; fora dele, só esta."""
+        if self.card.flow_box is None:
+            return [self]
+        sheets = []
+        for card in self.card.flow_page_renderers(row_plain, row_rich):
+            sheet = copy(self)
+            sheet.card = card
+            sheets.append(sheet)
+        return sheets
+
+    def _painted_card(self):
+        """A folha que este renderizador pinta.
+
+        Num texto longo ainda não dividido (a prévia da janela de exportação),
+        é a primeira folha do registro, como na prévia e na geração. Pintar o
+        modelo inteiro deixaria o texto passar por cima da data e da assinatura.
+        """
+        if self.card.flow_box is None:
+            return self.card
+        cached = getattr(self, '_first_flow_card', None)
+        if cached is None:
+            cached = self.card.flow_page_renderers(self.row_plain, self.row_rich)[0]
+            self._first_flow_card = cached
+        return cached
+
     def paint(self, painter, *, region=None, stop=None, out_links=None):
         if stop and stop():
             raise InterruptedError(tr('Geração cancelada.'))
         painter.save()
         try:
             painter.setClipRect(region if region is not None else self.bounds, Qt.ClipOperation.IntersectClip)
-            canvas = self.card.tpl['canvas_size']
+            card = self._painted_card()
+            canvas = card.tpl['canvas_size']
             painter.scale(self.bounds.width() / canvas['w'], self.bounds.height() / canvas['h'])
-            self.card.paint_card(painter, self.row_plain, self.row_rich, out_links)
+            card.paint_card(painter, self.row_plain, self.row_rich, out_links)
         finally:
             painter.restore()
 
@@ -110,8 +142,13 @@ class TiledDocumentWorker(QThread):
             for plain, rich in self.rows:
                 name = build_output_filename(self.pattern, plain, used)
                 for index, (renderer, plan) in enumerate(templates):
-                    base = f'{name}_pag{index + 1}' if len(pages) > 1 else name
-                    jobs.append((base, renderer, plan, plain, rich))
+                    sheets = renderer.flow_sheets(plain, rich)
+                    for number, sheet in enumerate(sheets):
+                        # Páginas do modelo ou folhas do texto corrido (que
+                        # tem uma página só): o mesmo sufixo da saída comum.
+                        many = len(pages) > 1 or len(sheets) > 1
+                        base = f'{name}_pag{max(index, number) + 1}' if many else name
+                        jobs.append((base, sheet, plan, plain, rich))
             if not jobs:
                 raise ValueError(tr('Não há registros válidos para gerar.'))
             total = sum(len(job[2].tiles) for job in jobs)

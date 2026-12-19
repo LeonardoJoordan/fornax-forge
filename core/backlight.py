@@ -112,6 +112,13 @@ def _gain():
 class Backlight(QGraphicsEffect):
     """Use ``install_backlight``; a classe fica exposta para testes."""
 
+    # Falso até o efeito estar montado e de novo quando o coletor de lixo do
+    # Python desfaz o objeto: ele limpa os atributos antes de o Qt destruir o
+    # controle, e o Qt ainda manda eventos e pinturas a este efeito. Sem esta
+    # guarda, cada chamada dava AttributeError, cada erro abria "Erro fatal"
+    # num laço aninhado com mais eventos, e o programa caía sem aviso.
+    _ready = False
+
     def __init__(self, control, host=None):
         super().__init__(control)
         self.control = control
@@ -128,6 +135,7 @@ class Backlight(QGraphicsEffect):
         self._fade.setStartValue(0.0)
         self._fade.setEndValue(1.0)
         self._fade.valueChanged.connect(self._step)
+        self._ready = True
         control.installEventFilter(self)
         if self.host is None:
             control.setGraphicsEffect(self)
@@ -137,12 +145,15 @@ class Backlight(QGraphicsEffect):
         theme_manager().changed.connect(self.sync_theme)
 
     def refresh(self):
-        (self.host or self).update()
+        if self._ready:
+            (self.host or self).update()
 
     def lit_theme(self):
         return self.themes is None or theme_manager().theme_id in self.themes
 
     def sync_theme(self):
+        if not self._ready:
+            return
         # Fora dos temas com luz, só continua ligado para esmaecer o controle.
         self.setEnabled(self.lit_theme() or self._opacity < 1)
 
@@ -156,6 +167,8 @@ class Backlight(QGraphicsEffect):
         self.refresh()
 
     def eventFilter(self, watched, event):
+        if not self._ready:
+            return False
         kind = event.type()
         if kind == QEvent.Type.FocusIn and event.reason() not in _KEEP:
             self._keyboard_focus = event.reason() in _KEYBOARD
@@ -206,6 +219,8 @@ class Backlight(QGraphicsEffect):
         return _color(self.hover).name(), HOVER
 
     def _step(self, progress):
+        if not self._ready:
+            return
         (color0, strength0), (color1, strength1) = self._start, self._goal
         if color0 is None or color0 == color1:
             color = color1
@@ -231,6 +246,9 @@ class Backlight(QGraphicsEffect):
         self._fade.start()
 
     def draw(self, painter):
+        if not self._ready:
+            self.drawSource(painter)
+            return
         self.paint_light(painter, self.sourceBoundingRect())
         painter.save()
         painter.setOpacity(painter.opacity() * self._opacity)
@@ -239,6 +257,8 @@ class Backlight(QGraphicsEffect):
 
     def paint_light(self, painter, rect):
         """Desenha só a luz em volta de ``rect`` (coordenadas de quem pinta)."""
+        if not self._ready:
+            return
         lit = self.lit_theme()
         if lit:
             self._follow(self.target())
@@ -272,6 +292,8 @@ class _HostedLights(QGraphicsEffect):
     tem folga, e o layout não muda.
     """
 
+    lights = ()  # o mesmo cuidado da Backlight com o coletor de lixo
+
     @classmethod
     def of(cls, host):
         effect = host.graphicsEffect()
@@ -303,7 +325,7 @@ class _HostedLights(QGraphicsEffect):
         host = self.parent()
         # Botões apagados (barras refeitas, por exemplo) saem da lista.
         self.lights = [light for light in self.lights
-                       if isValid(light) and isValid(light.control)]
+                       if isValid(light) and light._ready and isValid(light.control)]
         for light in self.lights:
             control = light.control
             if not control.isVisible():
@@ -447,6 +469,7 @@ class BacklightDelegate(QStyledItemDelegate):
     apontado sem fundo e sem borda (``[backlit="true"]``): quem desenha é aqui.
     """
     INSET = ITEM_INSET
+    _view = _fades = None  # o mesmo cuidado da Backlight com o coletor de lixo
 
     def __init__(self, color, parent=None, line=None):
         super().__init__(parent)
@@ -459,7 +482,7 @@ class BacklightDelegate(QStyledItemDelegate):
             self._view.viewport().update()
 
     def eventFilter(self, watched, event):
-        if watched is self._view and event.type() == QEvent.Type.Hide:
+        if watched is self._view and event.type() == QEvent.Type.Hide and self._fades is not None:
             self._fades.clear()
         return super().eventFilter(watched, event)
 
@@ -513,18 +536,21 @@ class BacklightMenu(QMenu):
     luz; a linha e a luz são desenhadas por cima, dentro da faixa do item.
     """
 
+    _fades = None  # o mesmo cuidado da Backlight com o coletor de lixo
+
     def __init__(self, parent=None, color=HOVER_LIGHT, line='border_strong'):
         super().__init__(parent)
         self.color, self.line = color, line
         self._fades = _Fades(self, self.update)
 
     def hideEvent(self, event):
-        self._fades.clear()
+        if self._fades is not None:
+            self._fades.clear()
         super().hideEvent(event)
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        if not lit_lists():
+        if not lit_lists() or self._fades is None:
             return
         painter = QPainter(self)
         active = self.activeAction()

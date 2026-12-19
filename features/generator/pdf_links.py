@@ -1,5 +1,6 @@
 from io import BytesIO
 from pathlib import Path
+import threading
 
 from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.annotations import Link
@@ -33,7 +34,34 @@ def _pdf_link_rect(page, rect, canvas_width, canvas_height):
     return x0, y0, x1, y1
 
 
+# Quantas threads reescrevem PDFs com o pypdf ao mesmo tempo. O pypdf é Python
+# puro: com dezenas de threads de geração fazendo isso juntas, a interface
+# esperava a vez do GIL e ficava segundos sem responder. Como o GIL já deixa o
+# pypdf andar uma thread por vez, o limite não atrasa a geração (medido: o
+# mesmo tempo com 2 ou 30); o desenho e a compressão seguem em paralelo.
+PYPDF_CONCURRENCY = 2
+_PYPDF_SLOTS = threading.BoundedSemaphore(PYPDF_CONCURRENCY)
+
+
 def inject_pdf_links(
+    pdf_path, links_by_page, canvas_width, canvas_height, *, memory_only=False, page_labels=None,
+    page_size_mm=None, scale_content_to_page=False,
+):
+    """Adiciona hyperlinks, rótulos e marcadores de navegação a um PDF pronto.
+
+    Ver ``_inject_pdf_links``; aqui só se limita quantas threads fazem isso juntas.
+    """
+    if not links_by_page and not page_labels and page_size_mm is None:
+        return 0
+    with _PYPDF_SLOTS:
+        return _inject_pdf_links(
+            pdf_path, links_by_page, canvas_width, canvas_height, memory_only=memory_only,
+            page_labels=page_labels, page_size_mm=page_size_mm,
+            scale_content_to_page=scale_content_to_page,
+        )
+
+
+def _inject_pdf_links(
     pdf_path, links_by_page, canvas_width, canvas_height, *, memory_only=False, page_labels=None,
     page_size_mm=None, scale_content_to_page=False,
 ):

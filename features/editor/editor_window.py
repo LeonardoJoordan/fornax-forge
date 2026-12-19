@@ -57,6 +57,7 @@ from core.ui_font import DOCUMENT_FONT_FAMILY
 from core.text_units import FONT_SIZE_MIN, clean_size
 from core.text_layout import box_font_size
 from core.model_types import TYPE_KEY, model_type, allows_text_flow
+from core.text_flow import SHEET_BACKGROUND_KEY
 from core.html_utils import TextOnlyDocument, sanitize_text_html
 from core.model_document import (
     adapt_model_page,
@@ -73,6 +74,9 @@ from core.model_document import (
 
 _VISIBILITY_ICONS = {}
 _BOARD_LAYER_ROLE = Qt.ItemDataRole.UserRole + 1
+# Régua "Fundo das folhas" dos textos longos: o que fica abaixo dela se repete
+# em todas as folhas.
+_SHEET_RULER_ROLE = Qt.ItemDataRole.UserRole + 2
 
 
 def _scaled_rich_text_html(html, factor):
@@ -2905,6 +2909,62 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self.save_snapshot()
         return True
 
+    # --- Fundo das folhas (textos longos) ------------------------------------
+
+    def _sheet_ruler_enabled(self):
+        return self._active_page_id == 'front' and allows_text_flow(self.model_kind())
+
+    @staticmethod
+    def _is_flow_box(item):
+        return isinstance(item, DesignerBox) and bool(getattr(item.state, 'flow', False))
+
+    def _sync_sheet_background_layers(self):
+        """Mantém o fundo das folhas embaixo, como um plano à parte.
+
+        Trazer para a frente ou enviar para trás age dentro do plano do
+        objeto, como no organograma; só a régua muda o que é fundo. A caixa
+        do texto corrido nunca fica no fundo.
+        """
+        if not self._sheet_ruler_enabled():
+            return
+        objects = self._arrangeable_objects()
+        for item in objects:
+            if self._is_flow_box(item):
+                item.sheet_background = False
+        background = [item for item in objects if getattr(item, 'sheet_background', False)]
+        ordered = background + [item for item in objects if not getattr(item, 'sheet_background', False)]
+        if ordered != objects:
+            for index, item in enumerate(ordered):
+                item.setZValue(index)
+
+    def _apply_sheet_ruler_rows(self, items_in_order, object_rows, ruler_row):
+        """Marca o fundo pela posição da régua depois de arrastar uma linha."""
+        roots = [item for item in items_in_order
+                 if not isinstance(item.parentItem(), RectangleItem)
+                 and not getattr(item, 'is_document_background', False)]
+        box = next((item for item in roots if self._is_flow_box(item)), None)
+        current = self.layer_list.currentItem()
+        if (box is not None and object_rows[box] > ruler_row
+                and current is not None and current.data(_SHEET_RULER_ROLE)):
+            # A régua foi arrastada para cima da caixa: para logo abaixo dela.
+            ruler_row = object_rows[box]
+        for item in roots:
+            item.sheet_background = object_rows[item] > ruler_row and not self._is_flow_box(item)
+
+    def _restore_sheet_background(self, data):
+        if not self._sheet_ruler_enabled():
+            return
+        from core.text_flow import sheet_background_top
+        top = sheet_background_top(data)
+        entry = next((value for group in ('boxes', 'images', 'signatures', 'shapes', 'tables')
+                      for value in data.get(group, []) if value.get('object_id') == top), None) if top else None
+        threshold = float(entry.get('z_value', 0)) if entry is not None else None
+        # upgrade_layers numerou z_value pela ordem das camadas, e os objetos
+        # foram criados com esse z: abaixo da régua é o que não passa dele.
+        for item in self._arrangeable_objects():
+            item.sheet_background = (threshold is not None and item.zValue() <= threshold
+                                     and not self._is_flow_box(item))
+
     def align_selected(self, edge):
         """Alinha à página (um objeto ou grupo) ou entre si (vários).
 
@@ -3722,6 +3782,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         selecting_board_layer = not target_items and any(
             entry.data(_BOARD_LAYER_ROLE) for entry in selected_list_items
         )
+        if not target_items and not selecting_board_layer:
+            # Só a régua do fundo das folhas: nada a selecionar na página.
+            return
 
         if self._mask_edit_session and not self._changing_mask_selection:
             active = self._mask_edit_session['image']
@@ -3843,14 +3906,19 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         board_row = None
         object_rows = {}
         
+        ruler_row = None
         for i in range(count):
             list_item = self.layer_list.item(i)
             if list_item.data(_BOARD_LAYER_ROLE):
                 board_row = i
+            if list_item.data(_SHEET_RULER_ROLE):
+                ruler_row = i
             target = list_item.data(Qt.ItemDataRole.UserRole)
             if target:
                 items_in_order.append(target)
                 object_rows[target] = i
+        if ruler_row is not None:
+            self._apply_sheet_ruler_rows(items_in_order, object_rows, ruler_row)
                 
         for shape in self._mask_shapes():
             displayed_children = [item for item in items_in_order if item.parentItem() is shape]
@@ -4221,13 +4289,16 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     def refresh_layer_list(self, *, force=False):
         """Reconcilia as linhas vivas, sem reaproveitar objetos de outra cena."""
         self._sync_board_artwork_layers()
+        self._sync_sheet_background_layers()
         current = self.layer_list.currentItem()
         current_object = getattr(current, '_layer_owner', None) if current else None
         current_board = bool(current and current.data(_BOARD_LAYER_ROLE))
+        current_ruler = bool(current and current.data(_SHEET_RULER_ROLE))
         selected = self.layer_list.selectedItems()
         selected_ids = {id(row._layer_owner) for row in selected
                         if getattr(row, '_layer_owner', None) is not None}
         selected_board = any(row.data(_BOARD_LAYER_ROLE) for row in selected)
+        selected_ruler = any(row.data(_SHEET_RULER_ROLE) for row in selected)
         scroll = self.layer_list.verticalScrollBar().value()
         previous_sync = getattr(self, '_syncing_layer_rows', False)
         self._syncing_layer_rows = True
@@ -4243,9 +4314,12 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     row = self.layer_list.item(index)
                     item = row.data(Qt.ItemDataRole.UserRole)
                     board = bool(row.data(_BOARD_LAYER_ROLE))
-                    if (current_object is not None and item is current_object) or (current_board and board):
+                    ruler = bool(row.data(_SHEET_RULER_ROLE))
+                    if ((current_object is not None and item is current_object) or (current_board and board)
+                            or (current_ruler and ruler)):
                         self.layer_list.setCurrentItem(row, QItemSelectionModel.SelectionFlag.NoUpdate)
-                    row.setSelected(id(item) in selected_ids if item is not None else selected_board and board)
+                    row.setSelected(id(item) in selected_ids if item is not None
+                                    else (selected_board and board) or (selected_ruler and ruler))
                 self.layer_list.verticalScrollBar().setValue(scroll)
         finally:
             self._syncing_layer_rows = previous_sync
@@ -4327,6 +4401,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                      if getattr(row, '_layer_owner', None) is not None
                      and isValid(row._layer_owner)}
         board_row = next((row for row in existing if row.data(_BOARD_LAYER_ROLE)), None)
+        ruler_row = next((row for row in existing if row.data(_SHEET_RULER_ROLE)), None)
         desired = []
         
         assinaturas = []
@@ -4585,15 +4660,58 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             widget._layer_board_icon = icon
             desired.append(list_item)
 
+        def add_sheet_ruler():
+            if ruler_row is not None and self.layer_list.itemWidget(ruler_row) is not None:
+                desired.append(ruler_row)
+                return
+            list_item = QListWidgetItem()
+            list_item.setData(Qt.ItemDataRole.AccessibleTextRole, tr("Fundo das folhas"))
+            list_item.setData(_SHEET_RULER_ROLE, True)
+            list_item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled |
+                               Qt.ItemFlag.ItemIsDragEnabled)
+            tooltip = tr("Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, "
+                         "no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto "
+                         "corrido fica sempre acima dela.")
+            list_item.setToolTip(tooltip)
+            widget = QWidget()
+            widget.setObjectName('sheetRuler')
+            layout = QHBoxLayout(widget)
+            layout.setContentsMargins(6, 0, 6, 0)
+            layout.setSpacing(6)
+            lines = []
+            for stretch in (1, 0, 1):
+                if stretch:
+                    line = QFrame()
+                    line.setFixedHeight(2)
+                    line.setObjectName('sheetRulerLine')
+                    lines.append(line)
+                    layout.addWidget(line, 1, Qt.AlignmentFlag.AlignVCenter)
+                else:
+                    label = QLabel(tr("Fundo das folhas"))
+                    label.setObjectName('sheetRulerLabel')
+                    layout.addWidget(label, 0, Qt.AlignmentFlag.AlignVCenter)
+            themed_style(widget, '#sheetRulerLine { background: @accent@; border: none; } '
+                                 '#sheetRulerLabel { color: @accent@; font-weight: 600; }')
+            widget.setToolTip(tooltip)
+            list_item.setSizeHint(QSize(widget.sizeHint().width(), max(24, widget.sizeHint().height())))
+            self.layer_list.addItem(list_item)
+            self.layer_list.setItemWidget(list_item, widget)
+            desired.append(list_item)
+
         objects = [
             item for item in assinaturas + textos + imagens
             if not isinstance(item.parentItem(), RectangleItem)
         ]
         board_layer_added = self._active_page_id != 'organogram'
+        ruler_added = not self._sheet_ruler_enabled()
         for item in sorted(objects, key=lambda value: (value.zValue(), -(value.layer_id or 0)), reverse=True):
             if not board_layer_added and getattr(item, 'board_behind', False):
                 add_board_layer()
                 board_layer_added = True
+            if not ruler_added and (getattr(item, 'sheet_background', False)
+                                    or getattr(item, 'is_document_background', False)):
+                add_sheet_ruler()
+                ruler_added = True
             add_items([item])
             if isinstance(item, RectangleItem):
                 add_items(sorted(item.masked_images(),
@@ -4601,6 +4719,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                                  reverse=True))
         if not board_layer_added:
             add_board_layer()
+        if not ruler_added:
+            add_sheet_ruler()
         if fundo:
             # A base branca é parte do documento e nunca um objeto editável.
             fundo.setVisible(False)
@@ -4817,6 +4937,16 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                               key=lambda value: value.get('mask_order', 0))
             order.extend(child['object_id'] for child in children)
         data['layer_order'] = order
+        if self._sheet_ruler_enabled():
+            by_id = {entry['object_id']: entry for entry in entries}
+            top = ""
+            for object_id in order:
+                entry = by_id.get(object_id)
+                item = live_items.get(entry.get('layer_id')) if entry is not None else None
+                if (object_id not in masked_ids and item is not None
+                        and getattr(item, 'sheet_background', False)):
+                    top = object_id
+            data[SHEET_BACKGROUND_KEY] = top
         return self._append_board_state(data)
 
     def _create_asset_item(self, item_class, raw_path, model_name=""):
@@ -5180,6 +5310,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         if self._active_page_id != "organogram":
             self._ensure_background_rectangle()
         self._load_board_items(data)
+        self._restore_sheet_background(data)
 
         # Atualiza Placeholders e Lista de Camadas
         saved_placeholders = data.get("placeholders", [])

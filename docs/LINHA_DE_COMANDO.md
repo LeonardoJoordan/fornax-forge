@@ -124,6 +124,16 @@ informa o tipo em `tipo_de_modelo`. Modelos anteriores aos tipos são
 classificados pela estrutura: com organograma, `organograma`; com caixa
 adaptativa, `textos-longos`; os demais, `cartoes`.
 
+Nos `textos-longos`, a operação `fundo_das_folhas` faz o mesmo que a régua
+"Fundo das folhas" da lista de Camadas: `alvo` é a camada mais alta do fundo,
+e ela e as de baixo se repetem em todas as folhas, no mesmo lugar;
+`"nenhum": true` deixa só o plano de fundo. A caixa do texto corrido nunca
+fica no fundo. `ordem` move a camada dentro do fundo ou acima dele, como no
+editor; ao remover a camada mais alta do fundo, a régua desce para a de baixo.
+`inspecionar` lista essas camadas em `fundo_das_folhas`. Modelos sem a régua
+gravada seguem a regra antiga: o plano de fundo e o que cobre a página
+inteira abaixo da caixa.
+
 Sem `--saida`, `editar` regrava o próprio arquivo e preserva a identidade do
 modelo. Um modelo protegido só é regravado com a senha, no mesmo modo de
 proteção.

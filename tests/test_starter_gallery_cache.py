@@ -19,8 +19,12 @@ from test_editor_visual_cache import image_bytes
 
 
 def pixels(dialog):
-    return [sha256(bytes(dialog.gallery.item(i).icon().pixmap(320,232).toImage().constBits())).hexdigest()
-            for i in range(dialog.gallery.count())]
+    digests = []
+    for i in range(dialog.gallery.count()):
+        # Em variável: ler os bytes de um QImage temporário derruba o processo.
+        image = dialog.gallery.item(i).icon().pixmap(320,232).toImage()
+        digests.append(sha256(bytes(image.constBits())).hexdigest())
+    return digests
 
 
 class GalleryContracts(unittest.TestCase):

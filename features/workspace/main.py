@@ -1,6 +1,7 @@
 """Execute: .venv/bin/python features/workspace/main.py"""
 import os
 import sys
+import threading
 import traceback
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from core.qt_bootstrap import configure_qt_environment
 
 configure_qt_environment()
 
-from PySide6.QtCore import QEvent, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 from core.app_instance import ApplicationInstance
@@ -57,6 +58,44 @@ def _external_arguments(arguments):
     return result
 
 
+_fatal_dialog_open = False
+_fatal_relay = None
+
+
+def _show_fatal_error(information, details):
+    global _fatal_dialog_open
+    if _fatal_dialog_open:
+        # Já há um aviso aberto. O exec() dele roda um laço de eventos; abrir
+        # outro a cada erro desse laço gerava mais erros, até estourar a pilha
+        # e o programa sumir sem aviso. O relatório já foi salvo.
+        return
+    _fatal_dialog_open = True
+    try:
+        message = QMessageBox()
+        message.setIcon(QMessageBox.Icon.Critical)
+        message.setWindowTitle(tr('Erro fatal'))
+        message.setText(tr('Ocorreu um erro inesperado e o sistema precisa ser encerrado.'))
+        message.setInformativeText(information)
+        message.setDetailedText(details)
+        message.exec()
+    finally:
+        _fatal_dialog_open = False
+
+
+class _FatalErrorRelay(QObject):
+    """Leva à thread da interface o aviso de um erro em outra thread."""
+
+    requested = Signal(str, str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.requested.connect(self.show, Qt.ConnectionType.QueuedConnection)
+
+    @Slot(str, str)
+    def show(self, information, details):
+        _show_fatal_error(information, details)
+
+
 def global_exception_handler(exc_type, exc_value, exc_traceback):
     if issubclass(exc_type, KeyboardInterrupt):
         sys.__excepthook__(exc_type, exc_value, exc_traceback)
@@ -71,17 +110,19 @@ def global_exception_handler(exc_type, exc_value, exc_traceback):
             'Abra os detalhes e copie o conteúdo antes de fechar esta janela.'
         )
         details += '\n\n' + tr('Falha ao salvar o relatório: {erro}').format(erro=log_error)
-    message = QMessageBox()
-    message.setIcon(QMessageBox.Icon.Critical)
-    message.setWindowTitle(tr('Erro fatal'))
-    message.setText(tr('Ocorreu um erro inesperado e o sistema precisa ser encerrado.'))
-    message.setInformativeText(information)
-    message.setDetailedText(details)
-    message.exec()
+    if threading.current_thread() is not threading.main_thread():
+        # Erro numa thread de geração ou de prévia: janela criada fora da
+        # thread da interface derruba o Qt. O aviso vai para a interface.
+        if _fatal_relay is not None:
+            _fatal_relay.requested.emit(information, details)
+        return
+    _show_fatal_error(information, details)
 
 
 def main():
+    global _fatal_relay
     app = FornaxApplication(sys.argv)
+    _fatal_relay = _FatalErrorRelay(app)
     sys.excepthook = global_exception_handler
     app.setOrganizationName(SETTINGS_ORGANIZATION)
     app.setApplicationName(SETTINGS_APPLICATION)

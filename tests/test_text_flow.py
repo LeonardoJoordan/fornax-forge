@@ -14,7 +14,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from core.text_flow import (
-    MIN_LAST_LINES, document_lines, flow_document, flow_geometry, flow_roles, plan_text_flow,
+    MIN_LAST_LINES, SHEET_BACKGROUND_KEY, document_lines, flow_document, flow_geometry, flow_roles,
+    plan_text_flow, sheet_background_top,
 )
 from core.text_layout import build_document, paragraph_spacing_lines
 from features.generator.renderer import NativeRenderer, resolved_box_html, row_page_renderers
@@ -113,6 +114,64 @@ class FlowRolesTest(FlowTestCase):
         })
         # Do pé da caixa (700 + 800) ao fim da assinatura (1900 + 160).
         self.assertEqual(block_height, 560)
+
+
+class SheetBackgroundRulerTest(FlowTestCase):
+    """Régua "Fundo das folhas": abaixo dela, tudo se repete em todas as folhas."""
+
+    def ruled(self, top=None):
+        tpl = template()
+        tpl["shapes"].append({"object_id": "faixa", "shape_type": "rectangle", "x": 0, "y": 3300,
+                              "width": 2480, "height": 120, "fill_color": "#1f3a5f", "fill_opacity": 1.0})
+        tpl["images"] = [{"object_id": "brasao", "x": 100, "y": 100, "width": 200, "height": 200,
+                          "path": "brasao.png"}]
+        tpl["layer_order"] = ["fundo", "faixa", "brasao", "titulo", "corpo", "data", "assinante"]
+        if top is not None:
+            tpl[SHEET_BACKGROUND_KEY] = top
+        return tpl
+
+    def roles(self, tpl):
+        roles, _height = flow_roles(tpl, tpl["boxes"][1])
+        return {item["object_id"]: roles[id(item)]
+                for group in ("boxes", "images", "shapes") for item in tpl[group]}
+
+    def test_everything_below_the_ruler_is_background(self):
+        roles = self.roles(self.ruled("brasao"))
+        self.assertEqual(roles["faixa"], "background")
+        self.assertEqual(roles["brasao"], "background")
+        self.assertEqual(roles["titulo"], "header")
+        self.assertEqual(roles["data"], "block")
+        empty = self.roles(self.ruled(""))
+        self.assertEqual((empty["fundo"], empty["faixa"], empty["brasao"]),
+                         ("background", "block", "header"))
+
+    def test_models_without_ruler_keep_the_old_rule(self):
+        tpl = self.ruled()
+        self.assertEqual(self.roles(tpl)["faixa"], "block")
+        self.assertEqual(sheet_background_top(tpl), "")
+        tpl["images"][0].update(x=0, y=0, width=2480, height=3508)
+        self.assertEqual(self.roles(tpl)["brasao"], "background")
+        # O editor abre a régua onde a regra antiga põe o fundo.
+        self.assertEqual(sheet_background_top(tpl), "brasao")
+        # Camada que sumiu do arquivo: volta à regra antiga.
+        self.assertEqual(self.roles(self.ruled("apagada"))["faixa"], "block")
+
+    def test_the_flow_box_is_never_background(self):
+        roles = self.roles(self.ruled("assinante"))
+        self.assertEqual(roles["corpo"], "flow")
+        self.assertEqual(roles["data"], "background")
+
+    def test_objects_below_the_ruler_repeat_on_every_sheet(self):
+        values = row(paragraphs(12))
+        tpl = self.ruled("faixa")
+        sheets = row_page_renderers([NativeRenderer(tpl)], values, values)
+        self.assertGreater(len(sheets), 1)
+        for sheet in sheets:
+            image = sheet.render_to_qimage(values, values)
+            self.assertEqual(image.pixelColor(1240, 3360).name(), "#1f3a5f")
+        # Sem a régua, a faixa abaixo da caixa acompanha o fim do texto.
+        first = row_page_renderers([NativeRenderer(self.ruled())], values, values)[0]
+        self.assertEqual(first.render_to_qimage(values, values).pixelColor(1240, 3360).name(), "#f3ecd9")
 
 
 class FlowPlanTest(FlowTestCase):
@@ -231,6 +290,125 @@ class FlowRendererTest(FlowTestCase):
         self.assertTrue(any(color != background for color in center))
 
 
+class FlowImpositionTest(FlowTestCase):
+    """Predefinição de impressão: cada folha do texto entra na folha de papel."""
+
+    SETTINGS = {"enabled": True, "sheet_w_mm": 210.0, "sheet_h_mm": 297.0,
+                "target_w_mm": 190.0, "target_h_mm": 268.7, "crop_marks": False,
+                "bleed_margin": False}
+
+    def generate(self, export_format, single_pdf=False):
+        from PySide6.QtCore import QEventLoop
+        from core.performance import ExportPerformance
+        from features.generator.manager import RenderManager
+        values = row(paragraphs(10))
+        expected = len(row_page_renderers([NativeRenderer(template())], values, values))
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        manager = RenderManager([NativeRenderer(template())], [values], [values], Path(temporary.name),
+                                "{nome}", dict(self.SETTINGS), export_format=export_format,
+                                single_pdf=single_pdf, target_w_mm=210, target_h_mm=297,
+                                performance=ExportPerformance())
+        errors, loop = [], QEventLoop()
+        manager.error_occurred.connect(errors.append)
+        manager.finished_process.connect(loop.quit)
+        manager.start()
+        if manager._is_running:
+            loop.exec()
+        for worker in manager.workers:
+            worker.wait()
+        self.assertFalse(errors, errors)
+        return expected, sorted(Path(temporary.name).rglob("*.*"))
+
+    def test_each_flow_sheet_goes_into_the_print_sheet_with_its_margins(self):
+        from PySide6.QtGui import QImage
+        expected, files = self.generate("PNG")
+        self.assertGreater(expected, 1)
+        self.assertEqual(len(files), expected)
+        for path in files:
+            image = QImage(str(path))
+            self.assertEqual((image.width(), image.height()), (2480, 3508))
+            # Margem da predefinição: o canto da folha fica em branco, e o
+            # fundo bege do modelo começa depois dela. O bege é conferido na
+            # lateral, fora da coluna do texto: no centro, conforme as fontes
+            # do sistema, o ponto pode cair numa letra.
+            self.assertEqual(image.pixelColor(20, 20).name(), "#ffffff")
+            self.assertEqual(image.pixelColor(250, 1754).name(), "#f3ecd9")
+
+    def test_grouped_pdf_has_one_print_sheet_per_flow_sheet(self):
+        from pypdf import PdfReader
+        expected, files = self.generate("PDF", single_pdf=True)
+        self.assertEqual(len(files), 1)
+        pages = PdfReader(files[0]).pages
+        self.assertEqual(len(pages), expected)
+        self.assertAlmostEqual(float(pages[0].mediabox.width) * 25.4 / 72, 210, places=3)
+
+    @staticmethod
+    def document():
+        tpl = {key: value for key, value in template().items() if key != "__flow_enabled"}
+        return {"schema_version": 7, "model_type": "long_text", "canvas_size": tpl["canvas_size"],
+                "target_w_mm": 210, "target_h_mm": 297,
+                "pages": [{"page_id": "front", **{k: v for k, v in tpl.items()
+                                               if k not in ("canvas_size", "target_w_mm", "target_h_mm")}}]}
+
+    def test_tiles_follow_every_flow_sheet(self):
+        from hashlib import sha256
+        from PySide6.QtGui import QImage
+        from features.generator.tiled_document import TiledDocumentWorker
+        values = {**row(paragraphs(10)), "nome": "Ana"}
+        expected = len(row_page_renderers([NativeRenderer(template())], values, values))
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        worker = TiledDocumentWorker(self.document(), [values], [values], Path(temporary.name), "png",
+                                     options={"paper": (210, 297), "auto_orientation": False},
+                                     pattern="{nome}")
+        errors = []
+        worker.error_occurred.connect(errors.append)
+        worker.run()
+        self.assertFalse(errors, errors)
+        files = sorted(Path(temporary.name).glob("*.png"))
+        self.assertEqual([path.name for path in files],
+                         [f"Ana_pag{number}_A1.png" for number in range(1, expected + 1)])
+        # Cada folha mostra a sua parte do texto, não o modelo repetido.
+        # A imagem fica numa variável: ler os bytes de um QImage temporário
+        # derrubava o processo no Windows (memória já liberada).
+        digests = set()
+        for path in files:
+            image = QImage(str(path))
+            self.assertFalse(image.isNull(), path.name)
+            digests.add(sha256(bytes(image.constBits())).hexdigest())
+        self.assertEqual(len(digests), expected)
+
+    def test_export_dialog_preview_shows_the_first_flow_sheet(self):
+        # A prévia da janela de exportação pintava o modelo inteiro: o texto
+        # passava por cima da data e da assinatura, que só vêm na última folha.
+        from features.generator.tiled_document import PageTilingRenderer
+        values = row(paragraphs(10))
+        renderer = PageTilingRenderer(self.document(), row_plain=values, row_rich=values)
+        sheets = renderer.flow_sheets(values, values)
+        self.assertGreater(len(sheets), 1)
+        first = sheets[0].preview(max_side=600)
+        self.assertEqual(renderer.preview(max_side=600), first)
+        self.assertNotEqual(sheets[-1].preview(max_side=600), first)
+        from core.tiling import build_tile_plan
+        plan = build_tile_plan(renderer.bounds, paper=(210, 297), auto_orientation=False)
+        self.assertEqual(renderer.tile_image(plan, plan.tiles[0], scale=0.3),
+                         sheets[0].tile_image(plan, plan.tiles[0], scale=0.3))
+
+    def test_sheet_preview_shows_every_flow_sheet(self):
+        from features.preview.sheet_preview_worker import SheetPreviewWorker
+        values = row(paragraphs(10))
+        expected = len(row_page_renderers([NativeRenderer(template())], values, values))
+        document = self.document()
+        received = []
+        worker = SheetPreviewWorker(document, [(values, values)], dict(self.SETTINGS), None, 1,
+                                    memory_only=True, cache_limit=50)
+        worker.pageReady.connect(lambda page, _face, _image, _generation: received.append(page))
+        worker.pageFailed.connect(lambda *args: self.fail(args))
+        worker.run()
+        self.assertEqual(sorted(received), list(range(expected)))
+
+
 class FlowCliTest(FlowTestCase):
     def run_cli(self, *argv):
         from features.cli import app as cli
@@ -285,6 +463,40 @@ class FlowCliTest(FlowTestCase):
             from pypdf import PdfReader
             reader = PdfReader(grouped["arquivos"][0])
             self.assertEqual(len(reader.pages), len(names))
+
+    def test_sheet_background_ruler_from_the_command_line(self):
+        with TemporaryDirectory() as folder:
+            model = Path(folder) / "ref.fornax"
+            code, created = self.run_cli("criar", "Ref", "--exemplo", "praise-reference", "--saida", model)
+            self.assertEqual(code, 0, created)
+
+            def background():
+                code, described = self.run_cli("inspecionar", model)
+                self.assertEqual(code, 0, described)
+                return described["paginas"][0]["fundo_das_folhas"]
+
+            def edit(*ops):
+                return self.run_cli("editar", model, "--ops", json.dumps(list(ops)))
+
+            self.assertEqual(background(), [])
+            code, refused = edit({"op": "fundo_das_folhas", "alvo": "corpo"})
+            self.assertNotEqual(code, 0)
+            self.assertEqual(refused["erro"]["codigo"], "invalid_target")
+            code, result = edit({"op": "fundo_das_folhas", "alvo": "filete"})
+            self.assertEqual(code, 0, result)
+            self.assertEqual(background(), ["image:1", "text:2", "text:3", "shape:4"])
+            # Como no editor, trazer para a frente fica dentro do fundo.
+            code, result = edit({"op": "ordem", "alvo": "empresa", "para": "frente"},
+                                {"op": "ordem", "alvo": "titulo", "para": "tras"})
+            self.assertEqual(code, 0, result)
+            self.assertEqual(background(), ["image:1", "text:3", "shape:4", "text:2"])
+            # Sem a camada mais alta, a régua desce para a de baixo.
+            code, result = edit({"op": "remover", "alvo": "empresa"})
+            self.assertEqual(code, 0, result)
+            self.assertEqual(background(), ["image:1", "text:3", "shape:4"])
+            code, result = edit({"op": "fundo_das_folhas", "nenhum": True})
+            self.assertEqual(code, 0, result)
+            self.assertEqual(background(), [])
 
     def test_second_flow_box_replaces_the_first(self):
         from features.cli.editing import apply_operations
