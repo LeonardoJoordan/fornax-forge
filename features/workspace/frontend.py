@@ -19,6 +19,7 @@ from core.themes import (
 )
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
 from core.dialog_buttons import style_message_box
+from core.macos import IS_MACOS
 from features.tutorial.first_steps import start_first_steps_tutorial
 from features.help.help_dialog import add_help_action
 
@@ -440,11 +441,14 @@ def install_frontend(window):
     output_grid.addLayout(destination, 0, 1, 1, 4)
     format_label = QLabel(tr('Formato'))
     format_label.setObjectName('outputFormatLabel')
-    output_label_width = max(
-        destination_label.sizeHint().width(), format_label.sizeHint().width()
-    )
-    destination_label.setFixedWidth(output_label_width)
-    format_label.setFixedWidth(output_label_width)
+    # No macOS, a fonte padrão é menor que a do tema, ainda não aplicada aqui:
+    # a largura fixa cortava os rótulos. Lá, a coluna da grade os iguala.
+    if not IS_MACOS:
+        output_label_width = max(
+            destination_label.sizeHint().width(), format_label.sizeHint().width()
+        )
+        destination_label.setFixedWidth(output_label_width)
+        format_label.setFixedWidth(output_label_width)
     output_grid.addWidget(format_label, 1, 0)
     window.cbo_export_format.setSizePolicy(
         QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed

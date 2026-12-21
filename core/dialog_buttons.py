@@ -1,5 +1,7 @@
 """Padrão visual portátil para ações de aceitar e cancelar em diálogos."""
 
+from functools import wraps
+
 from PySide6.QtCore import QEvent, QObject, QSize, QTimer, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
@@ -13,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.backlight import install_backlight
+from core.macos import IS_MACOS
 from core.resources import state_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, keep_fixed_size, themed_style, theme_manager
@@ -134,6 +137,48 @@ def _fit_height(window):
 
 _style_filter = None
 
+# No macOS, o Qt descarta o título de toda QMessageBox (as regras da Apple não
+# preveem título em alertas), e o cabeçalho do programa saía vazio.
+_TITLE_PROPERTY = 'fornaxMessageTitle'
+_pending_titles = []
+_titles_kept = False
+
+
+def _keep_message_titles():
+    """Guarda os títulos que o Qt descarta no macOS. Não faz nada nos outros."""
+    global _titles_kept
+    if not IS_MACOS or _titles_kept:
+        return
+    _titles_kept = True
+    set_window_title = QMessageBox.setWindowTitle
+
+    def keep_title(message_box, title):
+        message_box.setProperty(_TITLE_PROPERTY, title)
+        set_window_title(message_box, title)
+
+    QMessageBox.setWindowTitle = keep_title
+
+    def titled(show):
+        # Estas funções criam a janela dentro do Qt; o título espera por ela.
+        @wraps(show)
+        def wrapper(parent, title, *args, **kwargs):
+            _pending_titles.append([title])
+            try:
+                return show(parent, title, *args, **kwargs)
+            finally:
+                _pending_titles.pop()
+        return staticmethod(wrapper)
+
+    for name in ('information', 'question', 'warning', 'critical'):
+        setattr(QMessageBox, name, titled(getattr(QMessageBox, name)))
+
+
+def _message_title(message_box):
+    title = message_box.windowTitle() or message_box.property(_TITLE_PROPERTY)
+    if not title and _pending_titles and _pending_titles[-1]:
+        title = _pending_titles[-1].pop()
+    return title or ''
+
 
 def style_message_layout(message_box):
     """Reserva uma estrutura comum sem trocar os papéis ou sinais dos botões Qt."""
@@ -159,7 +204,7 @@ def style_message_layout(message_box):
         entries.append((layout.takeAt(0), position))
     for item, (row, column, rows, columns) in entries:
         layout.addItem(item, row + 1, column, rows, columns)
-    heading = QLabel(message_box.windowTitle(), message_box)
+    heading = QLabel(_message_title(message_box), message_box)
     heading.setObjectName('fornaxMessageTitle')
     heading.setTextFormat(Qt.TextFormat.PlainText)
     heading.setWordWrap(True)
@@ -204,6 +249,7 @@ def install_dialog_button_style(app):
     if _style_filter is None:
         _style_filter = _DialogButtonStyleFilter(app)
         app.installEventFilter(_style_filter)
+        _keep_message_titles()
     return _style_filter
 
 

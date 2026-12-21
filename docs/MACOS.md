@@ -36,6 +36,17 @@ python3 -m venv .venv
   Ctrl + clique e no Ctrl + roda. Os textos escritos à mão ("Negrito (Ctrl+B)",
   tutoriais, ajuda) aparecem com ⌘, ⇧ e ⌥ (`native_shortcut_text`, aplicada em
   `tr()` e na leitura da ajuda). As chaves de tradução não mudam.
+- **Título das janelas de mensagem.** O Qt descarta o título de toda
+  `QMessageBox` no macOS, porque as regras da Apple não preveem título em
+  alertas, e o cabeçalho que o programa desenha dentro da janela saía vazio.
+  `_keep_message_titles` (`core/dialog_buttons.py`) guarda o título antes
+  disso, em `setWindowTitle` e em `QMessageBox.question`, `information`,
+  `warning` e `critical`. O título passado direto ao construtor continua
+  perdido no Mac: use `setWindowTitle`.
+- **Largura de rótulos.** A fonte padrão do macOS é menor que a do tema (no
+  Linux e no Windows, não). Fixar a largura pelo `sizeHint` antes de o estilo
+  ser aplicado corta o texto, como acontecia com "Salvar em" e "Formato". No
+  Mac, a coluna da grade dá a largura desses rótulos.
 
 ## Memória disponível
 

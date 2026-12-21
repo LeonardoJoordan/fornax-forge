@@ -57,8 +57,13 @@
 - Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
   do lançamento. A pedido do usuário, foi para a `main` como **1.4.1**, com
   release no GitHub só com o instalador Windows. Os pacotes Linux (AppImage
-  e Flatpak) e o macOS ficam na 1.4.0 até serem compilados nesta versão; as
-  notas dizem isso.
+  e Flatpak) ficam na 1.4.0 até serem compilados nesta versão; as notas dizem
+  isso.
+- **macOS** (2026-12-21, pedido do usuário): duas correções visuais só para o
+  Mac, o título das janelas de mensagem e os rótulos "Salvar em" e "Formato"
+  cortados ([docs/MACOS.md](docs/MACOS.md)). O `.dmg` foi anexado à release
+  1.4.1 e sai de um commit da `main` posterior à tag, que não foi movida: o
+  Windows já tinha saído dela, e nada muda nas outras plataformas.
 - **Régua "Fundo das folhas"** (desenho aprovado pelo usuário). Nos textos
   longos, a lista de Camadas tem uma linha arrastável: o que fica abaixo
   dela se repete em todas as folhas, no mesmo lugar. Antes, só contava como

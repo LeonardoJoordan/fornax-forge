@@ -11,7 +11,7 @@ from unittest.mock import patch
 from shiboken6 import isValid
 from PySide6.QtCore import QEvent, QSettings
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from core import settings as app_settings
 from core.help_catalog import read_catalog
@@ -119,6 +119,23 @@ class NativeMenuTest(unittest.TestCase):
         # "Configurar saída…" seria levado ao menu do aplicativo pela heurística.
         self.assertEqual(roles['Configurar saída…'], QAction.MenuRole.NoRole)
         self.assertEqual(set(roles.values()), {QAction.MenuRole.NoRole})
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'A fonte padrão menor que a do tema é do macOS')
+    def test_output_labels_fit_their_text(self):
+        settings = QSettings(str(self.root / 'settings.ini'), QSettings.Format.IniFormat)
+        with patch('features.workspace.main_window.get_app_settings', return_value=settings):
+            window = MainWindow()
+        self.addCleanup(self.dispose, window)
+        window.show()
+        for width in (window.minimumWidth(), 1400):
+            window.resize(width, 800)
+            self.app.processEvents()
+            labels = [window.findChild(QLabel, name)
+                      for name in ('outputDestinationLabel', 'outputFormatLabel')]
+            for label in labels:
+                with self.subTest(width=width, label=label.text()):
+                    self.assertGreaterEqual(label.width(), label.sizeHint().width())
+            self.assertEqual(labels[0].width(), labels[1].width())
 
     def dispose(self, window):
         if isValid(window):

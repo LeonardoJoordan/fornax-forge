@@ -49,7 +49,8 @@ class DialogAppearanceTest(unittest.TestCase):
 
     def test_confirmation_respects_default_button(self):
         standard = QMessageBox.StandardButton
-        box = QMessageBox(QMessageBox.Icon.Question, 'Confirmar', 'Continuar?', standard.Yes | standard.No)
+        box = QMessageBox(QMessageBox.Icon.Question, '', 'Continuar?', standard.Yes | standard.No)
+        box.setWindowTitle('Confirmar')
         box.setDefaultButton(standard.No)
         box.show()
         self.app.processEvents()
@@ -57,6 +58,36 @@ class DialogAppearanceTest(unittest.TestCase):
         self.assertEqual(box.findChild(QLabel, 'fornaxMessageTitle').text(), 'Confirmar')
         QTest.keyClick(box, Qt.Key.Key_Return)
         self.assertEqual(box.clickedButton(), box.button(standard.No))
+
+    def test_quick_messages_show_their_own_titles(self):
+        # No macOS, o Qt descarta o título; o cabeçalho precisa mostrá-lo mesmo assim.
+        seen = []
+
+        def title():
+            return self.app.activeModalWidget().findChild(QLabel, 'fornaxMessageTitle').text()
+
+        def inner():
+            seen.append(title())
+            self.app.activeModalWidget().reject()
+
+        def outer():
+            seen.append(title())
+            QTimer.singleShot(0, inner)
+            QMessageBox.warning(None, 'Aviso', 'Segunda janela')
+            seen.append(title())
+            box = self.app.activeModalWidget()
+            box.button(QMessageBox.StandardButton.No).click()
+
+        QTimer.singleShot(0, outer)
+        answer = QMessageBox.question(None, 'Excluir modelo', 'Continuar?')
+        self.assertEqual(seen, ['Excluir modelo', 'Aviso', 'Excluir modelo'])
+        self.assertEqual(answer, QMessageBox.StandardButton.No)
+
+        for show, name in ((QMessageBox.information, 'Pronto'), (QMessageBox.critical, 'Erro')):
+            seen.clear()
+            QTimer.singleShot(0, inner)
+            show(None, name, 'Mensagem')
+            self.assertEqual(seen, [name])
 
     def test_long_error_keeps_details(self):
         text = 'Falha ao abrir\n' + 'Exemplo ' * 150
