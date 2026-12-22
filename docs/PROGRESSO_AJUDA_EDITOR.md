@@ -861,7 +861,3 @@ fino); TXT-23 cita o recuo com uma casa decimal e a linha de três campos.
 Adicionado **UI-20** (controle por IA: opção do menu Configurações, desligada
 por padrão, com a planilha sempre só em memória). O catálogo possui **429
 tópicos públicos em 235 artigos**.
-
-Adicionado **UI-21** (botão **Conferir** da janela principal, 2026-12-22) e
-revisado **UI-20** (opção que esconde a tabela dos assistentes de IA). O
-catálogo possui **430 tópicos públicos em 236 artigos**.

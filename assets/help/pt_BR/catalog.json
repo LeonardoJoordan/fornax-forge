@@ -594,23 +594,6 @@
       "status": "published"
     },
     {
-      "id": "UI-21",
-      "title": "Conferir antes de gerar.",
-      "category": "editor-02",
-      "keywords": [
-        "conferir",
-        "verificar",
-        "erros",
-        "problemas",
-        "texto não cabe",
-        "foto faltando",
-        "campo vazio",
-        "gerar material"
-      ],
-      "file": "conferir-antes-de-gerar.md",
-      "status": "published"
-    },
-    {
       "id": "NAV-01",
       "title": "Ajustar à janela.",
       "category": "editor-03",

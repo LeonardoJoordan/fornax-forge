@@ -77,28 +77,8 @@
     <message><source>foto de baixa resolução</source><translation>low-resolution photo</translation></message>
     <message><source>foto muito cortada</source><translation>heavily cropped photo</translation></message>
     <message><source>Linha {linha}</source><translation>Row {linha}</translation></message>
-    <message><source>Conferir antes de gerar</source><translation>Check before generating</translation></message>
-    <message><source>Conferir de novo</source><translation>Check again</translation></message>
-    <message><source>Conferindo…</source><translation>Checking…</translation></message>
-    <message><source>Não foi possível conferir este modelo.</source><translation>This template could not be checked.</translation></message>
-    <message><source>A tabela está vazia: conferi só o modelo.</source><translation>The table is empty: only the template was checked.</translation></message>
-    <message><source>Tudo certo: nenhum erro encontrado.</source><translation>All good: no errors found.</translation></message>
-    <message><source>1 linha conferida.</source><translation>1 row checked.</translation></message>
-    <message><source>{total} linhas conferidas.</source><translation>{total} rows checked.</translation></message>
-    <message><source>Clique num problema para ir até a linha; clique de novo para ir à próxima.</source><translation>Click a problem to go to its row; click again to go to the next one.</translation></message>
-    <message><source>Encontrei {problemas}.</source><translation>Found {problemas}.</translation></message>
-    <message><source>Erro: vai sair errado</source><translation>Error: it will come out wrong</translation></message>
-    <message><source>Aviso: vale olhar</source><translation>Warning: worth a look</translation></message>
-    <message><source>Dica: pode ser de propósito</source><translation>Tip: it may be intentional</translation></message>
-    <message><source>1 erro</source><translation>1 error</translation></message>
-    <message><source>1 aviso</source><translation>1 warning</translation></message>
-    <message><source> e </source><translation> and </translation></message>
-    <message><source>{total} erros</source><translation>{total} errors</translation></message>
-    <message><source>{total} avisos</source><translation>{total} warnings</translation></message>
-    <message><source>Procurar problemas antes de gerar: textos que não cabem, campos vazios, fotos que faltam</source><translation>Look for problems before generating: texts that do not fit, empty fields, missing photos</translation></message>
     <message><source>Esconder a tabela dos assistentes de IA</source><translation>Hide the table from AI assistants</translation></message>
     <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>AI keeps helping with the template and the check, but does not see names, grades or photos</translation></message>
-    <message><source>Conferir</source><translation>Check</translation></message>
     <message><source>Fundo das folhas</source><translation>Sheet background</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Sheet background: the layers below this line repeat on every sheet, in the same place. Drag the line to choose what is background. The flowing text box always stays above it.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Flowing text: {folhas} sheet(s) from {registros} record(s) on the print sheet.</translation></message>

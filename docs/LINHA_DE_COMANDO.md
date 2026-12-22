@@ -261,8 +261,8 @@ saída do `.exe` digitado diretamente num terminal interativo.
   `features/cli/authoring.py` (comandos); gravação com as regras de proteção em `features/cli/saving.py`.
 - Servidor MCP: `features/cli/mcp_server.py`.
 - Controle do programa aberto: `features/workspace/live_control.py`.
-- Conferência: `features/generator/model_check.py` (regras), `worst_cases.py`
-  (imagem dos piores casos) e `features/workspace/check_dialog.py` (janela).
+- Conferência: `features/generator/model_check.py` (regras) e `worst_cases.py`
+  (imagem dos piores casos).
 - Comparação com foto: `features/generator/reference_compare.py`.
 - Modo sem dados pessoais: `core/data_privacy.py`.
-- Testes: `tests/test_cli.py`, `tests/test_ai_*.py` e `tests/test_check_dialog.py`.
+- Testes: `tests/test_cli.py` e `tests/test_ai_*.py`.

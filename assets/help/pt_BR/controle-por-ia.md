@@ -54,6 +54,5 @@ trocadas e sem fotos. O material gerado sai normal.
 
 ## Veja também
 
-- [Conferir antes de gerar](help:UI-21).
 - [Barra superior do editor](help:UI-02).
 - [Campos numéricos: digitar, arrastar e Shift](help:UI-19).

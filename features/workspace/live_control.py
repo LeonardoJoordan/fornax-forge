@@ -548,10 +548,25 @@ class LiveControlServer(QObject):
             raise LiveControlError("no_model", "Nenhum modelo pronto. Use selecionar_modelo.")
         return window
 
+    @staticmethod
+    def _model_check(window):
+        """Conferência do modelo aberto com a tabela atual, ainda sem rodar."""
+        from features.generator.model_check import ModelCheck
+        document = window.cached_model_document
+        plain, rich, sources = window._scrape_table_data(include_sources=True, one_copy=True)
+        fields = document.get("placeholders") or []
+        if not any(str(row.get(name) or "").strip() for row in plain for name in fields):
+            plain = rich = sources = None  # tabela em branco: confere só o modelo
+        return ModelCheck(
+            document, plain, rich, sources, asset_provider=window._fornax_asset_provider,
+            image_dir=window.table_panel.txt_dynamic_image_dir.text().strip(),
+            export_mode=window._current_export_mode()[0],
+        )
+
     def action_conferir(self, request):
         """O que sairia errado com a tabela atual. Nunca traz os valores dela."""
         window = self._ready_model()
-        check = window.create_model_check()
+        check = self._model_check(window)
         ignored = request.get("ignorar") or []
         ignored = {code.strip() for code in (ignored.split(",") if isinstance(ignored, str) else map(str, ignored))}
 
@@ -576,7 +591,7 @@ class LiveControlServer(QObject):
             if document.get("organogram") is not None:
                 raise LiveControlError("unsupported", "No organograma, as pessoas já saem juntas: use a prévia "
                                        "sem 'piores'.")
-            check = window.create_model_check()
+            check = self._model_check(window)
             if not check.rows:
                 raise LiveControlError("empty_data", "A planilha está vazia ou com cópias = 0.")
 

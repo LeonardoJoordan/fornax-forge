@@ -89,9 +89,8 @@ instruções do servidor MCP:
 ### Conferir
 
 `conferir MODELO [--dados …]` mede cada registro como ele sairia impresso e
-lista os problemas. O botão **Conferir**, ao lado de "Gerar material", mostra a
-mesma lista para a pessoa, e a ação `conferir` do programa aberto usa a tabela
-que está na tela.
+lista os problemas. A ação `conferir` do programa aberto usa a tabela que está na
+tela. É uma ferramenta só para a IA: a interface não tem botão para ela.
 
 ```json
 {"codigo": "texto_nao_cabe", "nivel": "aviso", "camada": "text:1", "nome_camada": "Nome",

@@ -2,8 +2,8 @@
 
 Procura o que sairia errado no material: texto que não cabe, um texto em cima
 do outro, foto de baixa resolução, objeto fora da folha, letra que some no
-fundo, campo vazio... A mesma conferência serve à linha de comando, ao controle
-do programa aberto e ao botão "Conferir" da janela principal.
+fundo, campo vazio... A mesma conferência serve à linha de comando e ao controle
+do programa aberto. É uma ferramenta para a IA: a interface não a mostra.
 
 As medidas vêm da mesma montagem de texto da geração (``build_document`` e
 ``text_geometry``) e do mesmo ``NativeRenderer``, então o que é apontado aqui é

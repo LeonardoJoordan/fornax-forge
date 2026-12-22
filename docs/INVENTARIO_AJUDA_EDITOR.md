@@ -63,7 +63,6 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] UI-18 — Cores recentes no seletor de cor.
 - [x] UI-19 — Campos numéricos: digitar, arrastar e Shift.
 - [x] UI-20 — Controle por IA no programa aberto.
-- [x] UI-21 — Conferir antes de gerar.
 
 ## 03. Navegação e visualização do desenho
 

@@ -67,9 +67,11 @@
 - Uso e exemplos em [docs/CONTROLE_POR_IA.md](docs/CONTROLE_POR_IA.md).
   1. **Conferir** (`features/generator/model_check.py`): lista o que sairia
      errado, medindo cada linha com os mesmos cálculos da geração. Comando
-     `conferir`, ação `conferir` do programa aberto e botão **Conferir** ao lado
-     de "Gerar material". As mensagens nunca trazem valores da tabela, porque são
-     lidas pela IA. A conferência não impede a geração.
+     `conferir` e ação `conferir` do programa aberto. As mensagens nunca trazem
+     valores da tabela, porque são lidas pela IA. **É só para a IA, por decisão do
+     usuário** (2026-12-22): houve um botão "Conferir" ao lado de "Gerar
+     material", e ele pediu para tirar e deixar a tela como sempre foi. Não
+     recolocar sem pedido.
   2. **Piores casos** (`worst_cases.py`): `previa --piores 6`.
   3. **Sem dados pessoais** (`core/data_privacy.py`): opção **Esconder a tabela
      dos assistentes de IA**, em Configurações, desligada por padrão. Não é a

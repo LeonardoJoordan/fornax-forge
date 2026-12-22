@@ -166,10 +166,9 @@ para automações e assistentes de IA. Inclui um servidor MCP e o controle do
 programa aberto, disponível automaticamente para a mesma conta de usuário. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md)
 e [Controle por IA](docs/CONTROLE_POR_IA.md).
 
-O botão **Conferir**, ao lado de "Gerar material", lista antes da geração o que
+Antes de gerar, o assistente pode usar o comando `conferir`, que lista o que
 sairia errado: textos que não cabem ou se sobrepõem, campos vazios, fotos que
-faltam. O comando `conferir` faz o mesmo sem janela. Em Configurações, é
-possível esconder a tabela dos assistentes de IA.
+faltam. Em Configurações, é possível esconder a tabela dos assistentes de IA.
 
 ```bash
 .venv/bin/python main.py --json inspecionar modelo.fornax

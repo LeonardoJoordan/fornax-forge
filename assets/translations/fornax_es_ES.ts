@@ -77,28 +77,8 @@
     <message><source>foto de baixa resolução</source><translation>foto de baja resolución</translation></message>
     <message><source>foto muito cortada</source><translation>foto muy recortada</translation></message>
     <message><source>Linha {linha}</source><translation>Fila {linha}</translation></message>
-    <message><source>Conferir antes de gerar</source><translation>Revisar antes de generar</translation></message>
-    <message><source>Conferir de novo</source><translation>Revisar de nuevo</translation></message>
-    <message><source>Conferindo…</source><translation>Revisando…</translation></message>
-    <message><source>Não foi possível conferir este modelo.</source><translation>No se pudo revisar este modelo.</translation></message>
-    <message><source>A tabela está vazia: conferi só o modelo.</source><translation>La tabla está vacía: solo se revisó el modelo.</translation></message>
-    <message><source>Tudo certo: nenhum erro encontrado.</source><translation>Todo bien: no se encontró ningún error.</translation></message>
-    <message><source>1 linha conferida.</source><translation>1 fila revisada.</translation></message>
-    <message><source>{total} linhas conferidas.</source><translation>{total} filas revisadas.</translation></message>
-    <message><source>Clique num problema para ir até a linha; clique de novo para ir à próxima.</source><translation>Haga clic en un problema para ir a la fila; vuelva a hacer clic para ir a la siguiente.</translation></message>
-    <message><source>Encontrei {problemas}.</source><translation>Resultado: {problemas}.</translation></message>
-    <message><source>Erro: vai sair errado</source><translation>Error: va a salir mal</translation></message>
-    <message><source>Aviso: vale olhar</source><translation>Aviso: conviene mirarlo</translation></message>
-    <message><source>Dica: pode ser de propósito</source><translation>Sugerencia: puede ser a propósito</translation></message>
-    <message><source>1 erro</source><translation>1 error</translation></message>
-    <message><source>1 aviso</source><translation>1 aviso</translation></message>
-    <message><source> e </source><translation> y </translation></message>
-    <message><source>{total} erros</source><translation>{total} errores</translation></message>
-    <message><source>{total} avisos</source><translation>{total} avisos</translation></message>
-    <message><source>Procurar problemas antes de gerar: textos que não cabem, campos vazios, fotos que faltam</source><translation>Buscar problemas antes de generar: textos que no caben, campos vacíos, fotos que faltan</translation></message>
     <message><source>Esconder a tabela dos assistentes de IA</source><translation>Ocultar la tabla a los asistentes de IA</translation></message>
     <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>La IA sigue ayudando con el modelo y la revisión, pero no ve nombres, notas ni fotos</translation></message>
-    <message><source>Conferir</source><translation>Revisar</translation></message>
     <message><source>Fundo das folhas</source><translation>Fondo de las hojas</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Fondo de las hojas: las capas debajo de esta línea se repiten en todas las hojas, en el mismo lugar. Arrastre la línea para elegir qué es fondo. El cuadro del texto continuo siempre queda encima de ella.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Texto continuo: {folhas} hoja(s) de {registros} registro(s) en la hoja de impresión.</translation></message>
