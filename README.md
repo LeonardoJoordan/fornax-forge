@@ -166,8 +166,14 @@ para automações e assistentes de IA. Inclui um servidor MCP e o controle do
 programa aberto, disponível automaticamente para a mesma conta de usuário. Veja [Linha de comando](docs/LINHA_DE_COMANDO.md)
 e [Controle por IA](docs/CONTROLE_POR_IA.md).
 
+O botão **Conferir**, ao lado de "Gerar material", lista antes da geração o que
+sairia errado: textos que não cabem ou se sobrepõem, campos vazios, fotos que
+faltam. O comando `conferir` faz o mesmo sem janela. Em Configurações, é
+possível esconder a tabela dos assistentes de IA.
+
 ```bash
 .venv/bin/python main.py --json inspecionar modelo.fornax
+.venv/bin/python main.py --json conferir modelo.fornax --dados dados.csv
 .venv/bin/python main.py --json editar modelo.fornax --ops '[{"op": "alterar", "alvo": "text:2", "tamanho": 30}]'
 .venv/bin/python main.py --json gerar modelo.fornax --dados dados.csv --saida ~/Saida --formato pdf
 .venv/bin/python main.py mcp   # servidor MCP via stdio

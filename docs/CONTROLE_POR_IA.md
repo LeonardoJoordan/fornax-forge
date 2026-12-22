@@ -30,6 +30,8 @@ assistente escolhido pela organização, não o FORNAX.
   comandos de programas da mesma conta, sem ativação no menu ou autorização
   individual por aplicativo. O canal fica restrito à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
   Windows, um *named pipe* restrito ao usuário).
+- **Esconder a tabela.** A pessoa pode impedir que a IA veja os dados (ver
+  [Sem dados pessoais](#sem-dados-pessoais)).
 - **Confirmações explícitas.** Gerar mais de 2.000 itens, exportar imagens de
   um modelo com links e excluir modelos exigem confirmação explícita da IA
   (`confirmar`, `--aceitar-sem-links`, `--confirmar`).
@@ -43,7 +45,8 @@ O servidor MCP expõe cada comando da linha de comando como uma ferramenta
 (`fornax_listar`, `fornax_inspecionar`, `fornax_criar`, `fornax_editar`,
 `fornax_previa`, `fornax_gerar`, `fornax_app`...). Os parâmetros são descritos
 em JSON Schema, gerado do próprio parser, então CLI e MCP nunca divergem. As
-prévias voltam também como imagem, para a IA ver o resultado.
+prévias voltam também como imagem, para a IA ver o resultado. `ops`, `dados`
+e `parametros` aceitam o JSON direto no pedido, sem criar arquivos.
 
 Configuração no Claude Code (`.mcp.json` do projeto ou `claude mcp add`):
 
@@ -70,6 +73,115 @@ Outras formas de chamar o mesmo servidor:
 Para um modelo protegido, defina a senha numa variável de ambiente do
 servidor (`"env": {"FORNAX_SENHA": "…"}` na configuração) e passe
 `"senha_env": "FORNAX_SENHA"` na ferramenta.
+
+## Como trabalhar bem
+
+O caminho que dá os melhores resultados, também descrito para a IA nas
+instruções do servidor MCP:
+
+1. `inspecionar` o modelo e ler `operacoes` uma vez.
+2. `editar` com posições relativas, `alinhar` e `distribuir`, em vez de calcular
+   coordenadas.
+3. `conferir --dados` e corrigir, repetindo até `aprovado` ser verdadeiro.
+4. Olhar `previa --piores 6`: a conferência mede, mas não julga a aparência.
+5. `gerar`.
+
+### Conferir
+
+`conferir MODELO [--dados …]` mede cada registro como ele sairia impresso e
+lista os problemas. O botão **Conferir**, ao lado de "Gerar material", mostra a
+mesma lista para a pessoa, e a ação `conferir` do programa aberto usa a tabela
+que está na tela.
+
+```json
+{"codigo": "texto_nao_cabe", "nivel": "aviso", "camada": "text:1", "nome_camada": "Nome",
+ "campo": "nome", "linhas": [2, 9], "largura_mm": 60.0, "altura_necessaria_mm": 14.1,
+ "tamanho_atual_pt": 18.0, "tamanho_que_cabe_pt": 13.5,
+ "mensagem": "O texto “Nome” não cabe na caixa: passa 6,1 mm da altura (linhas 2 e 9). Com 13,5 pt, cabe."}
+```
+
+- **Erro**: vai sair errado. **Aviso**: vale olhar. **Dica**: pode ser de
+  propósito. `aprovado` é verdadeiro sem erros nem avisos.
+- As linhas contam a partir de 1, como na tabela. As cópias contam uma vez.
+- As mensagens **nunca trazem os valores da tabela**, só linhas, campos e
+  medidas, mesmo sem o modo que esconde os dados.
+- `--ignorar campo_vazio,foto_vazia` aceita problemas de propósito.
+- `criar` e `editar` já respondem com a conferência do modelo sem dados, em
+  `conferencia` (`--sem-conferencia` a dispensa).
+
+| Código | O que aponta |
+|---|---|
+| `texto_nao_cabe`, `texto_cortado`, `palavra_partida` | Texto maior que a caixa, com o tamanho de letra que resolve |
+| `sobreposicao`, `texto_riscado` | Letras em cima de outras letras ou de uma linha fina |
+| `texto_escondido`, `contraste_baixo` | Texto coberto por outra camada ou de cor quase igual à do fundo |
+| `fora_da_folha`, `perto_da_borda` | O que passa da folha ou fica a menos de 3 mm da borda |
+| `tabela_nao_cabe` | Células da tabela gráfica com texto demais |
+| `campo_vazio`, `linha_vazia`, `linhas_repetidas`, `valor_suspeito` | Dados que faltam, repetidos ou com erro de planilha (`#REF!`) |
+| `coluna_ausente`, `coluna_ignorada` | Colunas dos dados que não batem com os campos do modelo |
+| `foto_vazia`, `pasta_de_fotos_ausente`, `foto_nao_encontrada`, `foto_ambigua`, `foto_ilegivel` | Fotos que faltam |
+| `foto_baixa_resolucao`, `foto_cortada`, `imagem_baixa_resolucao`, `imagem_esticada`, `imagem_ilegivel` | Qualidade das fotos e das imagens do modelo |
+| `fonte_ausente` | Fonte que não existe neste computador |
+| `links_so_em_pdf` | Links num formato de imagem (com `--formato`) |
+| `sem_blocos`, `blocos_sobrepostos` e os da coluna Bloco | Organogramas |
+
+### Piores casos
+
+`previa MODELO --dados … --piores 6 --saida piores.png` monta uma imagem com
+os registros mais arriscados lado a lado: os que têm problema, os textos mais
+longos e os mais curtos. As camadas com problema saem contornadas em vermelho,
+e `casos` diz a linha e o motivo de cada um. No programa aberto, a ação é
+`previa` com `"piores": 6`.
+
+### Refazer um documento a partir de uma foto
+
+A pessoa entrega a foto ou a digitalização de um certificado antigo, e a IA
+refaz o modelo. A IA lê o texto e o desenho na imagem; o comando `comparar`
+cuida das medidas, que ela não acerta a olho.
+
+1. `criar` o modelo em branco no tamanho do papel.
+2. `comparar --modo foto`: a foto com uma régua em %, para ler os quatro cantos
+   do papel (`--cantos`). Uma digitalização já recortada dispensa os cantos.
+3. `comparar --modo referencia`: a foto endireitada, com régua em mm, para ler as
+   posições. `cores_da_foto` traz as cores principais.
+4. `editar` para criar as camadas, com o mesmo texto do documento. Se o modelo já
+   usa `{campos}`, passe os valores da foto em `--dados`.
+5. `comparar` (modo `sobrepor`): vermelho é só a foto, azul é só o modelo, escuro
+   é onde os dois coincidem. `camadas` diz quantos mm falta mover cada uma, e
+   `operacoes_sugeridas` já vem pronta para `editar --ops`.
+6. Repetir até `operacoes_sugeridas` vir vazia. Camadas em `sem_correspondencia`
+   não foram achadas na foto: confira-as na imagem. `--area-mm` amplia um pedaço.
+
+A comparação endireita a foto pelos cantos, mas não desfaz papel amassado ou
+curvo. Nos testes, feitos com fotos simuladas, as posições ficaram a menos de
+meio milímetro. Ela não funciona em organogramas nem lê PDF: salve a página
+como imagem.
+
+## Sem dados pessoais
+
+Em **Configurações → Esconder a tabela dos assistentes de IA**, a pessoa impede
+que a IA veja os valores da tabela. Vem desligado. Com ele ligado, a linha de
+comando, o MCP e o programa aberto:
+
+- mostram só as colunas, a quantidade de linhas, o tamanho dos textos e o tipo
+  (texto, número, data);
+- fazem prévias com letras trocadas ("Maria 12" vira "Xxxxx 00") e sem fotos;
+- cobrem a tabela, a prévia e o registro na captura de tela;
+- não repetem nomes em erros nem listam os arquivos gerados, cujo nome costuma
+  ser o da pessoa.
+
+A conferência continua medindo os valores verdadeiros aqui no computador, e a
+geração sai normal: a IA ajusta o modelo sem saber de quem são os dados.
+
+Também se liga com a variável `FORNAX_OCULTAR_DADOS=1`, com
+`fornax-forge --ocultar-dados mcp` (vale para todo o servidor) ou em cada
+comando com `--ocultar-dados`. Um pedido pode ligar o modo, mas não desligá-lo:
+quem escolhe é a pessoa, não o assistente.
+
+**O que isso não cobre.** O FORNAX só responde pelos próprios canais. Um
+assistente com acesso aos arquivos do computador ainda pode abrir a planilha
+original ou os PDFs gerados. Para sigilo de verdade, não dê esse acesso a ele.
+Dados que a pessoa cola na conversa ou que o assistente envia em `--dados`
+também já são conhecidos por ele.
 
 ## Editar modelos
 
@@ -98,6 +210,11 @@ para ver os dois.
 | `adicionar_texto` | Caixa de texto; `{campo}` vira coluna da tabela. Sem `altura_mm`, a altura se ajusta ao texto. |
 | `adicionar_forma` | Retângulo, elipse ou linha; preenchimento, contorno, cantos arredondados e imagem variável (`campo_imagem`). |
 | `adicionar_imagem` | Imagem PNG, JPEG ou SVG do disco; mantém a proporção. |
+| `adicionar_tabela`, `alterar_tabela` | Tabela a partir de `dados` (linhas de textos, com `{campo}`): cabeçalho, zebra, bordas, larguras, mesclas; inserir e remover linhas e colunas. |
+| `posicionar` | Põe a camada em relação a outra (ver abaixo). |
+| `alinhar`, `distribuir` | Como no editor: um objeto se alinha à página, vários entre si; `distribuir` iguala os espaços. |
+| `montar_organograma` | Todos os blocos a partir da hierarquia em JSON, já ligados e distribuídos. |
+| `adicionar_bloco`, `alterar_bloco`, `remover_bloco`, `organizar_blocos`, `quadro` | Ajustes no organograma: superior, posições, tamanho, bordas, conectores e margem. |
 | `alterar` | Qualquer propriedade acima, mais `visivel`, `bloqueado`, `rotacao`, `opacidade` e troca de imagem. |
 | `remover`, `duplicar`, `ordem` | Camadas: excluir, copiar (com deslocamento) e levar à frente ou para trás. |
 | `documento` | Nome, tamanho em mm e cor de fundo. |
@@ -107,7 +224,28 @@ para ver os dois.
 | `campos_internos` | Recurso avançado: grava campos internos da camada, sem conversão de unidades. |
 | `fundo_das_folhas` | Textos longos: escolhe a camada mais alta do fundo (`alvo`), que se repete em todas as folhas com as de baixo; `"nenhum": true` deixa só o plano de fundo. |
 
-A lista completa de parâmetros sai de `main.py --json operacoes`. As
+**Posição relativa.** `abaixo_de`, `acima_de`, `a_direita_de`, `a_esquerda_de` e
+`centralizar_em` recebem o nome de outra camada ou `"pagina"`, com
+`distancia_mm` e `alinhar`. Valem em `posicionar`, `duplicar`, `alterar` e em
+todos os `adicionar_*`, no lugar de `x_mm` e `y_mm`. `pelo_texto` mede as letras
+em vez da caixa. Camadas agrupadas andam juntas.
+
+```json
+[
+  {"op": "adicionar_texto", "nome": "Cargo", "texto": "{cargo}", "largura_mm": 128,
+   "alinhamento": "centro", "abaixo_de": "Nome", "distancia_mm": 5, "alinhar": "centro"},
+  {"op": "adicionar_tabela", "nome": "Notas", "abaixo_de": "Cargo", "distancia_mm": 8, "cabecalho": true,
+   "dados": [["Disciplina", "Nota"], ["Português", "{portugues}"]], "larguras_colunas_mm": [90, 38]},
+  {"op": "montar_organograma", "titulos": true, "largura_cartao_mm": 35, "estrutura":
+   {"nome": "Direção", "pessoas": 1, "subordinados": [{"nome": "Financeiro", "pessoas": 3}]}}
+]
+```
+
+Nos organogramas, a frente é o cartão de uma pessoa, e `"pagina": "quadro"` leva
+textos, formas, imagens e tabelas para o painel com os blocos.
+
+A lista completa de parâmetros sai de `main.py --json operacoes`. Uma chave que
+a operação não conhece volta em `chaves_ignoradas`. As
 operações valem juntas: se uma falhar, nada é gravado, e o erro indica qual
 operação falhou. `--simular` valida e descreve o resultado sem gravar, e
 `--previa arquivo.png` devolve a imagem do resultado.
@@ -133,6 +271,9 @@ O canal encerra quando a janela principal fecha.
 | `planilha_ler` | `limite` | Lê a tabela (em memória) |
 | `planilha_definir` | `linhas` (lista de `{coluna: valor}`), `acrescentar` | Preenche a tabela (em memória) |
 | `planilha_limpar` | — | Esvazia a tabela |
+| `planilha_resumo` | — | Colunas, vazios, tamanhos e tipos, sem nenhum valor |
+| `conferir` | `ignorar` | Confere o modelo com a tabela atual |
+| `previa` | `linha`, `piores`, `pagina`, `lado_max`, `saida` | Imagem de uma linha, dos piores casos ou do modelo sem dados |
 | `formato`, `pasta_saida`, `pasta_imagens` | `formato` / `pasta` | Configura a geração |
 | `gerar`, `parar` | `confirmar` | Inicia ou interrompe a geração; acompanhe com `estado` |
 | `abrir_editor` | — | Abre o editor do modelo ativo |
@@ -159,7 +300,9 @@ Um fluxo comum: a IA altera o modelo com `editar`, chama `app recarregar` e
 ### Protocolo
 
 O canal recebe uma linha JSON por pedido (`{"acao": "estado"}`) e responde
-uma linha JSON (`{"ok": true, …}` ou `{"ok": false, "erro": {…}}`). O
+uma linha JSON (`{"ok": true, …}` ou `{"ok": false, "erro": {…}}`). `conferir`
+e `previa` rodam em fatias curtas, para a janela não parar; as respostas saem
+na ordem dos pedidos. O
 endereço é `$XDG_RUNTIME_DIR/fornax-forge-fornax-control` no Linux,
 `$XDG_RUNTIME_DIR/app/com.leobelisario.FornaxForge/fornax-control` no
 Flatpak (visível também fora da caixa de areia) e o *named pipe*

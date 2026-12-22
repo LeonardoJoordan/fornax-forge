@@ -58,6 +58,41 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Ferramentas para IA — branch `ia/conferir-e-criar` — 2026-12-22
+
+- Pedido do usuário, depois de uma conversa sobre o que tornaria o programa
+  melhor para assistentes de IA: "pode criar e colocar no nosso programa do 1 ao
+  5". São os cinco itens abaixo. Um sexto, um guia de bom gosto, ficou de fora.
+  Aguarda a conferência do usuário; ainda não foi à `main` nem tem versão.
+- Uso e exemplos em [docs/CONTROLE_POR_IA.md](docs/CONTROLE_POR_IA.md).
+  1. **Conferir** (`features/generator/model_check.py`): lista o que sairia
+     errado, medindo cada linha com os mesmos cálculos da geração. Comando
+     `conferir`, ação `conferir` do programa aberto e botão **Conferir** ao lado
+     de "Gerar material". As mensagens nunca trazem valores da tabela, porque são
+     lidas pela IA. A conferência não impede a geração.
+  2. **Piores casos** (`worst_cases.py`): `previa --piores 6`.
+  3. **Sem dados pessoais** (`core/data_privacy.py`): opção **Esconder a tabela
+     dos assistentes de IA**, em Configurações, desligada por padrão. Não é a
+     antiga opção de ativar o controle, que o usuário mandou tirar: o canal
+     continua automático. Um pedido pode ligar o modo, mas nunca desligá-lo.
+     Resposta nova que use dados da tabela precisa passar por `table_hidden`,
+     inclusive nas mensagens de erro e nos nomes de arquivos. Os textos dizem com
+     franqueza que isso não protege contra uma IA com acesso aos arquivos.
+  4. **Operações que faltavam** (`edit_layout.py`, `edit_tables.py`,
+     `edit_board.py`): posição relativa, alinhar, distribuir, tabelas e
+     organogramas do zero. Os títulos dos blocos feitos por essas operações
+     acompanham o bloco ao renomear e mudar de lugar.
+  5. **Comparar com uma foto** (`reference_compare.py`): endireita a foto pelos
+     quatro cantos, mede quanto falta mover cada camada e devolve as operações
+     prontas. Sem bibliotecas novas (numpy e OpenCV deixariam o instalador
+     maior). Não lê PDF nem funciona em organogramas.
+- As ações `conferir` e `previa` do programa aberto rodam em fatias de 30 ms
+  (`LongTask` em `features/workspace/live_control.py`), para a janela não parar
+  em computadores antigos. Ação nova que demore deve fazer o mesmo.
+- Nos testes, não usar `MagicMock` no lugar de um método de uma classe do Qt
+  (`patch(...)` sem uma função): o PySide derruba o processo ao ligar um sinal a
+  qualquer método dessa classe. Usar uma função comum.
+
 ## Versão 1.4.2 — fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
 
 - O problema do amigo do usuário voltou na 1.4.1: o programa some da tela, sem

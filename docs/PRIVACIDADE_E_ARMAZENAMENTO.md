@@ -67,6 +67,14 @@ inclusive dados da tabela e capturas de tela, ao serviço que o opera. Cabe à
 instituição decidir se usa o recurso e com qual assistente. Detalhes:
 `docs/CONTROLE_POR_IA.md`.
 
+Em **Configurações → Esconder a tabela dos assistentes de IA** (desligado por
+padrão), os canais do FORNAX deixam de mostrar os valores da tabela: o
+assistente recebe só as colunas, a quantidade de linhas e o tamanho dos textos,
+as prévias saem com letras trocadas e sem fotos, e a captura de tela cobre a
+tabela, a prévia e o registro. A preferência guarda apenas ligado ou desligado.
+Ela não alcança o que está fora do FORNAX: um assistente com acesso aos
+arquivos do computador pode abrir a planilha original e os arquivos gerados.
+
 ## Responsabilidade do usuário e da instituição
 
 O acesso aos dados segue as permissões da conta do sistema operacional. A instituição deve controlar acesso ao computador, às pastas de saída, aos backups e às senhas utilizadas. Ao compartilhar um modelo ou documento final, o usuário deve conferir quais assinaturas e dados foram incluídos.
