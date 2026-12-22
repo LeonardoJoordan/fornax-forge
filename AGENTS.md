@@ -51,14 +51,50 @@
   vista os quatro botões de criação acima de Camadas. A ideia é que até quem
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
+- **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
+  tabela tem dados preenchidos, porque eles se perdem, e nos 10 segundos depois
+  de fechar o editor. É "um passo adicional chato", mas evita fechamentos sem
+  querer. Continuar no programa é sempre o botão padrão. Não tirar nem encurtar
+  sem pedido.
+
+## Fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
+
+- O problema do amigo do usuário voltou na 1.4.1: o programa some da tela, sem
+  erro e sem travar. Registro completo em
+  [docs/TRAVAMENTOS_E_FECHAMENTOS.md](docs/TRAVAMENTOS_E_FECHAMENTOS.md).
+  Causas reproduzidas aqui; ainda não se sabe qual delas é a dele.
+  - **Clique a mais no X:** ao fechar o editor, a janela principal reaparece no
+    mesmo lugar, com o X embaixo do cursor. O segundo clique fechava tudo sem
+    perguntar. Corrigido com a confirmação acima (`_confirm_close` em
+    `features/workspace/main_window.py`). O usuário preferiu perguntar durante
+    10 segundos a ignorar o X por 1 segundo: num computador lento, a pessoa
+    clica de novo achando que apressa.
+  - **Memória, nas gerações (só no programa compilado):** um remendo do Nuitka
+    no PySide6 prendia para sempre todo objeto com um método ligado a um sinal,
+    cerca de 28 MB por geração. `core/compiled_slots.py` solta os objetos.
+    **Não apagar a lista do Nuitka**: ela compensa um erro do PySide, e sem ela
+    o programa cai (motivo no próprio arquivo). Não ligar sinais a métodos de
+    classes que não são `QObject` e foram criadas dentro de funções. Ao trocar
+    a versão do Nuitka ou do PySide, medir de novo a memória **no compilado**.
+  - **Memória, no editor:** cada editor fechado ficava na memória (40 a 70 MB)
+    até o programa encerrar. Agora ele é destruído ao fechar
+    (`_discard_closed_editor` em `features/editor/editor_window.py`), e
+    `gc.collect()` roda em seguida na thread da interface: ciclos do Python
+    com objetos do Qt não podem ser desfeitos numa thread de geração.
+    Quem guardar referência ao editor deve soltá-la no sinal `closed`.
+- **Registro de sessões** (`core/session_log.py`): `sessoes.log` diz se o
+  programa foi fechado ou caiu, e `queda_nativa.log` guarda as pilhas de
+  falhas do Qt ou do Windows. Nada do que foi digitado é gravado.
+- Testes que fecham a `MainWindow` com a tabela preenchida precisam de
+  `_discard_without_prompt = True`; sem isso, ficam esperando a pergunta.
+- Ainda não foi para a `main` nem para uma release: aguarda o usuário.
 
 ## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
 
 - Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
   do lançamento. A pedido do usuário, foi para a `main` como **1.4.1**, com
-  release no GitHub só com o instalador Windows. Os pacotes Linux (AppImage
-  e Flatpak) ficam na 1.4.0 até serem compilados nesta versão; as notas dizem
-  isso.
+  release no GitHub. Saiu primeiro só com o instalador Windows; os pacotes
+  Linux (AppImage e Flatpak) foram anexados depois à mesma release.
 - **macOS** (2026-12-21, pedido do usuário): duas correções visuais só para o
   Mac, o título das janelas de mensagem e os rótulos "Salvar em" e "Formato"
   cortados ([docs/MACOS.md](docs/MACOS.md)). O `.dmg` foi anexado à release
@@ -115,7 +151,8 @@
     não há problema.
   - O roteiro `tools/diagnostico_travamentos.py` repete os testes. O usuário
     quer repeti-los no Linux e no macOS em oportunidade futura.
-  - Registro de falhas nativas com `faulthandler`: proposto, aguarda decisão.
+  - Registro de falhas nativas com `faulthandler`: feito em 2026-12-22 (ver
+    acima).
 
 ## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 

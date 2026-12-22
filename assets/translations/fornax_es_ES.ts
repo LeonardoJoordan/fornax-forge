@@ -22,6 +22,14 @@
     <message><source>O texto digitado ainda não foi gerado.</source><translation>El texto escrito todavía no se ha generado.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si continúas, el texto se descartará.</translation></message>
     <message><source>Descartar</source><translation>Descartar</translation></message>
+    <message><source>Fechar o FORNAX</source><translation>Cerrar FORNAX</translation></message>
+    <message><source>A tabela tem dados preenchidos.</source><translation>La tabla tiene datos.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se fechar o programa agora, eles serão perdidos.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si cierras el programa ahora, se perderán.</translation></message>
+    <message><source>Fechar e perder os dados</source><translation>Cerrar y perder los datos</translation></message>
+    <message><source>Continuar no programa</source><translation>Seguir en el programa</translation></message>
+    <message><source>Deseja fechar o FORNAX?</source><translation>¿Cerrar FORNAX?</translation></message>
+    <message><source>O editor de modelos já foi fechado. Se era só isso que você queria, continue no programa.</source><translation>El editor de modelos ya está cerrado. Si solo querías eso, sigue en el programa.</translation></message>
+    <message><source>Fechar o programa</source><translation>Cerrar el programa</translation></message>
     <message><source>Limpar dados</source><translation>Limpiar datos</translation></message>
     <message><source>Apagar todos os dados digitados?</source><translation>¿Borrar todos los datos escritos?</translation></message>
     <message><source>Cartões, certificados e diplomas</source><translation>Tarjetas, certificados y diplomas</translation></message>

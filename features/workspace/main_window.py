@@ -1,3 +1,4 @@
+import gc
 import zipfile
 import os
 import shutil
@@ -75,6 +76,8 @@ from core.file_transactions import file_sha256
 from core.dynamic_images import dynamic_image_fields, resolve_dynamic_image
 from core.themes import themed_style, theme_color
 from core.i18n import tr
+from core.compiled_slots import release_connected_objects
+from core.session_log import note_session
 from core.branding import application_window_title
 from core.dialog_buttons import get_text as dialog_get_text, style_message_box
 from core.model_document import (
@@ -122,6 +125,40 @@ def ask_discard_long_text(parent) -> bool:
     return box.clickedButton() is discard
 
 
+def _ask_close(parent, text, information, close_label, stay_label) -> bool:
+    """Pergunta antes de fechar o programa; ficar é sempre a opção padrão."""
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Warning)
+    box.setWindowTitle(tr("Fechar o FORNAX"))
+    box.setText(text)
+    box.setInformativeText(information)
+    close = box.addButton(close_label, QMessageBox.ButtonRole.DestructiveRole)
+    stay = box.addButton(stay_label, QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(stay)
+    box.setEscapeButton(stay)
+    box.exec()
+    return box.clickedButton() is close
+
+
+def ask_close_with_data(parent) -> bool:
+    """Pergunta se o programa pode fechar com dados preenchidos na tabela."""
+    return _ask_close(
+        parent, tr("A tabela tem dados preenchidos."),
+        tr("Por segurança, o FORNAX não guarda os dados digitados. "
+           "Se fechar o programa agora, eles serão perdidos."),
+        tr("Fechar e perder os dados"), tr("Continuar no programa"),
+    )
+
+
+def ask_close_after_editor(parent) -> bool:
+    """Pergunta se a pessoa quer sair do programa, e não só do editor."""
+    return _ask_close(
+        parent, tr("Deseja fechar o FORNAX?"),
+        tr("O editor de modelos já foi fechado. Se era só isso que você queria, continue no programa."),
+        tr("Fechar o programa"), tr("Continuar no programa"),
+    )
+
+
 def _same_file(first: Path, second: Path) -> bool:
     """Diz se dois caminhos levam ao mesmo arquivo (links e maiúsculas incluídos)."""
     try:
@@ -132,6 +169,11 @@ def _same_file(first: Path, second: Path) -> bool:
 
 class MainWindow(QMainWindow):
     SYSTEM_IMPOSITION_PRESET = SYSTEM_IMPOSITION_PRESET
+    # Tempo em que fechar o programa pede confirmação depois de fechar o editor.
+    # A janela principal reaparece no lugar exato do editor, com o X embaixo do
+    # cursor: um clique a mais no X (comum quando o computador demora) fechava
+    # o programa inteiro sem aviso.
+    CLOSE_GUARD_MS = 10_000
 
     def _apply_tooltip(self, widget, text):
             """Aplica tooltip e garante que labels estáticos capturem o evento no motor customizado."""
@@ -222,6 +264,11 @@ class MainWindow(QMainWindow):
         self._active_fornax_status = None
         self._external_models_dir = tempfile.TemporaryDirectory(prefix="fornax_external_")
         self._pending_external_files = []
+        self._editor_just_closed = False
+        self._close_guard_timer = QTimer(self)
+        self._close_guard_timer.setSingleShot(True)
+        self._close_guard_timer.setInterval(self.CLOSE_GUARD_MS)
+        self._close_guard_timer.timeout.connect(self._end_close_guard)
 
         self._initialize_theme()
         from .frontend import install_frontend
@@ -294,9 +341,11 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Salva a posição, tamanho e estado do splitter ao fechar o programa."""
-        if not self._confirm_discard_long_text():
+        if not self._confirm_close():
             event.ignore()
             return
+        note_session("Janela principal fechada" + (
+            " logo depois do editor." if self._editor_just_closed else "."))
         self._session_maintenance_timer.stop()
         live_control = getattr(self, "live_control", None)
         if live_control is not None:
@@ -443,7 +492,35 @@ class MainWindow(QMainWindow):
     def _connect_editor_lifecycle(self):
         editor = getattr(self, "editor_window", None)
         if editor is not None:
+            editor.closed.connect(self._start_close_guard)
             editor.closed.connect(self._process_pending_external_files)
+            editor.destroyed.connect(self._editor_destroyed)
+
+    def _start_close_guard(self):
+        """Por alguns segundos, fechar o programa pede confirmação."""
+        self._editor_just_closed = True
+        self._close_guard_timer.stop()
+        # O prazo só corre com a janela já respondendo. Num computador lento,
+        # os cliques feitos durante a espera chegam antes disto.
+        QTimer.singleShot(0, self, self._close_guard_timer.start)
+
+    def _end_close_guard(self):
+        self._editor_just_closed = False
+
+    def _editor_destroyed(self):
+        # O sinal chega no meio da destruição; espera ela terminar.
+        QTimer.singleShot(0, self, self._forget_destroyed_editor)
+
+    def _forget_destroyed_editor(self):
+        editor = getattr(self, "editor_window", None)
+        if editor is not None and not isValid(editor):
+            self.editor_window = None
+        del editor
+        release_connected_objects()
+        # O que sobra do editor são ciclos do Python com objetos do Qt. Se o
+        # coletor rodasse numa thread de geração, eles seriam destruídos nela,
+        # o que o Qt proíbe: recolher aqui, na thread da interface.
+        gc.collect()
 
     def _process_pending_external_files(self):
         if not self._pending_external_files:
@@ -1863,6 +1940,32 @@ class MainWindow(QMainWindow):
         if not any(text.strip() for _row, _column, text, _rich in signature):
             return False
         return signature != getattr(self, "_generated_data_signature", None)
+
+    def _table_has_data(self):
+        """Há algo preenchido nos campos da tabela? Cópias e assinaturas não contam."""
+        table = self.table_panel.table
+        for column in range(table.columnCount()):
+            header = table.horizontalHeaderItem(column)
+            if (header is None or is_quantity_header(header.text())
+                    or is_signature_header(header) or is_block_header(header)):
+                continue
+            for row in range(table.rowCount()):
+                item = table.item(row, column)
+                if item is not None and item.text().strip():
+                    return True
+        return False
+
+    def _confirm_close(self):
+        """Evita que um clique sem querer no X feche o programa e apague a tabela."""
+        if getattr(self, "_discard_without_prompt", False):
+            return True
+        if self._long_text_unsaved():
+            return self._confirm_discard_long_text()
+        if self._table_has_data():
+            return ask_close_with_data(self)
+        if self._editor_just_closed:
+            return ask_close_after_editor(self)
+        return True
 
     def _confirm_discard_long_text(self):
         if getattr(self, "_discard_without_prompt", False) or not self._long_text_unsaved():
@@ -3471,7 +3574,7 @@ class MainWindow(QMainWindow):
             tr("--- Iniciando lote de {count} itens ---").format(count=len(rows_plain))
         )
 
-        self.manager = started.worker
+        self._replace_manager(started.worker)
         self._generation_failed = False
         self.manager.progress_updated.connect(self.progress_bar.setValue)
         self.manager.log_updated.connect(self.log_panel.append)
@@ -3528,8 +3631,22 @@ class MainWindow(QMainWindow):
             pass
         return {}
 
+    def _replace_manager(self, worker):
+        """Troca o gerador e solta o anterior, com as imagens e os dados dele."""
+        previous, self.manager = self.manager, worker
+        release_connected_objects()
+        if previous is None:
+            return
+        # O aviso do fim sai de dentro das threads: destruir uma que ainda não
+        # terminou de sair derruba o programa.
+        for thread in (previous, getattr(previous, "assembler_worker", None),
+                       *getattr(previous, "workers", ())):
+            if isinstance(thread, QThread):
+                thread.wait()
+        previous.deleteLater()
+
     def _start_tiled_generation(self, worker, output_dir):
-        self.manager = worker
+        self._replace_manager(worker)
         self._last_forge_output_dir = output_dir
         worker.progress_updated.connect(self.progress_bar.setValue)
         worker.log_updated.connect(self.log_panel.append)

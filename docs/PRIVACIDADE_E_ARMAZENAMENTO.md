@@ -36,6 +36,8 @@ O painel pode mostrar detalhes úteis durante a sessão. A versão persistida do
 
 O relatório de falha é gravado e enviado ao disco antes de aparecer a caixa de erro. Se a pasta principal estiver indisponível, o FORNAX tenta um destino persistente alternativo, independente da migração: no Linux, `$XDG_STATE_HOME/com.leobelisario.FornaxForge/logs` ou `~/.local/state/com.leobelisario.FornaxForge/logs`; no Windows, `%LOCALAPPDATA%\FornaxForge\diagnostics` (com `%APPDATA%` como alternativa); no macOS, `~/Library/Logs/com.leobelisario.FornaxForge`. A caixa informa o caminho realmente utilizado. Se ambos os destinos falharem, ela informa que o relatório não foi salvo e mantém os detalhes disponíveis para cópia. O destino alternativo não participa da limpeza de arquivos temporários e também usa rotação de logs.
 
+O `sessoes.log` guarda a data, a versão do FORNAX e do sistema, e se cada sessão foi fechada ou caiu. O `queda_nativa.log` guarda as pilhas de falhas do Qt ou do sistema: nomes de arquivos e funções do programa e a pasta de instalação. Nenhum dos dois guarda o que foi digitado, nomes de modelos ou de arquivos gerados.
+
 Instalações nativas/AppImage e Flatpak podem ter pastas de dados distintas. No Flatpak Linux, a pasta padrão de logs é `~/.var/app/com.leobelisario.FornaxForge/data/com.leobelisario.FornaxForge/logs/`. Para localizar um relatório, use o caminho indicado na caixa de erro da instalação em execução.
 
 Ao usar a ação de limpar o log, o FORNAX limpa o painel e também os arquivos rotacionados do log operacional. O log de falhas é independente para preservar diagnóstico de encerramentos inesperados.

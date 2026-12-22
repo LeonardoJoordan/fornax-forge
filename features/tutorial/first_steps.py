@@ -693,8 +693,20 @@ class FirstStepsTutorial(QObject):
         if self.editor is None:
             return
         self.editor.modelSaved.connect(self._model_was_saved)
+        self.editor.closed.connect(self._editor_closed)
         self.step = 4
         QTimer.singleShot(0, self._show_step)
+
+    def _editor_closed(self):
+        """Solta o editor, que é destruído logo depois de fechar."""
+        if self.step != 19:
+            # Fechado no meio das etapas dele: não há como continuar dali.
+            self.finish()
+        elif self.coach is not None:
+            self.coach.close()
+            self.coach = None
+        self.editor = None
+        self.text_box = None
 
     def _text_added(self):
         from features.editor.canvas_items import DesignerBox

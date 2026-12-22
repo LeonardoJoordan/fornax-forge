@@ -29,6 +29,7 @@ from core.wheel_focus import install_wheel_focus_guard
 from core.i18n import initialize_i18n, tr
 from core.dialog_buttons import install_dialog_button_style
 from core.diagnostic_logs import save_crash_report
+from core.session_log import end_session, start_session
 from core.temp_storage import cleanup_stale_workspaces
 from features.workspace.main_window import MainWindow
 
@@ -150,6 +151,8 @@ def main():
             return 0
         QMessageBox.critical(None, tr('Erro fatal'), tr('Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.'))
         return 1
+    # Só depois de garantir a instância única: outra abertura não mexe no registro.
+    start_session()
     cleanup_stale_workspaces()
     queued_files = []
     instance.filesReceived.connect(queued_files.extend)
@@ -162,6 +165,7 @@ def main():
     if initial_paths:
         QTimer.singleShot(0, lambda: window.handle_external_files(initial_paths))
     result = app.exec()
+    end_session()
     instance.close()
     if getattr(app, "_restart_requested", False):
         from features.workspace.frontend import _launch_restarted_application

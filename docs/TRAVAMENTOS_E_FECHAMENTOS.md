@@ -1,4 +1,11 @@
-# Travamentos e fechamentos sem aviso — investigação de 2026-12-18
+# Travamentos e fechamentos sem aviso
+
+Duas investigações: a de 2026-12-18, abaixo, corrigida na 1.4.1, e a de
+2026-12-22, [no fim](#segunda-investigação--2026-12-22), feita depois que o
+problema voltou na 1.4.1. Para examinar um caso novo, comece por
+[Para quem relatar o problema](#para-quem-relatar-o-problema).
+
+# Investigação de 2026-12-18
 
 ## Relato
 
@@ -172,10 +179,22 @@ letra; passou a conferir na lateral.
 Perguntar: a versão (Ajuda → Sobre); se a janela ficou branca ou mostrou
 "Não está respondendo" antes de sumir; se clicou no X ou em "Fechar o
 programa"; o que fazia (gerando, acabou de clicar em Gerar, mexendo na
-tabela); se o modelo tem imagens; versão do Windows e núcleos do processador.
+tabela, **acabou de fechar o editor**); se clica duas vezes no X; se, ao abrir
+de novo, **a tabela ainda estava preenchida** (nesse caso o programa não tinha
+fechado: a tabela só existe na memória, e abrir o FORNAX outra vez só traz de
+volta a janela que já estava aberta); se o modelo tem imagens; versão do
+Windows e núcleos do processador.
 
 Onde procurar no Windows:
 
+- `%APPDATA%\FornaxForge\logs\sessoes.log` (depois da 1.4.1): diz como cada
+  sessão terminou. "Janela principal fechada", com ou sem "logo depois do
+  editor", e "encerrou normalmente": alguém fechou a janela. "Terminou sem
+  registro de fechamento", na abertura seguinte: caiu, foi encerrado à força ou
+  o computador desligou;
+- `queda_nativa.log`, na mesma pasta: as pilhas de uma falha dentro do Qt ou do
+  Windows. Pode ter registros de exceções que o Windows tratou sem o programa
+  cair. É o `sessoes.log` que diz se ele caiu;
 - `%APPDATA%\FornaxForge\logs\crash_log.txt` e
   `%LOCALAPPDATA%\FornaxForge\diagnostics`. Dezenas de `AttributeError` no
   mesmo segundo, com `backlight.py` nas linhas, indicam o fechamento em
@@ -186,13 +205,10 @@ Onde procurar no Windows:
 - `C:\ProgramData\Microsoft\Windows\WER\ReportArchive`: pastas
   `AppHang_FORNAX…` ou `AppCrash_FORNAX…`.
 
-## Proposta aguardando decisão: registro de falhas nativas
+## Registro de falhas nativas
 
-Abrir no início do programa um `logs\native_crash.log` (data e versão no
-cabeçalho) e chamar `faulthandler.enable(file=..., all_threads=True)`; para
-travamentos, o mesmo vigia do roteiro com 30 s. Registra só nomes de arquivo,
-linhas e funções, nunca valores da planilha. Falta conferir quanto das pilhas
-aparece no build do Nuitka.
+Proposto nesta investigação e feito em 2026-12-22 (`core/session_log.py`),
+sem o vigia de travamentos: ver a segunda investigação.
 
 ## Repetir em outros sistemas
 
@@ -219,3 +235,113 @@ janela travada faz `ShowWindow` esperar para sempre: o roteiro usa
 Um FORNAX travado e encerrado à força pode ficar alguns minutos (ou até
 reiniciar o computador) terminando no Windows, ainda com o canal de controle;
 por isso cada execução do roteiro usa um nome de canal próprio.
+
+# Segunda investigação — 2026-12-22
+
+## Relato
+
+O problema voltou no mesmo computador, já na 1.4.1: o programa some da tela, sem
+erro e sem travar. Segundo o relato, ao abrir de novo "estava tudo como antes",
+o que pode querer dizer que o programa nunca fechou (ver
+[Para quem relatar o problema](#para-quem-relatar-o-problema)). O computador é
+antigo; não há registros dele. O Projeto ComSoc, de onde o FORNAX veio, nunca
+teve o problema.
+
+## O que se comprovou
+
+As causas abaixo foram reproduzidas no programa compilado. **Não se sabe qual
+delas é a do relato.**
+
+### 1. Um clique a mais no X fecha o programa inteiro
+
+Ao fechar o editor, a janela principal reaparece no mesmo lugar e tamanho
+(`transfer_window_geometry`), em 20 a 50 ms, com o X exatamente embaixo do
+cursor. Um segundo clique, de quem clica duas vezes ou acha que o computador
+não respondeu, fecha o programa: sai com código 0, sem pergunta, sem registro e
+sem deixar nada no Windows. No ComSoc o editor era uma janela menor sobre a
+principal, e o clique a mais não tinha esse efeito.
+
+Correção (decisão do usuário): `_confirm_close`, em
+`features/workspace/main_window.py`, pergunta antes de fechar quando a tabela
+tem dados e nos 10 segundos (`CLOSE_GUARD_MS`) depois de fechar o editor. O
+prazo só começa quando a janela volta a responder, para valer também num
+computador lento. Continuar no programa é o botão padrão e o do Esc. O
+desligamento do Windows não passa por essa pergunta e não fica preso nela.
+
+### 2. A memória enchia até o programa sumir
+
+Quando a memória acaba, o Qt encerra o processo na hora: com um limite de
+500 MB, o 1.4.1 sumiu depois de abrir o editor 8 vezes (código `0xc0000409`),
+sem "Erro fatal" nem `crash_log.txt`. Havia dois acúmulos.
+
+**Editores fechados.** Cada abertura do editor deixava 40 a 72 MB ocupados até o
+programa encerrar. As ligações entre sinais do Qt e funções do Python seguram a
+janela, e o coletor do Python não enxerga essas ligações. Correção: o editor é
+destruído ao fechar (`_discard_closed_editor`, que já era usado nos modelos
+protegidos). Logo depois, `gc.collect()` roda na thread da interface, porque os
+ciclos do Python com objetos do Qt são destruídos na thread em que o coletor
+roda, e o Qt proíbe isso fora da thread da interface.
+
+**Gerações, só no programa compilado** (instalador do Windows, AppImage e
+`.dmg`; o Flatpak roda o código-fonte, sem o Nuitka). Cada geração deixava cerca de 28 MB (6 cartões, neste
+PC): 40 gerações levaram o programa de 189 MB para 1,3 GB. Pelo código-fonte isso não acontece, por isso os testes nunca mostraram. A origem é
+um remendo que o Nuitka 4.0.7 injeta no PySide6 ao compilar: cada método ligado
+a um sinal vai para uma lista (`_protected`) que nunca é esvaziada, e o método
+segura o objeto dele, no caso o `RenderManager` com as imagens e os dados do
+lote. O mesmo remendo ainda prendia 3 MB por editor, mesmo já destruído.
+
+A lista não pode ser apagada. Ela compensa um erro do PySide 6.11.3
+(`DynamicSlot::create`, em `libpyside/dynamicslot.cpp`): ao desfazer a ligação
+com um método compilado de um objeto que não é `QObject`, ele solta uma
+referência da função que nunca pegou. Num exemplo mínimo compilado, apagar a
+lista derrubou o processo (`0xc0000005`). No FORNAX, a caixa de texto do editor
+(`DesignerBox`) tem uma ligação desse tipo.
+
+Correção: `core/compiled_slots.py` troca cada método guardado só pela função
+dele. A contagem continua certa e o objeto fica livre. É chamado ao trocar de
+gerador (`_replace_manager`, em `features/workspace/main_window.py`), ao
+destruir o editor e ao fim de cada geração da linha de comando, porque o
+servidor MCP gera várias vezes no mesmo processo. Os geradores de ladrilhos e
+de organogramas, filhos da janela principal, agora também são destruídos.
+
+Medido no programa compilado, com o cartão de aniversário de exemplo:
+
+| Teste | Antes | Depois |
+|---|---|---|
+| 40 gerações de 6 cartões | 189 MB → 1,3 GB | 135 MB, estável (56 gerações) |
+| 37 gerações de 60 cartões | não medido | 140 a 171 MB |
+| Abrir o editor, limite de 500 MB (antes) e 350 MB (depois) | sumiu depois de 8 | 31 aberturas, 168 MB |
+| 48 voltas de editor e geração | não medido | 158 → 199 MB, estável no fim |
+
+### Descartados
+
+- A janela ficar atrás das outras ao trocar entre o editor e a principal.
+- `QThread` destruída ainda rodando (20 gerações seguidas).
+- Acúmulo de memória ao trocar de modelo e na prévia.
+- Muitas fontes instaladas (150 famílias) e tamanho da pilha do executável.
+- O descarte do editor nos modelos protegidos (36 ciclos).
+
+Não dá para conferir daqui o que é próprio do computador do relato: memória com
+defeito, driver de vídeo, antivírus. Se o problema voltar, o `sessoes.log`
+separa um fechamento de uma queda.
+
+## Registro de sessões
+
+`core/session_log.py`, na pasta de logs: `sessoes.log`, `queda_nativa.log` e o
+marcador `sessao_aberta.txt`, que só existe com o programa aberto. As pilhas
+são gravadas com `faulthandler`. No programa compilado, elas trazem o arquivo e
+a função, mas a linha é só aproximada, e aparece a pasta de instalação. Conferido com uma queda provocada: a pilha foi
+gravada, e a abertura seguinte apontou a sessão sem fechamento.
+
+## Cuidado ao repetir os testes
+
+**Memória se mede no programa compilado.** O código-fonte não mostra o que o
+Nuitka prende. Repetir a medição ao trocar a versão do Nuitka ou do PySide: se o
+remendo mudar de forma, `release_connected_objects` deixa de ter efeito, sem
+erro nenhum. Medir a memória do processo ao longo de umas 30 gerações e 30
+aberturas do editor, pelo controle local (`app gerar`, `app abrir_editor`).
+
+O `deleteLater` só é atendido quando o controle volta ao laço de eventos
+principal. Um roteiro que chama `processEvents` em laços aninhados mostra
+janelas que parecem não ter sido liberadas. Usar `QTimer.singleShot` encadeado
+dentro de `app.exec()`.

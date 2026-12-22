@@ -191,7 +191,7 @@ class PageReuseTest(PageBehaviorTest):
         document=deepcopy(w._model_document)
         # Suprime deleteLater apenas para inspecionar o descarte imediato.
         with patch.object(w,'deleteLater'):
-            w._discard_protected_editor_content()
+            w._discard_closed_editor()
         self.assertEqual(cached.scene.items(),[]); self.assertEqual(w.scene.items(),[]); self.assertIsNone(w._inactive_page_scene)
         # A fixture usa uma janela pública: restaura-a só para seu cleanup.
         w._load_document_into_scene(document)

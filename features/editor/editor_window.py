@@ -541,8 +541,11 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             self._history_capture_cache = None
             self._clear_visual_cache()
             self._release_workspace_window()
-            if self._fornax_mode in {FULL_MODE, SIGNATURES_MODE}:
-                self._discard_protected_editor_content()
+            if self._fornax_mode in {FULL_MODE, SIGNATURES_MODE} or self._workspace_window is not None:
+                # Sem isto, cada editor fechado ficava na memória (40 a 70 MB)
+                # até o programa encerrar, e a memória podia acabar: as ligações
+                # dos sinais seguram a janela, e o coletor do Python não as vê.
+                self._discard_closed_editor()
             self.closed.emit()
 
     def _clear_visual_cache(self):
@@ -553,8 +556,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._page_font_epoch += 1
         self._clear_page_scenes()
 
-    def _discard_protected_editor_content(self):
-        """Descarta referências de uma janela protegida que já foi encerrada."""
+    def _discard_closed_editor(self):
+        """Descarta o conteúdo de uma janela já encerrada e a destrói em seguida."""
         self._invalidate_recovery()
         self.scene.blockSignals(True)
         self.scene.clear()
