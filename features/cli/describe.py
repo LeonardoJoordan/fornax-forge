@@ -41,8 +41,12 @@ def _round(value):
 
 def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
     sx, sy = mm_per_px
-    width = item.get("w", item.get("width"))
-    height = item.get("h", item.get("height"))
+    if kind == "tabela":
+        from core.table_model import table_size
+        width, height = table_size(item)
+    else:
+        width = item.get("w", item.get("width"))
+        height = item.get("h", item.get("height"))
     layer = {
         "id": item.get("object_id") or item.get("signature_id") or item.get("id"),
         "tipo": kind,
@@ -88,8 +92,10 @@ def _layer(item: dict, kind: str, mm_per_px: tuple[float, float]) -> dict:
         layer["mascara"] = item["mask_shape_id"]
     if kind == "tabela":
         from core.table_model import table_fields
+        from .edit_tables import describe_cells
         try:
             layer["campos"] = table_fields(item)
+            layer["tabela"] = describe_cells(item, mm_per_px)
         except (KeyError, TypeError):
             layer["campos"] = []
     if item.get("has_link"):
@@ -105,6 +111,30 @@ def _sheet_background_layers(template) -> list[str]:
             if roles.get(id(item)) == "background" and not item.get("is_document_background")]
 
 
+def _page_layers(page, mm_per_px) -> list[dict]:
+    """Camadas da página, de trás para a frente."""
+    layers = [_layer(item, kind, mm_per_px) for collection, kind in _COLLECTIONS
+              for item in page.get(collection, [])]
+    order = {object_id: index for index, object_id in enumerate(page.get("layer_order") or [])}
+    layers.sort(key=lambda layer: order.get(layer["id"], len(order)))
+    return layers
+
+
+def _describe_organogram(board) -> dict:
+    from core.organogram import board_bounds
+    from .edit_board import describe_blocks, describe_connector
+    bounds = board_bounds(board)
+    return {
+        "blocos": [group.get("name") for group in board.get("groups", [])],
+        "estrutura": describe_blocks(board),
+        "conectores": describe_connector(board),
+        "margem_mm": board.get("margin_mm"),
+        "tamanho_mm": [_round(bounds.width() * 25.4 / 300), _round(bounds.height() * 25.4 / 300)],
+        # Textos, formas, imagens e tabelas do quadro (pagina: "quadro").
+        "camadas": _page_layers(board, (25.4 / 300, 25.4 / 300)),
+    }
+
+
 def describe_model(model) -> dict:
     from core.model_types import CLI_NAMES, LONG_TEXT, model_type
     document = model.document
@@ -117,14 +147,7 @@ def describe_model(model) -> dict:
 
     pages = []
     for page in document.get("pages", []):
-        layers = [
-            _layer(item, kind, mm_per_px)
-            for collection, kind in _COLLECTIONS
-            for item in page.get(collection, [])
-        ]
-        order = {object_id: index for index, object_id in enumerate(page.get("layer_order") or [])}
-        layers.sort(key=lambda layer: order.get(layer["id"], len(order)))
-        pages.append({"pagina": page.get("page_id"), "camadas": layers})
+        pages.append({"pagina": page.get("page_id"), "camadas": _page_layers(page, mm_per_px)})
     if model_type(document) == LONG_TEXT and pages:
         # Camadas que se repetem em todas as folhas (abaixo da régua).
         pages[0]["fundo_das_folhas"] = _sheet_background_layers(front)
@@ -146,9 +169,7 @@ def describe_model(model) -> dict:
         "paginas": pages,
         "colunas_de_dados": [column.as_dict() for column in model_columns(document)],
         "campos_de_imagem": dynamic_image_fields(document),
-        "organograma": None if organogram is None else {
-            "blocos": [group.get("name") for group in organogram.get("groups", [])],
-        },
+        "organograma": None if organogram is None else _describe_organogram(organogram),
         "links": sum(1 for _ in iter_page_link_items(document)),
         "saida": {
             "modo_padrao": restored_export_mode(front),

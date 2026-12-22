@@ -18,6 +18,7 @@ from core.themes import (
     MENU_STYLE, graphite_sheet, keep_fixed_size, themed_style, themed_window, theme_manager,
 )
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
+from core.data_privacy import SETTING_KEY as HIDE_TABLE_KEY, set_table_hidden
 from core.dialog_buttons import style_message_box
 from core.macos import IS_MACOS
 from features.tutorial.first_steps import start_first_steps_tutorial
@@ -267,27 +268,32 @@ def _action_icon(name, role='icon'):
 class OutputPanel(QWidget):
     """Preserva espaço para o nome do formato e da predefinição na janela estreita."""
 
-    def __init__(self, grid, generate):
+    def __init__(self, grid, generate, check):
         super().__init__()
         self.setObjectName('outputPanel')
         self.grid = grid
         self.generate = generate
+        self.check = check
         self.setFixedHeight(100)
         self.compact = False
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        compact = event.size().width() < 600
+        compact = event.size().width() < 680
         if compact == self.compact:
             return
         self.compact = compact
         self.grid.removeWidget(self.generate)
+        self.grid.removeWidget(self.check)
         if compact:
-            self.grid.addWidget(self.generate, 2, 0, 1, 5)
+            self.grid.addWidget(self.check, 2, 0, 1, 2)
+            self.grid.addWidget(self.generate, 2, 2, 1, 4)
         else:
-            self.grid.addWidget(self.generate, 1, 4)
-        self.grid.setColumnStretch(4, 0 if compact else 2)
+            self.grid.addWidget(self.check, 1, 4)
+            self.grid.addWidget(self.generate, 1, 5)
+        self.grid.setColumnStretch(5, 0 if compact else 2)
         self.generate.setMaximumWidth(16777215 if compact else 140)
+        self.check.setMaximumWidth(16777215 if compact else 96)
         self.setFixedHeight(142 if compact else 100)
 
 
@@ -438,7 +444,7 @@ def install_frontend(window):
     window.btn_sel_out.setFixedSize(30, 30)
     window.btn_sel_out.setToolTip(tr('Escolher a pasta de destino'))
     destination.addWidget(window.btn_sel_out)
-    output_grid.addLayout(destination, 0, 1, 1, 4)
+    output_grid.addLayout(destination, 0, 1, 1, 5)
     format_label = QLabel(tr('Formato'))
     format_label.setObjectName('outputFormatLabel')
     # No macOS, a fonte padrão é menor que a do tema, ainda não aplicada aqui:
@@ -469,18 +475,25 @@ def install_frontend(window):
     output_grid.addWidget(window.cbo_presets_main, 1, 3)
     output_grid.setColumnStretch(1, 1)
     output_grid.setColumnStretch(3, 2)
-    output_grid.setColumnStretch(4, 2)
+    output_grid.setColumnStretch(5, 2)
     window.btn_generate_cards.setMinimumWidth(108)
     window.btn_generate_cards.setMaximumWidth(140)
     window.btn_generate_cards.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
     window.btn_generate_cards.setFixedHeight(30)
     window.btn_generate_cards.setToolTip(tr('Gerar os arquivos usando os dados da tabela'))
-    output_grid.addWidget(window.btn_generate_cards, 1, 4, 1, 1, Qt.AlignmentFlag.AlignVCenter)
+    window.btn_check_data.setMinimumWidth(80)
+    window.btn_check_data.setMaximumWidth(96)
+    window.btn_check_data.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    window.btn_check_data.setFixedHeight(30)
+    window.btn_check_data.setToolTip(tr('Procurar problemas antes de gerar: textos que não cabem, '
+                                        'campos vazios, fotos que faltam'))
+    output_grid.addWidget(window.btn_check_data, 1, 4, 1, 1, Qt.AlignmentFlag.AlignVCenter)
+    output_grid.addWidget(window.btn_generate_cards, 1, 5, 1, 1, Qt.AlignmentFlag.AlignVCenter)
     for control in (window.txt_output_path, window.cbo_export_format,
                     window.cbo_presets_main):
         control.setFixedHeight(34)
 
-    window.footer_container = OutputPanel(output_grid, window.btn_generate_cards)
+    window.footer_container = OutputPanel(output_grid, window.btn_generate_cards, window.btn_check_data)
     footer_layout = QHBoxLayout(window.footer_container)
     footer_layout.setContentsMargins(6, 4, 6, 4)
     footer_layout.setSpacing(0)
@@ -658,6 +671,16 @@ def install_frontend(window):
             if prompt.clickedButton() is restart_now:
                 _restart_application(window)
         language_action.triggered.connect(choose_language)
+    configuracoes.addSeparator()
+    hide_data = configuracoes.addAction(tr('Esconder a tabela dos assistentes de IA'))
+    hide_data.setCheckable(True)
+    hide_data.setChecked(bool(window.settings.value(HIDE_TABLE_KEY, False, type=bool)))
+    hide_data.setToolTip(tr('A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos'))
+    configuracoes.setToolTipsVisible(True)
+    def hide_table(hidden):
+        set_table_hidden(window.settings, hidden)
+        window.settings.sync()  # a linha de comando lê a mesma preferência
+    hide_data.toggled.connect(hide_table)
     def set_data_panel_fixed(fixed):
         panel_state['fixed'] = bool(fixed)
         if fixed:
@@ -710,6 +733,8 @@ def install_frontend(window):
     window._model_menu = arquivo
     window._new_model_action = new_model_action
     window._view_menu = exibir
+    window._settings_menu = configuracoes
+    window._hide_table_action = hide_data
     window._workspace_log_toggle = show_log
     window._workspace_data_toggle = data_toggle
     window._workspace_data_fixed_action = fixed_data
@@ -732,6 +757,7 @@ def install_frontend(window):
                       focus='glow_primary_focus', radius=6)
     # "Gerar material" em teste com a borda e a luz claras do "Editar modelo".
     install_backlight(window.btn_generate_cards, active=HOVER_LIGHT, radius=6)
+    install_backlight(window.btn_check_data, radius=6)
     # Reaplica as dimensões depois do QSS e a cada troca de tema: no Qt,
     # padding e borda alteram as restrições durante o polimento do estilo.
     # "Gerar material" tem a altura exata dos combos ao lado.
@@ -739,4 +765,5 @@ def install_frontend(window):
                     window.cbo_presets_main):
         keep_fixed_size(control, height=34)
     keep_fixed_size(window.btn_generate_cards, height=30)  # teste do usuário
+    keep_fixed_size(window.btn_check_data, height=30)
     keep_fixed_size(window.btn_sel_out, 30, 30)

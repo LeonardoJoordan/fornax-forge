@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -100,11 +101,15 @@ def _open_model(args):
 
 
 def _load_data(args, model):
+    from .checking import data_hidden
     from .data_files import DataFileError, load_records
     try:
         return load_records(args.dados, model.document)
     except DataFileError as error:
-        raise CliError("invalid_data", str(error)) from error
+        message = str(error)
+        if data_hidden(args):
+            message = re.sub(r" \(recebido .*\)", "", message)
+        raise CliError("invalid_data", message) from error
     except OSError as error:
         raise CliError("invalid_data", f"Não foi possível ler os dados: {error}") from error
 
@@ -187,28 +192,44 @@ def _preview_row(args, model):
     return plain, rich
 
 
+def _mask_preview(args, model, plain, rich):
+    """Com os dados escondidos, a prévia sai com letras trocadas e sem fotos."""
+    from core.data_privacy import mask_row
+    from core.dynamic_images import dynamic_image_fields
+    from .checking import data_hidden
+    if not rich or not data_hidden(args):
+        return plain, rich
+    images = set(dynamic_image_fields(model.document))
+    return [mask_row(row, images) for row in plain], [mask_row(row, images) for row in rich]
+
+
+def preview_image(document, asset_provider, *, plain=None, rich=None, page_number=1, max_side=1600,
+                  image_dir=""):
+    """Prévia em memória, usada também pelo controle do programa aberto."""
+    if document.get("organogram") is not None:
+        from features.generator.organogram import OrganogramRenderer
+        renderer = OrganogramRenderer(
+            document, plain or [], rich or [], asset_provider=asset_provider,
+            dynamic_image_dir=image_dir, layout_preview=not plain,
+        )
+        return renderer.preview(max_side=max_side)
+    from features.generator.renderer import renderers_for_document
+    renderers = renderers_for_document(document, image_dir, asset_provider=asset_provider)
+    page = page_number - 1
+    if not 0 <= page < len(renderers):
+        raise CliError("invalid_page", f"Página {page_number} inexistente; o modelo tem "
+                       f"{len(renderers)} página(s).")
+    return renderers[page].render_preview_image(rich[0] if rich else None, max_side)
+
+
 def _render_preview(model, output: Path, *, plain=None, rich=None, page_number=1, max_side=1600,
                     image_dir=""):
     output = Path(output).expanduser()
     if output.suffix.lower() != ".png":
         raise CliError("invalid_output", "A prévia é salva em PNG: use um nome terminado em .png.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    if model.document.get("organogram") is not None:
-        from features.generator.organogram import OrganogramRenderer
-        renderer = OrganogramRenderer(
-            model.document, plain or [], rich or [], asset_provider=model.asset_provider,
-            dynamic_image_dir=image_dir, layout_preview=not plain,
-        )
-        image = renderer.preview(max_side=max_side)
-    else:
-        from features.generator.renderer import renderers_for_document
-        renderers = renderers_for_document(model.document, image_dir,
-                                           asset_provider=model.asset_provider)
-        page = page_number - 1
-        if not 0 <= page < len(renderers):
-            raise CliError("invalid_page", f"Página {page_number} inexistente; o modelo tem "
-                           f"{len(renderers)} página(s).")
-        image = renderers[page].render_preview_image(rich[0] if rich else None, max_side)
+    image = preview_image(model.document, model.asset_provider, plain=plain, rich=rich,
+                          page_number=page_number, max_side=max_side, image_dir=image_dir)
     if not image.save(str(output), "PNG"):
         raise CliError("write_failed", f"Não foi possível salvar a prévia em {output}.")
     return {"arquivo": str(output.resolve()), "largura_px": image.width(), "altura_px": image.height()}
@@ -218,13 +239,19 @@ def cmd_previa(args):
     _ensure_qt_application()
     model = _open_model(args)
     try:
-        plain, rich = _preview_row(args, model)
-        result = _render_preview(model, Path(args.saida), plain=plain, rich=rich,
-                                 page_number=args.pagina, max_side=args.lado_max,
-                                 image_dir=args.pasta_imagens or "")
+        if args.piores is not None:
+            from .checking import preview_worst_cases
+            result = preview_worst_cases(args, model, Path(args.saida).expanduser())
+        else:
+            plain, rich = _mask_preview(args, model, *_preview_row(args, model))
+            result = _render_preview(model, Path(args.saida), plain=plain, rich=rich,
+                                     page_number=args.pagina, max_side=args.lado_max,
+                                     image_dir=args.pasta_imagens or "")
     finally:
         model.close()
     if not args.json:
+        for case in result.get("casos", ()):
+            print(f"Linha {case['linha']}: {', '.join(case['motivos']) or 'sem problemas'}")
         print(f"Prévia salva em {result['arquivo']} ({result['largura_px']} × {result['altura_px']} px)")
     return result
 
@@ -238,6 +265,8 @@ def cmd_gerar(args):
     from core.model_document import adapt_model_page
 
     app = _ensure_qt_application()
+    from .checking import data_hidden
+    hidden = data_hidden(args)
     model = _open_model(args)
     handed_over = False
     try:
@@ -270,6 +299,8 @@ def cmd_gerar(args):
                 check_links_in_raster(model.document, mode)
         except GenerationProblem as problem:
             exit_code = EXIT_NEEDS_CONFIRMATION if problem.needs_confirmation else EXIT_PROBLEM
+            if hidden:
+                problem = problem.without_values()
             message = problem.message
             if problem.needs_confirmation:
                 message += "\n(Use --aceitar-sem-links para confirmar.)"
@@ -313,13 +344,13 @@ def cmd_gerar(args):
             raise CliError(problem.code, problem.message, details=problem.details,
                            title=problem.title) from problem
         handed_over = True  # o worker libera a autorização ao terminar
-        return _run_worker(args, app, started, len(rows_plain), mode, loaded.warnings)
+        return _run_worker(args, app, started, len(rows_plain), mode, loaded.warnings, hidden=hidden)
     finally:
         if not handed_over:
             model.close()
 
 
-def _run_worker(args, app, started, item_count, mode, warnings):
+def _run_worker(args, app, started, item_count, mode, warnings, *, hidden=False):
     from PySide6.QtCore import QEventLoop, QTimer
     from core.compiled_slots import release_connected_objects
     errors: list[str] = []
@@ -333,7 +364,8 @@ def _run_worker(args, app, started, item_count, mode, warnings):
             _log(args, f"{value}%")
 
     worker.progress_updated.connect(on_progress)
-    worker.log_updated.connect(lambda message: _log(args, message))
+    if not hidden:  # as mensagens trazem os nomes dos arquivos, feitos dos dados
+        worker.log_updated.connect(lambda message: _log(args, message))
     worker.error_occurred.connect(errors.append)
     # Uma recusa no planejamento termina dentro de ``start()``, antes do laço:
     # sem esta marca, o laço esperaria para sempre por um sinal que já passou.
@@ -379,7 +411,14 @@ def _run_worker(args, app, started, item_count, mode, warnings):
         "tipo": started.kind,
         "avisos": warnings,
     }
+    if hidden:
+        result["arquivos"] = []
+        result["quantidade_de_arquivos"] = len(files)
+        result["dados_escondidos"] = True
     if errors:
+        if hidden:
+            errors = ["A geração falhou. O motivo completo pode trazer dados da tabela e está escondido; "
+                      "veja-o no programa."]
         raise CliError("generation_failed", errors[0], EXIT_GENERATION_FAILED,
                        details={**result, "erros": errors})
     if not args.json:
@@ -441,6 +480,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true",
                         help="Responde com uma linha JSON no stdout (recomendado para automações).")
     parser.add_argument("--silencioso", action="store_true", help="Não mostra progresso no stderr.")
+    parser.add_argument("--ocultar-dados", action="store_true",
+                        help="Não mostra nenhum valor da tabela: prévias com letras trocadas e sem fotos, e "
+                             "respostas sem nomes. A pessoa também pode ligar isso em Configurações, no programa.")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     p = sub.add_parser("listar", description="Lista os modelos da biblioteca.")
@@ -456,7 +498,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("previa", description="Renderiza uma prévia PNG do modelo, opcionalmente com uma linha de dados.")
     p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
     p.add_argument("--saida", required=True, help="Arquivo PNG de destino.")
-    p.add_argument("--dados", help="CSV, TSV ou JSON com os dados.")
+    p.add_argument("--dados", help="CSV, TSV ou JSON com os dados, ou o JSON direto no argumento.")
+    p.add_argument("--piores", type=int, metavar="N",
+                   help="Em vez de uma linha, mostra lado a lado os N registros mais arriscados (textos mais "
+                        "longos e mais curtos, campos vazios, problemas), com as camadas problemáticas "
+                        "contornadas em vermelho. Sugestão: 6.")
     p.add_argument("--linha", type=int, default=1, help="Registro dos dados usado na prévia (começa em 1).")
     p.add_argument("--pagina", type=int, default=1, help="Página do modelo (1 = frente).")
     p.add_argument("--lado-max", type=int, default=1600, help="Maior lado da imagem, em pixels.")
@@ -466,7 +512,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("gerar", description="Gera o material em lote a partir de um arquivo de dados.")
     p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
-    p.add_argument("--dados", required=True, help="CSV, TSV ou JSON; a primeira linha nomeia as colunas.")
+    p.add_argument("--dados", required=True,
+                   help="CSV, TSV ou JSON; a primeira linha nomeia as colunas. Aceita também o JSON direto no "
+                        "argumento: [{\"nome\": \"Ana\"}].")
     p.add_argument("--saida", required=True,
                    help="Pasta base; cada geração cria nela uma subpasta 'FORNAX - Forja nº N'.")
     p.add_argument("--formato", choices=sorted(MODE_ALIASES),
@@ -483,6 +531,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     from .authoring import add_parsers
     add_parsers(sub, _add_password_options)
+    from .checking import add_parsers as add_check_parsers
+    add_check_parsers(sub, _add_password_options)
+    from .comparing import add_parsers as add_compare_parsers
+    add_compare_parsers(sub, _add_password_options)
 
     p = sub.add_parser("comandos", description="Lista comandos e parâmetros (use com --json).")
     p.set_defaults(handler=None)
@@ -491,12 +543,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos", "exemplos", "criar",
                       "editar", "desfazer", "operacoes", "documento", "aplicar", "importar", "excluir", "fontes",
-                      "app", "mcp"))
+                      "app", "mcp", "conferir", "comparar"))
 
 
 def is_cli_invocation(argv) -> bool:
     """``main.py`` usa a CLI quando o primeiro argumento é um comando ou opção global."""
-    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso"))
+    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso", "--ocultar-dados"))
 
 
 def _use_utf8_stdio() -> None:
@@ -521,8 +573,11 @@ def _use_utf8_stdio() -> None:
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     _use_utf8_stdio()
-    if argv[:1] == ["mcp"]:
+    if "mcp" in argv[:2] and set(argv[:argv.index("mcp")]) <= {"--ocultar-dados"}:
         from .mcp_server import main as mcp_main
+        if argv[0] == "--ocultar-dados":
+            # Vale para todos os pedidos deste servidor, inclusive ao programa aberto.
+            os.environ["FORNAX_OCULTAR_DADOS"] = "1"
         return mcp_main()
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -532,6 +587,9 @@ def main(argv=None) -> int:
         else:
             _ensure_qt_application()
             result = args.handler(args)
+            from .checking import data_hidden
+            if getattr(args, "dados", None) and data_hidden(args):
+                result["dados_escondidos"] = True
         if args.json:
             print(json.dumps({"ok": True, **result}, ensure_ascii=False))
         return EXIT_OK

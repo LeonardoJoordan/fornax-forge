@@ -7,7 +7,8 @@ Protocolo: cada pedido é uma linha JSON ``{"acao": "...", ...}``; cada resposta
 é uma linha JSON ``{"ok": true, ...}`` ou ``{"ok": false, "erro": {...}}``.
 
 A planilha continua só em memória: as ações leem e preenchem a tabela aberta,
-mas nunca gravam os dados em disco.
+mas nunca gravam os dados em disco. Com "Esconder a tabela dos assistentes de
+IA" ligado (Configurações), nenhuma resposta traz os valores dela.
 """
 
 from __future__ import annotations
@@ -18,15 +19,21 @@ import json
 import os
 import re
 import sys
+import time
+from collections import deque
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QObject, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QColor, QPainter
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
+
+from core.data_privacy import NOTICE, mask_row, summarize_columns, table_hidden
 
 FLATPAK_APP_ID = "com.leobelisario.FornaxForge"
 SOCKET_NAME = "fornax-control"
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 10_000
+TASK_SLICE_SECONDS = .03
 
 
 def _user_tag() -> str:
@@ -63,6 +70,28 @@ class LiveControlError(Exception):
         self.details = details
 
 
+class LongTask:
+    """Resposta que leva tempo: roda em fatias, sem parar a janela.
+
+    ``steps`` é um gerador; ``finish`` monta a resposta quando ele acaba.
+    """
+
+    def __init__(self, steps, finish, *, hidden=False):
+        self.steps, self.finish, self.hidden = steps, finish, hidden
+
+    def advance(self, seconds=TASK_SLICE_SECONDS) -> bool:
+        limit = time.monotonic() + seconds
+        while time.monotonic() < limit:
+            if next(self.steps, None) is None:
+                return True
+        return False
+
+    def result(self) -> dict:
+        while not self.advance():
+            pass
+        return self.finish()
+
+
 def _column_lookup(table):
     columns = {}
     for index in range(table.columnCount()):
@@ -80,6 +109,10 @@ class LiveControlServer(QObject):
         self.window = window
         self.server: QLocalServer | None = None
         self._buffers: dict[QLocalSocket, bytearray] = {}
+        self._tasks: deque = deque()
+        self._task_timer = QTimer(self)
+        self._task_timer.setSingleShot(True)
+        self._task_timer.timeout.connect(self._advance_tasks)
 
     # -- ciclo de vida ------------------------------------------------------
 
@@ -119,6 +152,8 @@ class LiveControlServer(QObject):
         return True
 
     def stop(self) -> None:
+        self._task_timer.stop()
+        self._tasks.clear()
         for socket in list(self._buffers):
             socket.abort()
         self._buffers.clear()
@@ -155,32 +190,70 @@ class LiveControlServer(QObject):
                                                        "mensagem": "Pedido excede 16 MiB."}})
             socket.disconnectFromServer()
             return
-        while b"\n" in buffer:
+        self._serve(socket)
+
+    def _serve(self, socket):
+        """Atende os pedidos que já chegaram, na ordem, um de cada vez."""
+        buffer = self._buffers.get(socket)
+        while buffer is not None and b"\n" in buffer:
+            if any(waiting is socket for waiting, _task in self._tasks):
+                return  # a resposta anterior ainda está sendo preparada
             line, _, rest = bytes(buffer).partition(b"\n")
             buffer[:] = rest
-            if line.strip():
-                self._reply(socket, self.handle_line(line))
+            if not line.strip():
+                continue
+            reply = self.handle_line(line)
+            if isinstance(reply, LongTask):
+                self._tasks.append((socket, reply))
+                self._task_timer.start(0)
+                return
+            self._reply(socket, reply)
+
+    def _advance_tasks(self):
+        if not self._tasks:
+            return
+        socket, task = self._tasks[0]
+        if socket not in self._buffers:
+            self._tasks.popleft()  # quem pediu já foi embora
+        else:
+            reply = self._guarded(lambda: task.result() if task.advance() else None, task.hidden)
+            if reply is not None:
+                self._tasks.popleft()
+                self._reply(socket, reply)
+                self._serve(socket)
+        if self._tasks:
+            self._task_timer.start(0)
 
     @staticmethod
     def _reply(socket, payload):
         socket.write(json.dumps(payload, ensure_ascii=False).encode("utf-8") + b"\n")
         socket.flush()
 
-    def handle_line(self, line: bytes) -> dict:
+    def handle_line(self, line: bytes) -> dict | LongTask:
         try:
             request = json.loads(line.decode("utf-8"))
-            if not isinstance(request, dict):
-                raise LiveControlError("invalid_request", "O pedido deve ser um objeto JSON.")
-            return {"ok": True, **self.handle(request)}
-        except json.JSONDecodeError as error:
+        except ValueError as error:
             return {"ok": False, "erro": {"codigo": "invalid_json", "mensagem": str(error)}}
+        if not isinstance(request, dict):
+            return {"ok": False, "erro": {"codigo": "invalid_request",
+                                          "mensagem": "O pedido deve ser um objeto JSON."}}
+        return self._guarded(lambda: self.handle(request), self._hidden(request))
+
+    @staticmethod
+    def _guarded(work, hidden) -> dict | LongTask | None:
+        """Executa e transforma qualquer falha em resposta de erro."""
+        try:
+            reply = work()
+            return reply if reply is None or isinstance(reply, LongTask) else {"ok": True, **reply}
         except LiveControlError as error:
             payload = {"codigo": error.code, "mensagem": error.message}
             if error.details is not None:
                 payload["detalhes"] = error.details
             return {"ok": False, "erro": payload}
         except Exception as error:  # noqa: BLE001 - o programa aberto nunca cai por um pedido
-            return {"ok": False, "erro": {"codigo": "internal_error", "mensagem": str(error)}}
+            # A mensagem de um erro inesperado pode trazer um valor da tabela.
+            return {"ok": False, "erro": {"codigo": "internal_error",
+                                          "mensagem": type(error).__name__ if hidden else str(error)}}
 
     # -- ações --------------------------------------------------------------
 
@@ -195,6 +268,10 @@ class LiveControlServer(QObject):
     @classmethod
     def actions(cls) -> list[str]:
         return sorted(name.removeprefix("action_") for name in dir(cls) if name.startswith("action_"))
+
+    def _hidden(self, request) -> bool:
+        """Se esta resposta deve esconder os valores da tabela."""
+        return table_hidden(self.window.settings, requested=request.get("ocultar_dados") is True)
 
     def _generating(self) -> bool:
         return bool(getattr(self.window, "_generation_running", False))
@@ -221,6 +298,7 @@ class LiveControlServer(QObject):
         library = window._current_library_entry()
         status = getattr(window, "_active_fornax_status", None)
         last_output = getattr(window, "_last_forge_output_dir", None)
+        hidden = self._hidden(request)
         return {
             "versao": APP_VERSION,
             "modelo_ativo": window.preview_panel.cbo_models.currentText() or None,
@@ -238,7 +316,9 @@ class LiveControlServer(QObject):
             "progresso": window.progress_bar.value(),
             "ultima_pasta_gerada": str(last_output) if last_output else None,
             "editor_aberto": editor_open,
-            "mensagens": lines[-count:] if count else [],
+            "dados_escondidos": hidden,
+            # O log cita os nomes dos arquivos, que costumam ser os das pessoas.
+            "mensagens": lines[-count:] if count and not hidden else [],
         }
 
     def _model_type(self):
@@ -320,6 +400,8 @@ class LiveControlServer(QObject):
     def action_planilha_ler(self, request):
         table = self.window.table_panel.table
         columns = _column_lookup(table)
+        if self._hidden(request):
+            return {"dados_escondidos": True, "aviso": NOTICE, **self.action_planilha_resumo(request)}
         limit = request.get("limite", 1000)
         limit = limit if isinstance(limit, int) and limit > 0 else 1000
         from PySide6.QtCore import Qt
@@ -337,6 +419,16 @@ class LiveControlServer(QObject):
                     values[name] = item.text()
             rows.append(values)
         return {"colunas": list(columns), "linhas": rows, "total": table.rowCount()}
+
+    def action_planilha_resumo(self, _request):
+        """O que há em cada coluna, sem mostrar nenhum valor."""
+        table = self.window.table_panel.table
+        checkable = set(table._signature_columns())
+        columns = {name: index for name, index in _column_lookup(table).items() if index not in checkable}
+        rows = [(row + 1, {name: item.text() if (item := table.item(row, column)) is not None else ""
+                           for name, column in columns.items()}) for row in range(table.rowCount())]
+        return {"colunas": list(_column_lookup(table)), "total": table.rowCount(),
+                "resumo": summarize_columns(list(columns), rows)}
 
     def action_planilha_definir(self, request):
         from PySide6.QtCore import Qt
@@ -448,6 +540,99 @@ class LiveControlServer(QObject):
         if self._generating():
             raise LiveControlError("busy", "Há uma geração em andamento. Aguarde ou use 'parar'.")
 
+    # -- conferência e prévia --------------------------------------------------
+
+    def _ready_model(self):
+        window = self.window
+        if not window.cached_model_document or not window.preview_panel.cbo_models.currentText():
+            raise LiveControlError("no_model", "Nenhum modelo pronto. Use selecionar_modelo.")
+        return window
+
+    def action_conferir(self, request):
+        """O que sairia errado com a tabela atual. Nunca traz os valores dela."""
+        window = self._ready_model()
+        check = window.create_model_check()
+        ignored = request.get("ignorar") or []
+        ignored = {code.strip() for code in (ignored.split(",") if isinstance(ignored, str) else map(str, ignored))}
+
+        def finish():
+            report = check.report()
+            report.problems = [problem for problem in report.problems if problem.code not in ignored]
+            return {**report.as_dict(), "dados_escondidos": self._hidden(request)}
+
+        return LongTask(check.steps(), finish, hidden=self._hidden(request))
+
+    def action_previa(self, request):
+        """Uma linha da tabela (ou os piores casos) desenhada pelo programa, sem abrir nada."""
+        from core.dynamic_images import dynamic_image_fields
+        from features.cli.app import CliError, preview_image
+        from features.generator.worst_cases import MAX_CASES, worst_cases_image, worst_rows
+        window = self._ready_model()
+        document, hidden = window.cached_model_document, self._hidden(request)
+        side = self._whole(request, "lado_max", 1600, 200, 6000)
+        worst = request.get("piores")
+        if worst is not None:
+            worst = self._whole(request, "piores", 6, 1, MAX_CASES)
+            if document.get("organogram") is not None:
+                raise LiveControlError("unsupported", "No organograma, as pessoas já saem juntas: use a prévia "
+                                       "sem 'piores'.")
+            check = window.create_model_check()
+            if not check.rows:
+                raise LiveControlError("empty_data", "A planilha está vazia ou com cópias = 0.")
+
+            def finish():
+                report = check.report()
+                cases = worst_rows(check, worst)
+                image = worst_cases_image(check, cases, max_side=side, hidden=hidden)
+                return {"casos": [case.as_dict() for case in cases], "resumo": report.as_dict()["resumo"],
+                        **self._image_reply(image, request)}
+
+            return LongTask(check.steps(), finish, hidden=hidden)
+        plain, rich, sources = window._scrape_table_data(include_sources=True, one_copy=True)
+        if document.get("organogram") is None and request.get("linha") is not None:
+            row = self._whole(request, "linha", 1, 1, max(1, window.table_panel.table.rowCount()))
+            if row - 1 not in sources:
+                raise LiveControlError("invalid_row", f"A linha {row} não existe ou está com cópias = 0.")
+            index = sources.index(row - 1)
+            plain, rich = [plain[index]], [rich[index]]
+        elif document.get("organogram") is None:
+            plain = rich = None  # sem linha pedida, mostra o modelo com os nomes dos campos
+        if hidden and rich:
+            images = set(dynamic_image_fields(document))
+            plain, rich = [[mask_row(row, images) for row in rows] for rows in (plain, rich)]
+        try:
+            image = preview_image(document, window._fornax_asset_provider, plain=plain, rich=rich,
+                                  page_number=self._whole(request, "pagina", 1, 1, 100), max_side=side,
+                                  image_dir=window.table_panel.txt_dynamic_image_dir.text().strip())
+        except CliError as error:
+            raise LiveControlError(error.code, error.message) from error
+        return self._image_reply(image, request)
+
+    @staticmethod
+    def _whole(request, key, default, minimum, maximum) -> int:
+        value = request.get(key, default)
+        if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+            raise LiveControlError("invalid_value", f"'{key}' deve ser um número inteiro de {minimum} a {maximum}.")
+        return value
+
+    @staticmethod
+    def _image_reply(image, request) -> dict:
+        size = {"largura_px": image.width(), "altura_px": image.height()}
+        output = request.get("saida")
+        if isinstance(output, str) and output:
+            path = Path(output).expanduser()
+            if path.suffix.lower() != ".png":
+                raise LiveControlError("invalid_output", "Use um nome terminado em .png.")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if not image.save(str(path), "PNG"):
+                raise LiveControlError("write_failed", f"Não foi possível salvar {path}.")
+            return {"arquivo": str(path.resolve()), **size}
+        # Sem ``QBuffer`` do Python: gravar nele durante uma geração podia
+        # travar o programa (ver core/image_bytes.py). Nada vai para o disco,
+        # porque a imagem pode mostrar a planilha.
+        from core.image_bytes import encode_png
+        return {"png_base64": base64.b64encode(encode_png(image)).decode("ascii"), **size}
+
     def action_gerar(self, request):
         from features.generator.job import (
             GenerationProblem, check_dynamic_images, check_item_count, check_links_in_raster,
@@ -471,6 +656,8 @@ class LiveControlServer(QObject):
             check_dynamic_images(window.cached_model_document or {}, rows_plain, source_rows,
                                  window.table_panel.txt_dynamic_image_dir.text().strip())
         except GenerationProblem as problem:
+            if self._hidden(request):
+                problem = problem.without_values()
             raise LiveControlError(problem.code, problem.message, details=problem.details) from problem
         mode, _format, _single = window._current_export_mode()
         try:
@@ -514,22 +701,23 @@ class LiveControlServer(QObject):
             except RuntimeError as error:
                 raise LiveControlError("editor_closed", "O editor não está aberto.") from error
         pixmap = widget.grab()
-        output = request.get("saida")
-        if isinstance(output, str) and output:
-            path = Path(output).expanduser()
-            if path.suffix.lower() != ".png":
-                raise LiveControlError("invalid_output", "Use um nome terminado em .png.")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            if not pixmap.save(str(path), "PNG"):
-                raise LiveControlError("write_failed", f"Não foi possível salvar {path}.")
-            return {"arquivo": str(path.resolve()), "largura_px": pixmap.width(), "altura_px": pixmap.height()}
-        # Sem ``QBuffer`` do Python: gravar nele durante uma geração podia
-        # travar o programa (ver core/image_bytes.py). Nada vai para o disco,
-        # porque a captura pode mostrar a planilha.
-        from core.image_bytes import encode_png
-        data = encode_png(pixmap.toImage())
-        return {"png_base64": base64.b64encode(data).decode("ascii"),
-                "largura_px": pixmap.width(), "altura_px": pixmap.height()}
+        if widget is self.window and self._hidden(request):
+            self._cover_data(pixmap)
+        return self._image_reply(pixmap.toImage(), request)
+
+    def _cover_data(self, pixmap):
+        """Tapa na captura tudo o que mostra dados: tabela, prévia e log."""
+        window = self.window
+        painter = QPainter(pixmap)
+        for area in (window.table_panel, window.preview_panel.preview_stack, window.log_panel):
+            if not area.isVisible():
+                continue
+            rect = QRect(area.mapTo(window, QPoint(0, 0)), area.size())
+            painter.fillRect(rect, QColor("#30343c"))
+            painter.setPen(QColor("#c9d0db"))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
+                             "Dados escondidos dos assistentes de IA")
+        painter.end()
 
 
 # ---------------------------------------------------------------------------

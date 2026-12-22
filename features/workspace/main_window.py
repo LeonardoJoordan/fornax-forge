@@ -224,6 +224,8 @@ class MainWindow(QMainWindow):
         self._presets_main_base_tooltip = tr("Selecionar uma predefinição de impressão")
         self.btn_generate_cards = QPushButton(tr("Gerar material"))
         self.btn_generate_cards.clicked.connect(self._generate_cards_async)
+        self.btn_check_data = QPushButton(tr("Conferir"))
+        self.btn_check_data.clicked.connect(self.open_check_dialog)
 
         self._preview_mode = "item"
         self._preview_item_index = 0
@@ -1914,7 +1916,10 @@ class MainWindow(QMainWindow):
 
     def _update_model_controls(self):
         loaded = bool(self.cached_model_data)
-        self.btn_generate_cards.setEnabled(loaded and not getattr(self.manager, '_is_running', False))
+        idle = loaded and not getattr(self.manager, '_is_running', False)
+        self.btn_generate_cards.setEnabled(idle)
+        if hasattr(self, 'btn_check_data'):  # as janelas reduzidas dos testes não o têm
+            self.btn_check_data.setEnabled(idle)
         self.btn_config_model.setEnabled(loaded)
         self._output_config_action.setEnabled(loaded)
         self._model_actions_button.setEnabled(bool(getattr(self, 'active_model_name', '')))
@@ -3205,7 +3210,60 @@ class MainWindow(QMainWindow):
             "last_single_pdf": single_pdf,
         })
 
-    def _scrape_table_data(self, *, include_sources=False):
+    def _lock_output_buttons(self):
+        """Durante a geração, os botões de saída esperam."""
+        self.btn_generate_cards.setEnabled(False)
+        self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
+        if hasattr(self, 'btn_check_data'):
+            self.btn_check_data.setEnabled(False)
+
+    # -- conferir antes de gerar ---------------------------------------------
+
+    def create_model_check(self):
+        """Conferência do modelo aberto com a tabela atual, ainda sem rodar."""
+        from features.generator.model_check import ModelCheck
+        plain, rich, sources = self._scrape_table_data(include_sources=True, one_copy=True)
+        fields = (self.cached_model_document or {}).get("placeholders") or []
+        if not any(str(row.get(name) or "").strip() for row in plain for name in fields):
+            plain = rich = sources = None  # tabela em branco: confere só o modelo
+        return ModelCheck(
+            self.cached_model_document, plain, rich, sources, asset_provider=self._fornax_asset_provider,
+            image_dir=self.table_panel.txt_dynamic_image_dir.text().strip(),
+            export_mode=self._current_export_mode()[0],
+        )
+
+    def open_check_dialog(self):
+        from features.workspace.check_dialog import CheckDialog
+        if not self.cached_model_document:
+            return
+        dialog = getattr(self, "_check_dialog", None)
+        if dialog is None or not isValid(dialog):
+            dialog = self._check_dialog = CheckDialog(self)
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        dialog.start()
+
+    def show_table_cell(self, row, column=None):
+        """Mostra a linha (contada a partir de 1) e, se houver, a coluna com esse nome."""
+        table = self.table_panel.table
+        if not table.isVisible() and hasattr(self, "_workspace_data_toggle"):
+            self._workspace_data_toggle.click()  # a tabela estava recolhida
+        if not 1 <= row <= table.rowCount():
+            return
+        visible = [index for index in range(table.columnCount()) if not table.isColumnHidden(index)]
+        names = {table.horizontalHeaderItem(index).text(): index for index in visible
+                 if table.horizontalHeaderItem(index) is not None}
+        # Sem coluna, vai ao primeiro campo do modelo: Cópias nunca é o problema.
+        first = next((index for name, index in names.items() if not is_quantity_header(name)),
+                     visible[0] if visible else 0)
+        target = names.get(column, first)
+        table.setCurrentCell(row - 1, target)
+        item = table.item(row - 1, target)
+        if item is not None:
+            table.scrollToItem(item)
+
+    def _scrape_table_data(self, *, include_sources=False, one_copy=False):
         table = self.table_panel.table
         rows = table.rowCount()
         cols = table.columnCount()
@@ -3244,6 +3302,8 @@ class MainWindow(QMainWindow):
                 else:
                     record.values_plain[key] = item.text().strip() if item else ""
                     record.values_rich[key] = item.data(Qt.ItemDataRole.UserRole) if item else ""
+            if one_copy:  # as cópias saem iguais: uma basta para conferir
+                record.copies = min(1, record.copies)
             records.append(record)
         # A expansão das cópias é compartilhada com a geração sem janela.
         data_plain, data_rich, source_rows = expand_records(
@@ -3568,8 +3628,7 @@ class MainWindow(QMainWindow):
         self._last_forge_output_dir = started.output_dir
         self.log_panel.append(tr("📂 Salvando em: {pasta}").format(pasta=started.output_dir.name))
 
-        self.btn_generate_cards.setEnabled(False)
-        self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
+        self._lock_output_buttons()
         self.progress_bar.setValue(0)
         self.log_panel.append(
             tr("--- Iniciando lote de {count} itens ---").format(count=len(rows_plain))
@@ -3654,8 +3713,7 @@ class MainWindow(QMainWindow):
         worker.error_occurred.connect(self._on_generation_error)
         worker.finished_process.connect(self._on_generation_finished)
         self._generation_failed = False
-        self.btn_generate_cards.setEnabled(False)
-        self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
+        self._lock_output_buttons()
         self.progress_bar.setValue(0)
         self.start_time = time.time()
         self._generation_running = True
