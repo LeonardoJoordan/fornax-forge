@@ -106,10 +106,10 @@ class CloseConfirmationTest(unittest.TestCase):
         self.assertTrue(self.window.isVisible())
 
     def test_confirmation_ends_after_the_deadline(self):
-        self.assertEqual(self.window.CLOSE_GUARD_MS, 10_000)
+        self.assertEqual(self.window.CLOSE_GUARD_MS, 3_000)
         self.open_and_close_editor()
         self.wait_guard_timer()
-        self.assertEqual(self.window._close_guard_timer.interval(), 10_000)
+        self.assertEqual(self.window._close_guard_timer.interval(), 3_000)
         self.window._close_guard_timer.timeout.emit()
         with patch(AFTER_EDITOR) as ask:
             self.assertTrue(self.window.close())

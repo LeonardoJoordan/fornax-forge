@@ -263,7 +263,7 @@ principal, e o clique a mais não tinha esse efeito.
 
 Correção (decisão do usuário): `_confirm_close`, em
 `features/workspace/main_window.py`, pergunta antes de fechar quando a tabela
-tem dados e nos 10 segundos (`CLOSE_GUARD_MS`) depois de fechar o editor. O
+tem dados e nos 3 segundos (`CLOSE_GUARD_MS`) depois de fechar o editor. O
 prazo só começa quando a janela volta a responder, para valer também num
 computador lento. Continuar no programa é o botão padrão e o do Esc. O
 desligamento do Windows não passa por essa pergunta e não fica preso nela.

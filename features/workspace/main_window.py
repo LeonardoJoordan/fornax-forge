@@ -173,7 +173,8 @@ class MainWindow(QMainWindow):
     # A janela principal reaparece no lugar exato do editor, com o X embaixo do
     # cursor: um clique a mais no X (comum quando o computador demora) fechava
     # o programa inteiro sem aviso.
-    CLOSE_GUARD_MS = 10_000
+    # O prazo só corre com a janela já respondendo; por isso 3 segundos bastam.
+    CLOSE_GUARD_MS = 3_000
 
     def _apply_tooltip(self, widget, text):
             """Aplica tooltip e garante que labels estáticos capturem o evento no motor customizado."""

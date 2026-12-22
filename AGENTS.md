@@ -52,10 +52,11 @@
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
 - **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
-  tabela tem dados preenchidos, porque eles se perdem, e nos 10 segundos depois
-  de fechar o editor. É "um passo adicional chato", mas evita fechamentos sem
-  querer. Continuar no programa é sempre o botão padrão. Não tirar nem encurtar
-  sem pedido.
+  tabela tem dados preenchidos, porque eles se perdem, e nos 3 segundos depois
+  de fechar o editor (eram 10; o usuário baixou, porque o prazo só começa quando
+  a janela principal já responde). É "um passo adicional chato", mas evita
+  fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
+  tirar nem encurtar sem pedido.
 
 ## Fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
 
@@ -66,9 +67,9 @@
   - **Clique a mais no X:** ao fechar o editor, a janela principal reaparece no
     mesmo lugar, com o X embaixo do cursor. O segundo clique fechava tudo sem
     perguntar. Corrigido com a confirmação acima (`_confirm_close` em
-    `features/workspace/main_window.py`). O usuário preferiu perguntar durante
-    10 segundos a ignorar o X por 1 segundo: num computador lento, a pessoa
-    clica de novo achando que apressa.
+    `features/workspace/main_window.py`). O usuário preferiu perguntar a
+    ignorar o X por 1 segundo: num computador lento, a pessoa clica de novo
+    achando que apressa.
   - **Memória, nas gerações (só no programa compilado):** um remendo do Nuitka
     no PySide6 prendia para sempre todo objeto com um método ligado a um sinal,
     cerca de 28 MB por geração. `core/compiled_slots.py` solta os objetos.
