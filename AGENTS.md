@@ -99,8 +99,9 @@
   Com a janela real, rodar com `-j 1`, porque as janelas disputam o foco e a
   área de transferência (e o que a pessoa tinha copiado se perde). Para copiar
   num teste e colar em seguida, usar `copy_text` (`tests/qt_waiting.py`).
-- A pedido do usuário, sai como **1.4.2** desta branch, só com o instalador
-  Windows por enquanto. A ida para a `main` ainda depende da confirmação dele.
+- A pedido do usuário, saiu como **1.4.2** (tag nesta branch), só com o
+  instalador Windows por enquanto. Em 2026-12-22 ele pediu para levar a branch à
+  `main`.
 
 ## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
 
