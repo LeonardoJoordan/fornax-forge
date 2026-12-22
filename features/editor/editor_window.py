@@ -56,6 +56,7 @@ from core.fornax_session import FornaxExternalChangeError
 from core.ui_font import DOCUMENT_FONT_FAMILY
 from core.text_units import FONT_SIZE_MIN, clean_size
 from core.text_layout import box_font_size
+from core.layer_names import name_from_file, number_unnamed_signatures
 from core.model_types import TYPE_KEY, model_type, allows_text_flow
 from core.text_flow import SHEET_BACKGROUND_KEY
 from core.html_utils import TextOnlyDocument, sanitize_text_html
@@ -1189,6 +1190,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         # para ele não mudar enquanto a pessoa edita (por exemplo, ao desmarcar
         # a caixa adaptativa de um texto longo).
         document.setdefault(TYPE_KEY, model_type(document))
+        number_unnamed_signatures(document)
         self._finish_page_interaction()
         self._invalidate_recovery()
         self._history_capture_cache = None
@@ -3728,7 +3730,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, tr("Selecionar assinatura"), "", tr("Imagens (*.png)"))
         if path:
             sig = SignatureItem(path)
-            sig.custom_name = self._unique_layer_name(Path(path).stem or "Assinatura")
+            sig.custom_name = self._unique_layer_name(name_from_file(path) or "Assinatura")
             center = self.view.mapToScene(self.view.viewport().rect().center())
             sig.setPos(center.x() - (sig._current_w / 2), center.y() - (sig._current_h / 2))
             
@@ -3757,7 +3759,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         img = ImageItem(path)
         if img.pixmap().isNull():
             return None
-        img.custom_name = self._unique_layer_name(Path(path).stem or "Imagem")
+        img.custom_name = self._unique_layer_name(name_from_file(path) or "Imagem")
         if center is None:
             center = self.view.mapToScene(self.view.viewport().rect().center())
         img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
@@ -5677,7 +5679,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 'line': 'Linha',
             }.get(getattr(item, 'shape_type', 'rectangle'), 'Forma')
         if isinstance(item, (SignatureItem, ImageItem)):
-            path_name = Path(getattr(item, '_original_path', '') or '').stem.strip()
+            # Dentro do .fornax, o arquivo tem um código no lugar do nome.
+            path_name = name_from_file(getattr(item, '_original_path', ''))
             return path_name or ('Assinatura' if isinstance(item, SignatureItem) else 'Imagem')
         return "Objeto"
 

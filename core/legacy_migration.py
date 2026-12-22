@@ -12,6 +12,8 @@ from uuid import UUID
 
 from core.file_transactions import file_lock, publish_new, sync_directory
 
+from core.layer_names import keep_file_names
+from core.legacy_copy import keep_legacy_copy
 from core.fornax_container import (
     FULL_MODE,
     PUBLIC_MODE,
@@ -37,6 +39,8 @@ class LegacyMigrationResult:
     destination: Path
     cleanup_complete: bool
     remaining_paths: tuple[str, ...] = ()
+    # ZIP com a pasta antiga, quando ela foi guardada (core/legacy_copy.py).
+    kept_copy: Path | None = None
 
 
 def _sha256(path: Path) -> str:
@@ -194,6 +198,21 @@ def _cleanup_source(source: Path, inventory: list[dict]) -> tuple[str, ...]:
     return tuple(sorted(set(remaining)))
 
 
+def _retire_source(source: Path, journal: dict, destination: Path) -> tuple[Path | None, tuple[str, ...]]:
+    """Guarda a cópia da pasta e só então a limpa: (cópia, o que sobrou).
+
+    Num modelo protegido não há cópia, porque as assinaturas ficariam abertas
+    nela. Se a cópia falhar, a pasta fica, e a próxima abertura tenta de novo.
+    """
+    kept = None
+    if journal["mode"] == PUBLIC_MODE and source.is_dir():
+        try:
+            kept = keep_legacy_copy(source, journal["source_inventory"], destination)
+        except (OSError, ValueError):
+            return None, ("<cópia pendente>",)
+    return kept, _cleanup_source(source, journal["source_inventory"])
+
+
 def migrate_legacy_model(
     source: str | Path,
     models_dir: str | Path,
@@ -238,6 +257,8 @@ def _migrate_legacy_model(
         raise LegacyMigrationError("Somente modelos na raiz da biblioteca podem ser convertidos.")
     inventory = _inventory(source)
     document = load_model_document(source)
+    # Depois da conversão, o arquivo da imagem tem um código no lugar do nome.
+    keep_file_names(document)
     has_signatures = bool(document_signatures(document))
     if has_signatures and mode == PUBLIC_MODE and not public_signatures_acknowledged:
         raise LegacyMigrationError(
@@ -287,9 +308,9 @@ def _migrate_legacy_model(
         _validate_package(destination, journal["package_sha256"])
         _write_state(journal_path, journal, "PUBLISHED")
         try:
-            remaining = _cleanup_source(source, inventory)
+            kept, remaining = _retire_source(source, journal, destination)
         except OSError:
-            remaining = ("<limpeza pendente>",)
+            kept, remaining = None, ("<limpeza pendente>",)
         if not remaining:
             _write_state(journal_path, journal, "CLEANED")
             journal_path.unlink(missing_ok=True)
@@ -297,7 +318,7 @@ def _migrate_legacy_model(
                 journal_path.parent.rmdir()
             except OSError:
                 pass
-        return LegacyMigrationResult(destination, not remaining, remaining)
+        return LegacyMigrationResult(destination, not remaining, remaining, kept)
     except Exception:
         if journal.get("state") == "PREPARED":
             staging.unlink(missing_ok=True)
@@ -380,11 +401,11 @@ def publish_legacy_replacement(source: Path, destination: Path, staged: Path, in
         _write_state(journal_path, journal, "VERIFIED")
         publish_new(pending, destination)
         _write_state(journal_path, journal, "PUBLISHED")
-        remaining = _cleanup_source(source, inventory)
+        kept, remaining = _retire_source(source, journal, destination)
         if not remaining:
             _write_state(journal_path, journal, "CLEANED")
             journal_path.unlink(missing_ok=True)
-        return LegacyMigrationResult(destination, not remaining, remaining)
+        return LegacyMigrationResult(destination, not remaining, remaining, kept)
 
 
 def resume_legacy_migrations(models_dir: str | Path) -> tuple[Path, ...]:
@@ -438,7 +459,7 @@ def _resume_legacy_migrations(models_dir: str | Path) -> tuple[Path, ...]:
             if state == "PUBLISHED":
                 _validate_package(destination, expected_hash)
                 suppressed.append(source.resolve())
-                remaining = _cleanup_source(source, journal["source_inventory"])
+                _kept, remaining = _retire_source(source, journal, destination)
                 if not remaining:
                     _write_state(journal_path, journal, "CLEANED")
                     journal_path.unlink(missing_ok=True)

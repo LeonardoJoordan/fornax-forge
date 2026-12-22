@@ -4,6 +4,9 @@ Os dados são lidos somente do arquivo indicado e mantidos em memória: nada é
 copiado para pastas do aplicativo. As colunas seguem os nomes da planilha da
 interface: campos do modelo, ``Cópias``, ``Bloco`` (organogramas) e uma coluna
 por assinatura (``TRUE``/``FALSE``, como na cópia da planilha).
+
+Os dados também podem vir escritos no próprio argumento, em JSON: assim quem
+automatiza não precisa gravar dados pessoais num arquivo.
 """
 
 from __future__ import annotations
@@ -65,6 +68,8 @@ class LoadedData:
     records: list[DataRecord]
     warnings: list[str] = field(default_factory=list)
     columns_used: list[str] = field(default_factory=list)
+    missing_columns: list[str] = field(default_factory=list)
+    ignored_columns: list[str] = field(default_factory=list)
 
 
 def _rich(value: str) -> str:
@@ -132,6 +137,11 @@ def _rows_from_json(text: str) -> tuple[list[str], list[list[str]]]:
 
 
 def read_table(path: str | Path) -> tuple[list[str], list[list[str]]]:
+    if isinstance(path, str) and path.lstrip()[:1] in ("[", "{"):
+        header, body = _rows_from_json(path)
+        if len(body) > MAX_DATA_ROWS:
+            raise DataFileError(f"Os dados têm {len(body)} linhas; o limite é {MAX_DATA_ROWS}.")
+        return header, body
     path = Path(path).expanduser()
     if not path.is_file():
         raise DataFileError(f"Arquivo de dados não encontrado: {path}")
@@ -169,6 +179,7 @@ def load_records(path: str | Path, document: dict) -> LoadedData:
     mapping: list[ColumnSpec | None] = []
     warnings: list[str] = []
     used: list[str] = []
+    ignored: list[str] = []
     for name in header:
         key = name.casefold()
         column = by_name.get(key)
@@ -178,6 +189,7 @@ def load_records(path: str | Path, document: dict) -> LoadedData:
             column = ColumnSpec("Bloco", "block")
         if column is None:
             warnings.append(f"Coluna '{name}' não existe no modelo e foi ignorada.")
+            ignored.append(name)
         else:
             used.append(column.name)
         mapping.append(column)
@@ -218,4 +230,4 @@ def load_records(path: str | Path, document: dict) -> LoadedData:
                     record.signature_visibility = {}
                 record.signature_visibility.setdefault(column.signature_id, True)
         records.append(record)
-    return LoadedData(records, warnings, used)
+    return LoadedData(records, warnings, used, missing, ignored)

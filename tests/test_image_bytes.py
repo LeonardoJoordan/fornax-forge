@@ -156,7 +156,8 @@ class ImageBytesTest(unittest.TestCase):
         from features.workspace.live_control import LiveControlServer
         pixmap = QPixmap.fromImage(self.image)
         window = SimpleNamespace(grab=lambda: pixmap)
-        server = SimpleNamespace(window=window)
+        server = SimpleNamespace(window=window, _hidden=lambda _request: False,
+                                 _image_reply=LiveControlServer._image_reply)
         with patch("PySide6.QtCore.QBuffer", side_effect=AssertionError("QBuffer do Python")):
             result = LiveControlServer.action_captura(server, {})
         import base64

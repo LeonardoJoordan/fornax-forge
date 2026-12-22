@@ -181,6 +181,19 @@ escolher proteção são decisões independentes.
 5. A limpeza dos arquivos antigos só ocorre após as verificações. Arquivos que
    mudaram ou não puderam ser removidos ficam pendentes, com aviso; não apague
    manualmente diários ou resíduos para tentar forçar a conclusão.
+   - **Modelo sem senha:** antes da limpeza, a pasta antiga inteira é guardada em
+     `modelo.fornax.pasta-antiga.zip`, ao lado do modelo. Para voltar a ela, use
+     **Importar modelos** e escolha esse ZIP. Se a cópia não puder ser gravada, a
+     pasta não é apagada, e o programa tenta de novo na próxima abertura.
+   - **Modelo protegido:** não há cópia, porque as assinaturas ficariam abertas
+     nela. Proteger depois um modelo convertido sem senha também apaga o ZIP.
+   - O ZIP acompanha o modelo ao renomear e é apagado ao excluir o modelo.
+   - As camadas de imagem e de assinatura sem nome ficam com o nome do arquivo
+     original, porque dentro do `.fornax` cada arquivo recebe um código. Até a
+     primeira edição da 1.4.2, esse código aparecia como nome da camada. Nos
+     modelos convertidos assim, o nome original não está mais no arquivo: a
+     camada aparece como **Assinatura 1**, **Assinatura 2** (o mesmo rótulo da
+     tabela de dados) ou **Imagem**, e pode ser renomeada em Camadas.
 6. Confira frente/verso, fontes, assinaturas, máscaras, fotos variáveis e uma
    geração de teste. Preserve a cópia anterior até terminar essa conferência.
 
@@ -205,6 +218,8 @@ do conjunto antes de investigar. Não substitua nem exclua arquivos às cegas:
 - `modelo.fornax.bak`: backup, quando criado pelo salvamento;
 - `modelo.fornax.antes-1.4.bak`: o arquivo como estava antes da primeira
   gravação na 1.4.0 (formato anterior ao 7);
+- `modelo.fornax.pasta-antiga.zip`: a pasta de um modelo antigo, guardada na
+  conversão de modelos sem senha;
 - `.modelo.fornax.autosave.fornax`: recuperação do editor, quando disponível;
 - diários e arquivos temporários da transação: podem ser necessários à retomada.
 

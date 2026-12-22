@@ -92,6 +92,9 @@ def _finish(args, model, document, report, saved_path, *, simulated=False):
     if getattr(args, "previa", None):
         result["previa"] = _render_preview(edited, Path(args.previa), page_number=args.pagina_previa,
                                            max_side=args.lado_max)
+    if not getattr(args, "sem_conferencia", False):
+        from .checking import model_only_report
+        result["conferencia"] = model_only_report(edited)
     result["modelo"] = describe_model(edited)
     if not args.json:
         for entry in report:
@@ -103,6 +106,9 @@ def _finish(args, model, document, report, saved_path, *, simulated=False):
             print(f"Modelo gravado em {saved_path}")
         if result.get("previa"):
             print(f"Prévia: {result['previa']['arquivo']}")
+        if (result.get("conferencia") or {}).get("problemas"):
+            from .checking import print_problems
+            print_problems(result["conferencia"])
     return result
 
 
@@ -155,6 +161,10 @@ def cmd_criar(args):
     source = None
     if args.base and args.exemplo:
         raise CliError("invalid_arguments", "Use --base ou --exemplo, não os dois.")
+    if args.nome.strip().lower().endswith(".fornax") and not args.saida:
+        # Sem isto, o caminho inteiro virava o nome de um modelo da biblioteca.
+        raise CliError("invalid_arguments", "O primeiro argumento é o nome do modelo, não o arquivo. "
+                       "Para gravar num arquivo, informe também --saida.")
     chosen = FROM_CLI_NAME[args.tipo] if args.tipo else None
     try:
         if args.exemplo:
@@ -376,6 +386,7 @@ def cmd_importar(args):
 
 def cmd_excluir(args):
     import shutil
+    from core.legacy_copy import discard_legacy_copies
     from core.paths import get_models_dir
     from .models import ModelNotFound, _find_in_library
     if not args.confirmar:
@@ -391,6 +402,7 @@ def cmd_excluir(args):
     if path.is_dir():
         shutil.rmtree(path)
     else:
+        discard_legacy_copies(path)
         path.unlink()
     if not args.json:
         print(f"Modelo '{entry.display_name}' excluído.")
@@ -420,6 +432,19 @@ def cmd_operacoes(args):
         {"op": "alterar", "alvo": "text:2", "texto": "Parabéns, {nome}!", "sombra": {"angulo_luz": 45}},
         {"op": "ordem", "alvo": "shape:5", "para": "tras"},
         {"op": "saida", "formato": "pdf-agrupado", "padrao_nome": "{nome} - {setor}"},
+        {"op": "adicionar_texto", "nome": "Cargo", "texto": "{cargo}", "largura_mm": 128, "tamanho": 14,
+         "alinhamento": "centro", "abaixo_de": "Nome", "distancia_mm": 5, "alinhar": "centro"},
+        {"op": "alinhar", "alvos": ["Logo", "Nome", "Cargo"], "para": "centro", "referencia": "pagina"},
+        {"op": "distribuir", "alvos": ["Selo 1", "Selo 2", "Selo 3"], "direcao": "horizontal"},
+        {"op": "adicionar_tabela", "nome": "Notas", "abaixo_de": "Nome", "distancia_mm": 8,
+         "dados": [["Disciplina", "Nota"], ["Português", "{portugues}"], ["Matemática", "{matematica}"]],
+         "larguras_colunas_mm": [90, 38], "cabecalho": True, "zebra": "#f2f5f9",
+         "celulas": [{"linha": 2, "ate_linha": 3, "coluna": 2, "alinhamento": "centro"}]},
+        {"op": "montar_organograma", "titulos": True, "largura_cartao_mm": 35, "estrutura": {
+            "nome": "Direção", "pessoas": 1, "subordinados": [
+                {"nome": "Financeiro", "pessoas": 3}, {"nome": "Pessoal", "pessoas": 6, "colunas": 3}]}},
+        {"op": "adicionar_texto", "pagina": "quadro", "texto": "Quadro de pessoal", "largura_mm": 200,
+         "tamanho": 30, "alinhamento": "centro", "acima_de": "Direção", "distancia_mm": 20, "alinhar": "centro"},
     ]
     result = {"operacoes": OPERATION_HELP, "exemplos": examples, "regras": [
         "Medidas em mm, a partir do canto superior esquerdo; tamanho de fonte em pt de verdade (12 = 12 pt do Word; aceita decimais); opacidade em %.",
@@ -428,7 +453,16 @@ def cmd_operacoes(args):
         "Use {campo} no texto para dados variáveis: a coluna aparece na planilha.",
         "Imagens novas: caminho absoluto ou relativo ao arquivo de operações.",
         "As operações valem juntas: se uma falhar, nada é gravado.",
-        "'pagina': 'frente' (padrão) ou 'verso'.",
+        "'pagina': 'frente' (padrão), 'verso' ou, nos organogramas, 'quadro' (o painel com os blocos; "
+        "a frente é o cartão de uma pessoa).",
+        "Posição relativa: abaixo_de, acima_de, a_direita_de, a_esquerda_de, centralizar_em, distancia_mm e "
+        "alinhar valem em adicionar_* e alterar, no lugar de x_mm e y_mm, com o nome de outra camada ou 'pagina'.",
+        "Camadas agrupadas andam juntas ao alinhar, distribuir e posicionar.",
+        "Nas tabelas, linhas e colunas contam a partir de 1.",
+        "Nos organogramas, o nome do bloco é o valor da coluna Bloco da tabela de dados.",
+        "Uma chave que a operação não conhece volta em 'chaves_ignoradas'; dentro de estilo, borda, células e "
+        "estrutura, ela é recusada.",
+        "Depois de editar, a resposta traz 'conferencia'; com dados, use 'conferir --dados'.",
         "O tipo do modelo não muda: texto_corrido só em textos-longos, verso só em cartoes "
         "(ver 'criar --tipo').",
         "angulo_luz: 0° = luz da direita, 90° = de cima (sombra para baixo).",
@@ -449,11 +483,16 @@ def cmd_app(args):
             raise CliError("invalid_json", "--parametros deve ser um objeto JSON.")
         request.update(params)
     request["acao"] = args.acao
+    from .checking import data_hidden
+    if data_hidden(args):
+        request["ocultar_dados"] = True
     password = _read_password(args)
     if password is not None:
         request["senha"] = password
     try:
-        reply = send_request(request, timeout_ms=args.tempo_limite * 1000)
+        # A conferência mede cada linha: numa tabela grande, leva mais que um pedido comum.
+        seconds = args.tempo_limite or (120 if args.acao in ("conferir", "previa") else 15)
+        reply = send_request(request, timeout_ms=seconds * 1000)
     except LiveControlError as error:
         raise CliError(error.code, error.message) from error
     if not reply.get("ok"):
@@ -481,6 +520,8 @@ def add_parsers(sub, add_password_options):
         parser.add_argument("--previa", metavar="PNG", help="Salva também uma prévia PNG do resultado.")
         parser.add_argument("--pagina-previa", type=int, default=1, help="Página da prévia (1 = frente).")
         parser.add_argument("--lado-max", type=int, default=1600, help="Maior lado da prévia, em pixels.")
+        parser.add_argument("--sem-conferencia", action="store_true",
+                            help="Não confere o resultado (a conferência sem dados vem em 'conferencia').")
 
     p = sub.add_parser("exemplos", description="Lista os exemplos prontos usados para criar modelos.")
     p.set_defaults(handler=cmd_exemplos)
@@ -570,12 +611,14 @@ def add_parsers(sub, add_password_options):
     p = sub.add_parser("app", description=(
         "Controla o FORNAX aberto na mesma conta de usuário. Ações: acoes, "
         "estado, modelos, selecionar_modelo, recarregar, desbloquear, planilha_ler, planilha_definir, "
-        "planilha_limpar, formato, pasta_saida, pasta_imagens, gerar, parar, abrir_editor, captura. "
-        "A planilha fica só em memória."))
+        "planilha_limpar, planilha_resumo (colunas, tamanhos e vazios, sem os valores), conferir (o que sairia "
+        "errado; aceita ignorar), previa (linha, pagina, lado_max, piores), formato, pasta_saida, pasta_imagens, "
+        "gerar, parar, abrir_editor, captura. A planilha fica só em memória."))
     p.add_argument("acao", help="Ação a executar (use 'acoes' para a lista).")
     p.add_argument("--parametros", help="Parâmetros da ação em JSON, por exemplo '{\"nome\": \"Crachá\"}', "
                                          "um arquivo JSON ou '-' (entrada padrão).")
-    p.add_argument("--tempo-limite", type=int, default=15, help="Segundos de espera pela resposta.")
+    p.add_argument("--tempo-limite", type=int, help="Segundos de espera pela resposta (padrão: 15; 120 em "
+                                                   "conferir e previa).")
     add_password_options(p)
     p.set_defaults(handler=cmd_app)
 

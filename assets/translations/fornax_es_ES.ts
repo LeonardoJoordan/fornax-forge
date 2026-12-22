@@ -2,6 +2,83 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>{quantidade} referência(s) de imagem precisam ser corrigidas. A primeira está na linha {linha}, campo '{campo}'.</source><translation>Hay que corregir {quantidade} referencia(s) de imagen. La primera está en la fila {linha}, campo '{campo}'.</translation></message>
+    <message><source>{linhas} e {ultima}</source><translation>{linhas} y {ultima}</translation></message>
+    <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} y {quantidade} más</translation></message>
+    <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>El texto “{nome}” está encima de la firma “{outro}”{onde}.</translation></message>
+    <message><source>Os textos “{nome}” e “{outro}” ficam um em cima do outro{onde}.</source><translation>Los textos “{nome}” y “{outro}” quedan uno encima del otro{onde}.</translation></message>
+    <message><source>Sem foto no campo {{{campo}}}{onde}: a forma sai sem imagem.</source><translation>Sin foto en el campo {{{campo}}}{onde}: la forma sale sin imagen.</translation></message>
+    <message><source>Escolha a pasta de imagens: as fotos do campo {{{campo}}} não podem ser encontradas sem ela{onde}.</source><translation>Elija la carpeta de imágenes: las fotos del campo {{{campo}}} no se pueden encontrar sin ella{onde}.</translation></message>
+    <message><source>A foto do campo {{{campo}}} não foi encontrada na pasta de imagens{onde}.</source><translation>La foto del campo {{{campo}}} no se encontró en la carpeta de imágenes{onde}.</translation></message>
+    <message><source>Há mais de um arquivo com o nome da foto do campo {{{campo}}}{onde}: escreva também a extensão.</source><translation>Hay más de un archivo con el nombre de la foto del campo {{{campo}}}{onde}: escriba también la extensión.</translation></message>
+    <message><source>A foto do campo {{{campo}}} não pôde ser lida{onde}.</source><translation>No se pudo leer la foto del campo {{{campo}}}{onde}.</translation></message>
+    <message><source>A foto do campo {{{campo}}} chega a só {dpi} pontos por polegada neste tamanho{onde}; para impressão, use pelo menos {minimo}.</source><translation>La foto del campo {{{campo}}} llega a solo {dpi} puntos por pulgada en este tamaño{onde}; para imprimir, use al menos {minimo}.</translation></message>
+    <message><source>A foto do campo {{{campo}}} perde até {corte}% para caber na forma{onde}.</source><translation>La foto del campo {{{campo}}} pierde hasta un {corte}% para caber en la forma{onde}.</translation></message>
+    <message><source>quadro</source><translation>cuadro</translation></message>
+    <message><source>texto</source><translation>texto</translation></message>
+    <message><source>imagem</source><translation>imagen</translation></message>
+    <message><source>forma</source><translation>forma</translation></message>
+    <message><source>tabela</source><translation>tabla</translation></message>
+    <message><source>assinatura</source><translation>firma</translation></message>
+    <message><source>linha</source><translation>línea</translation></message>
+    <message><source>O modelo tem links, que só funcionam em PDF; a saída escolhida é imagem.</source><translation>El modelo tiene enlaces, que solo funcionan en PDF; la salida elegida es una imagen.</translation></message>
+    <message><source> (linhas {linhas})</source><translation> (filas {linhas})</translation></message>
+    <message><source> (linha {linha})</source><translation> (fila {linha})</translation></message>
+    <message><source>O organograma ainda não tem blocos: nada será gerado.</source><translation>El organigrama todavía no tiene bloques: no se generará nada.</translation></message>
+    <message><source>O texto “{nome}” não cabe na caixa: passa {mm} mm da altura{onde}.</source><translation>El texto “{nome}” no cabe en el cuadro: supera la altura en {mm} mm{onde}.</translation></message>
+    <message><source>O texto “{nome}” sai cortado: uma palavra passa {mm} mm da largura da caixa{onde}.</source><translation>El texto “{nome}” sale cortado: una palabra supera el ancho del cuadro en {mm} mm{onde}.</translation></message>
+    <message><source>No texto “{nome}”, uma palavra é partida no meio por falta de largura{onde}.</source><translation>En el texto “{nome}”, una palabra se parte por la mitad por falta de ancho{onde}.</translation></message>
+    <message><source>O texto “{nome}” passa {mm} mm da borda da folha{onde}.</source><translation>El texto “{nome}” pasa {mm} mm del borde de la hoja{onde}.</translation></message>
+    <message><source>O texto “{nome}” fica a {mm} mm da borda{onde}: algumas impressoras não chegam lá, e o corte pode pegar as letras.</source><translation>El texto “{nome}” queda a {mm} mm del borde{onde}: algunas impresoras no llegan hasta ahí y el corte puede alcanzar las letras.</translation></message>
+    <message><source>Na tabela “{nome}”, o texto não cabe na célula ({celulas}){onde}.</source><translation>En la tabla “{nome}”, el texto no cabe en la celda ({celulas}){onde}.</translation></message>
+    <message><source>A linha “{outro}” passa por cima do texto “{nome}”{onde}.</source><translation>La línea “{outro}” pasa por encima del texto “{nome}”{onde}.</translation></message>
+    <message><source>Preencha a coluna Bloco{onde}: sem ela, a pessoa não aparece.</source><translation>Complete la columna Bloque{onde}: sin ella, la persona no aparece.</translation></message>
+    <message><source>O bloco escrito na tabela não existe no modelo{onde}.</source><translation>El bloque escrito en la tabla no existe en el modelo{onde}.</translation></message>
+    <message><source>O bloco não tem posições para todas as pessoas{onde}.</source><translation>El bloque no tiene lugares para todas las personas{onde}.</translation></message>
+    <message><source>Há pessoas fora dos intervalos e filtros dos blocos{onde}.</source><translation>Hay personas fuera de los intervalos y filtros de los bloques{onde}.</translation></message>
+    <message><source>O campo {{{campo}}} não tem coluna nos dados: sai vazio em todas as linhas.</source><translation>El campo {{{campo}}} no tiene columna en los datos: sale vacío en todas las filas.</translation></message>
+    <message><source>A coluna “{coluna}” não existe no modelo e é ignorada.</source><translation>La columna “{coluna}” no existe en el modelo y se ignora.</translation></message>
+    <message><source>O campo {{{campo}}} tem um erro de planilha no lugar do valor{onde}.</source><translation>El campo {{{campo}}} tiene un error de hoja de cálculo en lugar del valor{onde}.</translation></message>
+    <message><source>Linhas sem nenhum dado também geram material: {linhas}.</source><translation>Las filas sin datos también generan material: {linhas}.</translation></message>
+    <message><source>Há linhas com os mesmos dados: {linhas}.</source><translation>Hay filas con los mismos datos: {linhas}.</translation></message>
+    <message><source>A fonte “{fonte}” não está instalada neste computador; o texto sai com outra.</source><translation>La fuente “{fonte}” no está instalada en este equipo; el texto sale con otra.</translation></message>
+    <message><source>Com {tamanho} pt, cabe.</source><translation>Con {tamanho} pt, cabe.</translation></message>
+    <message><source>linha {linha}, coluna {coluna}</source><translation>fila {linha}, columna {coluna}</translation></message>
+    <message><source>O texto “{nome}” não aparece porque o campo {campos} está vazio{onde}.</source><translation>El texto “{nome}” no aparece porque el campo {campos} está vacío{onde}.</translation></message>
+    <message><source>O texto “{nome}” não aparece porque os campos {campos} estão vazios{onde}.</source><translation>El texto “{nome}” no aparece porque los campos {campos} están vacíos{onde}.</translation></message>
+    <message><source>A imagem “{nome}” não foi encontrada ou não pôde ser lida: sai em branco.</source><translation>La imagen “{nome}” no se encontró o no se pudo leer: sale en blanco.</translation></message>
+    <message><source>A imagem “{nome}” tem {dpi} pontos por polegada neste tamanho; para impressão, use pelo menos {minimo}.</source><translation>La imagen “{nome}” tiene {dpi} puntos por pulgada en este tamaño; para imprimir, use al menos {minimo}.</translation></message>
+    <message><source>A imagem “{nome}” está esticada: a proporção não é a do arquivo.</source><translation>La imagen “{nome}” está estirada: la proporción no es la del archivo.</translation></message>
+    <message><source>O texto “{nome}” fica escondido atrás de outro objeto.</source><translation>El texto “{nome}” queda oculto detrás de otro objeto.</translation></message>
+    <message><source>Parte do texto “{nome}” fica escondida atrás de outro objeto.</source><translation>Parte del texto “{nome}” queda oculta detrás de otro objeto.</translation></message>
+    <message><source>Os blocos “{nome}” e “{outro}” ficam um em cima do outro.</source><translation>Los bloques “{nome}” y “{outro}” quedan uno encima del otro.</translation></message>
+    <message><source>O texto “{nome}” do quadro está em cima do bloco “{outro}”.</source><translation>El texto “{nome}” del cuadro está encima del bloque “{outro}”.</translation></message>
+    <message><source>O texto “{nome}” quase não aparece: a cor é parecida com a do fundo.</source><translation>El texto “{nome}” casi no se ve: el color es parecido al del fondo.</translation></message>
+    <message><source>Parte do texto “{nome}” some no fundo: a cor é parecida.</source><translation>Parte del texto “{nome}” se pierde en el fondo: el color es parecido.</translation></message>
+    <message><source>“{nome}” está inteiramente fora da folha e não aparece.</source><translation>“{nome}” está completamente fuera de la hoja y no aparece.</translation></message>
+    <message><source>“{nome}” passa {mm} mm da borda da folha e sai cortado.</source><translation>“{nome}” pasa {mm} mm del borde de la hoja y sale cortado.</translation></message>
+    <message><source>textos mais longos</source><translation>textos más largos</translation></message>
+    <message><source>caixa mais apertada</source><translation>cuadro más ajustado</translation></message>
+    <message><source>textos mais curtos</source><translation>textos más cortos</translation></message>
+    <message><source>texto não cabe</source><translation>el texto no cabe</translation></message>
+    <message><source>texto cortado</source><translation>texto cortado</translation></message>
+    <message><source>palavra partida</source><translation>palabra partida</translation></message>
+    <message><source>textos sobrepostos</source><translation>textos superpuestos</translation></message>
+    <message><source>fora da folha</source><translation>fuera de la hoja</translation></message>
+    <message><source>tabela não cabe</source><translation>la tabla no cabe</translation></message>
+    <message><source>texto riscado</source><translation>texto tachado</translation></message>
+    <message><source>campo vazio</source><translation>campo vacío</translation></message>
+    <message><source>linha vazia</source><translation>fila vacía</translation></message>
+    <message><source>erro de planilha</source><translation>error de hoja de cálculo</translation></message>
+    <message><source>sem foto</source><translation>sin foto</translation></message>
+    <message><source>foto não encontrada</source><translation>foto no encontrada</translation></message>
+    <message><source>foto repetida</source><translation>foto repetida</translation></message>
+    <message><source>foto ilegível</source><translation>foto ilegible</translation></message>
+    <message><source>foto de baixa resolução</source><translation>foto de baja resolución</translation></message>
+    <message><source>foto muito cortada</source><translation>foto muy recortada</translation></message>
+    <message><source>Linha {linha}</source><translation>Fila {linha}</translation></message>
+    <message><source>Esconder a tabela dos assistentes de IA</source><translation>Ocultar la tabla a los asistentes de IA</translation></message>
+    <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>La IA sigue ayudando con el modelo y la revisión, pero no ve nombres, notas ni fotos</translation></message>
     <message><source>Fundo das folhas</source><translation>Fondo de las hojas</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Fondo de las hojas: las capas debajo de esta línea se repiten en todas las hojas, en el mismo lugar. Arrastre la línea para elegir qué es fondo. El cuadro del texto continuo siempre queda encima de ella.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Texto continuo: {folhas} hoja(s) de {registros} registro(s) en la hoja de impresión.</translation></message>
@@ -3605,6 +3682,7 @@ cargo: Alcaldesa</translation>
     <message><source>Conversão do modelo cancelada</source><translation>Conversión de la plantilla cancelada</translation></message>
     <message><source>Falha na conversão</source><translation>Error de conversión</translation></message>
     <message><source>Modelo convertido para .fornax: {nome}</source><translation>Plantilla convertida a .fornax: {nome}</translation></message>
+    <message><source>Cópia do modelo antigo guardada em: {arquivo}</source><translation>Copia de la plantilla antigua guardada en: {arquivo}</translation></message>
     <message><source>O arquivo .fornax foi criado e validado, mas alguns arquivos antigos mudaram ou não puderam ser removidos. O programa manterá somente o novo modelo na biblioteca.</source><translation>El archivo .fornax se creó y validó, pero algunos archivos antiguos cambiaron o no se pudieron eliminar. La aplicación mantendrá solamente la nueva plantilla en la biblioteca.</translation></message>
     <message><source>O modelo antigo foi preservado e não pôde ser convertido:
 {erro}</source><translation>La plantilla antigua se conservó y no se pudo convertir:

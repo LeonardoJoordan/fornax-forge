@@ -44,6 +44,21 @@ class GenerationProblem(Exception):
         self.needs_confirmation = needs_confirmation
         self.details = details
 
+    def without_values(self) -> "GenerationProblem":
+        """O mesmo problema sem os valores da tabela (ver core/data_privacy.py)."""
+        if self.code != "dynamic_images_unresolved" or not self.details:
+            return self
+        first = self.details[0]
+        return GenerationProblem(
+            self.code, self.title,
+            tr("{quantidade} referência(s) de imagem precisam ser corrigidas. "
+               "A primeira está na linha {linha}, campo '{campo}'.").format(
+                quantidade=len(self.details), linha=first["row"], campo=first["field"]),
+            needs_confirmation=self.needs_confirmation,
+            details=[{key: value for key, value in entry.items() if key != "value"}
+                     for entry in self.details],
+        )
+
     def as_dict(self) -> dict:
         return {
             "code": self.code,

@@ -29,14 +29,12 @@ from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLAC
 from core.text_flow import MAX_MARGIN_MM, SHEET_BACKGROUND_KEY, flow_box_of, flow_roles
 from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
-DPI = 300.0
-COLLECTIONS = ("boxes", "images", "shapes", "tables", "signatures")
-KIND_OF = {"boxes": "texto", "images": "imagem", "shapes": "forma", "tables": "tabela",
-           "signatures": "assinatura"}
-ALIGNMENTS = {"esquerda": "left", "centro": "center", "direita": "right", "justificado": "justify",
-              "left": "left", "center": "center", "right": "right", "justify": "justify"}
-VERTICAL = {"topo": "top", "meio": "center", "base": "bottom",
-            "top": "top", "center": "center", "bottom": "bottom"}
+from . import edit_board, edit_layout, edit_tables
+from .edit_base import (
+    ALIGNMENTS, COLLECTIONS, DPI, PAGES, VERTICAL, EditError, _all_pages, _choice, _color, _find, _flag,
+    _insert_layer, _item_id, _next_layer_id, _number, _page, _renumber, _Units,
+)
+
 SHAPES = {"retangulo": "rectangle", "retângulo": "rectangle", "rectangle": "rectangle",
           "elipse": "ellipse", "ellipse": "ellipse", "circulo": "ellipse", "círculo": "ellipse",
           "linha": "line", "line": "line"}
@@ -45,150 +43,7 @@ OUTLINE_POSITIONS = {"interno": "inside", "centralizado": "center", "externo": "
 EXPORT_MODES = {"png": "png", "jpeg": "jpeg", "jpg": "jpeg", "pdf": "pdf_item",
                 "pdf-item": "pdf_item", "pdf_item": "pdf_item", "pdf-agrupado": "pdf_grouped",
                 "pdf_grouped": "pdf_grouped"}
-PAGES = {None: "front", "frente": "front", "front": "front", 1: "front", "1": "front",
-         "verso": "back", "back": "back", 2: "back", "2": "back"}
 ORDER_MOVES = ("frente", "tras", "trás", "subir", "descer")
-_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-
-
-class EditError(Exception):
-    def __init__(self, code: str, message: str, *, index: int | None = None):
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.index = index
-
-
-# ---------------------------------------------------------------------------
-# Utilidades
-# ---------------------------------------------------------------------------
-
-class _Units:
-    """Converte mm <-> unidades da cena a partir do próprio documento."""
-
-    def __init__(self, document: dict):
-        canvas = document.get("canvas_size") or {}
-        width_px = float(canvas.get("w") or 0) or 1.0
-        height_px = float(canvas.get("h") or 0) or 1.0
-        width_mm = float(document.get("target_w_mm") or width_px * 25.4 / DPI)
-        height_mm = float(document.get("target_h_mm") or height_px * 25.4 / DPI)
-        self.sx = width_px / width_mm
-        self.sy = height_px / height_mm
-
-    def x(self, mm):
-        return round(float(mm) * self.sx, 2)
-
-    def y(self, mm):
-        return round(float(mm) * self.sy, 2)
-
-    def mm(self, px):
-        return round(float(px) / self.sx, 2)
-
-
-def _number(op: dict, key: str, *, minimum=None, maximum=None, default=None):
-    value = op.get(key, default)
-    if value is None:
-        return None
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise EditError("invalid_value", f"'{key}' deve ser um número.")
-    value = float(value)
-    if minimum is not None and value < minimum or maximum is not None and value > maximum:
-        raise EditError("invalid_value", f"'{key}' fora do intervalo ({minimum} a {maximum}).")
-    return value
-
-
-def _color(value, key):
-    if value is None:
-        return None
-    if not isinstance(value, str) or not _HEX.match(value):
-        raise EditError("invalid_value", f"'{key}' deve ser uma cor no formato #RRGGBB.")
-    return value.lower()
-
-
-def _choice(value, options: dict, key: str):
-    if value is None:
-        return None
-    normalized = options.get(value.casefold() if isinstance(value, str) else value)
-    if normalized is None:
-        accepted = ", ".join(sorted({k for k in options if isinstance(k, str)}))
-        raise EditError("invalid_value", f"'{key}' inválido: {value!r}. Use: {accepted}.")
-    return normalized
-
-
-def _page(document: dict, reference) -> dict:
-    page_id = PAGES.get(reference.casefold() if isinstance(reference, str) else reference)
-    if page_id is None:
-        raise EditError("invalid_page", f"Página inválida: {reference!r}. Use 'frente' ou 'verso'.")
-    page = next((value for value in document["pages"] if value["page_id"] == page_id), None)
-    if page is None:
-        raise EditError("invalid_page", "O modelo não tem verso. Use {\"op\": \"verso\", "
-                        "\"acao\": \"adicionar\"} antes.")
-    return page
-
-
-def _item_id(item: dict) -> str:
-    return item.get("object_id") or item.get("signature_id") or ""
-
-
-def _find(document: dict, target, page_ref=None):
-    """Localiza uma camada por id (``text:3``) ou pelo nome mostrado em Camadas."""
-    if not isinstance(target, str) or not target.strip():
-        raise EditError("invalid_target", "Informe 'alvo' com o id ou o nome da camada.")
-    wanted = target.strip()
-    pages = [_page(document, page_ref)] if page_ref is not None else document["pages"]
-    by_id, by_name = [], []
-    for page in pages:
-        for collection in COLLECTIONS:
-            for item in page.get(collection, []):
-                if item.get("is_document_background"):
-                    continue
-                if _item_id(item) == wanted:
-                    by_id.append((page, collection, item))
-                elif wanted.casefold() in {str(item.get("custom_name") or "").casefold(),
-                                           str(item.get("id") or "").casefold()}:
-                    by_name.append((page, collection, item))
-    matches = by_id or by_name
-    if not matches:
-        raise EditError("target_not_found", f"Camada '{wanted}' não encontrada. Use 'inspecionar' "
-                        "para ver ids e nomes.")
-    if len(matches) > 1:
-        ids = ", ".join(_item_id(item) for _page_, _collection, item in matches)
-        raise EditError("ambiguous_target", f"Mais de uma camada se chama '{wanted}': {ids}. Use o id.")
-    return matches[0]
-
-
-def _next_layer_id(document: dict) -> int:
-    highest = -1
-    for page in document["pages"]:
-        for collection in COLLECTIONS:
-            for item in page.get(collection, []):
-                value = item.get("layer_id")
-                if isinstance(value, int):
-                    highest = max(highest, value)
-    return highest + 1
-
-
-def _renumber(page: dict) -> None:
-    """Mantém z_value coerente com layer_order (de trás para a frente)."""
-    items = {_item_id(item): item for collection in COLLECTIONS for item in page.get(collection, [])}
-    position = 0
-    for object_id in page.get("layer_order", []):
-        item = items.get(object_id)
-        if item is None or item.get("is_document_background"):
-            continue
-        position += 1
-        item["z_value"] = float(position)
-
-
-def _insert_layer(page: dict, object_id: str, *, above: str | None = None) -> None:
-    order = page.setdefault("layer_order", [])
-    if object_id in order:
-        order.remove(object_id)
-    if above in order:
-        order.insert(order.index(above) + 1, object_id)
-    else:
-        order.append(object_id)
-    _renumber(page)
 
 
 def _sheet_background(document: dict) -> list[str] | None:
@@ -292,7 +147,7 @@ def _fit_text_height(box: dict) -> float:
     return round(max(1.0, document.size().height()) + 2, 2)
 
 
-def _apply_text_fields(box: dict, op: dict, units: _Units) -> None:
+def apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     family = op.get("fonte")
     if family is not None and (not isinstance(family, str) or not family.strip()):
         raise EditError("invalid_value", "'fonte' deve ser o nome de uma família de fonte.")
@@ -387,6 +242,12 @@ def _apply_common(item: dict, collection: str, op: dict, units: _Units) -> None:
             item[target] = convert(value)
     width = _number(op, "largura_mm", minimum=0.01, maximum=10_000)
     height = _number(op, "altura_mm", minimum=0.01, maximum=10_000)
+    if collection == "tables":
+        if width is not None or height is not None:
+            # O tamanho da tabela é a soma das linhas e colunas.
+            edit_tables.resize_layer(item, units.x(width) if width is not None else None,
+                                     units.y(height) if height is not None else None)
+        width = height = None
     if collection in ("images", "signatures") and item.get("keep_proportion", True) and (
             (width is None) != (height is None)):
         ratio = float(item.get(height_key) or 1) / float(item.get(width_key) or 1)
@@ -416,6 +277,8 @@ def _apply_common(item: dict, collection: str, op: dict, units: _Units) -> None:
         if not isinstance(op["nome"], str):
             raise EditError("invalid_value", "'nome' deve ser um texto.")
         item["custom_name"] = op["nome"].strip()
+    if op.get("atras_dos_blocos") is not None:
+        item["board_behind"] = _flag(op, "atras_dos_blocos")
     if "sombra" in op:
         item_shadow = _shadow(op["sombra"], item.get("shadow"), units)
         if item_shadow is None:
@@ -423,6 +286,8 @@ def _apply_common(item: dict, collection: str, op: dict, units: _Units) -> None:
         else:
             item["shadow"] = item_shadow
     if "link" in op:
+        if collection == "tables":
+            raise EditError("unsupported", "Tabelas não têm link.")
         link = op["link"]
         if link in (None, False, ""):
             item["has_link"] = False
@@ -526,8 +391,8 @@ def _image_file(path_value, base_dir: Path | None) -> tuple[str, tuple[int, int]
 # Operações
 # ---------------------------------------------------------------------------
 
-def _op_add_text(document, op, units, context):
-    page = _page(document, op.get("pagina"))
+def new_text_box(document, op, units) -> dict:
+    """Caixa de texto pronta, ainda fora da página."""
     layer_id = _next_layer_id(document)
     box = {
         "object_id": f"text:{layer_id}", "layer_id": layer_id, "custom_name": "",
@@ -542,16 +407,38 @@ def _op_add_text(document, op, units, context):
     if not isinstance(op.get("texto"), str):
         raise EditError("invalid_value", "Informe 'texto'. Use {campo} para dados variáveis, "
                         "por exemplo \"{nome}\".")
-    _apply_text_fields(box, op, units)
+    apply_text_fields(box, op, units)
     _apply_common(box, "boxes", {k: v for k, v in op.items() if k != "altura_mm"}, units)
     if op.get("altura_mm") is not None:
         box["h"] = units.y(_number(op, "altura_mm", minimum=0.01, maximum=10_000))
     else:
         box["h"] = _fit_text_height(box)
+    return box
+
+
+def _placed(document, page, collection, item, op, units) -> dict:
+    """Aplica as posições relativas do pedido e devolve onde a camada ficou."""
+    if not edit_layout.place(document, page, collection, item, op, units):
+        return {}
+    return {"x_mm": round(float(item["x"]) / units.sx, 2), "y_mm": round(float(item["y"]) / units.sy, 2)}
+
+
+def _refuse_board_fields(page, item) -> None:
+    if page.get("page_id") == "organogram" and (
+            _placeholders(_plain_from_html(item.get("html", ""))) or item.get("dynamic_image_field")):
+        raise EditError("unsupported", "O quadro não recebe dados da tabela: {campo} e campo_imagem só valem no "
+                        "cartão (pagina 'frente').")
+
+
+def _op_add_text(document, op, units, context):
+    page = _page(document, op.get("pagina"))
+    box = new_text_box(document, op, units)
+    _refuse_board_fields(page, box)
     page["boxes"].append(box)
     _single_flow_box(document, box)
     _insert_layer(page, box["object_id"])
-    return {"criado": box["object_id"], "altura_mm": round(box["h"] / units.sy, 2)}
+    return {"criado": box["object_id"], "altura_mm": round(box["h"] / units.sy, 2),
+            **_placed(document, page, "boxes", box, op, units)}
 
 
 def _op_add_shape(document, op, units, context):
@@ -578,9 +465,10 @@ def _op_add_shape(document, op, units, context):
     _apply_common(shape, "shapes", op, units)
     _apply_shape_fields(shape, op, units)
     shape["longest_side"] = round(max(shape["width"], shape["height"]), 2)
+    _refuse_board_fields(page, shape)
     page["shapes"].append(shape)
     _insert_layer(page, shape["object_id"])
-    return {"criado": shape["object_id"]}
+    return {"criado": shape["object_id"], **_placed(document, page, "shapes", shape, op, units)}
 
 
 def _op_add_image(document, op, units, context):
@@ -601,13 +489,13 @@ def _op_add_image(document, op, units, context):
     page["images"].append(image)
     _insert_layer(page, image["object_id"])
     context["new_files"].append(path)
-    return {"criado": image["object_id"]}
+    return {"criado": image["object_id"], **_placed(document, page, "images", image, op, units)}
 
 
 def _op_change(document, op, units, context):
     page, collection, item = _find(document, op.get("alvo"), op.get("pagina"))
     if collection == "boxes":
-        _apply_text_fields(item, op, units)
+        apply_text_fields(item, op, units)
         _single_flow_box(document, item)
         _apply_common(item, collection, op, units)
         if op.get("ajustar_altura") is True:
@@ -628,7 +516,8 @@ def _op_change(document, op, units, context):
             path, _size = _image_file(op["arquivo"], context["base_dir"])
             item["path"] = path
             context["new_files"].append(path)
-    return {"alterado": _item_id(item)}
+    _refuse_board_fields(page, item)
+    return {"alterado": _item_id(item), **_placed(document, page, collection, item, op, units)}
 
 
 def _op_remove(document, op, units, context):
@@ -648,19 +537,28 @@ def _op_remove(document, op, units, context):
 
 def _op_duplicate(document, op, units, context):
     page, collection, item = _find(document, op.get("alvo"), op.get("pagina"))
-    if collection in ("signatures", "tables"):
-        raise EditError("unsupported", "Duplique assinaturas e tabelas pela interface.")
-    copy_item = deepcopy(item)
+    if collection == "signatures":
+        raise EditError("unsupported", "Duplique assinaturas pela interface.")
     layer_id = _next_layer_id(document)
-    prefix = _item_id(item).split(":")[0]
-    copy_item["layer_id"] = layer_id
-    copy_item["object_id"] = f"{prefix}:{layer_id}"
-    copy_item["custom_name"] = (item.get("custom_name") or item.get("id") or prefix) + " (cópia)"
-    copy_item["x"] = round(float(item.get("x", 0)) + units.x(_number(op, "dx_mm", default=5)), 2)
-    copy_item["y"] = round(float(item.get("y", 0)) + units.y(_number(op, "dy_mm", default=5)), 2)
+    if collection == "tables":
+        from core.table_model import duplicate_table
+        copy_item = duplicate_table(item, name=item["custom_name"] + " (cópia)")
+        copy_item["layer_id"] = layer_id
+    else:
+        copy_item = deepcopy(item)
+        prefix = _item_id(item).split(":")[0]
+        copy_item["layer_id"] = layer_id
+        copy_item["object_id"] = f"{prefix}:{layer_id}"
+        copy_item["custom_name"] = (item.get("custom_name") or item.get("id") or prefix) + " (cópia)"
+    # Com posição relativa ("abaixo_de"), o outro eixo continua o do original.
+    step = 0 if any(op.get(key) is not None for key in edit_layout.RELATIVE_KEYS) else 5
+    copy_item["x"] = round(float(item.get("x", 0)) + units.x(_number(op, "dx_mm", default=step)), 2)
+    copy_item["y"] = round(float(item.get("y", 0)) + units.y(_number(op, "dy_mm", default=step)), 2)
+    if op.get("nome"):
+        copy_item["custom_name"] = str(op["nome"])
     page[collection].append(copy_item)
     _insert_layer(page, copy_item["object_id"], above=_item_id(item))
-    return {"criado": copy_item["object_id"]}
+    return {"criado": copy_item["object_id"], **_placed(document, page, collection, copy_item, op, units)}
 
 
 def _op_order(document, op, units, context):
@@ -736,6 +634,9 @@ def _op_document(document, op, units, context):
         document["canvas_size"] = {"w": canvas_w, "h": canvas_h}
         document["doc_aspect_ratio"] = width / height
         document["document_size_preset"] = "custom"
+        for group in (document.get("organogram") or {}).get("groups", []):
+            # O cartão dos blocos acompanha a proporção da folha, como no editor.
+            group["card_h"] = group["card_w"] * canvas_h / canvas_w
         for page in document["pages"]:
             for shape in page.get("shapes", []):
                 if shape.get("is_document_background"):
@@ -833,6 +734,9 @@ OPERATIONS = {
     "guia": _op_guide,
     "campos_internos": _op_raw,
     "fundo_das_folhas": _op_sheet_background,
+    **edit_layout.OPERATIONS,
+    **edit_tables.OPERATIONS,
+    **edit_board.OPERATIONS,
 }
 
 OPERATION_HELP = {
@@ -851,7 +755,7 @@ OPERATION_HELP = {
     "alterar": "alvo (id ou nome) e qualquer campo de adicionar_*; ajustar_altura: true refaz a altura do texto; "
                "visivel, bloqueado, manter_proporcao; arquivo troca a imagem",
     "remover": "alvo",
-    "duplicar": "alvo, dx_mm, dy_mm (padrão 5 mm)",
+    "duplicar": "alvo, nome, dx_mm, dy_mm (padrão 5 mm) ou a posição relativa de 'posicionar'",
     "ordem": "alvo, para (frente|tras|subir|descer)",
     "documento": "nome, largura_mm, altura_mm, cor_fundo",
     "saida": "formato (png|jpeg|pdf|pdf-agrupado), padrao_nome, imposicao {…}, ladrilhos {…}",
@@ -860,7 +764,41 @@ OPERATION_HELP = {
     "campos_internos": "alvo, campos {chave interna: valor} — sem conversão de unidades (avançado)",
     "fundo_das_folhas": "textos longos: alvo (a camada mais alta do fundo; ela e as de baixo se repetem "
                         "em todas as folhas, no mesmo lugar) ou nenhum: true (só o plano de fundo)",
+    **edit_layout.OPERATION_HELP,
+    **edit_tables.OPERATION_HELP,
+    **edit_board.OPERATION_HELP,
 }
+
+_COMMON_KEYS = ("pagina", "nome", "x_mm", "y_mm", "largura_mm", "altura_mm", "rotacao", "opacidade", "visivel",
+                "bloqueado", "manter_proporcao", "sombra", "link", "atras_dos_blocos", *edit_layout.RELATIVE_KEYS)
+_TEXT_KEYS = ("texto", "fonte", "tamanho", "cor", "negrito", "italico", "sublinhado", "alinhamento", "vertical",
+              "entrelinha", "recuo_mm", "espacamento_letras", "espaco_paragrafos", "texto_corrido",
+              "margem_cima_mm", "margem_baixo_mm")
+_SHAPE_KEYS = ("forma", "cor", "cor_preenchimento", "opacidade_preenchimento", "contorno", "raio_mm",
+               "campo_imagem", "ajuste_imagem")
+OPERATION_KEYS = {
+    "adicionar_texto": (*_COMMON_KEYS, *_TEXT_KEYS),
+    "adicionar_forma": (*_COMMON_KEYS, *_SHAPE_KEYS),
+    "adicionar_imagem": (*_COMMON_KEYS, "arquivo"),
+    "alterar": (*_COMMON_KEYS, *_TEXT_KEYS, *(key for key in _SHAPE_KEYS if key != "forma"), "alvo", "arquivo",
+                "ajustar_altura"),
+    "remover": ("alvo", "pagina"),
+    "duplicar": ("alvo", "pagina", "nome", "dx_mm", "dy_mm", *edit_layout.RELATIVE_KEYS),
+    "ordem": ("alvo", "pagina", "para"),
+    "documento": ("nome", "largura_mm", "altura_mm", "cor_fundo", "pagina"),
+    "saida": ("formato", "padrao_nome", "imposicao", "ladrilhos"),
+    "verso": ("acao",),
+    "guia": ("orientacao", "posicao_mm", "pagina"),
+    "campos_internos": ("alvo", "campos", "pagina"),
+    "fundo_das_folhas": ("alvo", "nenhum"),
+    **edit_layout.KEYS, **edit_tables.KEYS, **edit_board.KEYS,
+}
+
+
+def _units_for(document, op) -> _Units:
+    page = op.get("pagina")
+    on_board = PAGES.get(page.casefold() if isinstance(page, str) else page) == "organogram"
+    return _Units.board() if on_board or op["op"] in edit_board.OPERATIONS else _Units(document)
 
 
 def apply_operations(document: dict, operations, *, base_dir: Path | None = None):
@@ -885,10 +823,10 @@ def apply_operations(document: dict, operations, *, base_dir: Path | None = None
         if not isinstance(op, dict) or op.get("op") not in OPERATIONS:
             raise EditError("invalid_operation",
                             f"Operação {index + 1}: 'op' deve ser um de {', '.join(OPERATIONS)}.", index=index)
-        units = _Units(working)
+        units = _units_for(working, op)
         try:
             result = OPERATIONS[op["op"]](working, op, units, context)
-            for page in working["pages"]:
+            for page in _all_pages(working):
                 _refresh_page_fields(page)
         except EditError as error:
             error.index = index
@@ -897,7 +835,12 @@ def apply_operations(document: dict, operations, *, base_dir: Path | None = None
         except (ModelDocumentError, KeyError, TypeError, ValueError) as error:
             raise EditError("invalid_operation", f"Operação {index + 1} ({op['op']}): {error}",
                             index=index) from error
-        report.append({"op": op["op"], **result})
+        entry = {"op": op["op"], **result}
+        unknown = sorted(set(op) - {"op"} - set(OPERATION_KEYS[op["op"]]))
+        if unknown:
+            # Uma chave escrita errada não muda nada: quem pediu precisa saber.
+            entry["chaves_ignoradas"] = unknown
+        report.append(entry)
     try:
         validated = normalize_model_document(working)
         validated.pop("__source_schema_version", None)

@@ -326,6 +326,40 @@ class McpServerTest(Base):
             self.assertTrue(result["isError"])
         self.assertEqual(self.call(server, "nada")["error"]["code"], -32601)
 
+    def test_data_goes_straight_in_the_call_and_images_come_back(self):
+        server = McpServer()
+        schema = {tool["name"]: tool["inputSchema"]["properties"]
+                  for tool in self.call(server, "tools/list")["result"]["tools"]}
+        self.assertEqual(schema["fornax_conferir"]["dados"]["type"], ["array", "object", "string"])
+        self.assertEqual(schema["fornax_comparar"]["cantos"]["minItems"], 8)
+
+        def tool(name, **arguments):
+            result = self.call(server, "tools/call", {"name": name, "arguments": arguments})["result"]
+            return result["structuredContent"], [part["type"] for part in result["content"]]
+
+        rows = [{"nome": "Ana", "cargo": "Analista"}, {"nome": "", "cargo": "Diretora"}]
+        report, _kinds = tool("fornax_conferir", modelo=str(BIRTHDAY), dados=rows)
+        self.assertEqual(report["resumo"]["linhas_conferidas"], 2, report)
+        reply, kinds = tool("fornax_previa", modelo=str(BIRTHDAY), dados=rows, piores=2,
+                            saida=str(self.root / "piores.png"))
+        self.assertEqual((reply["ok"], kinds), (True, ["text", "image"]), reply)
+        photo = self.root / "foto.png"
+        tool("fornax_previa", modelo=str(BIRTHDAY), dados=rows, saida=str(photo))
+        # A área começa fora da folha: o sinal de menos não pode virar uma opção.
+        reply, kinds = tool("fornax_comparar", modelo=str(BIRTHDAY), referencia=str(photo), dados=rows,
+                            saida=str(self.root / "comparacao.png"), area_mm=[-5, 0, 60, 40],
+                            cantos=[0, 0, 100, 0, 100, 100, 0, 100])
+        self.assertEqual((reply["ok"], kinds), (True, ["text", "image"]), reply)
+        self.assertEqual(reply["area_mm"][:2], [0, 0])
+
+    def test_server_started_with_hidden_data_hides_every_answer(self):
+        with patch.dict(os.environ), patch("features.cli.mcp_server.main", return_value=0) as started:
+            self.assertEqual(cli.main(["--ocultar-dados", "mcp"]), 0)
+            started.assert_called_once()
+            result = self.call(McpServer(), "tools/call", {"name": "fornax_conferir", "arguments": {
+                "modelo": str(BIRTHDAY), "dados": [{"nome": "Ana"}]}})["result"]["structuredContent"]
+            self.assertTrue(result["dados_escondidos"])
+
     def test_stdio_loop_keeps_stdout_for_protocol(self):
         server = McpServer()
         incoming = io.StringIO(json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}) + "\n")
@@ -377,7 +411,9 @@ class LiveControlTest(Base):
         self.assertFalse(window.live_control.active)
 
     def test_unavailable_channel_does_not_prevent_startup(self):
-        with patch("features.workspace.live_control.LiveControlServer.start", return_value=False):
+        # Uma função, e não o MagicMock padrão: ele derruba o PySide quando está
+        # numa classe do Qt e um sinal é ligado a um método dela.
+        with patch("features.workspace.live_control.LiveControlServer.start", lambda _server: False):
             window = self.window()
         self.assertFalse(window.live_control.active)
         self.assertGreater(window.preview_panel.cbo_models.count(), 0)

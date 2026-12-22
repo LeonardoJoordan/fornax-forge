@@ -76,9 +76,25 @@ Descreve o modelo:
 
 Renderiza um PNG do modelo. Com `--dados arquivo.csv --linha N`, preenche a
 prévia com o registro N. Também aceita estas opções:
+- `--piores N`: em vez de uma linha, os N registros mais arriscados lado a lado;
 - `--pagina` (1 = frente);
 - `--lado-max` (maior lado da imagem, em pixels);
 - `--pasta-imagens`.
+
+### `conferir MODELO [--dados arquivo]`
+
+Lista o que sairia errado, com a camada, as linhas e as medidas: textos que não
+cabem, sobrepostos ou escondidos, fotos que faltam, campos vazios. `--formato`
+confere também os links, `--pasta-imagens` as fotos, e `--ignorar CODIGOS`
+aceita problemas de propósito. O código de saída é 0 mesmo com problemas: leia
+`aprovado`. Códigos e exemplos:
+[Controle por IA](CONTROLE_POR_IA.md#conferir).
+
+### `comparar MODELO --referencia foto --saida arquivo.png`
+
+Põe o modelo sobre a foto de um documento existente e diz quantos mm falta mover
+cada camada. Passo a passo:
+[Controle por IA](CONTROLE_POR_IA.md#refazer-um-documento-a-partir-de-uma-foto).
 
 ### `gerar MODELO --dados arquivo --saida pasta`
 
@@ -159,7 +175,18 @@ completa: [Controle por IA](CONTROLE_POR_IA.md#controle-do-programa-aberto).
 Inicia o servidor MCP via stdio, com uma ferramenta para cada comando.
 Configuração: [Controle por IA](CONTROLE_POR_IA.md#servidor-mcp).
 
+## Esconder os dados
+
+`--ocultar-dados`, **antes** do comando, faz a resposta sair sem nenhum valor da
+tabela: prévias com letras trocadas e sem fotos, e nenhum nome nas mensagens. A
+opção **Esconder a tabela dos assistentes de IA**, em Configurações, e a variável
+`FORNAX_OCULTAR_DADOS=1` ligam o mesmo modo para todos os pedidos. Alcance e
+limites: [Controle por IA](CONTROLE_POR_IA.md#sem-dados-pessoais).
+
 ## Arquivo de dados
+
+`--dados` também aceita o JSON direto no argumento
+(`--dados '[{"nome": "Ana"}]'`), sem criar arquivo com dados pessoais.
 
 Aceita **CSV** (vírgula ou ponto e vírgula, UTF-8 ou Windows-1252, como o Excel
 exporta), **TSV** e **JSON**. O JSON pode ser uma lista de objetos ou
@@ -229,8 +256,13 @@ saída do `.exe` digitado diretamente num terminal interativo.
 
 ## Desenvolvimento
 
-- Edição: `features/cli/editing.py` (operações) e `features/cli/authoring.py`
-  (comandos); gravação com as regras de proteção em `features/cli/saving.py`.
+- Edição: `features/cli/editing.py` (operações; posições em `edit_layout.py`,
+  tabelas em `edit_tables.py`, organogramas em `edit_board.py`) e
+  `features/cli/authoring.py` (comandos); gravação com as regras de proteção em `features/cli/saving.py`.
 - Servidor MCP: `features/cli/mcp_server.py`.
 - Controle do programa aberto: `features/workspace/live_control.py`.
-- Testes: `tests/test_cli.py` e `tests/test_ai_control.py`.
+- Conferência: `features/generator/model_check.py` (regras) e `worst_cases.py`
+  (imagem dos piores casos).
+- Comparação com foto: `features/generator/reference_compare.py`.
+- Modo sem dados pessoais: `core/data_privacy.py`.
+- Testes: `tests/test_cli.py` e `tests/test_ai_*.py`.

@@ -28,12 +28,32 @@ SKIPPED_COMMANDS = {"comandos", "mcp"}
 HIDDEN_OPTIONS = {"senha_stdin"}  # a entrada padrão pertence ao protocolo
 MAX_INLINE_IMAGE_BYTES = 4 * 1024 * 1024
 
-INSTRUCTIONS = """FORNAX Forge cria materiais personalizados em lote (crachás, certificados, cartões).
-Fluxo típico: fornax_listar → fornax_inspecionar (camadas em mm, colunas de dados) →
-fornax_editar/fornax_criar (operações em mm; veja fornax_operacoes) → fornax_previa (veja o resultado) →
-fornax_gerar (dados em CSV/JSON). Para o programa aberto na tela, use fornax_app na mesma
-conta de usuário. A planilha do programa aberto nunca é gravada em disco:
-não salve dados pessoais em arquivos sem necessidade. Medidas são sempre em milímetros."""
+JSON_OPTIONS = {
+    "ops": "JSON direto (lista de operações) ou caminho de arquivo JSON.",
+    "documento": "JSON direto (objeto) ou caminho de arquivo JSON.",
+    "parametros": "JSON direto (objeto) ou caminho de arquivo JSON.",
+    "dados": "Lista de objetos, um por registro, ou caminho de arquivo CSV, TSV ou JSON.",
+}
+NUMBER_LISTS = {"cantos": 8, "area_mm": 4}
+
+INSTRUCTIONS = """FORNAX Forge cria materiais personalizados em lote (crachás, certificados, cartões, \
+boletins, organogramas). Medidas sempre em milímetros a partir do canto superior esquerdo; fonte em pt.
+
+Fluxo: fornax_listar → fornax_inspecionar (camadas, colunas de dados) → fornax_criar/fornax_editar \
+(operações; leia fornax_operacoes uma vez) → fornax_conferir → fornax_previa → fornax_gerar.
+
+1. Não calcule posições de cabeça: use as chaves abaixo_de, a_direita_de, centralizar_em, distancia_mm, \
+e as operações alinhar e distribuir. Tabelas e organogramas têm operações próprias (adicionar_tabela, \
+montar_organograma).
+2. Depois de editar, chame fornax_conferir com os dados, corrija o que ela apontar e confira de novo até \
+'aprovado' ser verdadeiro. Ela mede cada registro: texto que não cabe, sobreposição, contraste, fotos.
+3. A conferência não julga a aparência. Veja fornax_previa com piores=6: uma imagem só, com os registros \
+mais longos, mais curtos e com problemas.
+4. Para refazer um documento a partir de uma foto, siga os passos descritos em fornax_comparar.
+5. Dados pessoais: envie-os direto em 'dados', sem criar arquivos; a planilha do programa nunca é gravada em \
+disco. Se a resposta trouxer 'dados_escondidos', a pessoa escolheu não mostrar os valores: trabalhe com o \
+resumo das colunas e com a conferência e não procure os dados por outros caminhos.
+6. Para o programa aberto na tela da pessoa, use fornax_app (as ações estão na descrição dela)."""
 
 
 def _schema_for(subparser: argparse.ArgumentParser) -> tuple[dict, list[str]]:
@@ -48,9 +68,11 @@ def _schema_for(subparser: argparse.ArgumentParser) -> tuple[dict, list[str]]:
             schema = {"type": "integer"}
         elif action.type is float:
             schema = {"type": "number"}
-        elif name in ("ops", "documento", "parametros"):
-            schema = {"type": ["array", "object", "string"],
-                      "description": "JSON direto (lista/objeto) ou caminho de arquivo JSON."}
+        elif name in JSON_OPTIONS:
+            schema = {"type": ["array", "object", "string"], "description": JSON_OPTIONS[name]}
+        elif name in NUMBER_LISTS:
+            schema = {"type": ["array", "string"], "items": {"type": "number"},
+                      "minItems": NUMBER_LISTS[name], "maxItems": NUMBER_LISTS[name]}
         else:
             schema = {"type": "string"}
         if action.choices:
@@ -110,7 +132,8 @@ def _argv_for(tool: dict, arguments: dict) -> list[str]:
             if value:
                 options.append(action.option_strings[-1])
         elif value is not None:
-            options.extend([action.option_strings[-1], str(value)])
+            # Com "=", um valor que começa com "-" (como a área "-5,0,60,40") não é lido como opção.
+            options.append(f"{action.option_strings[-1]}={value}")
     unknown = sorted(set(arguments) - known)
     if unknown:
         raise ValueError(f"Parâmetros desconhecidos: {', '.join(unknown)}.")
