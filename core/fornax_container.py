@@ -32,6 +32,7 @@ from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 from core.file_transactions import file_lock, publish_new, sync_directory
 from core.image_bytes import raster_size, svg_size
 from core.json_limits import MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_OBJECTS
+from core.legacy_copy import discard_legacy_copies
 from core.text_units import keep_original_copy, original_copy_path
 
 from core.model_document import (
@@ -1085,6 +1086,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
                 raise FornaxFormatError("O destino mudou antes da publicação; nada foi substituído.")
             if credentials_raised:
                 original_copy_path(destination).unlink(missing_ok=True)
+                discard_legacy_copies(destination)
             elif keep_original_copy(destination, original_schema_version) is not None:
                 _fsync_directory(destination.parent)
             if backup_temporary is not None:

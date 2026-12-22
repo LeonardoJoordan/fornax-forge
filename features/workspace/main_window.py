@@ -1,4 +1,5 @@
 import gc
+import logging
 import zipfile
 import os
 import shutil
@@ -69,6 +70,8 @@ from core.fornax_container import (
     unlock_fornax,
 )
 from core.fornax_session import AccessState, FornaxSessionManager
+from core.layer_names import signature_label
+from core.legacy_copy import discard_legacy_copies, move_legacy_copies
 from core.legacy_migration import migrate_legacy_model
 from core.fornax_export import ExportRequest, export_models
 from core.fornax_import import import_candidate, import_legacy_document, open_import_package
@@ -817,6 +820,12 @@ class MainWindow(QMainWindow):
         self.log_panel.append(
             tr("Modelo convertido para .fornax: {nome}").format(nome=model.display_name)
         )
+        if result.kept_copy is not None:
+            self.log_panel.append(
+                tr("Cópia do modelo antigo guardada em: {arquivo}").format(
+                    arquivo=result.kept_copy.name,
+                )
+            )
         if not result.cleanup_complete:
             QMessageBox.warning(
                 self, tr("Conversão concluída com pendência"),
@@ -1084,6 +1093,16 @@ class MainWindow(QMainWindow):
             if new_dir.exists():
                 shutil.rmtree(new_dir, ignore_errors=True)
 
+    @staticmethod
+    def _follow_legacy_copies(old_path, new_path):
+        """A cópia da pasta antiga acompanha o nome; o modelo já foi renomeado."""
+        try:
+            move_legacy_copies(old_path, new_path)
+        except OSError:
+            logging.getLogger(__name__).warning(
+                "A cópia da pasta antiga ficou com o nome anterior.", exc_info=True,
+            )
+
     def _on_rename_model(self):
         old_name = self.preview_panel.cbo_models.currentText()
         
@@ -1148,6 +1167,7 @@ class MainWindow(QMainWindow):
                         self._remember_protected_model_name(descriptor.model_id, new_name)
                 if not same_file:
                     library_model.path.unlink()
+                    self._follow_legacy_copies(library_model.path, new_path)
                     self._fornax_sessions.forget(library_model.path)
                 # A gravação muda a revisão até quando só acentos/maiúsculas
                 # mudam e o slug continua igual. Descarte o snapshot antigo
@@ -1230,6 +1250,8 @@ class MainWindow(QMainWindow):
             if model_dir.is_dir():
                 shutil.rmtree(model_dir)
             else:
+                # A cópia da pasta antiga pertence ao modelo e sai com ele.
+                discard_legacy_copies(model_dir)
                 model_dir.unlink()
                 self._fornax_sessions.forget(model_dir)
                 if library_model is not None and library_model.descriptor is not None:
@@ -2341,7 +2363,8 @@ class MainWindow(QMainWindow):
         if quantity:
             self.table_panel.table.setHorizontalHeaderItem(0, QTableWidgetItem(quantity_header_label()))
         for offset, signature in enumerate(signatures, start=first):
-            label = str(signature.get("custom_name") or "").strip() or tr("Assinatura {numero}").format(numero=offset)
+            label = (str(signature.get("custom_name") or "").strip()
+                     or signature_label(offset - first + 1))
             header = QTableWidgetItem(label)
             header.setData(SIGNATURE_ID_ROLE, signature["signature_id"])
             header.setIcon(themed_svg_icon(object_icon_path("signature")))

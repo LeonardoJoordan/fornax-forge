@@ -386,6 +386,7 @@ def cmd_importar(args):
 
 def cmd_excluir(args):
     import shutil
+    from core.legacy_copy import discard_legacy_copies
     from core.paths import get_models_dir
     from .models import ModelNotFound, _find_in_library
     if not args.confirmar:
@@ -401,6 +402,7 @@ def cmd_excluir(args):
     if path.is_dir():
         shutil.rmtree(path)
     else:
+        discard_legacy_copies(path)
         path.unlink()
     if not args.json:
         print(f"Modelo '{entry.display_name}' excluído.")

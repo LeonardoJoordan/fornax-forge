@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass, replace
 import hashlib
 import os
@@ -26,6 +27,8 @@ from core.fornax_container import (
     save_public_fornax,
     unlock_fornax,
 )
+from core.layer_names import keep_file_names
+from core.legacy_copy import discard_legacy_copies
 from core.model_info import build_model_snapshot
 from core.model_document import document_signatures, without_signatures
 from core.file_transactions import file_lock, publish_new, sync_directory, file_sha256
@@ -254,6 +257,8 @@ def import_candidate(
                     previous.mode != following.mode or previous.salt != following.salt
                 ):
                     backup_source = staged
+                    # Nem a cópia da pasta antiga, que tem as assinaturas abertas.
+                    discard_legacy_copies(destination)
                 backup = destination.with_name(destination.name + ".bak")
                 pending_backup = destination.with_name(f".{destination.name}.backup-{uuid4().hex}")
                 try:
@@ -292,6 +297,9 @@ def import_legacy_document(
     with tempfile.TemporaryDirectory(prefix="legacy-import-", dir=get_temp_dir()) as temporary:
         converted = Path(temporary) / "converted.fornax"
         source_document = document if include_signatures else without_signatures(document)
+        source_document = deepcopy(source_document)
+        # O nome do arquivo se perde no .fornax, que dá um código a cada imagem.
+        keep_file_names(source_document)
         if mode == PUBLIC_MODE:
             if document_signatures(source_document):
                 if not public_signatures_acknowledged:

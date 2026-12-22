@@ -3682,6 +3682,7 @@ cargo: Alcaldesa</translation>
     <message><source>Conversão do modelo cancelada</source><translation>Conversión de la plantilla cancelada</translation></message>
     <message><source>Falha na conversão</source><translation>Error de conversión</translation></message>
     <message><source>Modelo convertido para .fornax: {nome}</source><translation>Plantilla convertida a .fornax: {nome}</translation></message>
+    <message><source>Cópia do modelo antigo guardada em: {arquivo}</source><translation>Copia de la plantilla antigua guardada en: {arquivo}</translation></message>
     <message><source>O arquivo .fornax foi criado e validado, mas alguns arquivos antigos mudaram ou não puderam ser removidos. O programa manterá somente o novo modelo na biblioteca.</source><translation>El archivo .fornax se creó y validó, pero algunos archivos antiguos cambiaron o no se pudieron eliminar. La aplicación mantendrá solamente la nueva plantilla en la biblioteca.</translation></message>
     <message><source>O modelo antigo foi preservado e não pôde ser convertido:
 {erro}</source><translation>La plantilla antigua se conservó y no se pudo convertir:

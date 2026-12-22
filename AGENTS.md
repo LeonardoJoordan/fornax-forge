@@ -58,12 +58,35 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Versão 1.4.2 final — branch `ia/conferir-e-criar` — 2026-12-22
+
+- **A 1.4.2 saiu duas vezes no mesmo dia, e vale a segunda** (decisão do
+  usuário): a primeira foi "um release precoce, como se não tivéssemos que ter
+  feito ele". Em vez de uma 1.4.3, o instalador, as notas e a tag `v1.4.2` foram
+  substituídos. A tag passou de `b785403` para o commit da `main` com as
+  ferramentas de IA e a conversão abaixo. Só Windows por enquanto; Linux e macOS
+  seguem na 1.4.1. Quem instalou a primeira 1.4.2 precisa instalar de novo: o
+  número é o mesmo.
+- **Nome das camadas** (`core/layer_names.py`). O usuário viu assinaturas com
+  nomes estranhos em Camadas. Não era a criptografia: era a conversão das pastas
+  antigas, que troca o nome de cada arquivo por um código. A camada sem nome
+  próprio mostrava o nome do arquivo. Agora a conversão e a importação guardam o
+  nome original antes, e um código nunca vale como nome (`clear_internal_codes`,
+  ao normalizar). Nos já convertidos, o nome se perdeu: a assinatura recebe o
+  mesmo número da coluna dela na tabela de dados, para a pessoa não marcar a
+  assinatura errada.
+- **Cópia da pasta antiga** (`core/legacy_copy.py`, aprovada pelo usuário): a
+  conversão apagava a pasta sem deixar cópia. Agora ela fica em
+  `modelo.fornax.pasta-antiga.zip`, que "Importar modelos" abre. **Nunca num
+  modelo protegido**, porque a cópia teria as assinaturas abertas; proteger
+  depois apaga o ZIP. Se a cópia falhar, a pasta não é apagada.
+
 ## Ferramentas para IA — branch `ia/conferir-e-criar` — 2026-12-22
 
 - Pedido do usuário, depois de uma conversa sobre o que tornaria o programa
   melhor para assistentes de IA: "pode criar e colocar no nosso programa do 1 ao
   5". São os cinco itens abaixo. Um sexto, um guia de bom gosto, ficou de fora.
-  Aguarda a conferência do usuário; ainda não foi à `main` nem tem versão.
+  A pedido do usuário, foram à `main` e saíram na 1.4.2 final (ver acima).
 - Uso e exemplos em [docs/CONTROLE_POR_IA.md](docs/CONTROLE_POR_IA.md).
   1. **Conferir** (`features/generator/model_check.py`): lista o que sairia
      errado, medindo cada linha com os mesmos cálculos da geração. Comando
@@ -136,7 +159,7 @@
   Com a janela real, rodar com `-j 1`, porque as janelas disputam o foco e a
   área de transferência (e o que a pessoa tinha copiado se perde). Para copiar
   num teste e colar em seguida, usar `copy_text` (`tests/qt_waiting.py`).
-- A pedido do usuário, saiu como **1.4.2** (tag nesta branch), só com o
+- A pedido do usuário, saiu como **1.4.2** (depois substituída, ver acima), só com o
   instalador Windows por enquanto. Em 2026-12-22 ele pediu para levar a branch à
   `main`.
 

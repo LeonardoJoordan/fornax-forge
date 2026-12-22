@@ -12,6 +12,7 @@ import tempfile
 from typing import Any
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from core.layer_names import clear_internal_codes
 from core.text_safety import text_html_has_unsupported_resources
 from core.table_model import validate_table, validate_document_tables, table_fields, TableValidationError
 from core.text_units import POINTS_SCHEMA_VERSION, upgrade_text_points
@@ -529,6 +530,7 @@ def normalize_model_document(source: dict) -> dict:
         # formato atual: normalizar de novo nunca converte duas vezes.
         upgrade_text_points(document)
     validate_model_document(document)
+    clear_internal_codes(document)
     return document
 
 
