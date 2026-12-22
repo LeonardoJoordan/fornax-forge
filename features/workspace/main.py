@@ -17,7 +17,7 @@ configure_qt_environment()
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
-from core.app_instance import ApplicationInstance
+from core.app_instance import ApplicationInstance, Start
 from core.custom_tooltip import CustomTooltipManager
 from core.paths import APP_ID
 from core.version import APP_VERSION
@@ -143,13 +143,13 @@ def main():
     CustomTooltipManager.install(delay_ms=1500)
     external_paths = _external_arguments(sys.argv)
     instance = ApplicationInstance(app)
-    if ApplicationInstance.forward_to_running(external_paths):
+    started = instance.start(external_paths)
+    if started is Start.FORWARDED:
         return 0
-    if not instance.listen():
-        # Outro processo pode ter vencido a eleição depois da primeira tentativa.
-        if ApplicationInstance.forward_to_running(external_paths):
-            return 0
-        QMessageBox.critical(None, tr('Erro fatal'), tr('Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.'))
+    if started is Start.BUSY:
+        QMessageBox.information(None, tr('O FORNAX já está aberto'), tr(
+            'O FORNAX já está aberto, mas está ocupado e ainda não respondeu. '
+            'Aguarde um momento e tente de novo.'))
         return 1
     # Só depois de garantir a instância única: outra abertura não mexe no registro.
     start_session()

@@ -3675,10 +3675,8 @@ cargo: Alcaldesa</translation>
       <source>Limpeza da pasta antiga pendente; os arquivos restantes foram preservados.</source>
       <translation>La limpieza de la carpeta anterior está pendiente; se han conservado los archivos restantes.</translation>
     </message>
-    <message>
-      <source>Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.</source>
-      <translation>No se pudo iniciar una instancia única del programa. Inténtelo de nuevo.</translation>
-    </message>
+    <message><source>O FORNAX já está aberto</source><translation>FORNAX ya está abierto</translation></message>
+    <message><source>O FORNAX já está aberto, mas está ocupado e ainda não respondeu. Aguarde um momento e tente de novo.</source><translation>FORNAX ya está abierto, pero está ocupado y aún no ha respondido. Espere un momento e inténtelo de nuevo.</translation></message>
     <message><source>Modelo já presente na biblioteca: {nome}</source><translation>La plantilla ya está en la biblioteca: {nome}</translation></message>
     <message><source>Escolha o alcance da proteção por senha.</source><translation>Elija el alcance de la protección por contraseña.</translation></message>
     <message><source>Este modelo já está protegido.</source><translation>Esta plantilla ya está protegida.</translation></message>

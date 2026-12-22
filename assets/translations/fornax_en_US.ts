@@ -3675,10 +3675,8 @@ role: Mayor</translation>
       <source>Limpeza da pasta antiga pendente; os arquivos restantes foram preservados.</source>
       <translation>Cleanup of the old folder is pending; the remaining files have been preserved.</translation>
     </message>
-    <message>
-      <source>Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.</source>
-      <translation>Could not start a single instance of the application. Please try again.</translation>
-    </message>
+    <message><source>O FORNAX já está aberto</source><translation>FORNAX is already open</translation></message>
+    <message><source>O FORNAX já está aberto, mas está ocupado e ainda não respondeu. Aguarde um momento e tente de novo.</source><translation>FORNAX is already open, but it is busy and has not responded yet. Wait a moment and try again.</translation></message>
     <message><source>Modelo já presente na biblioteca: {nome}</source><translation>Template already in the library: {nome}</translation></message>
     <message><source>Escolha o alcance da proteção por senha.</source><translation>Choose the scope of password protection.</translation></message>
     <message><source>Este modelo já está protegido.</source><translation>This template is already protected.</translation></message>
