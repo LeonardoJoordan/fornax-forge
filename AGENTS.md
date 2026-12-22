@@ -58,7 +58,7 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
-## Fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
+## Versão 1.4.2 — fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
 
 - O problema do amigo do usuário voltou na 1.4.1: o programa some da tela, sem
   erro e sem travar. Registro completo em
@@ -88,7 +88,19 @@
   falhas do Qt ou do Windows. Nada do que foi digitado é gravado.
 - Testes que fecham a `MainWindow` com a tabela preenchida precisam de
   `_discard_without_prompt = True`; sem isso, ficam esperando a pergunta.
-- Ainda não foi para a `main` nem para uma release: aguarda o usuário.
+- **Um programa só, com espera** (`core/app_instance.py`). O FORNAX já abria uma
+  vez só, e a segunda abertura passa o arquivo para a janela que já existe. Mas
+  duas aberturas juntas, ou o programa ocupado, mostravam "Erro fatal", e com
+  ele travado o 17º clique abria um segundo FORNAX inteiro. Agora um mutex
+  do Windows garante um só, e a segunda abertura espera até 10 segundos antes de
+  avisar que o programa está ocupado.
+- **Testes no Windows:** a suíte passa sem falhas também aqui. O `offscreen` não
+  achava fontes; `tests/run_tests.py` agora indica a pasta de fontes do Windows.
+  Com a janela real, rodar com `-j 1`, porque as janelas disputam o foco e a
+  área de transferência (e o que a pessoa tinha copiado se perde). Para copiar
+  num teste e colar em seguida, usar `copy_text` (`tests/qt_waiting.py`).
+- A pedido do usuário, sai como **1.4.2** desta branch, só com o instalador
+  Windows por enquanto. A ida para a `main` ainda depende da confirmação dele.
 
 ## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
 
@@ -249,12 +261,9 @@
   pediu para lançar como **1.3.2**. O instalador Windows saiu primeiro; os
   pacotes Linux 1.3.2 (AppImage e Flatpak, da tag v1.3.2) foram anexados à
   mesma release em 2026-12-08, após a suíte completa passar no Linux.
-- No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`, que não tem
-  banco de fontes: PDFs vetoriais saem sem texto extraível e algumas
-  comparações de imagem falham. Com a plataforma real
-  (`windows:fontengine=freetype`), passam. Também falham por ambiente:
-  "DejaVu Serif" ausente, `pdftoppm`, symlink sem privilégio e a integração
-  Linux. Esses testes ainda não foram adaptados.
+- No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`. As falhas que
+  vinham só do ambiente (fontes, symlink sem privilégio, integração Linux)
+  foram resolvidas na 1.4.2.
 - Build Windows: venv limpo `.venv-windows-build` com
   `requirements/windows-py313-build.lock`, MSVC 14.5 e Inno Setup 6.
 

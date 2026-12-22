@@ -313,6 +313,25 @@ Medido no programa compilado, com o cartão de aniversário de exemplo:
 | Abrir o editor, limite de 500 MB (antes) e 350 MB (depois) | sumiu depois de 8 | 31 aberturas, 168 MB |
 | 48 voltas de editor e geração | não medido | 158 → 199 MB, estável no fim |
 
+### 3. Com o programa travado, um segundo FORNAX podia abrir
+
+Não explica o relato, mas apareceu na mesma investigação. O FORNAX abre uma vez
+só: a segunda abertura entrega o arquivo à janela existente e sai. A checagem
+usava apenas o canal local (`QLocalServer`), e no Windows dois processos podem
+escutar no mesmo nome. Três falhas, reproduzidas no programa compilado:
+
+- Duas aberturas ao mesmo tempo, ou uma abertura com o programa ocupado por mais
+  de 1 segundo, mostravam "Erro fatal".
+- Com o primeiro programa travado, cada clique no ícone gastava 3 das 50
+  conexões reservadas. No 17º clique elas acabavam, e um segundo programa
+  completo abria, sobre a mesma biblioteca de modelos.
+
+Correção em `core/app_instance.py`: um mutex do Windows (`CreateMutexW`) decide
+quem é o primeiro, e a segunda abertura tenta por até 10 segundos
+(`BUSY_TIMEOUT_MS`). Se o programa responder nesse prazo, recebe o arquivo; se
+não, aparece "O FORNAX já está aberto, mas está ocupado". O Windows solta o mutex
+quando o processo termina, mesmo numa queda, e o programa sempre pode ser reaberto.
+
 ### Descartados
 
 - A janela ficar atrás das outras ao trocar entre o editor e a principal.
@@ -332,6 +351,15 @@ marcador `sessao_aberta.txt`, que só existe com o programa aberto. As pilhas
 são gravadas com `faulthandler`. No programa compilado, elas trazem o arquivo e
 a função, mas a linha é só aproximada, e aparece a pasta de instalação. Conferido com uma queda provocada: a pilha foi
 gravada, e a abertura seguinte apontou a sessão sem fechamento.
+
+## Cópia recusada pelo Windows
+
+Uma cópia feita logo depois de outra pode ser recusada (`0x800401d0`, área de
+transferência em uso), porque o histórico do Windows (Win+V) ainda lê a
+anterior. O Qt não tenta de novo nem avisa o programa, e colar em seguida não traz
+nada. Medido neste PC, com o histórico ligado: até 100 ms entre as cópias, 17
+falhas em 313; com 200 ms ou mais, nenhuma em 154. Uma pessoa dificilmente chega a
+esse intervalo, então só os testes foram ajustados.
 
 ## Cuidado ao repetir os testes
 
