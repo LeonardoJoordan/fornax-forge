@@ -26,6 +26,7 @@ class QtBootstrapTest(unittest.TestCase):
         for platform in ('linux', 'darwin'):
             with self.subTest(platform=platform), \
                     patch('core.qt_bootstrap.sys.platform', platform), \
-                    patch.dict(os.environ, {}, clear=True):
+                    patch.dict(os.environ, {'PATH': os.environ.get('PATH', '')}, clear=True):
+                # O PATH fica: no Windows, a busca de bibliotecas do Python o exige.
                 configure_qt_environment()
                 self.assertNotIn('QT_QPA_PLATFORM', os.environ)

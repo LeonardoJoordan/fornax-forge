@@ -43,6 +43,8 @@ class InitialLibraryTest(unittest.TestCase):
     def window(self):
         w = MainWindow()
         self.addCleanup(w.close)
+        # A limpeza não responde à pergunta de fechar com dados na tabela.
+        self.addCleanup(setattr, w, '_discard_without_prompt', True)
         return w
 
     def test_workspace_actions_fit_when_narrow_and_return_to_one_row(self):

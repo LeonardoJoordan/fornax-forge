@@ -51,14 +51,64 @@
   vista os quatro botões de criação acima de Camadas. A ideia é que até quem
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
+- **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
+  tabela tem dados preenchidos, porque eles se perdem, e nos 3 segundos depois
+  de fechar o editor (eram 10; o usuário baixou, porque o prazo só começa quando
+  a janela principal já responde). É "um passo adicional chato", mas evita
+  fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
+  tirar nem encurtar sem pedido.
+
+## Versão 1.4.2 — fechamento sem aviso, 2ª investigação — branch `correcao/fechamento-acidental` — 2026-12-22
+
+- O problema do amigo do usuário voltou na 1.4.1: o programa some da tela, sem
+  erro e sem travar. Registro completo em
+  [docs/TRAVAMENTOS_E_FECHAMENTOS.md](docs/TRAVAMENTOS_E_FECHAMENTOS.md).
+  Causas reproduzidas aqui; ainda não se sabe qual delas é a dele.
+  - **Clique a mais no X:** ao fechar o editor, a janela principal reaparece no
+    mesmo lugar, com o X embaixo do cursor. O segundo clique fechava tudo sem
+    perguntar. Corrigido com a confirmação acima (`_confirm_close` em
+    `features/workspace/main_window.py`). O usuário preferiu perguntar a
+    ignorar o X por 1 segundo: num computador lento, a pessoa clica de novo
+    achando que apressa.
+  - **Memória, nas gerações (só no programa compilado):** um remendo do Nuitka
+    no PySide6 prendia para sempre todo objeto com um método ligado a um sinal,
+    cerca de 28 MB por geração. `core/compiled_slots.py` solta os objetos.
+    **Não apagar a lista do Nuitka**: ela compensa um erro do PySide, e sem ela
+    o programa cai (motivo no próprio arquivo). Não ligar sinais a métodos de
+    classes que não são `QObject` e foram criadas dentro de funções. Ao trocar
+    a versão do Nuitka ou do PySide, medir de novo a memória **no compilado**.
+  - **Memória, no editor:** cada editor fechado ficava na memória (40 a 70 MB)
+    até o programa encerrar. Agora ele é destruído ao fechar
+    (`_discard_closed_editor` em `features/editor/editor_window.py`), e
+    `gc.collect()` roda em seguida na thread da interface: ciclos do Python
+    com objetos do Qt não podem ser desfeitos numa thread de geração.
+    Quem guardar referência ao editor deve soltá-la no sinal `closed`.
+- **Registro de sessões** (`core/session_log.py`): `sessoes.log` diz se o
+  programa foi fechado ou caiu, e `queda_nativa.log` guarda as pilhas de
+  falhas do Qt ou do Windows. Nada do que foi digitado é gravado.
+- Testes que fecham a `MainWindow` com a tabela preenchida precisam de
+  `_discard_without_prompt = True`; sem isso, ficam esperando a pergunta.
+- **Um programa só, com espera** (`core/app_instance.py`). O FORNAX já abria uma
+  vez só, e a segunda abertura passa o arquivo para a janela que já existe. Mas
+  duas aberturas juntas, ou o programa ocupado, mostravam "Erro fatal", e com
+  ele travado o 17º clique abria um segundo FORNAX inteiro. Agora um mutex
+  do Windows garante um só, e a segunda abertura espera até 10 segundos antes de
+  avisar que o programa está ocupado.
+- **Testes no Windows:** a suíte passa sem falhas também aqui. O `offscreen` não
+  achava fontes; `tests/run_tests.py` agora indica a pasta de fontes do Windows.
+  Com a janela real, rodar com `-j 1`, porque as janelas disputam o foco e a
+  área de transferência (e o que a pessoa tinha copiado se perde). Para copiar
+  num teste e colar em seguida, usar `copy_text` (`tests/qt_waiting.py`).
+- A pedido do usuário, saiu como **1.4.2** (tag nesta branch), só com o
+  instalador Windows por enquanto. Em 2026-12-22 ele pediu para levar a branch à
+  `main`.
 
 ## Versão 1.4.1 — branch `documento/fundo-e-predefinicao` — 2026-12-18
 
 - Partiu da `main` (1.4.0) para três problemas relatados pelo usuário depois
   do lançamento. A pedido do usuário, foi para a `main` como **1.4.1**, com
-  release no GitHub só com o instalador Windows. Os pacotes Linux (AppImage
-  e Flatpak) ficam na 1.4.0 até serem compilados nesta versão; as notas dizem
-  isso.
+  release no GitHub. Saiu primeiro só com o instalador Windows; os pacotes
+  Linux (AppImage e Flatpak) foram anexados depois à mesma release.
 - **macOS** (2026-12-21, pedido do usuário): duas correções visuais só para o
   Mac, o título das janelas de mensagem e os rótulos "Salvar em" e "Formato"
   cortados ([docs/MACOS.md](docs/MACOS.md)). O `.dmg` foi anexado à release
@@ -115,7 +165,8 @@
     não há problema.
   - O roteiro `tools/diagnostico_travamentos.py` repete os testes. O usuário
     quer repeti-los no Linux e no macOS em oportunidade futura.
-  - Registro de falhas nativas com `faulthandler`: proposto, aguarda decisão.
+  - Registro de falhas nativas com `faulthandler`: feito em 2026-12-22 (ver
+    acima).
 
 ## Interface Grafite — 2026-12-17, lançada na 1.4.0 em 2026-12-18
 
@@ -211,12 +262,9 @@
   pediu para lançar como **1.3.2**. O instalador Windows saiu primeiro; os
   pacotes Linux 1.3.2 (AppImage e Flatpak, da tag v1.3.2) foram anexados à
   mesma release em 2026-12-08, após a suíte completa passar no Linux.
-- No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`, que não tem
-  banco de fontes: PDFs vetoriais saem sem texto extraível e algumas
-  comparações de imagem falham. Com a plataforma real
-  (`windows:fontengine=freetype`), passam. Também falham por ambiente:
-  "DejaVu Serif" ausente, `pdftoppm`, symlink sem privilégio e a integração
-  Linux. Esses testes ainda não foram adaptados.
+- No Windows, os testes rodam com `QT_QPA_PLATFORM=offscreen`. As falhas que
+  vinham só do ambiente (fontes, symlink sem privilégio, integração Linux)
+  foram resolvidas na 1.4.2.
 - Build Windows: venv limpo `.venv-windows-build` com
   `requirements/windows-py313-build.lock`, MSVC 14.5 e Inno Setup 6.
 

@@ -17,7 +17,7 @@ configure_qt_environment()
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
-from core.app_instance import ApplicationInstance
+from core.app_instance import ApplicationInstance, Start
 from core.custom_tooltip import CustomTooltipManager
 from core.paths import APP_ID
 from core.version import APP_VERSION
@@ -29,6 +29,7 @@ from core.wheel_focus import install_wheel_focus_guard
 from core.i18n import initialize_i18n, tr
 from core.dialog_buttons import install_dialog_button_style
 from core.diagnostic_logs import save_crash_report
+from core.session_log import end_session, start_session
 from core.temp_storage import cleanup_stale_workspaces
 from features.workspace.main_window import MainWindow
 
@@ -142,14 +143,16 @@ def main():
     CustomTooltipManager.install(delay_ms=1500)
     external_paths = _external_arguments(sys.argv)
     instance = ApplicationInstance(app)
-    if ApplicationInstance.forward_to_running(external_paths):
+    started = instance.start(external_paths)
+    if started is Start.FORWARDED:
         return 0
-    if not instance.listen():
-        # Outro processo pode ter vencido a eleição depois da primeira tentativa.
-        if ApplicationInstance.forward_to_running(external_paths):
-            return 0
-        QMessageBox.critical(None, tr('Erro fatal'), tr('Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.'))
+    if started is Start.BUSY:
+        QMessageBox.information(None, tr('O FORNAX já está aberto'), tr(
+            'O FORNAX já está aberto, mas está ocupado e ainda não respondeu. '
+            'Aguarde um momento e tente de novo.'))
         return 1
+    # Só depois de garantir a instância única: outra abertura não mexe no registro.
+    start_session()
     cleanup_stale_workspaces()
     queued_files = []
     instance.filesReceived.connect(queued_files.extend)
@@ -162,6 +165,7 @@ def main():
     if initial_paths:
         QTimer.singleShot(0, lambda: window.handle_external_files(initial_paths))
     result = app.exec()
+    end_session()
     instance.close()
     if getattr(app, "_restart_requested", False):
         from features.workspace.frontend import _launch_restarted_application

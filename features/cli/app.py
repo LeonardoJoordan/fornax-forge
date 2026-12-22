@@ -321,6 +321,7 @@ def cmd_gerar(args):
 
 def _run_worker(args, app, started, item_count, mode, warnings):
     from PySide6.QtCore import QEventLoop, QTimer
+    from core.compiled_slots import release_connected_objects
     errors: list[str] = []
     loop = QEventLoop()
     worker = started.worker
@@ -365,6 +366,8 @@ def _run_worker(args, app, started, item_count, mode, warnings):
         if thread is not None and hasattr(thread, "wait"):
             thread.wait()
     app.processEvents()
+    # O servidor MCP gera várias vezes no mesmo processo.
+    release_connected_objects()
 
     files = sorted(str(path) for path in started.output_dir.rglob("*") if path.is_file()
                    and not path.name.startswith("."))

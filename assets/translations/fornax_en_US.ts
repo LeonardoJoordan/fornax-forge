@@ -22,6 +22,14 @@
     <message><source>O texto digitado ainda não foi gerado.</source><translation>The typed text has not been generated yet.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>For security, FORNAX does not keep typed data. If you continue, the text will be discarded.</translation></message>
     <message><source>Descartar</source><translation>Discard</translation></message>
+    <message><source>Fechar o FORNAX</source><translation>Close FORNAX</translation></message>
+    <message><source>A tabela tem dados preenchidos.</source><translation>The table contains data.</translation></message>
+    <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se fechar o programa agora, eles serão perdidos.</source><translation>For security, FORNAX does not keep typed data. If you close the program now, it will be lost.</translation></message>
+    <message><source>Fechar e perder os dados</source><translation>Close and lose the data</translation></message>
+    <message><source>Continuar no programa</source><translation>Stay in the program</translation></message>
+    <message><source>Deseja fechar o FORNAX?</source><translation>Close FORNAX?</translation></message>
+    <message><source>O editor de modelos já foi fechado. Se era só isso que você queria, continue no programa.</source><translation>The template editor is already closed. If that is all you wanted, stay in the program.</translation></message>
+    <message><source>Fechar o programa</source><translation>Close the program</translation></message>
     <message><source>Limpar dados</source><translation>Clear data</translation></message>
     <message><source>Apagar todos os dados digitados?</source><translation>Erase all typed data?</translation></message>
     <message><source>Cartões, certificados e diplomas</source><translation>Cards, certificates and diplomas</translation></message>
@@ -3667,10 +3675,8 @@ role: Mayor</translation>
       <source>Limpeza da pasta antiga pendente; os arquivos restantes foram preservados.</source>
       <translation>Cleanup of the old folder is pending; the remaining files have been preserved.</translation>
     </message>
-    <message>
-      <source>Não foi possível iniciar uma instância exclusiva do programa. Tente novamente.</source>
-      <translation>Could not start a single instance of the application. Please try again.</translation>
-    </message>
+    <message><source>O FORNAX já está aberto</source><translation>FORNAX is already open</translation></message>
+    <message><source>O FORNAX já está aberto, mas está ocupado e ainda não respondeu. Aguarde um momento e tente de novo.</source><translation>FORNAX is already open, but it is busy and has not responded yet. Wait a moment and try again.</translation></message>
     <message><source>Modelo já presente na biblioteca: {nome}</source><translation>Template already in the library: {nome}</translation></message>
     <message><source>Escolha o alcance da proteção por senha.</source><translation>Choose the scope of password protection.</translation></message>
     <message><source>Este modelo já está protegido.</source><translation>This template is already protected.</translation></message>

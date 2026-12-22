@@ -16,6 +16,7 @@ from core.fornax_container import FULL_MODE, save_public_fornax, save_protected_
 from core.fornax_session import FornaxSessionManager
 from core.organogram import BLOCK_DESTINATION_KEY, UNITS_PER_MM, new_group
 from features.generator.organogram import OrganogramRenderer
+from qt_waiting import copy_text
 from test_organogram import board_document
 from test_signature_preview import PreviewWorkspace
 
@@ -63,7 +64,7 @@ class OrganogramPreviewTest(unittest.TestCase):
         block = next(c for c in range(table.columnCount()) if is_block_header(table.horizontalHeaderItem(c)))
         table.setCurrentCell(0, block)
         name = window.cached_model_document['organogram']['groups'][0]['name']
-        self.app.clipboard().setText(f'{name}\tAna\tComandante\n{name}\tBruno\tSubcomandante')
+        copy_text(f'{name}\tAna\tComandante\n{name}\tBruno\tSubcomandante')
         table._paste_from_clipboard()
         QTest.qWait(150)
         self.assertEqual(table.rowCount(), 2)

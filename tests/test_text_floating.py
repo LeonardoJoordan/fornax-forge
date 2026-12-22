@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt, QPoint
 from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 
+from qt_waiting import wait_until
 import test_object_floating as objects
 from features.editor.canvas_items import DesignerBox
 
@@ -134,7 +135,8 @@ class TextFloatingTest(unittest.TestCase):
         self.open_tool(bar, 'text_font')
         combo = bar.text_tools.font
         self.click_through_window(combo, QPoint(combo.width()-10, combo.height()//2))
-        self.assertTrue(combo.view().isVisible())
+        # Com a janela real, a lista leva um instante para aparecer.
+        self.assertTrue(wait_until(combo.view().isVisible, 2000))
         # Uma serifada presente no sistema: DejaVu no Linux; Georgia/Times no
         # macOS e no Windows, que não trazem a DejaVu.
         family = next(name for name in ('DejaVu Serif', 'Georgia', 'Times New Roman', 'Times')

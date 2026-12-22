@@ -23,6 +23,7 @@ from core.model_document import ModelValidationError, normalize_model_document
 from core.model_library import scan_model_library
 from features.generator.organogram import OrganogramRenderer, OrganogramWorker
 from features.spreadsheet.headers import is_block_header, table_column_key
+from qt_waiting import copy_text, wait_until
 from test_signature_preview import PreviewWorkspace
 import test_organogram as fixtures
 
@@ -73,7 +74,7 @@ class BlockAssignmentTest(unittest.TestCase):
     def paste(self, window, text):
         table = window.table_panel.table
         table.setCurrentCell(0, BLOCK)
-        self.app.clipboard().setText(text)
+        copy_text(text)
         table._paste_from_clipboard()
         window._refresh_preview_after_data_change()
         return table
@@ -88,7 +89,8 @@ class BlockAssignmentTest(unittest.TestCase):
         self.app.processEvents()
         editor = table.indexWidget(index)
         self.assertIsInstance(editor, QComboBox)
-        self.assertTrue(editor.view().isVisible())
+        # Com a janela real, a lista leva um instante para aparecer.
+        self.assertTrue(wait_until(editor.view().isVisible, 2000))
         return editor
 
     def test_single_click_selects_available_block_and_can_clear_destination(self):
@@ -171,7 +173,7 @@ class BlockAssignmentTest(unittest.TestCase):
         window, _, _ = self.workspace()
         table = window.table_panel.table
         editor = self.open_block_menu(table)
-        self.app.clipboard().setText('SetorX\tAna\tAnalista\nComando\tBruno\tDiretor')
+        copy_text('SetorX\tAna\tAnalista\nComando\tBruno\tDiretor')
         QTest.keyClick(editor.view(), Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(table.rowCount(), 2)
         self.assertEqual(table.item(0, BLOCK).text(), 'SetorX')
