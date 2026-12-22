@@ -39,7 +39,11 @@ class RecoveryBehaviorTest(unittest.TestCase):
 
     def test_external_image_symlink_is_supported_like_regular_save(self):
         w,s,path=self.editor();self.begin_typing(w)
-        external=self.root/'linked-image.png';external.symlink_to(self.root/'image.png')
+        external=self.root/'linked-image.png'
+        try: external.symlink_to(self.root/'image.png')
+        except OSError as error:
+            if getattr(error,'winerror',None)==1314: self.skipTest('O Windows só cria links simbólicos como administrador.')
+            raise
         item=ImageItem(str(external));item.layer_id=80;w.scene.addItem(item);w.refresh_layer_list()
         self.recover(w);opened=s.read_recovery(w.fornax_recovery_path(path),path=path)
         self.assertIn(external.read_bytes(),{opened.asset(r) for r in opened.asset_references})

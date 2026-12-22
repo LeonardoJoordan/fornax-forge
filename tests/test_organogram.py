@@ -620,7 +620,8 @@ class OrganogramTest(unittest.TestCase):
             self.assertEqual(pixel(output, QPointF(parent["card_w"] / 2, 1300)), QColor("#0000ff"))
         path = self.root / "camadas.pdf"
         renderer.export_pdf(path)
-        self.assertIn("Texto de fundo", " ".join(PdfReader(path).pages[0].extract_text().split()))
+        # Sem espaços: dependendo da fonte, a leitura junta o fim de uma linha à outra.
+        self.assertIn("Textodefundo", "".join(PdfReader(path).pages[0].extract_text().split()))
         # A máscara inteira troca de plano mesmo com a imagem filha selecionada.
         window.scene.clearSelection()
         shape.masked_images()[0].setSelected(True)

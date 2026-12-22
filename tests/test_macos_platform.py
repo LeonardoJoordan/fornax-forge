@@ -77,6 +77,8 @@ class SettingsLocationTest(unittest.TestCase):
             self.assertEqual(env['FORNAX_SETTINGS_DIR'], str(home / 'settings'))
             for name in ('TMPDIR', 'TEMP', 'TMP'):
                 self.assertEqual(env[name], str(home / 'tmp'))
+            if sys.platform == 'win32' and env['QT_QPA_PLATFORM'] == 'offscreen':
+                self.assertTrue(Path(env['QT_QPA_FONTDIR']).is_dir())
 
 
 class SameFileTest(unittest.TestCase):
@@ -86,7 +88,12 @@ class SameFileTest(unittest.TestCase):
             (root / 'real').mkdir()
             model = root / 'real' / 'modelo.fornax'
             model.write_bytes(b'x')
-            (root / 'atalho').symlink_to(root / 'real', target_is_directory=True)
+            if sys.platform == 'win32':
+                # O link simbólico pede administrador no Windows; a junção, não.
+                import _winapi
+                _winapi.CreateJunction(str(root / 'real'), str(root / 'atalho'))
+            else:
+                (root / 'atalho').symlink_to(root / 'real', target_is_directory=True)
             self.assertTrue(_same_file(root / 'atalho' / 'modelo.fornax', model))
             self.assertFalse(_same_file(root / 'real' / 'outro.fornax', model))
             upper = root / 'real' / 'MODELO.fornax'

@@ -58,6 +58,11 @@ def _isolated_environment(home: Path) -> dict:
     else:
         env["APPDATA"] = str(home / "AppData" / "Roaming")
         env["LOCALAPPDATA"] = str(home / "AppData" / "Local")
+        if env["QT_QPA_PLATFORM"] == "offscreen":
+            # Sem janela, o Qt não encontra as fontes do Windows: o texto não é
+            # desenhado, e os testes de PDF e de imagem com texto falham.
+            fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+            env.setdefault("QT_QPA_FONTDIR", str(fonts))
     return env
 
 

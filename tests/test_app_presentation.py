@@ -130,10 +130,14 @@ class AppPresentationTest(unittest.TestCase):
 
     def test_linux_integration_installs_scalable_and_raster_icons(self):
         output = self.root / 'desktop-integration'
+        # Com o AppImage, o teste não depende do formato da .venv de cada sistema.
+        appimage = self.root / 'FORNAX.AppImage'
+        appimage.write_bytes(b'x')
+        appimage.chmod(0o755)
         with patch.object(install_linux_integration.sys, 'platform', 'linux'), \
                 patch.object(install_linux_integration.shutil, 'which', return_value='/usr/bin/mock'), \
                 patch.object(install_linux_integration.subprocess, 'run'):
-            install_linux_integration.install(output, set_default=False)
+            install_linux_integration.install(output, appimage=appimage, set_default=False)
         for context, name in (('apps', 'com.leobelisario.FornaxForge'),
                               ('mimetypes', 'application-x-fornax-template')):
             scalable = output / f'icons/hicolor/scalable/{context}/{name}.svg'
