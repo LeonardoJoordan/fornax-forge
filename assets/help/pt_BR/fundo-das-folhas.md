@@ -24,6 +24,7 @@ Você também pode arrastar a própria linha, para incluir várias camadas no fu
 ## Particularidades e limites
 
 - A caixa do texto corrido fica sempre acima da linha.
+- Uma camada trancada não muda de lugar na lista. Arraste primeiro e tranque depois.
 - Trazer para a frente e enviar para trás mudam a ordem dentro de cada lado da linha.
 - A linha só aparece nos modelos de textos longos.
 

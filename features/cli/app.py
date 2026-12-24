@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -101,15 +100,11 @@ def _open_model(args):
 
 
 def _load_data(args, model):
-    from .checking import data_hidden
     from .data_files import DataFileError, load_records
     try:
         return load_records(args.dados, model.document)
     except DataFileError as error:
-        message = str(error)
-        if data_hidden(args):
-            message = re.sub(r" \(recebido .*\)", "", message)
-        raise CliError("invalid_data", message) from error
+        raise CliError("invalid_data", str(error)) from error
     except OSError as error:
         raise CliError("invalid_data", f"Não foi possível ler os dados: {error}") from error
 
@@ -192,17 +187,6 @@ def _preview_row(args, model):
     return plain, rich
 
 
-def _mask_preview(args, model, plain, rich):
-    """Com os dados escondidos, a prévia sai com letras trocadas e sem fotos."""
-    from core.data_privacy import mask_row
-    from core.dynamic_images import dynamic_image_fields
-    from .checking import data_hidden
-    if not rich or not data_hidden(args):
-        return plain, rich
-    images = set(dynamic_image_fields(model.document))
-    return [mask_row(row, images) for row in plain], [mask_row(row, images) for row in rich]
-
-
 def preview_image(document, asset_provider, *, plain=None, rich=None, page_number=1, max_side=1600,
                   image_dir=""):
     """Prévia em memória, usada também pelo controle do programa aberto."""
@@ -243,7 +227,7 @@ def cmd_previa(args):
             from .checking import preview_worst_cases
             result = preview_worst_cases(args, model, Path(args.saida).expanduser())
         else:
-            plain, rich = _mask_preview(args, model, *_preview_row(args, model))
+            plain, rich = _preview_row(args, model)
             result = _render_preview(model, Path(args.saida), plain=plain, rich=rich,
                                      page_number=args.pagina, max_side=args.lado_max,
                                      image_dir=args.pasta_imagens or "")
@@ -265,8 +249,6 @@ def cmd_gerar(args):
     from core.model_document import adapt_model_page
 
     app = _ensure_qt_application()
-    from .checking import data_hidden
-    hidden = data_hidden(args)
     model = _open_model(args)
     handed_over = False
     try:
@@ -299,8 +281,6 @@ def cmd_gerar(args):
                 check_links_in_raster(model.document, mode)
         except GenerationProblem as problem:
             exit_code = EXIT_NEEDS_CONFIRMATION if problem.needs_confirmation else EXIT_PROBLEM
-            if hidden:
-                problem = problem.without_values()
             message = problem.message
             if problem.needs_confirmation:
                 message += "\n(Use --aceitar-sem-links para confirmar.)"
@@ -344,13 +324,13 @@ def cmd_gerar(args):
             raise CliError(problem.code, problem.message, details=problem.details,
                            title=problem.title) from problem
         handed_over = True  # o worker libera a autorização ao terminar
-        return _run_worker(args, app, started, len(rows_plain), mode, loaded.warnings, hidden=hidden)
+        return _run_worker(args, app, started, len(rows_plain), mode, loaded.warnings)
     finally:
         if not handed_over:
             model.close()
 
 
-def _run_worker(args, app, started, item_count, mode, warnings, *, hidden=False):
+def _run_worker(args, app, started, item_count, mode, warnings):
     from PySide6.QtCore import QEventLoop, QTimer
     from core.compiled_slots import release_connected_objects
     errors: list[str] = []
@@ -364,8 +344,7 @@ def _run_worker(args, app, started, item_count, mode, warnings, *, hidden=False)
             _log(args, f"{value}%")
 
     worker.progress_updated.connect(on_progress)
-    if not hidden:  # as mensagens trazem os nomes dos arquivos, feitos dos dados
-        worker.log_updated.connect(lambda message: _log(args, message))
+    worker.log_updated.connect(lambda message: _log(args, message))
     worker.error_occurred.connect(errors.append)
     # Uma recusa no planejamento termina dentro de ``start()``, antes do laço:
     # sem esta marca, o laço esperaria para sempre por um sinal que já passou.
@@ -411,14 +390,7 @@ def _run_worker(args, app, started, item_count, mode, warnings, *, hidden=False)
         "tipo": started.kind,
         "avisos": warnings,
     }
-    if hidden:
-        result["arquivos"] = []
-        result["quantidade_de_arquivos"] = len(files)
-        result["dados_escondidos"] = True
     if errors:
-        if hidden:
-            errors = ["A geração falhou. O motivo completo pode trazer dados da tabela e está escondido; "
-                      "veja-o no programa."]
         raise CliError("generation_failed", errors[0], EXIT_GENERATION_FAILED,
                        details={**result, "erros": errors})
     if not args.json:
@@ -480,9 +452,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true",
                         help="Responde com uma linha JSON no stdout (recomendado para automações).")
     parser.add_argument("--silencioso", action="store_true", help="Não mostra progresso no stderr.")
-    parser.add_argument("--ocultar-dados", action="store_true",
-                        help="Não mostra nenhum valor da tabela: prévias com letras trocadas e sem fotos, e "
-                             "respostas sem nomes. A pessoa também pode ligar isso em Configurações, no programa.")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     p = sub.add_parser("listar", description="Lista os modelos da biblioteca.")
@@ -548,7 +517,7 @@ COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos", "e
 
 def is_cli_invocation(argv) -> bool:
     """``main.py`` usa a CLI quando o primeiro argumento é um comando ou opção global."""
-    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso", "--ocultar-dados"))
+    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso"))
 
 
 def _use_utf8_stdio() -> None:
@@ -573,11 +542,8 @@ def _use_utf8_stdio() -> None:
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     _use_utf8_stdio()
-    if "mcp" in argv[:2] and set(argv[:argv.index("mcp")]) <= {"--ocultar-dados"}:
+    if argv[:1] == ["mcp"]:
         from .mcp_server import main as mcp_main
-        if argv[0] == "--ocultar-dados":
-            # Vale para todos os pedidos deste servidor, inclusive ao programa aberto.
-            os.environ["FORNAX_OCULTAR_DADOS"] = "1"
         return mcp_main()
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -587,9 +553,6 @@ def main(argv=None) -> int:
         else:
             _ensure_qt_application()
             result = args.handler(args)
-            from .checking import data_hidden
-            if getattr(args, "dados", None) and data_hidden(args):
-                result["dados_escondidos"] = True
         if args.json:
             print(json.dumps({"ok": True, **result}, ensure_ascii=False))
         return EXIT_OK

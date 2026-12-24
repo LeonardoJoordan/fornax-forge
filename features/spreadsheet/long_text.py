@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QTableW
 
 from core.backlight import install_backlight
 from core.i18n import tr
+from core.long_text_field import field_label
 from core.resources import align_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style
@@ -60,25 +61,21 @@ class LongTextArea(QFrame):
 
     def set_fields(self, fields):
         """``fields``: lista de (nome do campo, coluna lógica na tabela)."""
-        while self._layout.count():
-            item = self._layout.takeAt(0)
-            if item.widget() is not None:
-                item.widget().deleteLater()
-            elif item.layout() is not None:
-                _delete_layout(item.layout())
+        _delete_layout(self._layout)
         self.editors = {}
         for name, column in fields:
             heading = QHBoxLayout()
             heading.setSpacing(4)
-            title = QLabel(name.upper())
+            label = field_label(name)
+            title = QLabel(label.upper())
             title.setObjectName('longTextTitle')
             heading.addWidget(title)
             heading.addStretch(1)
             editor = LongTextEditor(self)
             editor.setObjectName('longTextEditor')
-            editor.setAccessibleName(tr('Texto do campo {campo}').format(campo=name))
-            editor.setPlaceholderText(tr('Escreva ou cole aqui o texto de {campo}. '
-                                         'Enter começa um novo parágrafo.').format(campo=name))
+            editor.setAccessibleName(tr('Texto do campo {campo}').format(campo=label))
+            editor.setPlaceholderText(tr('Escreva ou cole aqui o texto do documento. '
+                                         'Enter começa um novo parágrafo.'))
             buttons = {}
             for asset_name, tag, tooltip in (('bold', 'b', tr('Negrito · Ctrl+B')),
                                              ('italic', 'i', tr('Itálico · Ctrl+I')),
@@ -164,6 +161,7 @@ def _delete_layout(layout):
     while layout.count():
         item = layout.takeAt(0)
         if item.widget() is not None:
+            item.widget().hide()  # Só some de verdade na próxima volta do laço de eventos.
             item.widget().deleteLater()
         elif item.layout() is not None:
             _delete_layout(item.layout())

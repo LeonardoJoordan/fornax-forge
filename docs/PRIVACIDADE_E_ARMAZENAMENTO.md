@@ -1,10 +1,15 @@
 # Privacidade e armazenamento local do FORNAX Forge
 
-O FORNAX Forge funciona offline. O aplicativo não possui conta de usuário, telemetria, sincronização em nuvem ou atualização automática. O programa não transmite modelos, planilhas, imagens, assinaturas ou documentos gerados.
+**O FORNAX Forge não coleta nem envia dados a ninguém, e não armazena os dados da tabela.**
 
-Essa característica não significa ausência de armazenamento. Todo o trabalho é realizado localmente e alguns arquivos podem conter dados pessoais ou institucionais.
+- **Não armazena:** os dados da tabela ficam só na memória, enquanto você trabalha. Eles somem ao trocar de modelo ou fechar o programa.
+- **Não coleta nem envia:** o programa funciona sem internet. Não tem conta de usuário, telemetria, nuvem nem atualização automática. Em Ajuda > Suporte e sugestões, ele só deixa o e-mail pronto; quem decide enviar é você.
 
-## Dados armazenados
+No seu computador ficam os modelos, as configurações e os materiais que você gera. Esses arquivos podem conter dados pessoais ou institucionais. A tabela abaixo mostra onde está cada um.
+
+Se você escolher usar um assistente de IA para ajudar no trabalho, leia também [Se você usa um assistente de IA](#se-você-usa-um-assistente-de-ia).
+
+## O que fica no seu computador
 
 | Conteúdo | Local | Permanência |
 |---|---|---|
@@ -50,9 +55,19 @@ Importação, exportação e geração intermediária usam uma pasta temporária
 
 A limpeza se limita à área temporária pertencente ao FORNAX. Modelos, backups, recuperações, arquivos gerados e outras pastas do usuário não são removidos por essa rotina. O programa não afirma realizar apagamento seguro dos blocos físicos do disco.
 
-## Controle por IA
+## Se você usa um assistente de IA
 
-O controle por IA é opcional. A linha de comando e o servidor MCP (`mcp`) só
+**Este aviso vale só para quem escolhe trabalhar com um assistente de IA.** Sem
+ele, nada muda: o FORNAX não inicia nem procura nenhum.
+
+O assistente é outro programa, separado do FORNAX. Para ajudar, ele lê o que está
+no projeto, inclusive os dados da tabela e imagens da tela, e pode enviar isso
+ao serviço de IA que o opera. O uso desses dados depende do assistente
+escolhido, e não do FORNAX, que continua sem armazenar a tabela e sem enviar
+nada. Antes de trabalhar com dados pessoais, confira as regras desse serviço.
+Numa instituição, cabe a ela decidir se usa um assistente e qual.
+
+Como a ligação funciona: a linha de comando e o servidor MCP (`mcp`) só
 executam o que um programa do próprio computador pede, e não abrem portas de
 rede. Enquanto a janela principal está aberta, o FORNAX disponibiliza
 automaticamente um canal local restrito à conta do usuário (soquete em
@@ -60,20 +75,8 @@ automaticamente um canal local restrito à conta do usuário (soquete em
 executados nessa conta podem enviar comandos sem autorização individual,
 mesmo que a opção de controle estivesse desmarcada em uma versão anterior.
 
-Esse canal permite ler e preencher a tabela aberta, sempre em memória: o
-FORNAX continua sem gravar a planilha em disco. O FORNAX não envia nada à
-internet. Porém, o assistente de IA conectado a ele pode enviar o que lê,
-inclusive dados da tabela e capturas de tela, ao serviço que o opera. Cabe à
-instituição decidir se usa o recurso e com qual assistente. Detalhes:
+Esse canal permite ler e preencher a tabela aberta, sempre em memória. Detalhes:
 `docs/CONTROLE_POR_IA.md`.
-
-Em **Configurações → Esconder a tabela dos assistentes de IA** (desligado por
-padrão), os canais do FORNAX deixam de mostrar os valores da tabela: o
-assistente recebe só as colunas, a quantidade de linhas e o tamanho dos textos,
-as prévias saem com letras trocadas e sem fotos, e a captura de tela cobre a
-tabela, a prévia e o registro. A preferência guarda apenas ligado ou desligado.
-Ela não alcança o que está fora do FORNAX: um assistente com acesso aos
-arquivos do computador pode abrir a planilha original e os arquivos gerados.
 
 ## Responsabilidade do usuário e da instituição
 

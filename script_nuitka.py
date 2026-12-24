@@ -8,7 +8,7 @@ from scripts.release_tools import (stage, inventory, collect_notices, remove_unu
                                    remove_unavailable_input_plugins, qt_plugin_families,
                                    copy_qt_translations)
 from pathlib import Path
-from core.version import APP_VERSION
+from core.version import NUMERIC_VERSION
 from core.branding import APP_DISPLAY_NAME
 
 
@@ -97,8 +97,8 @@ def build_app():
     if sistema == "Windows":
         cmd.insert(cmd.index("--plugin-enable=pyside6") + 1, "--windows-console-mode=attach")
         cmd.extend([
-            f"--product-version={APP_VERSION}",
-            f"--file-version={APP_VERSION}",
+            f"--product-version={NUMERIC_VERSION}",
+            f"--file-version={NUMERIC_VERSION}",
             "--product-name=FORNAX Forge",
         ])
         
@@ -110,7 +110,7 @@ def build_app():
 
     elif sistema == "Darwin": # macOS
         cmd.append("--macos-create-app-bundle")
-        cmd.append(f"--macos-app-version={APP_VERSION}")
+        cmd.append(f"--macos-app-version={NUMERIC_VERSION}")
         cmd.append("--macos-app-mode=gui") 
         cmd.append("--static-libpython=no") 
         cmd.append(f"--output-filename={exe_name}") # Garante o nome correto da pasta .app

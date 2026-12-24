@@ -13,8 +13,12 @@ from PySide6.QtGui import (QPen, QBrush, QColor, QTextCursor, QGuiApplication,
                            QImageReader, QPainterPath, QPainter,
                            QImageIOHandler)
 from core.i18n import tr
-from core.image_bytes import decode_image_bytes
-from core.text_layout import configure_text_document, text_geometry, variables_in_html
+from core.image_bytes import LOW_DPI, decode_image_bytes
+from core.long_text_field import (
+    FIELD as LONG_TEXT_FIELD, MARKER as LONG_TEXT_MARKER, OTHER_HTML_KEY, field_html,
+    restore_own_text, sample_text, use_field)
+from core.text_layout import (
+    build_document, configure_text_document, resolve_rich_text, text_geometry, variables_in_html)
 from core.text_state import TextState
 from .rotation_drag import (
     CORNERS as _ROTATION_CORNERS, RotationZone, init_rotation_zones, place_rotation_zones,
@@ -36,6 +40,14 @@ def _reader_logical_size(reader, raw_size):
     if transform & QImageIOHandler.Transformation.TransformationRotate90:
         return QSize(raw_size.height(), raw_size.width())
     return QSize(raw_size.width(), raw_size.height())
+
+def image_below_recommended(item):
+    """A imagem está grande demais para os pontos que o arquivo tem?"""
+    if not isinstance(item, (ImageItem, SignatureItem)) or isinstance(item, RectangleItem):
+        return False
+    scale = max(item._current_w / max(item._logical_w, 1), item._current_h / max(item._logical_h, 1))
+    return DPI / max(scale, 1e-6) < LOW_DPI
+
 
 def _load_proxy_pixmap(path):
     """
@@ -1720,7 +1732,17 @@ class SignatureItem(QGraphicsPixmapItem):
 
 class BleedTextItem(QGraphicsTextItem):
     """Subclasse para evitar o corte visual de letras massivas que vazam a caixa lógica (ex: perna do j)."""
+    # Texto de exemplo (caixa de texto longo): quantas vezes ele se repete para
+    # preencher a caixa e onde termina a última linha que cabe nela.
+    sample_repeats = 1
+    sample_bottom = None
+
     def paint(self, painter, option, widget=None):
+        if self.sample_bottom is not None:
+            # Só linhas inteiras: o pé da caixa é o fim do texto que se vê.
+            area = self.boundingRect()
+            area.setBottom(self.sample_bottom)
+            painter.setClipRect(area, Qt.ClipOperation.IntersectClip)
         # Retira somente a moldura de foco do item, preservando cursor e seleção
         # de caracteres desenhados pelo documento de texto.
         clean_option = QStyleOptionGraphicsItem(option)
@@ -1794,12 +1816,19 @@ def _invalidate_board_text_cutouts(item, *, layout_only=False):
             window._invalidate_board_cutouts()
 
 
+# Limite para uma letra minúscula numa caixa enorme não encher o documento.
+SAMPLE_MAX_REPEATS = 12
+
+
 class DesignerBox(QGraphicsRectItem):
     SNAP_DISTANCE = 15
 
     def mouseDoubleClickEvent(self, event):
         if self.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable:
             self.scene().views()[0].window().canvas_edit.begin(self)
+            if self.state.flow:
+                event.accept()  # O exemplo não se edita; begin() já avisou.
+                return
             cursor = self.text_item.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.End)
             self.text_item.setTextCursor(cursor)
@@ -1957,7 +1986,68 @@ class DesignerBox(QGraphicsRectItem):
 
     def get_placeholders(self):
         return variables_in_html(self.state.html_content)
-    
+
+    def own_text(self):
+        """O texto que vai para o modelo; o de exemplo existe só na tela."""
+        return LONG_TEXT_MARKER if self.state.flow else self.text_item.toPlainText()
+
+    def set_text_flow(self, enabled):
+        """Marca ou desmarca a caixa como texto longo, sem perder o que estava nela."""
+        self.state.flow = bool(enabled)
+        box = {"html": self.state.html_content, "id": self.state.html_content,
+               "rich_text_version": getattr(self.state, 'rich_text_version', 0),
+               OTHER_HTML_KEY: self.state.flow_other_html}
+        if use_field(box) if enabled else restore_own_text(box):
+            self.state.html_content = box["html"]
+            self.state.rich_text_version = box["rich_text_version"]
+            self.state.flow_other_html = box.get(OTHER_HTML_KEY, "")
+        self.apply_state()
+        self.update()
+
+    def format_field(self, char_format):
+        """Muda a letra do texto longo: vale para o campo, e o exemplo acompanha."""
+        document = build_document(self.text_layout_data(), self.state.html_content, layout=False)
+        cursor = QTextCursor(document)
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.mergeCharFormat(char_format)
+        self.state.rich_text_version = 1
+        # Só a letra: recuo, entrelinha e espaços continuam sendo da caixa.
+        self.state.html_content = field_html(document.toHtml())
+        self.apply_state()
+
+    def _displayed_html(self):
+        if not self.state.flow:
+            return self.state.html_content
+        sample = {LONG_TEXT_FIELD: sample_text(self.text_item.sample_repeats)}
+        box = {**self.text_layout_data(), "html": self.state.html_content}
+        return resolve_rich_text(box, sample) or self.state.html_content
+
+    def _fit_sample(self, offset):
+        """Mostra só as linhas do exemplo que cabem na caixa.
+
+        O começo da caixa é fixo e o pé marca a distância até o que vem embaixo
+        (decisão do usuário): o exemplo termina junto do pé, sem passar por cima
+        da data ou da assinatura. Devolve quantas repetições faltam para chegar lá.
+        """
+        text = self.text_item
+        height = self.rect().height() - offset + 1
+        layout = text.document().documentLayout()
+        shown = bottom = None
+        block = text.document().begin()
+        while block.isValid():
+            top = layout.blockBoundingRect(block).y()
+            for index in range(block.layout().lineCount()):
+                line = block.layout().lineAt(index)
+                bottom = top + line.y() + line.height()
+                if shown is None or bottom <= height:
+                    shown = bottom
+            block = block.next()
+        if text.sample_bottom != shown:
+            text.sample_bottom = shown
+            text.update()
+        if not bottom or bottom >= height:
+            return text.sample_repeats
+        return min(SAMPLE_MAX_REPEATS, math.ceil(text.sample_repeats * height / bottom))
 
     @contextmanager
     def _text_layout_batch(self):
@@ -1983,7 +2073,7 @@ class DesignerBox(QGraphicsRectItem):
             blocked = self.text_item.blockSignals(True)
             try:
                 doc = configure_text_document(
-                    self.text_item.document(), self.text_layout_data(), self.state.html_content,
+                    self.text_item.document(), self.text_layout_data(), self._displayed_html(),
                 )
                 self.text_item.setFont(doc.defaultFont())
                 self.text_item.setDefaultTextColor(QColor(self.state.font_color))
@@ -1998,7 +2088,10 @@ class DesignerBox(QGraphicsRectItem):
             self.text_item.setTextCursor(cursor)
 
     def text_layout_data(self):
-        return {**vars(self.state), "w": self.rect().width(), "h": self.rect().height()}
+        data = {**vars(self.state), "w": self.rect().width(), "h": self.rect().height()}
+        if self.state.flow:
+            data["vertical_align"] = "top"  # O texto longo sempre começa no topo da caixa.
+        return data
 
     def recalculate_text_position(self):
         if self._text_layout_depth:
@@ -2009,15 +2102,23 @@ class DesignerBox(QGraphicsRectItem):
     def _recalculate_text_geometry(self):
         # setTextWidth pode notificar o documento. A medida feita após essa
         # chamada já considera a largura final, sem recursão intermediária.
+        repeats = 0
         self._text_layout_depth += 1
         try:
             self.text_item.setTextWidth(self.rect().width())
             y, _top, _height = text_geometry(self.text_item.document(), self.text_layout_data())
             self.text_item.setPos(0, y)
+            if self.state.flow:
+                repeats = self._fit_sample(y)
+            else:
+                self.text_item.sample_bottom = None
             _invalidate_board_text_cutouts(self, layout_only=True)
         finally:
             self._text_layout_depth -= 1
             self._text_layout_pending = False
+        if repeats > self.text_item.sample_repeats:
+            self.text_item.sample_repeats = repeats
+            self.apply_state()
 
     def update_center(self):
         rect = self.rect()

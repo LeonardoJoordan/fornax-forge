@@ -30,7 +30,7 @@ from scripts.release_tools import QT_TRANSLATIONS, copy_qt_translations
 # português, registros de falhas e avisos para quem programa.
 NOT_ON_SCREEN = (
     'features/cli/', 'features/workspace/live_control.py', 'features/generator/reference_compare.py',
-    'features/generator/model_check.py', 'features/generator/worst_cases.py', 'core/data_privacy.py',
+    'features/generator/model_check.py', 'features/generator/worst_cases.py',
     'core/diagnostic_logs.py', 'core/session_log.py', 'core/backlight.py', 'core/ui_font.py',
     'core/help_catalog.py', 'core/i18n.py', 'core/paths.py', 'features/spreadsheet/', 'features/tutorial/',
     'features/editor/history_capture.py', 'features/editor/main.py',

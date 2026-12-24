@@ -169,7 +169,7 @@ e [Controle por IA](docs/CONTROLE_POR_IA.md).
 
 Antes de gerar, o assistente pode usar o comando `conferir`, que lista o que
 sairia errado: textos que não cabem ou se sobrepõem, campos vazios, fotos que
-faltam. Em Configurações, é possível esconder a tabela dos assistentes de IA.
+faltam.
 
 ```bash
 .venv/bin/python main.py --json inspecionar modelo.fornax

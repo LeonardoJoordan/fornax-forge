@@ -7,8 +7,7 @@ Protocolo: cada pedido é uma linha JSON ``{"acao": "...", ...}``; cada resposta
 é uma linha JSON ``{"ok": true, ...}`` ou ``{"ok": false, "erro": {...}}``.
 
 A planilha continua só em memória: as ações leem e preenchem a tabela aberta,
-mas nunca gravam os dados em disco. Com "Esconder a tabela dos assistentes de
-IA" ligado (Configurações), nenhuma resposta traz os valores dela.
+mas nunca gravam os dados em disco.
 """
 
 from __future__ import annotations
@@ -23,11 +22,10 @@ import time
 from collections import deque
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtCore import QObject, QTimer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-from core.data_privacy import NOTICE, mask_row, summarize_columns, table_hidden
+from core.column_summary import summarize_columns
 
 FLATPAK_APP_ID = "com.leobelisario.FornaxForge"
 SOCKET_NAME = "fornax-control"
@@ -76,8 +74,8 @@ class LongTask:
     ``steps`` é um gerador; ``finish`` monta a resposta quando ele acaba.
     """
 
-    def __init__(self, steps, finish, *, hidden=False):
-        self.steps, self.finish, self.hidden = steps, finish, hidden
+    def __init__(self, steps, finish):
+        self.steps, self.finish = steps, finish
 
     def advance(self, seconds=TASK_SLICE_SECONDS) -> bool:
         limit = time.monotonic() + seconds
@@ -216,7 +214,7 @@ class LiveControlServer(QObject):
         if socket not in self._buffers:
             self._tasks.popleft()  # quem pediu já foi embora
         else:
-            reply = self._guarded(lambda: task.result() if task.advance() else None, task.hidden)
+            reply = self._guarded(lambda: task.result() if task.advance() else None)
             if reply is not None:
                 self._tasks.popleft()
                 self._reply(socket, reply)
@@ -237,10 +235,10 @@ class LiveControlServer(QObject):
         if not isinstance(request, dict):
             return {"ok": False, "erro": {"codigo": "invalid_request",
                                           "mensagem": "O pedido deve ser um objeto JSON."}}
-        return self._guarded(lambda: self.handle(request), self._hidden(request))
+        return self._guarded(lambda: self.handle(request))
 
     @staticmethod
-    def _guarded(work, hidden) -> dict | LongTask | None:
+    def _guarded(work) -> dict | LongTask | None:
         """Executa e transforma qualquer falha em resposta de erro."""
         try:
             reply = work()
@@ -251,9 +249,8 @@ class LiveControlServer(QObject):
                 payload["detalhes"] = error.details
             return {"ok": False, "erro": payload}
         except Exception as error:  # noqa: BLE001 - o programa aberto nunca cai por um pedido
-            # A mensagem de um erro inesperado pode trazer um valor da tabela.
             return {"ok": False, "erro": {"codigo": "internal_error",
-                                          "mensagem": type(error).__name__ if hidden else str(error)}}
+                                          "mensagem": str(error) or type(error).__name__}}
 
     # -- ações --------------------------------------------------------------
 
@@ -268,10 +265,6 @@ class LiveControlServer(QObject):
     @classmethod
     def actions(cls) -> list[str]:
         return sorted(name.removeprefix("action_") for name in dir(cls) if name.startswith("action_"))
-
-    def _hidden(self, request) -> bool:
-        """Se esta resposta deve esconder os valores da tabela."""
-        return table_hidden(self.window.settings, requested=request.get("ocultar_dados") is True)
 
     def _generating(self) -> bool:
         return bool(getattr(self.window, "_generation_running", False))
@@ -298,7 +291,6 @@ class LiveControlServer(QObject):
         library = window._current_library_entry()
         status = getattr(window, "_active_fornax_status", None)
         last_output = getattr(window, "_last_forge_output_dir", None)
-        hidden = self._hidden(request)
         return {
             "versao": APP_VERSION,
             "modelo_ativo": window.preview_panel.cbo_models.currentText() or None,
@@ -316,9 +308,7 @@ class LiveControlServer(QObject):
             "progresso": window.progress_bar.value(),
             "ultima_pasta_gerada": str(last_output) if last_output else None,
             "editor_aberto": editor_open,
-            "dados_escondidos": hidden,
-            # O log cita os nomes dos arquivos, que costumam ser os das pessoas.
-            "mensagens": lines[-count:] if count and not hidden else [],
+            "mensagens": lines[-count:] if count else [],
         }
 
     def _model_type(self):
@@ -400,8 +390,6 @@ class LiveControlServer(QObject):
     def action_planilha_ler(self, request):
         table = self.window.table_panel.table
         columns = _column_lookup(table)
-        if self._hidden(request):
-            return {"dados_escondidos": True, "aviso": NOTICE, **self.action_planilha_resumo(request)}
         limit = request.get("limite", 1000)
         limit = limit if isinstance(limit, int) and limit > 0 else 1000
         from PySide6.QtCore import Qt
@@ -421,7 +409,7 @@ class LiveControlServer(QObject):
         return {"colunas": list(columns), "linhas": rows, "total": table.rowCount()}
 
     def action_planilha_resumo(self, _request):
-        """O que há em cada coluna, sem mostrar nenhum valor."""
+        """O que há em cada coluna: preenchidas, vazias, tipo e tamanhos."""
         table = self.window.table_panel.table
         checkable = set(table._signature_columns())
         columns = {name: index for name, index in _column_lookup(table).items() if index not in checkable}
@@ -564,7 +552,7 @@ class LiveControlServer(QObject):
         )
 
     def action_conferir(self, request):
-        """O que sairia errado com a tabela atual. Nunca traz os valores dela."""
+        """O que sairia errado com a tabela atual."""
         window = self._ready_model()
         check = self._model_check(window)
         ignored = request.get("ignorar") or []
@@ -573,17 +561,16 @@ class LiveControlServer(QObject):
         def finish():
             report = check.report()
             report.problems = [problem for problem in report.problems if problem.code not in ignored]
-            return {**report.as_dict(), "dados_escondidos": self._hidden(request)}
+            return report.as_dict()
 
-        return LongTask(check.steps(), finish, hidden=self._hidden(request))
+        return LongTask(check.steps(), finish)
 
     def action_previa(self, request):
         """Uma linha da tabela (ou os piores casos) desenhada pelo programa, sem abrir nada."""
-        from core.dynamic_images import dynamic_image_fields
         from features.cli.app import CliError, preview_image
         from features.generator.worst_cases import MAX_CASES, worst_cases_image, worst_rows
         window = self._ready_model()
-        document, hidden = window.cached_model_document, self._hidden(request)
+        document = window.cached_model_document
         side = self._whole(request, "lado_max", 1600, 200, 6000)
         worst = request.get("piores")
         if worst is not None:
@@ -598,11 +585,11 @@ class LiveControlServer(QObject):
             def finish():
                 report = check.report()
                 cases = worst_rows(check, worst)
-                image = worst_cases_image(check, cases, max_side=side, hidden=hidden)
+                image = worst_cases_image(check, cases, max_side=side)
                 return {"casos": [case.as_dict() for case in cases], "resumo": report.as_dict()["resumo"],
                         **self._image_reply(image, request)}
 
-            return LongTask(check.steps(), finish, hidden=hidden)
+            return LongTask(check.steps(), finish)
         plain, rich, sources = window._scrape_table_data(include_sources=True, one_copy=True)
         if document.get("organogram") is None and request.get("linha") is not None:
             row = self._whole(request, "linha", 1, 1, max(1, window.table_panel.table.rowCount()))
@@ -612,9 +599,6 @@ class LiveControlServer(QObject):
             plain, rich = [plain[index]], [rich[index]]
         elif document.get("organogram") is None:
             plain = rich = None  # sem linha pedida, mostra o modelo com os nomes dos campos
-        if hidden and rich:
-            images = set(dynamic_image_fields(document))
-            plain, rich = [[mask_row(row, images) for row in rows] for rows in (plain, rich)]
         try:
             image = preview_image(document, window._fornax_asset_provider, plain=plain, rich=rich,
                                   page_number=self._whole(request, "pagina", 1, 1, 100), max_side=side,
@@ -671,8 +655,6 @@ class LiveControlServer(QObject):
             check_dynamic_images(window.cached_model_document or {}, rows_plain, source_rows,
                                  window.table_panel.txt_dynamic_image_dir.text().strip())
         except GenerationProblem as problem:
-            if self._hidden(request):
-                problem = problem.without_values()
             raise LiveControlError(problem.code, problem.message, details=problem.details) from problem
         mode, _format, _single = window._current_export_mode()
         try:
@@ -715,24 +697,7 @@ class LiveControlServer(QObject):
                     raise LiveControlError("editor_closed", "O editor não está aberto.")
             except RuntimeError as error:
                 raise LiveControlError("editor_closed", "O editor não está aberto.") from error
-        pixmap = widget.grab()
-        if widget is self.window and self._hidden(request):
-            self._cover_data(pixmap)
-        return self._image_reply(pixmap.toImage(), request)
-
-    def _cover_data(self, pixmap):
-        """Tapa na captura tudo o que mostra dados: tabela, prévia e log."""
-        window = self.window
-        painter = QPainter(pixmap)
-        for area in (window.table_panel, window.preview_panel.preview_stack, window.log_panel):
-            if not area.isVisible():
-                continue
-            rect = QRect(area.mapTo(window, QPoint(0, 0)), area.size())
-            painter.fillRect(rect, QColor("#30343c"))
-            painter.setPen(QColor("#c9d0db"))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
-                             "Dados escondidos dos assistentes de IA")
-        painter.end()
+        return self._image_reply(widget.grab().toImage(), request)
 
 
 # ---------------------------------------------------------------------------

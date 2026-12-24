@@ -2,7 +2,6 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
-    <message><source>{quantidade} referência(s) de imagem precisam ser corrigidas. A primeira está na linha {linha}, campo '{campo}'.</source><translation>Hay que corregir {quantidade} referencia(s) de imagen. La primera está en la fila {linha}, campo '{campo}'.</translation></message>
     <message><source>{linhas} e {ultima}</source><translation>{linhas} y {ultima}</translation></message>
     <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} y {quantidade} más</translation></message>
     <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>El texto “{nome}” está encima de la firma “{outro}”{onde}.</translation></message>
@@ -77,8 +76,6 @@
     <message><source>foto de baixa resolução</source><translation>foto de baja resolución</translation></message>
     <message><source>foto muito cortada</source><translation>foto muy recortada</translation></message>
     <message><source>Linha {linha}</source><translation>Fila {linha}</translation></message>
-    <message><source>Esconder a tabela dos assistentes de IA</source><translation>Ocultar la tabla a los asistentes de IA</translation></message>
-    <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>La IA sigue ayudando con la plantilla y la revisión, pero no ve nombres, notas ni fotos</translation></message>
     <message><source>Fundo das folhas</source><translation>Fondo de las hojas</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Fondo de las hojas: las capas debajo de esta línea se repiten en todas las hojas, en el mismo lugar. Arrastre la línea para elegir qué es fondo. La caja del texto continuo siempre queda encima de ella.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Texto continuo: {folhas} hoja(s) de {registros} registro(s) en la hoja de impresión.</translation></message>
@@ -94,7 +91,6 @@
     <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>
     <message><source>DADOS</source><translation>DATOS</translation></message>
     <message><source>Texto do campo {campo}</source><translation>Texto del campo {campo}</translation></message>
-    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Escriba o pegue aquí el texto de {campo}. Enter comienza un nuevo párrafo.</translation></message>
     <message><source>Texto não gerado</source><translation>Texto no generado</translation></message>
     <message><source>O texto digitado ainda não foi gerado.</source><translation>El texto escrito todavía no se ha generado.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si continúa, el texto se descartará.</translation></message>
@@ -4031,7 +4027,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribuir verticalmente (3 o más objetos)</translation></message>
     <message><source>Encaixar em</source><translation>Ajustar a</translation></message>
     <message><source>Caixa adaptativa (texto corrido)</source><translation>Caja adaptable (texto continuo)</translation></message>
-    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>El texto continúa en hojas nuevas, que repiten solo el fondo. Lo que esté debajo de esta caja sigue el final del texto.</translation></message>
     <message><source>Espaço entre parágrafos (em linhas)</source><translation>Espacio entre párrafos (en líneas)</translation></message>
     <message><source>TEXTO CORRIDO</source><translation>TEXTO CONTINUO</translation></message>
     <message><source>Margem de cima das folhas seguintes</source><translation>Margen superior de las hojas siguientes</translation></message>
@@ -4351,8 +4346,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Escolha o tamanho do cartão</source><translation>Elija el tamaño de la tarjeta</translation></message>
     <message><source>Esta é a medida real: é assim que ele vai sair no papel. Escolha A5 na lista.</source><translation>Esta es la medida real: así saldrá en el papel. Elija A5 en la lista.</translation></message>
     <message><source>Coloque a arte</source><translation>Ponga el diseño</translation></message>
-    <message><source>Estique até cobrir a folha</source><translation>Estírela hasta cubrir la hoja</translation></message>
-    <message><source>Arraste a imagem para um canto da folha e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source><translation>Arrastre la imagen a una esquina de la hoja y tire del control de la esquina opuesta. Cerca del borde, encaja.</translation></message>
     <message><source>Tranque a arte</source><translation>Bloquee el diseño</translation></message>
     <message><source>Você já fez isso: o cadeado fica em Camadas.</source><translation>Ya lo hizo antes: el candado está en Capas.</translation></message>
     <message><source>Desenhe uma faixa</source><translation>Dibuje una franja</translation></message>
@@ -4423,9 +4416,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Desta vez, o tipo é Textos longos.</source><translation>Esta vez, el tipo es Textos largos.</translation></message>
     <message><source>Coloque o papel timbrado</source><translation>Ponga el papel membretado</translation></message>
     <message><source>Em todas as folhas</source><translation>En todas las hojas</translation></message>
-    <message><source>Um campo para o texto inteiro</source><translation>Un campo para el texto entero</translation></message>
     <message><source>Escreva o fim do documento</source><translation>Escriba el final del documento</translation></message>
-    <message><source>Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele.</source><translation>Añada un texto más. Lo que queda debajo del texto largo baja junto con él.</translation></message>
     <message><source>Cole o texto do elogio</source><translation>Pegue el texto del elogio</translation></message>
     <message><source>Copiei um texto curto. Clique no quadro grande e cole.</source><translation>Copié un texto corto. Haga clic en el cuadro grande y péguelo.</translation></message>
     <message><source>Agora, um texto bem maior</source><translation>Ahora, un texto mucho mayor</translation></message>
@@ -4433,7 +4424,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Gere o documento</source><translation>Genere el documento</translation></message>
     <message><source>Escolha PDF: as folhas saem juntas, na ordem.</source><translation>Elija PDF: las hojas salen juntas, en orden.</translation></message>
     <message><source>A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.</source><translation>La caja de texto se borró. Pulse Ctrl+Z para recuperarla.</translation></message>
-    <message><source>Dê dois cliques na frase do meio da folha.</source><translation>Haga doble clic en la frase del centro de la hoja.</translation></message>
     <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura, que neste ano reuniu mais de quatrocentas pessoas em cinco dias. O resultado começou a ser construído meses antes, com reuniões curtas, listas bem feitas e muita conversa com cada equipe.</source><translation>Dejamos constancia de nuestro reconocimiento a Ana Silva por el trabajo en la Semana de la Lectura, que este año reunió a más de cuatrocientas personas en cinco días. El resultado empezó a construirse meses antes, con reuniones cortas, listas bien hechas y mucha conversación con cada equipo.</translation></message>
     <message><source>Na preparação, foram organizados os convites, a escala de voluntários e a arrumação das salas. Cada escola visitante recebeu um horário próprio e um roteiro, o que evitou filas e deixou as crianças aproveitarem o espaço com tranquilidade. Nenhum grupo voltou para casa sem participar.</source><translation>En la preparación se organizaron las invitaciones, los turnos de voluntariado y el arreglo de las salas. Cada escuela visitante recibió un horario propio y un recorrido, lo que evitó filas y permitió que las niñas y los niños disfrutaran del espacio con tranquilidad. Ningún grupo volvió a casa sin participar.</translation></message>
     <message><source>No segundo dia, uma chuva forte alagou a entrada principal pouco antes da abertura. Em menos de uma hora, as atividades foram para o salão dos fundos, os visitantes foram avisados e a programação seguiu sem cancelamentos. Muita gente só soube do problema quando a semana já havia terminado.</source><translation>El segundo día, una fuerte lluvia inundó la entrada principal poco antes de la apertura. En menos de una hora, las actividades pasaron al salón del fondo, se avisó a los visitantes y la programación siguió sin cancelaciones. Mucha gente solo supo del problema cuando la semana ya había terminado.</translation></message>
@@ -4445,13 +4435,11 @@ Bloques disponibles: {nomes}</translation>
     <message><source>O texto apareceu por cima!</source><translation>¡El texto apareció encima!</translation></message>
     <message><source>O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.</source><translation>Lo que queda debajo de la línea se repite en todas las hojas, siempre en el mismo lugar.</translation></message>
     <message><source>A margem das outras folhas fica no painel da direita, em Texto corrido.</source><translation>El margen de las otras hojas está en el panel de la derecha, en Texto continuo.</translation></message>
-    <message><source>Este campo aceita páginas e páginas!</source><translation>¡Este campo acepta páginas y páginas!</translation></message>
     <message><source>Coube em uma folha!</source><translation>¡Cupo en una hoja!</translation></message>
     <message><source>Nasceu outra folha!</source><translation>¡Nació otra hoja!</translation></message>
     <message><source>O papel timbrado se repetiu, e a data foi sozinha para depois do fim do texto.</source><translation>El papel membretado se repitió, y la fecha pasó sola al final del texto.</translation></message>
     <message><source>Pronto! {numero} folhas em {tempo} s</source><translation>¡Listo! {numero} hojas en {tempo} s</translation></message>
     <message><source>Em Camadas, arraste o papel para baixo da linha Fundo das folhas.</source><translation>En Capas, arrastre el papel debajo de la línea Fondo de las hojas.</translation></message>
-    <message><source>Aperte Ctrl+A e escreva: {texto}</source><translation>Pulse Ctrl+A y escriba: {texto}</translation></message>
     <message><source>Elogio a {nome}</source><translation>Elogio a {nome}</translation></message>
     <message><source>{data}
 A Coordenação</source><translation>{data}
@@ -4473,7 +4461,6 @@ La Coordinación</translation></message>
     <message><source>Docente</source><translation>Docente</translation></message>
     <message><source>Clique no círculo para selecioná-lo.</source><translation>Haga clic en el círculo para seleccionarlo.</translation></message>
     <message><source>Este passo é em outra página: volte para ela nos botões embaixo da folha.</source><translation>Este paso es en otra página: vuelva a ella con los botones debajo de la hoja.</translation></message>
-    <message><source>Ela já está trancada: abra o cadeado para poder esticar.</source><translation>Ya está bloqueada: abra el candado para poder estirarla.</translation></message>
     <message><source>Com o círculo selecionado, clique em Usar imagem variável.</source><translation>Con el círculo seleccionado, haga clic en Usar imagen variable.</translation></message>
     <message><source>Escolha o tipo e comece em branco, como antes.</source><translation>Elija el tipo y empiece en blanco, como antes.</translation></message>
     <message><source>Confirme o nome e depois encerre a edição.</source><translation>Confirme el nombre y luego finalice la edición.</translation></message>
@@ -4481,7 +4468,6 @@ La Coordinación</translation></message>
     <message><source>Clicar em OK</source><translation>Hacer clic en Aceptar</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha deitada.</source><translation>Falta girar la hoja: haga clic en el botón de la hoja horizontal.</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha em pé.</source><translation>Falta girar la hoja: haga clic en el botón de la hoja vertical.</translation></message>
-    <message><source>Cobrir a folha inteira</source><translation>Cubrir toda la hoja</translation></message>
     <message><source>Trancar no cadeado</source><translation>Bloquear con el candado</translation></message>
     <message><source>Escreva: {texto}</source><translation>Escriba: {texto}</translation></message>
     <message><source>Crachá para imprimir</source><translation>Credencial para imprimir</translation></message>
@@ -4996,6 +4982,116 @@ La Coordinación</translation></message>
     <message><source>L</source><translation>An</translation></message>
     <message><source>A</source><translation>Al</translation></message>
     <message><source>Log</source><translation>Registro</translation></message>
+    <message>
+      <source>Ela já está trancada: abra o cadeado para poder ajustar.</source>
+      <translation>Ya está bloqueada: abra el candado para poder ajustarla.</translation>
+    </message>
+    <message>
+      <source>Ajustar à folha</source>
+      <translation>Ajustarla a la hoja</translation>
+    </message>
+    <message>
+      <source>Puxe os cantos da imagem até a beirada da folha.</source>
+      <translation>Tire de las esquinas de la imagen hasta el borde de la hoja.</translation>
+    </message>
+    <message>
+      <source>Ajuste a arte à folha</source>
+      <translation>Ajuste el diseño a la hoja</translation>
+    </message>
+    <message>
+      <source>Ela é maior que a folha: arraste-a para um canto e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source>
+      <translation>Es más grande que la hoja: arrástrelo a una esquina y tire del control de la esquina opuesta. Cerca del borde, encaja.</translation>
+    </message>
+    <message>
+      <source>Diminuir uma imagem mantém a qualidade. Aumentar demais deixa a resolução abaixo da recomendada.</source>
+      <translation>Reducir una imagen conserva la calidad. Ampliarla demasiado deja la resolución por debajo de la recomendada.</translation>
+    </message>
+    <message>
+      <source>Ele está trancado: abra o cadeado para poder arrastar.</source>
+      <translation>Está bloqueado: abra el candado para poder arrastrarlo.</translation>
+    </message>
+    <message>
+      <source>Recuar a primeira linha</source>
+      <translation>Aplicar sangría a la primera línea</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você ver como fica. No campo em destaque, arraste as setinhas para recuar a primeira linha.</source>
+      <translation>Este texto es solo un ejemplo, para que vea cómo queda. En el campo destacado, arrastre las flechitas para aplicar sangría a la primera línea.</translation>
+    </message>
+    <message>
+      <source>Separar os parágrafos</source>
+      <translation>Separar los párrafos</translation>
+    </message>
+    <message>
+      <source>Agora arraste as setinhas deste outro campo, que separa um parágrafo do outro.</source>
+      <translation>Ahora arrastre las flechitas de este otro campo, que separa un párrafo de otro.</translation>
+    </message>
+    <message>
+      <source>Agora, tranque o papel</source>
+      <translation>Ahora, bloquee el papel</translation>
+    </message>
+    <message>
+      <source>Ele já está no lugar certo, e o cadeado evita que saia dali.</source>
+      <translation>Ya está en el lugar correcto, y el candado evita que se mueva de ahí.</translation>
+    </message>
+    <message>
+      <source>Deixe o texto do seu jeito</source>
+      <translation>Deje el texto a su gusto</translation>
+    </message>
+    <message>
+      <source>Adicione mais um texto. Ele acompanha o fim do texto longo, sempre com esta mesma distância.</source>
+      <translation>Añada un texto más. Acompaña el final del texto largo, siempre a esta misma distancia.</translation>
+    </message>
+    <message>
+      <source>Clique no texto de exemplo para selecioná-lo.</source>
+      <translation>Haga clic en el texto de ejemplo para seleccionarlo.</translation>
+    </message>
+    <message>
+      <source>Você viu o resultado na hora!</source>
+      <translation>¡Vio el resultado al instante!</translation>
+    </message>
+    <message>
+      <source>Este texto de exemplo não é impresso nem vai para a tabela. O verdadeiro, você cola depois de salvar, e ele sai com esta aparência.</source>
+      <translation>Este texto de ejemplo no se imprime ni va a la tabla. El verdadero lo pega después de guardar, y sale con este aspecto.</translation>
+    </message>
+    <message>
+      <source>Texto longo</source>
+      <translation>Texto largo</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: ele não é impresso nem vai para a tabela. Use-o para ajustar a letra, o alinhamento, o recuo da primeira linha e o espaço entre os parágrafos, vendo o resultado na hora, antes de escrever o seu.</source>
+      <translation>Este texto es solo un ejemplo: no se imprime ni va a la tabla. Úselo para ajustar la letra, la alineación, la sangría de la primera línea y el espacio entre los párrafos, viendo el resultado al instante, antes de escribir el suyo.</translation>
+    </message>
+    <message>
+      <source>O seu texto é escrito depois, na tela principal, no espaço Texto longo. Ele pode ser menor ou maior do que este. Quando não couber na primeira folha, continua sozinho nas folhas seguintes.</source>
+      <translation>Su texto se escribe después, en la pantalla principal, en el espacio Texto largo. Puede ser más corto o más largo que este. Cuando no quepa en la primera hoja, continúa solo en las hojas siguientes.</translation>
+    </message>
+    <message>
+      <source>O começo da caixa fica sempre no mesmo lugar. O fim dela marca a distância até o que vem embaixo, como a data e a assinatura, que acompanham a última linha do texto.</source>
+      <translation>El comienzo de la caja queda siempre en el mismo lugar. Su final marca la distancia hasta lo que viene debajo, como la fecha y la firma, que acompañan la última línea del texto.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você acertar a formatação.
+O seu texto é escrito na tela principal, no espaço Texto longo.</source>
+      <translation>Este texto es solo un ejemplo, para que ajuste el formato.
+Su texto se escribe en la pantalla principal, en el espacio Texto largo.</translation>
+    </message>
+    <message>
+      <source>Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. Diminua a imagem ou use um arquivo maior.</source>
+      <translation>Con este tamaño, la resolución de la imagen está por debajo de la recomendada para imprimir. Reduzca la imagen o use un archivo más grande.</translation>
+    </message>
+    <message>
+      <source>O texto é escrito na tela principal e, quando não cabe, continua em novas folhas. Aqui aparece um exemplo, para você formatar; o que estiver abaixo desta caixa acompanha o fim do texto. Ao desmarcar, o que estava escrito nela volta.</source>
+      <translation>El texto se escribe en la pantalla principal y, cuando no cabe, continúa en hojas nuevas. Aquí aparece un ejemplo, para que le dé formato; lo que esté debajo de esta caja acompaña el final del texto. Al desmarcar la opción, vuelve lo que estaba escrito en la caja.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: o seu é escrito na tela principal.</source>
+      <translation>Este texto es solo un ejemplo: el suyo se escribe en la pantalla principal.</translation>
+    </message>
+    <message>
+      <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
+      <translation>Escriba o pegue aquí el texto del documento. Enter comienza un nuevo párrafo.</translation>
+    </message>
   </context>
   <context>
     <name>EditorProtection</name>

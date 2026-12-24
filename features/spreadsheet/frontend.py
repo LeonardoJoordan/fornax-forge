@@ -10,6 +10,7 @@ from core.resources import action_icon_path, align_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, theme_color, theme_manager
 from core.i18n import tr
+from core.long_text_field import field_label
 from .headers import is_signature_header
 
 
@@ -421,7 +422,7 @@ def install_frontend(panel):
         signature_cell = is_signature_header(header)
         hint.setText(
             tr('Linha {row}  /  {column}    ·    Duplo clique para editar').format(
-                row=row + 1, column=header.text()
+                row=row + 1, column=field_label(header.text())
             ) if row >= 0 and header else tr('Cole do Excel ou Google Sheets com Ctrl+V')
         )
         item = table.item(row, column) if row >= 0 and column >= 0 else None

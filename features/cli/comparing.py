@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from .app import CliError, _ensure_qt_application, _mask_preview, _open_model, _preview_row
+from .app import CliError, _ensure_qt_application, _open_model, _preview_row
 
 LEGEND = {
     "sobrepor": "Vermelho: só na foto. Azul: só no modelo. Escuro: os dois coincidem.",
@@ -87,7 +87,7 @@ def cmd_comparar(args):
     try:
         if model.document.get("organogram") is not None and args.modo != PHOTO:
             raise CliError("unsupported", "No organograma, a comparação ainda não existe: use a prévia.")
-        plain, rich = _mask_preview(args, model, *_preview_row(args, model))
+        plain, rich = _preview_row(args, model)
         try:
             compare = ReferenceCompare(
                 model.document, load_photo(photo_path), corners=corners, page_number=args.pagina,

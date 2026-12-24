@@ -58,15 +58,13 @@ class ModelCheckTest(Base):
         smaller = apply_operations(document, [{"op": "alterar", "alvo": "Nome", "tamanho": size}])[0]
         self.assertNotIn("texto_nao_cabe", codes(self.check(smaller, rows)))
 
-    def test_messages_never_carry_the_values(self):
-        """A resposta da conferência é o que o assistente de IA vê."""
+    def test_problems_in_the_table_show_what_is_written_there(self):
         document = card(NAME, {**NAME, "nome": "Cargo", "texto": "{cargo}", "y_mm": 14})
         rows = [{"nome": LONG, "cargo": "Coordenadora Pedagógica"}, {"nome": "", "cargo": "#REF!"},
                 {"nome": "Ana", "cargo": "Zeladora"}, {"nome": "Ana", "cargo": "Zeladora"}]
-        text = json.dumps(self.check(document, rows).as_dict(), ensure_ascii=False)
-        for secret in ("Maria", "Aparecida", "Coordenadora", "Zeladora", "#REF"):
-            self.assertNotIn(secret, text)
-        self.assertTrue({"campo_vazio", "valor_suspeito", "linhas_repetidas"} <= codes(self.check(document, rows)))
+        report = self.check(document, rows)
+        self.assertTrue({"campo_vazio", "valor_suspeito", "linhas_repetidas"} <= codes(report))
+        self.assertEqual(only(report, "valor_suspeito").as_dict()["valores"], ["#REF!"])
 
     def test_overlap_only_counts_when_the_letters_touch(self):
         below = {**NAME, "nome": "Cargo", "texto": "{cargo}", "y_mm": 16}
@@ -108,7 +106,7 @@ class ModelCheckTest(Base):
         self.assertEqual(only(report, "foto_baixa_resolucao").rows, [2])
         self.assertEqual(only(report, "foto_nao_encontrada").rows, [3])
         self.assertEqual(only(report, "foto_vazia").rows, [4])
-        self.assertNotIn("sumiu", json.dumps(report.as_dict()))
+        self.assertEqual(only(report, "foto_nao_encontrada").as_dict()["valores"], ["sumiu.png"])
         self.assertIn("pasta_de_fotos_ausente", codes(self.check(document, rows[:1])))
 
     def test_copies_are_checked_once_and_rows_keep_their_numbers(self):
@@ -151,7 +149,7 @@ class WorstCasesTest(Base):
         self.assertEqual(len(worst_rows(check, 24)), 6)
         self.assertEqual(len(worst_rows(check, 1)), 1)
 
-    def test_the_image_marks_problems_and_can_hide_the_data(self):
+    def test_the_image_marks_the_problems(self):
         check = ModelCheck(card(*self.CARD), self.ROWS)
         check.run()
         cases = worst_rows(check, 4)
@@ -160,9 +158,6 @@ class WorstCasesTest(Base):
         red = sum(QColor(image.pixel(x, y)).red() > 200 and QColor(image.pixel(x, y)).green() < 90
                   for x in range(0, image.width(), 2) for y in range(0, image.height(), 2))
         self.assertGreater(red, 20)
-        hidden = worst_cases_image(check, cases, max_side=1200, hidden=True)
-        self.assertEqual(hidden.size(), image.size())
-        self.assertNotEqual(hidden, image)
 
 
 class CheckCommandTest(Base):

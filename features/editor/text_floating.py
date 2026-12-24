@@ -105,7 +105,7 @@ class TextFloatingTools(QObject):
         size = clean_size(fmt.fontPointSize() or box.state.font_size)
         color = fmt.foreground().color()
         presentation = (id(box), font.toString(), size, box.state.align,
-                        box.state.vertical_align, color.rgba())
+                        box.state.vertical_align, color.rgba(), box.state.flow)
         if presentation == self._presentation and not force:
             return
         self._presentation = presentation
@@ -125,6 +125,7 @@ class TextFloatingTools(QObject):
             for value, button in self.choices[key].items():
                 button.setChecked(value == current)
             self.bar.buttons[key].setIcon(self.choices[key][current].icon())
+        self.bar.buttons['text_valign'].setEnabled(not box.state.flow)
         self.bar.buttons['text_color'].set_swatch(color.name())
 
     def popup(self, button, menu):

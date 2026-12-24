@@ -59,6 +59,25 @@ Abertura por duplo clique depende da associação instalada pelo sistema; sua
 validação nos pacotes está pendente. O ícone previsto é o do programa, sem
 miniatura personalizada nesta versão.
 
+## Caixa do texto longo
+
+A caixa marcada como **Caixa adaptativa (texto corrido)** é sempre o mesmo campo,
+que a pessoa não digita: por dentro, `texto_longo`; na tela, "Texto longo". No
+editor, ela mostra três parágrafos de exemplo, para ajustar a letra, o recuo e os
+espaços vendo o resultado. O exemplo nunca é gravado no modelo, não vai para a
+tabela e não sai na prévia nem na impressão (`core/long_text_field.py`).
+
+- O começo da caixa é fixo. O fim dela marca a distância até os objetos de baixo,
+  que acompanham o fim do texto. O exemplo preenche a caixa e termina na última
+  linha que cabe nela, para essa distância ser a que se vê.
+- Em `html`, o documento guarda o campo com a formatação escolhida. O que estava
+  escrito antes de marcar a opção fica em `flow_other_html` e volta ao desmarcar,
+  também depois de salvar e abrir de novo.
+- Nos modelos da 1.4.0 à 1.4.3, o que está escrito na caixa é ignorado, e o campo
+  passa a ser `texto_longo`. A mudança é feita na memória, e o arquivo só muda ao
+  salvar. Os campos que só existiam ali saem da tabela.
+- Só uma caixa do modelo é o texto longo: uma cópia dela volta a ser comum.
+
 ## Fundo das folhas (textos longos)
 
 Na lista de Camadas dos textos longos há uma linha dourada, **Fundo das

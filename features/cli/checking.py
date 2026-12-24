@@ -1,22 +1,14 @@
-"""Comando ``conferir`` e a prévia dos piores casos.
-
-A conferência mede tudo com os valores verdadeiros e responde sem eles: só
-números de linha, nomes de campos, tamanhos e milímetros.
-"""
+"""Comando ``conferir`` e a prévia dos piores casos."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from core.data_privacy import summarize_columns, table_hidden
+from core.column_summary import summarize_columns
 
 from .app import MODE_ALIASES, CliError, _ensure_qt_application, _load_data, _log, _open_model
 
 SYMBOLS = {"erro": "✗", "aviso": "!", "dica": "·"}
-
-
-def data_hidden(args) -> bool:
-    return table_hidden(requested=getattr(args, "ocultar_dados", False))
 
 
 def check_rows(loaded, model):
@@ -116,7 +108,7 @@ def preview_worst_cases(args, model, output: Path):
     cases = worst_rows(check, args.piores)
     if not cases:
         raise CliError("empty_data", "Os dados não têm nenhuma linha.")
-    image = worst_cases_image(check, cases, max_side=args.lado_max, hidden=data_hidden(args))
+    image = worst_cases_image(check, cases, max_side=args.lado_max)
     output.parent.mkdir(parents=True, exist_ok=True)
     if not image.save(str(output), "PNG"):
         raise CliError("write_failed", f"Não foi possível salvar a prévia em {output}.")
@@ -129,8 +121,7 @@ def add_parsers(sub, add_password_options):
         "Confere o modelo, com ou sem dados, e lista o que sairia errado: texto que não cabe, textos "
         "sobrepostos, letra sem contraste ou escondida, foto ausente ou de baixa resolução, objeto fora "
         "da folha, campo vazio. Cada problema traz a camada, as linhas, medidas em mm e, quando dá, o "
-        "tamanho de fonte que resolve. Nunca mostra os valores da tabela. Corrija com 'editar' e confira "
-        "de novo até 'aprovado' ser verdadeiro."))
+        "tamanho de fonte que resolve. Corrija com 'editar' e confira de novo até 'aprovado' ser verdadeiro."))
     p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
     p.add_argument("--dados", help="CSV, TSV ou JSON com os dados, ou o JSON direto no argumento "
                                    "(assim nada é gravado em disco).")

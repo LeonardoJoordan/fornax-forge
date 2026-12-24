@@ -13,8 +13,6 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPen
 
-from core.data_privacy import mask_row
-from core.dynamic_images import dynamic_image_fields
 from core.i18n import tr
 from core.table_model import table_size
 
@@ -112,11 +110,9 @@ def _marks(page, layers):
             yield _layer_transform(item, width, height).mapToPolygon(QRectF(0, 0, width, height).toRect())
 
 
-def _tiles(check, case, side, hidden, image_fields):
+def _tiles(check, case, side):
     """As faces de um registro, já com os contornos."""
     rich = next(rich for number, _plain, rich in check.rows if number == case.row)
-    if hidden:
-        rich = mask_row(rich, image_fields)
     tiles = []
     for page in check.pages:
         if page.id == "organogram":
@@ -143,15 +139,14 @@ def _grid(count, aspect) -> int:
                key=lambda columns: abs(math.log(columns * aspect / math.ceil(count / columns) / (4 / 3))))
 
 
-def worst_cases_image(check: ModelCheck, cases, *, max_side=1600, hidden=False) -> QImage:
+def worst_cases_image(check: ModelCheck, cases, *, max_side=1600) -> QImage:
     pages = [page for page in check.pages if page.id != "organogram"]
     aspect = sum(page.width / page.height for page in pages)
     columns = _grid(len(cases), aspect)
     lines = math.ceil(len(cases) / columns)
     # Cada registro ocupa uma célula: a legenda em cima e as faces lado a lado.
     side = max(160, int(max_side / max(columns * len(pages), lines)))
-    image_fields = set(dynamic_image_fields(check.document))
-    rendered = [_tiles(check, case, side, hidden, image_fields) for case in cases]
+    rendered = [_tiles(check, case, side) for case in cases]
     gap = max(6, round(max_side / 160))
     font = QFont()
     font.setPixelSize(max(12, round(max_side / 100)))

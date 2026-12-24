@@ -9,10 +9,6 @@ As medidas vêm da mesma montagem de texto da geração (``build_document`` e
 ``text_geometry``) e do mesmo ``NativeRenderer``, então o que é apontado aqui é
 o que sairia no arquivo.
 
-**Nenhuma mensagem traz valores da tabela**, só o número da linha, o nome do
-campo e medidas: o relatório pode ser lido por um assistente de IA mesmo com os
-dados escondidos (ver ``core/data_privacy.py``).
-
 O trabalho é dividido em passos (``steps``) para a janela continuar
 respondendo em computadores antigos.
 """
@@ -30,6 +26,7 @@ from PySide6.QtGui import (
 )
 
 from core.dynamic_images import resolve_dynamic_image
+from core.image_bytes import LOW_DPI
 from core.i18n import tr
 from core.model_document import adapt_model_page, normalize_model_document
 from core.object_style import outline_margin
@@ -47,7 +44,6 @@ ERROR, WARNING, HINT = "erro", "aviso", "dica"
 LEVELS = (ERROR, WARNING, HINT)
 
 UNITS_PER_INCH = 300.0
-LOW_DPI = 150
 POOR_DPI = 100  # abaixo disso, os quadradinhos aparecem a olho nu
 EDGE_MM = 3.0  # as impressoras comuns não imprimem mais perto da borda que isso
 STRETCH_LIMIT = 0.05
@@ -481,7 +477,8 @@ class ModelCheck:
         for name, rows in broken.items():
             self._add("valor_suspeito", WARNING,
                       tr("O campo {{{campo}}} tem um erro de planilha no lugar do valor{onde}.")
-                      .format(campo=name, onde=self._where(rows)), field=name, rows=rows)
+                      .format(campo=name, onde=self._where(rows)), field=name, rows=rows,
+                      valores=self._written(rows, name))
         self.blank_rows = set(blank)
         if blank and fields and not organogram:
             # No organograma, uma linha vazia reserva a posição de propósito.
@@ -1005,6 +1002,12 @@ class ModelCheck:
                       nome=name, campos=", ".join("{" + value + "}" for value in fields), onde=self._where(rows)),
                   item={"object_id": identity}, name=name, page=page, field=fields[0], rows=rows)
 
+    def _written(self, rows, name) -> list[str]:
+        """O que está escrito na tabela nestas linhas, sem repetir."""
+        wanted = set(rows[:LISTED_ROWS])
+        return list(dict.fromkeys(str(plain.get(name, "") or "").strip()
+                                  for number, plain, _rich in self.rows if number in wanted))
+
     def _report_photo(self, key, rows, code, level, message, **details):
         _code, _id, page, name = key
         shape = next((item for item in page.template.get("shapes", []) if id(item) == key[1]), {})
@@ -1022,16 +1025,17 @@ class ModelCheck:
 
     def _report_foto_not_found(self, key, rows, entry):
         self._report_photo(key, rows, "foto_nao_encontrada", ERROR,
-                           tr("A foto do campo {{{campo}}} não foi encontrada na pasta de imagens{onde}."))
+                           tr("A foto do campo {{{campo}}} não foi encontrada na pasta de imagens{onde}."),
+                           valores=self._written(rows, key[3]))
 
     def _report_foto_ambiguous(self, key, rows, entry):
         self._report_photo(key, rows, "foto_ambigua", ERROR,
                            tr("Há mais de um arquivo com o nome da foto do campo {{{campo}}}{onde}: "
-                              "escreva também a extensão."))
+                              "escreva também a extensão."), valores=self._written(rows, key[3]))
 
     def _report_foto_invalid(self, key, rows, entry):
         self._report_photo(key, rows, "foto_ilegivel", ERROR,
-                           tr("A foto do campo {{{campo}}} não pôde ser lida{onde}."))
+                           tr("A foto do campo {{{campo}}} não pôde ser lida{onde}."), valores=self._written(rows, key[3]))
 
     def _report_foto_baixa_resolucao(self, key, rows, entry):
         self._report_photo(key, rows, "foto_baixa_resolucao", WARNING if -entry["worst"] < POOR_DPI else HINT,

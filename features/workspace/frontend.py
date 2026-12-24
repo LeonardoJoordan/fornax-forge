@@ -18,7 +18,6 @@ from core.themes import (
     MENU_STYLE, graphite_sheet, keep_fixed_size, themed_style, themed_window, theme_manager,
 )
 from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale, tr
-from core.data_privacy import SETTING_KEY as HIDE_TABLE_KEY, set_table_hidden
 from core.dialog_buttons import style_message_box
 from core.macos import IS_MACOS
 from features.tutorial.menu import show_tutorial_menu
@@ -660,16 +659,6 @@ def install_frontend(window):
             if prompt.clickedButton() is restart_now:
                 _restart_application(window)
         language_action.triggered.connect(choose_language)
-    configuracoes.addSeparator()
-    hide_data = configuracoes.addAction(tr('Esconder a tabela dos assistentes de IA'))
-    hide_data.setCheckable(True)
-    hide_data.setChecked(bool(window.settings.value(HIDE_TABLE_KEY, False, type=bool)))
-    hide_data.setToolTip(tr('A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos'))
-    configuracoes.setToolTipsVisible(True)
-    def hide_table(hidden):
-        set_table_hidden(window.settings, hidden)
-        window.settings.sync()  # a linha de comando lê a mesma preferência
-    hide_data.toggled.connect(hide_table)
     def set_data_panel_fixed(fixed):
         panel_state['fixed'] = bool(fixed)
         if fixed:
@@ -722,8 +711,6 @@ def install_frontend(window):
     window._model_menu = arquivo
     window._new_model_action = new_model_action
     window._view_menu = exibir
-    window._settings_menu = configuracoes
-    window._hide_table_action = hide_data
     window._workspace_log_toggle = show_log
     window._workspace_data_toggle = data_toggle
     window._workspace_data_fixed_action = fixed_data

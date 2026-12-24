@@ -17,6 +17,10 @@ import zlib
 from PySide6.QtCore import QByteArray
 from PySide6.QtGui import QImage, QTransform
 
+# Pontos por polegada: abaixo disto, a imagem fica aquém do recomendado para
+# impressão no tamanho em que está. Vale no aviso do editor e no `conferir`.
+LOW_DPI = 150
+
 # Orientação EXIF -> (espelhar na horizontal, espelhar na vertical, girar 90°
 # no sentido horário depois), a mesma tabela do Qt (qimagereader.cpp).
 _EXIF_TRANSFORMS = {

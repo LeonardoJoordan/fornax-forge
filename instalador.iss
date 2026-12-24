@@ -1,6 +1,8 @@
 #define AppName "FORNAX Forge"
 #define AppDescription "Geração de material personalizado em lote"
-#define AppVersion "1.4.3"
+#define AppVersion "1.4.4-alpha.1"
+; Sem o "-alpha.1": os dados do arquivo só aceitam números.
+#define NumericVersion Copy(AppVersion, 1, Pos("-", AppVersion + "-") - 1)
 #define AppExeName "FORNAX_Forge.exe"
 #define AppPublisher "Leonardo Joordan Belisário Lima da Silva"
 
@@ -15,11 +17,11 @@ AppComments={#AppDescription}
 AppPublisherURL=https://github.com/LeonardoJoordan/fornax-forge
 AppSupportURL=https://github.com/LeonardoJoordan/fornax-forge/issues
 AppUpdatesURL=https://github.com/LeonardoJoordan/fornax-forge/releases
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#NumericVersion}
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppDescription}
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion={#AppVersion}
+VersionInfoProductVersion={#NumericVersion}
 LicenseFile=build\main.dist\LICENSE
 DefaultDirName={autopf}\FORNAX Forge
 ; Atualizar no diretório já instalado, sem desinstalar os dados do usuário.

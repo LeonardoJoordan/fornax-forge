@@ -2,7 +2,6 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
-    <message><source>{quantidade} referência(s) de imagem precisam ser corrigidas. A primeira está na linha {linha}, campo '{campo}'.</source><translation>{quantidade} image reference(s) need to be fixed. The first is on row {linha}, field '{campo}'.</translation></message>
     <message><source>{linhas} e {ultima}</source><translation>{linhas} and {ultima}</translation></message>
     <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} and {quantidade} more</translation></message>
     <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>The text “{nome}” is on top of the signature “{outro}”{onde}.</translation></message>
@@ -77,8 +76,6 @@
     <message><source>foto de baixa resolução</source><translation>low-resolution photo</translation></message>
     <message><source>foto muito cortada</source><translation>heavily cropped photo</translation></message>
     <message><source>Linha {linha}</source><translation>Row {linha}</translation></message>
-    <message><source>Esconder a tabela dos assistentes de IA</source><translation>Hide the table from AI assistants</translation></message>
-    <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>AI keeps helping with the template and the check, but does not see names, grades or photos</translation></message>
     <message><source>Fundo das folhas</source><translation>Sheet background</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Sheet background: the layers below this line repeat on every sheet, in the same place. Drag the line to choose what is background. The flowing text box always stays above it.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Flowing text: {folhas} sheet(s) from {registros} record(s) on the print sheet.</translation></message>
@@ -94,7 +91,6 @@
     <message><source>Apagar todos os dados digitados</source><translation>Erase all typed data</translation></message>
     <message><source>DADOS</source><translation>DATA</translation></message>
     <message><source>Texto do campo {campo}</source><translation>Text of field {campo}</translation></message>
-    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Type or paste the text of {campo} here. Enter starts a new paragraph.</translation></message>
     <message><source>Texto não gerado</source><translation>Text not generated</translation></message>
     <message><source>O texto digitado ainda não foi gerado.</source><translation>The typed text has not been generated yet.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>For security, FORNAX does not keep typed data. If you continue, the text will be discarded.</translation></message>
@@ -4031,7 +4027,6 @@ Available blocks: {nomes}</translation>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribute vertically (3 or more objects)</translation></message>
     <message><source>Encaixar em</source><translation>Snap to</translation></message>
     <message><source>Caixa adaptativa (texto corrido)</source><translation>Adaptive box (flowing text)</translation></message>
-    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>The text continues on new sheets, which repeat only the background. Whatever is below this box follows the end of the text.</translation></message>
     <message><source>Espaço entre parágrafos (em linhas)</source><translation>Space between paragraphs (in lines)</translation></message>
     <message><source>TEXTO CORRIDO</source><translation>FLOWING TEXT</translation></message>
     <message><source>Margem de cima das folhas seguintes</source><translation>Top margin of the following sheets</translation></message>
@@ -4351,8 +4346,6 @@ Available blocks: {nomes}</translation>
     <message><source>Escolha o tamanho do cartão</source><translation>Choose the card size</translation></message>
     <message><source>Esta é a medida real: é assim que ele vai sair no papel. Escolha A5 na lista.</source><translation>This is the real size: it is how it will come out on paper. Choose A5 from the list.</translation></message>
     <message><source>Coloque a arte</source><translation>Add the artwork</translation></message>
-    <message><source>Estique até cobrir a folha</source><translation>Stretch it to cover the sheet</translation></message>
-    <message><source>Arraste a imagem para um canto da folha e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source><translation>Drag the image to a corner of the sheet and pull the handle on the opposite corner. Near the edge, it snaps into place.</translation></message>
     <message><source>Tranque a arte</source><translation>Lock the artwork</translation></message>
     <message><source>Você já fez isso: o cadeado fica em Camadas.</source><translation>You have done this before: the padlock is in Layers.</translation></message>
     <message><source>Desenhe uma faixa</source><translation>Draw a band</translation></message>
@@ -4423,9 +4416,7 @@ Available blocks: {nomes}</translation>
     <message><source>Desta vez, o tipo é Textos longos.</source><translation>This time, the type is Long texts.</translation></message>
     <message><source>Coloque o papel timbrado</source><translation>Add the letterhead</translation></message>
     <message><source>Em todas as folhas</source><translation>On every sheet</translation></message>
-    <message><source>Um campo para o texto inteiro</source><translation>One field for the whole text</translation></message>
     <message><source>Escreva o fim do documento</source><translation>Write the end of the document</translation></message>
-    <message><source>Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele.</source><translation>Add one more text. Whatever is below the long text moves down along with it.</translation></message>
     <message><source>Cole o texto do elogio</source><translation>Paste the commendation text</translation></message>
     <message><source>Copiei um texto curto. Clique no quadro grande e cole.</source><translation>I copied a short text. Click the large box and paste it.</translation></message>
     <message><source>Agora, um texto bem maior</source><translation>Now, a much longer text</translation></message>
@@ -4433,7 +4424,6 @@ Available blocks: {nomes}</translation>
     <message><source>Gere o documento</source><translation>Generate the document</translation></message>
     <message><source>Escolha PDF: as folhas saem juntas, na ordem.</source><translation>Choose PDF: the sheets come out together, in order.</translation></message>
     <message><source>A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.</source><translation>The text box was deleted. Press Ctrl+Z to bring it back.</translation></message>
-    <message><source>Dê dois cliques na frase do meio da folha.</source><translation>Double-click the sentence in the middle of the sheet.</translation></message>
     <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura, que neste ano reuniu mais de quatrocentas pessoas em cinco dias. O resultado começou a ser construído meses antes, com reuniões curtas, listas bem feitas e muita conversa com cada equipe.</source><translation>We wish to recognize Ana Silva for the work done during Reading Week, which this year brought together more than four hundred people over five days. The result began to take shape months earlier, with short meetings, careful lists and plenty of conversation with each team.</translation></message>
     <message><source>Na preparação, foram organizados os convites, a escala de voluntários e a arrumação das salas. Cada escola visitante recebeu um horário próprio e um roteiro, o que evitou filas e deixou as crianças aproveitarem o espaço com tranquilidade. Nenhum grupo voltou para casa sem participar.</source><translation>During the preparation, the invitations, the volunteer schedule and the layout of the rooms were organized. Each visiting school was given its own time slot and itinerary, which avoided queues and let the children enjoy the space in peace. No group went home without taking part.</translation></message>
     <message><source>No segundo dia, uma chuva forte alagou a entrada principal pouco antes da abertura. Em menos de uma hora, as atividades foram para o salão dos fundos, os visitantes foram avisados e a programação seguiu sem cancelamentos. Muita gente só soube do problema quando a semana já havia terminado.</source><translation>On the second day, heavy rain flooded the main entrance shortly before opening time. In less than an hour, the activities were moved to the back hall, visitors were informed and the program went ahead without cancellations. Many people only heard about the problem once the week was over.</translation></message>
@@ -4445,13 +4435,11 @@ Available blocks: {nomes}</translation>
     <message><source>O texto apareceu por cima!</source><translation>The text shows on top!</translation></message>
     <message><source>O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.</source><translation>Whatever is below the line is repeated on every sheet, always in the same place.</translation></message>
     <message><source>A margem das outras folhas fica no painel da direita, em Texto corrido.</source><translation>The margin of the other sheets is in the right-hand panel, under Flowing text.</translation></message>
-    <message><source>Este campo aceita páginas e páginas!</source><translation>This field takes pages and pages!</translation></message>
     <message><source>Coube em uma folha!</source><translation>It fits on one sheet!</translation></message>
     <message><source>Nasceu outra folha!</source><translation>Another sheet was born!</translation></message>
     <message><source>O papel timbrado se repetiu, e a data foi sozinha para depois do fim do texto.</source><translation>The letterhead was repeated, and the date moved by itself to the end of the text.</translation></message>
     <message><source>Pronto! {numero} folhas em {tempo} s</source><translation>Done! {numero} sheets in {tempo} s</translation></message>
     <message><source>Em Camadas, arraste o papel para baixo da linha Fundo das folhas.</source><translation>In Layers, drag the letterhead below the Sheet background line.</translation></message>
-    <message><source>Aperte Ctrl+A e escreva: {texto}</source><translation>Press Ctrl+A and type: {texto}</translation></message>
     <message><source>Elogio a {nome}</source><translation>Commendation for {nome}</translation></message>
     <message><source>{data}
 A Coordenação</source><translation>{data}
@@ -4473,7 +4461,6 @@ The Coordination Team</translation></message>
     <message><source>Docente</source><translation>Teacher</translation></message>
     <message><source>Clique no círculo para selecioná-lo.</source><translation>Click the circle to select it.</translation></message>
     <message><source>Este passo é em outra página: volte para ela nos botões embaixo da folha.</source><translation>This step is on another page: go back to it with the buttons below the sheet.</translation></message>
-    <message><source>Ela já está trancada: abra o cadeado para poder esticar.</source><translation>It is already locked: open the padlock so you can stretch it.</translation></message>
     <message><source>Com o círculo selecionado, clique em Usar imagem variável.</source><translation>With the circle selected, click Use variable image.</translation></message>
     <message><source>Escolha o tipo e comece em branco, como antes.</source><translation>Choose the type and start blank, as before.</translation></message>
     <message><source>Confirme o nome e depois encerre a edição.</source><translation>Confirm the name and then close the editor.</translation></message>
@@ -4481,7 +4468,6 @@ The Coordination Team</translation></message>
     <message><source>Clicar em OK</source><translation>Click OK</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha deitada.</source><translation>Now turn the sheet: click the landscape button.</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha em pé.</source><translation>Now turn the sheet: click the portrait button.</translation></message>
-    <message><source>Cobrir a folha inteira</source><translation>Cover the whole sheet</translation></message>
     <message><source>Trancar no cadeado</source><translation>Lock it with the padlock</translation></message>
     <message><source>Escreva: {texto}</source><translation>Type: {texto}</translation></message>
     <message><source>Crachá para imprimir</source><translation>Badge to print</translation></message>
@@ -4996,6 +4982,116 @@ The Coordination Team</translation></message>
     <message><source>L</source><translation>W</translation></message>
     <message><source>A</source><translation>H</translation></message>
     <message><source>Log</source><translation>Log</translation></message>
+    <message>
+      <source>Ela já está trancada: abra o cadeado para poder ajustar.</source>
+      <translation>It is already locked: open the padlock so you can adjust it.</translation>
+    </message>
+    <message>
+      <source>Ajustar à folha</source>
+      <translation>Fit it to the sheet</translation>
+    </message>
+    <message>
+      <source>Puxe os cantos da imagem até a beirada da folha.</source>
+      <translation>Pull the corners of the image to the edge of the sheet.</translation>
+    </message>
+    <message>
+      <source>Ajuste a arte à folha</source>
+      <translation>Fit the artwork to the sheet</translation>
+    </message>
+    <message>
+      <source>Ela é maior que a folha: arraste-a para um canto e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source>
+      <translation>It is larger than the sheet: drag it to a corner and pull the handle on the opposite corner. Near the edge, it snaps into place.</translation>
+    </message>
+    <message>
+      <source>Diminuir uma imagem mantém a qualidade. Aumentar demais deixa a resolução abaixo da recomendada.</source>
+      <translation>Making an image smaller keeps its quality. Enlarging it too much leaves the resolution below the recommended level.</translation>
+    </message>
+    <message>
+      <source>Ele está trancado: abra o cadeado para poder arrastar.</source>
+      <translation>It is locked: open the padlock so you can drag it.</translation>
+    </message>
+    <message>
+      <source>Recuar a primeira linha</source>
+      <translation>Indent the first line</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você ver como fica. No campo em destaque, arraste as setinhas para recuar a primeira linha.</source>
+      <translation>This text is just a sample, so you can see how it looks. In the highlighted field, drag the little arrows to indent the first line.</translation>
+    </message>
+    <message>
+      <source>Separar os parágrafos</source>
+      <translation>Space out the paragraphs</translation>
+    </message>
+    <message>
+      <source>Agora arraste as setinhas deste outro campo, que separa um parágrafo do outro.</source>
+      <translation>Now drag the little arrows of this other field, which adds space between paragraphs.</translation>
+    </message>
+    <message>
+      <source>Agora, tranque o papel</source>
+      <translation>Now, lock the letterhead</translation>
+    </message>
+    <message>
+      <source>Ele já está no lugar certo, e o cadeado evita que saia dali.</source>
+      <translation>It is already in the right place, and the padlock keeps it there.</translation>
+    </message>
+    <message>
+      <source>Deixe o texto do seu jeito</source>
+      <translation>Make the text look the way you want</translation>
+    </message>
+    <message>
+      <source>Adicione mais um texto. Ele acompanha o fim do texto longo, sempre com esta mesma distância.</source>
+      <translation>Add one more text. It follows the end of the long text, always at this same distance.</translation>
+    </message>
+    <message>
+      <source>Clique no texto de exemplo para selecioná-lo.</source>
+      <translation>Click the sample text to select it.</translation>
+    </message>
+    <message>
+      <source>Você viu o resultado na hora!</source>
+      <translation>You saw the result right away!</translation>
+    </message>
+    <message>
+      <source>Este texto de exemplo não é impresso nem vai para a tabela. O verdadeiro, você cola depois de salvar, e ele sai com esta aparência.</source>
+      <translation>This sample text is not printed and does not go into the table. You paste the real one after saving, and it comes out looking like this.</translation>
+    </message>
+    <message>
+      <source>Texto longo</source>
+      <translation>Long text</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: ele não é impresso nem vai para a tabela. Use-o para ajustar a letra, o alinhamento, o recuo da primeira linha e o espaço entre os parágrafos, vendo o resultado na hora, antes de escrever o seu.</source>
+      <translation>This text is just a sample: it is not printed and does not go into the table. Use it to adjust the font, the alignment, the first-line indent and the space between paragraphs, seeing the result right away, before you write your own.</translation>
+    </message>
+    <message>
+      <source>O seu texto é escrito depois, na tela principal, no espaço Texto longo. Ele pode ser menor ou maior do que este. Quando não couber na primeira folha, continua sozinho nas folhas seguintes.</source>
+      <translation>Your own text is written later, on the main screen, in the Long text area. It can be shorter or longer than this one. When it does not fit on the first sheet, it continues by itself on the following sheets.</translation>
+    </message>
+    <message>
+      <source>O começo da caixa fica sempre no mesmo lugar. O fim dela marca a distância até o que vem embaixo, como a data e a assinatura, que acompanham a última linha do texto.</source>
+      <translation>The top of the box always stays in the same place. Its bottom sets the distance to whatever comes below, such as the date and the signature, which follow the last line of the text.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você acertar a formatação.
+O seu texto é escrito na tela principal, no espaço Texto longo.</source>
+      <translation>This text is just a sample, so you can get the formatting right.
+Your own text is written on the main screen, in the Long text area.</translation>
+    </message>
+    <message>
+      <source>Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. Diminua a imagem ou use um arquivo maior.</source>
+      <translation>At this size, the image resolution is below the recommended level for printing. Make the image smaller or use a larger file.</translation>
+    </message>
+    <message>
+      <source>O texto é escrito na tela principal e, quando não cabe, continua em novas folhas. Aqui aparece um exemplo, para você formatar; o que estiver abaixo desta caixa acompanha o fim do texto. Ao desmarcar, o que estava escrito nela volta.</source>
+      <translation>The text is written on the main screen and, when it does not fit, continues on new sheets. A sample appears here for you to format; whatever is below this box follows the end of the text. If you clear this option, what was written in the box comes back.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: o seu é escrito na tela principal.</source>
+      <translation>This text is just a sample: yours is written on the main screen.</translation>
+    </message>
+    <message>
+      <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
+      <translation>Write or paste the document text here. Enter starts a new paragraph.</translation>
+    </message>
   </context>
   <context>
     <name>EditorProtection</name>

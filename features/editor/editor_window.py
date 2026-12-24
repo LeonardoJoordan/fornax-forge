@@ -21,7 +21,7 @@ from shiboken6 import isValid
 from .canvas_items import (DesignerBox, Guideline, px_to_mm, mm_to_px, SignatureItem, RectangleItem,
                            ImageItem, BackgroundItem, SelectionTransformFrame, SelectionResizeHandle,
                            ResizeHandle, _reader_logical_size, _set_resize_handles_visible,
-                           _board_item_center, _board_snap_step, _document_rect)
+                           _board_item_center, _board_snap_step, _document_rect, image_below_recommended)
 from .properties import CaixaDeTextoPanel
 from .rotation_drag import (RotationAngleLabel, RotationZone, direction_from, resolve_angle, rotation_cursor,
                             rotation_zone_at, scene_center)
@@ -57,6 +57,7 @@ from core.ui_font import DOCUMENT_FONT_FAMILY
 from core.text_units import FONT_SIZE_MIN, clean_size
 from core.text_layout import box_font_size
 from core.layer_names import name_from_file, number_unnamed_signatures
+from core.long_text_field import FIELD as LONG_TEXT_FIELD, OTHER_HTML_KEY, restore_own_text
 from core.model_types import TYPE_KEY, model_type, allows_text_flow
 from core.text_flow import SHEET_BACKGROUND_KEY
 from core.html_utils import TextOnlyDocument, sanitize_text_html
@@ -2207,6 +2208,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     'font_size': float(item.state.font_size),
                     'indent_px': float(item.state.indent_px),
                     'html': item.state.html_content,
+                    'other_html': item.state.flow_other_html,
                     'rich': getattr(item.state, 'rich_text_version', 0) == 1,
                 }
             if isinstance(item, RectangleItem):
@@ -2259,6 +2261,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 item.state.indent_px = text['indent_px'] * scale
                 if text['rich']:
                     item.state.html_content = _scaled_rich_text_html(text['html'], scale)
+                if text['other_html']:
+                    item.state.flow_other_html = _scaled_rich_text_html(text['other_html'], scale)
                 item.apply_state()
                 item.update_center()
             elif hasattr(item, 'resize_custom'):
@@ -2592,6 +2596,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                     new_item = DesignerBox(original.x(), original.y(), rect.width(), rect.height(), "")
                     new_item.state = copy.deepcopy(original.state)
                     new_item.setRotation(original.rotation())
+                    if new_item.state.flow:
+                        # Só uma caixa é o texto longo: a cópia volta a ser comum.
+                        new_item.set_text_flow(False)
                     new_item.apply_state()
                     new_item.update_center()
                 
@@ -2798,6 +2805,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             used_names.add(result.casefold())
             return result
 
+        has_long_text = any(entry.get("flow") for entry in state.get("boxes", []))
         for order, (kind, source) in enumerate(self._object_clipboard, start=1):
             while next_id in used_ids:
                 next_id += 1
@@ -2814,6 +2822,12 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             used_object_ids.add(object_id)
             object_id_map[source.get('object_id')] = object_id
             entry["object_id"] = object_id
+            if entry.get("flow"):
+                if has_long_text:
+                    # Só uma caixa é o texto longo: a cópia volta a ser comum.
+                    restore_own_text(entry)
+                    entry["flow"] = False
+                has_long_text = True
             if kind == "signature":
                 entry["signature_id"] = new_signature_id()
             entry["custom_name"] = free_name(entry.get("custom_name"))
@@ -3405,7 +3419,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
 
     def update_text_html(self, html_content):
         box = self._get_selected()
-        if isinstance(box, DesignerBox):
+        if isinstance(box, DesignerBox) and not box.state.flow:
             box.state.html_content = html_content
             box.apply_state()
     
@@ -3475,20 +3489,22 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             box.set_block_format(paragraph_spacing=val)
 
     def update_text_flow(self, enabled):
-        """Marca a caixa como adaptativa; só uma caixa do modelo pode ser."""
+        """Marca a caixa como texto longo; só uma caixa do modelo pode ser."""
         box = self._get_selected()
         if not isinstance(box, DesignerBox):
             return
         if enabled and not allows_text_flow(self.model_kind()):
             return  # Texto corrido é só dos modelos de textos longos.
+        self.canvas_edit.finish()  # O que estava sendo escrito também fica guardado.
         if enabled:
             for item in self.scene.items():
                 if isinstance(item, DesignerBox) and item is not box and item.state.flow:
-                    item.state.flow = False
-                    item.update()
-        box.state.flow = bool(enabled)
-        box.update()
+                    item.set_text_flow(False)
+        box.set_text_flow(enabled)
+        self.sync_placeholders_list()
+        self.refresh_layer_list()
         self.save_snapshot()
+        self.on_selection_changed()
 
     def update_text_flow_margins(self, top_mm, bottom_mm):
         box = self._get_selected()
@@ -4308,6 +4324,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             self.caixa_texto_panel.spin_w.setValue(px_to_mm(rect.width()))
             self.caixa_texto_panel.spin_h.setValue(px_to_mm(rect.height()))
             self.caixa_texto_panel.blockSignals(False)
+        self.low_resolution_notice.setVisible(image_below_recommended(item))
 
         self.spin_pos_x.blockSignals(False)
         self.spin_pos_y.blockSignals(False)
@@ -4326,6 +4343,14 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         for var in sorted(list(current_vars)):
             if var not in existing_items_map:
                 self.lst_placeholders.addItem(var)
+        self._hide_long_text_field()
+
+    def _hide_long_text_field(self):
+        """O texto longo não é uma coluna comum: tem um espaço só dele, abaixo da tabela."""
+        for row in range(self.lst_placeholders.count()):
+            item = self.lst_placeholders.item(row)
+            item.setHidden(item.text() == LONG_TEXT_FIELD)
+        self.refresh_fields_hint()
 
     def refresh_layer_list(self, *, force=False):
         """Reconcilia as linhas vivas, sem reaproveitar objetos de outra cena."""
@@ -4801,7 +4826,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 r = item.rect()
                 boxes_data.append({
                     "custom_name": getattr(item, "custom_name", ""),
-                    "id": item.text_item.toPlainText().replace("{", "").replace("}", "").strip(),
+                    "id": item.own_text().replace("{", "").replace("}", "").strip(),
                     "html": item.state.html_content,
                     "rich_text_version": getattr(item.state, 'rich_text_version', 0),
                     "visible": item.isVisible(),
@@ -4827,6 +4852,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                         'flow_margin_top_mm': item.state.flow_margin_top_mm,
                         'flow_margin_bottom_mm': item.state.flow_margin_bottom_mm}
                        if item.state.flow and allows_text_flow(self.model_kind()) else {}),
+                    **({OTHER_HTML_KEY: item.state.flow_other_html} if item.state.flow_other_html else {}),
                     **({'shadow': copy.deepcopy(item.state.shadow)} if item.state.shadow else {}),
                     "layer_id": getattr(item, 'layer_id', None),
                     "group_id": getattr(item, 'group_id', None),
@@ -5117,6 +5143,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             box.state.letter_spacing = letter_spacing_percent(b)
             box.state.paragraph_spacing = paragraph_spacing_lines(b)
             box.state.flow = bool(b.get("flow", False)) and allows_text_flow(self.model_kind())
+            box.state.flow_other_html = str(b.get(OTHER_HTML_KEY) or "")
             box.state.flow_margin_top_mm = margin_mm(b, "flow_margin_top_mm")
             box.state.flow_margin_bottom_mm = margin_mm(b, "flow_margin_bottom_mm")
             if 'shadow' in b:
@@ -5126,7 +5153,10 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             box.state.link_key = str(b.get("link_key") or "").strip()
 
             box.setRotation(b.get("rotation", 0))
-            box.apply_state()
+            if box.state.flow:
+                box.set_text_flow(True)
+            else:
+                box.apply_state()
             box.keep_proportion = b.get("keep_proportion", True)
             box.update_center() 
 

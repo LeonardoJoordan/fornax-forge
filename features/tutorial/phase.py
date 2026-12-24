@@ -89,6 +89,7 @@ class Phase(Tutorial):
         self._settled = {}
         self._extra = None
         self._folder = None
+        self._framed = set()  # imagens de fundo já ajustadas à folha
         self.steps = {step.id: step for step in self.build()}
         self.order = list(self.steps)
 
@@ -427,8 +428,19 @@ class Phase(Tutorial):
             action=lambda: self.editor.add_image_file(str(self.folder() / Path(file).name)),
         )
 
+    def _show_whole(self, image):
+        """A arte chega maior que a folha: afasta a vista até as alças aparecerem."""
+        role = next(role for role, number in self.roles.items() if number == image.layer_id)
+        self._framed.discard(role)
+        self._select(role)
+        self.editor._zoom_to_fit()
+
     def cover_part(self, role, label="", hint=None):
-        """Esticar a imagem até cobrir a folha; perto da beirada, ela encaixa."""
+        """Ajustar a imagem às beiradas da folha; perto delas, ela encaixa.
+
+        Não basta cobrir a folha, porque as artes do tutorial são maiores que ela:
+        a pessoa aprende a diminuir a imagem, e não a esticar uma pequena.
+        """
         def done():
             image = self._item(role)
             if image is None or isinstance(image.parentItem(), QGraphicsItem):
@@ -438,9 +450,16 @@ class Phase(Tutorial):
             slack = COVER_SLACK_MM * _PX_PER_MM
             if not rect.adjusted(-slack, -slack, slack, slack).contains(page):
                 return False
-            if not rect.adjusted(-0.01, -0.01, 0.01, 0.01).contains(page):
+            # Uma das medidas basta: a foto da pessoa pode ter outra proporção.
+            spare = min(rect.width() - page.width(), rect.height() - page.height())
+            if spare > 2 * slack:
+                return False
+            if spare > 1 or not rect.adjusted(-0.01, -0.01, 0.01, 0.01).contains(page):
                 self._fit_to_page(image)
                 self._changed()
+            if role not in self._framed:
+                self._framed.add(role)
+                self.editor._zoom_to_fit()
             return True
 
         def fit():
@@ -452,10 +471,11 @@ class Phase(Tutorial):
         def text():
             image = self._item(role)
             if image is not None and not image.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable:
-                return tr("Ela já está trancada: abra o cadeado para poder esticar.")
+                return tr("Ela já está trancada: abra o cadeado para poder ajustar.")
             return hint or ""
         return Part(done=done, label=label, action=fit, hint=text,
-                    targets=lambda: [self._item_at(role)], lit=lambda: [self._paper_rect()])
+                    targets=lambda: [self._item_at(role)],
+                    lit=lambda: [self._paper_rect().united(self._item_at(role))])
 
     def lock_part(self, role, label=""):
         def done():
@@ -471,13 +491,19 @@ class Phase(Tutorial):
             action=lambda: button() is not None and button().click(),
         )
 
-    def background_step(self, file, title, *, step_id="background", page=""):
-        """O fundo inteiro num passo só: a pessoa já fez cada parte antes."""
+    def background_step(self, file, title, *, step_id="background", page="", lock=True):
+        """O fundo inteiro num passo só: a pessoa já fez cada parte antes.
+
+        Sem ``lock``, a imagem fica solta: uma camada trancada não muda de lugar na lista.
+        """
+        parts = [self.image_part("background", file, tr("Colocar a imagem"), placed=self._show_whole),
+                 self.cover_part("background", tr("Ajustar à folha"),
+                                 hint=tr("Puxe os cantos da imagem até a beirada da folha."))]
+        if lock:
+            parts.append(self.lock_part("background", tr("Trancar no cadeado")))
         return Step(
             step_id, title, tr("O arquivo se chama {arquivo}.").format(arquivo=Path(file).name), known=True, page=page,
-            parts=(self.image_part("background", file, tr("Colocar a imagem")),
-                   self.cover_part("background", tr("Cobrir a folha inteira")),
-                   self.lock_part("background", tr("Trancar no cadeado"))),
+            parts=tuple(parts),
         )
 
     def shape_part(self, role, kind, area, label="", hint=None):

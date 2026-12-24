@@ -483,9 +483,6 @@ def cmd_app(args):
             raise CliError("invalid_json", "--parametros deve ser um objeto JSON.")
         request.update(params)
     request["acao"] = args.acao
-    from .checking import data_hidden
-    if data_hidden(args):
-        request["ocultar_dados"] = True
     password = _read_password(args)
     if password is not None:
         request["senha"] = password
@@ -611,7 +608,7 @@ def add_parsers(sub, add_password_options):
     p = sub.add_parser("app", description=(
         "Controla o FORNAX aberto na mesma conta de usuário. Ações: acoes, "
         "estado, modelos, selecionar_modelo, recarregar, desbloquear, planilha_ler, planilha_definir, "
-        "planilha_limpar, planilha_resumo (colunas, tamanhos e vazios, sem os valores), conferir (o que sairia "
+        "planilha_limpar, planilha_resumo (colunas, tamanhos e vazios), conferir (o que sairia "
         "errado; aceita ignorar), previa (linha, pagina, lado_max, piores), formato, pasta_saida, pasta_imagens, "
         "gerar, parar, abrir_editor, captura. A planilha fica só em memória."))
     p.add_argument("acao", help="Ação a executar (use 'acoes' para a lista).")

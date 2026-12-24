@@ -389,6 +389,7 @@ class SupportDialog(QDialog):
             caption, content = QLabel(label), QLabel(shown)
             caption.setObjectName("fieldName")
             content.setObjectName("fieldValue")
+            content.setWordWrap(True)  # a versão no assunto pode ser comprida: 1.4.4-alpha.1
             if value is not None:
                 content.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             copy = _button(tr("Copiar"), lambda _checked=False, key=name, text=value: self._copy(key, text))

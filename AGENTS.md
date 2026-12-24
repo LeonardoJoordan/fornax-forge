@@ -33,6 +33,16 @@
   Ao abrir o FORNAX, programas da mesma conta podem controlá-lo, mesmo com
   a antiga preferência desmarcada. A opção saiu de Configurações a pedido do
   usuário. A automação deve cobrir tudo o que uma pessoa faz na interface.
+- **Nada de restringir a IA como se fosse segurança** (2026-12-24). "A IA não é
+  inimiga, ela só vai trabalhar no programa se for solicitado pelo usuário." Já
+  aconteceu duas vezes sem pedido: a opção de ativar o controle e o modo que escondia
+  a tabela. Não criar nem propor opção, modo, máscara ou aviso que limite o que a IA
+  vê ou faz. O que vale para qualquer pessoa vale também para ela: a senha dos modelos
+  protegidos, a confirmação dos lotes grandes e a de excluir um modelo.
+- **O que dizer sobre os dados** (2026-12-24, na ajuda e no documento de privacidade).
+  Deixar explícito que o FORNAX não coleta nem envia dados a ninguém, e não armazena os
+  dados da tabela. O alerta é só para quem escolhe usar um assistente de IA: ele é
+  outro programa e pode usar os dados da pessoa, o que não depende do FORNAX.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
 - **Saída sempre a 300 DPI** (regra de segurança do usuário, não universal):
@@ -57,6 +67,41 @@
   a janela principal já responde). É "um passo adicional chato", mas evita
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
+
+## Versão 1.4.4-alpha.1 — texto de exemplo — branch `interface/texto-de-exemplo` — 2026-12-24
+
+- Ajustes pedidos pelo usuário ao conferir o tutorial da 1.4.3. Por decisão dele, entram
+  como **1.4.4-alpha.1**, só no commit, sem instaladores. Ele ainda vai juntar pequenas
+  correções e lançar a **1.4.4** com os pacotes mais adiante. Saiu também o modo que
+  escondia a tabela da IA (ver "Decisões confirmadas").
+- O "-alpha.1" aparece no programa e no nome do instalador. O executável leva só `1.4.4`
+  (`NUMERIC_VERSION`, em `core/version.py`), porque o Windows e o macOS só aceitam números.
+- **Texto longo com texto de exemplo** (`core/long_text_field.py`). Antes, a pessoa
+  escrevia `{texto}` na caixa e não tinha como ver se o recuo, os espaços ou o
+  alinhamento ficaram bons. Agora a caixa marcada mostra três parágrafos que explicam
+  a própria caixa, só no editor. Eles não são gravados nem vão para a tabela, a prévia
+  ou a impressão. Houve uma etiqueta "Texto de exemplo" embaixo da caixa, e o usuário
+  mandou tirar: poluía a arte, e o texto já se explica. Não recolocar.
+  - A caixa é sempre o campo `texto_longo` ("Texto longo" na tela), no espaço da
+    tabela que o texto longo já ocupava. A pessoa não digita esse campo.
+  - **Modelos antigos não contam** (decisão do usuário, recurso recente): o que está
+    escrito na caixa é ignorado e trocado pelo exemplo.
+  - **Desmarcar devolve o que estava escrito**, também depois de salvar e abrir de
+    novo (`flow_other_html`), para um clique sem querer não custar o trabalho.
+  - **O começo da caixa é fixo, e o fim dela só marca a distância** até os blocos de
+    baixo, como a data e a assinatura. Não empurrar esses objetos no editor: quando o
+    exemplo passar por cima, reajustar as distâncias no modelo ou no tutorial.
+- **Artes do tutorial maiores que a folha.** Mandar esticar uma imagem pequena
+  ensinaria a fazer um trabalho feio. Os fundos das fases 2 a 9 têm 15% a mais que a
+  folha, a 300 DPI (`backdrop`, em `tools/generate_tutorial_art.py`), e a pessoa
+  diminui a imagem. O passo termina com a imagem nas beiradas, e não só cobrindo a
+  folha.
+- **Fase 8:** o papel vai para baixo da linha "Fundo das folhas" e só depois é
+  trancado, porque uma camada trancada não muda de lugar. No lugar de digitar
+  `{texto}`, a pessoa formata o texto de exemplo.
+- **Aviso de resolução** no painel da imagem, abaixo de 150 DPI (`LOW_DPI`, o mesmo
+  limite do "conferir" da IA). O texto diz "resolução abaixo da recomendada"; o usuário
+  não quer dizer que a imagem "pode ficar borrada".
 
 ## Versão 1.4.3 — branch `interface/tutorial-novo` — 2026-12-24
 
@@ -123,7 +168,7 @@
   concluídas marcadas. Nenhuma fica trancada, para a pessoa voltar só ao que
   precisa. O programa guarda apenas os códigos das fases concluídas.
 - **O que o usuário pediu para as fases:** cada nível dá **mais autonomia** (na
-  2, a pessoa já escolhe o arquivo e estica a arte); o que importa mais **se
+  2, a pessoa já escolhe o arquivo e ajusta a arte à folha); o que importa mais **se
   repete em todas** (tamanho, imagem, texto, salvar, colar e gerar), porque
   quase ninguém vê tudo no mesmo dia; o tamanho do documento é apresentado como a
   medida real em que ele sai; e o link nas imagens aparece.
@@ -231,19 +276,15 @@
 - Uso e exemplos em [docs/CONTROLE_POR_IA.md](docs/CONTROLE_POR_IA.md).
   1. **Conferir** (`features/generator/model_check.py`): lista o que sairia
      errado, medindo cada linha com os mesmos cálculos da geração. Comando
-     `conferir` e ação `conferir` do programa aberto. As mensagens nunca trazem
-     valores da tabela, porque são lidas pela IA. **É só para a IA, por decisão do
-     usuário** (2026-12-22): houve um botão "Conferir" ao lado de "Gerar
+     `conferir` e ação `conferir` do programa aberto. **É só para a IA, por decisão
+     do usuário** (2026-12-22): houve um botão "Conferir" ao lado de "Gerar
      material", e ele pediu para tirar e deixar a tela como sempre foi. Não
      recolocar sem pedido.
   2. **Piores casos** (`worst_cases.py`): `previa --piores 6`.
-  3. **Sem dados pessoais** (`core/data_privacy.py`): opção **Esconder a tabela
-     dos assistentes de IA**, em Configurações, desligada por padrão. Não é a
-     antiga opção de ativar o controle, que o usuário mandou tirar: o canal
-     continua automático. Um pedido pode ligar o modo, mas nunca desligá-lo.
-     Resposta nova que use dados da tabela precisa passar por `table_hidden`,
-     inclusive nas mensagens de erro e nos nomes de arquivos. Os textos dizem com
-     franqueza que isso não protege contra uma IA com acesso aos arquivos.
+  3. **Esconder a tabela da IA**: saiu na 1.4.2 e na 1.4.3 e foi **retirado** em
+     2026-12-24, a pedido do usuário (ver "Decisões confirmadas"). Saíram a opção de
+     Configurações, `--ocultar-dados` e `FORNAX_OCULTAR_DADOS`. Ficou o resumo das
+     colunas (`core/column_summary.py`), que ajuda em tabelas grandes.
   4. **Operações que faltavam** (`edit_layout.py`, `edit_tables.py`,
      `edit_board.py`): posição relativa, alinhar, distribuir, tabelas e
      organogramas do zero. Os títulos dos blocos feitos por essas operações
@@ -560,13 +601,13 @@
   e `--base`/`--exemplo` não trocam o tipo. Novo exemplo de texto longo:
   `praise-reference` (Fornax Corporation, fictícia).
   - **Não há campos fixos** em lugar nenhum: os campos (`{cidade}`, `{dia}`...)
-    são sempre criados pela pessoa; o modelo em branco de texto longo traz só
-    um texto de exemplo, sem campos.
+    são sempre criados pela pessoa. A exceção é o campo `texto_longo`, da caixa
+    do texto longo (2026-12-24, ver acima).
   - **Tabela de dados dos textos longos** (decisões do usuário): em cima, a
     tabela de sempre com **uma linha só** para os campos comuns; embaixo, uma
-    área grande para os campos que estão dentro da caixa adaptativa (negrito,
-    itálico e sublinhado; colar mantém só isso). Por baixo, cada um continua
-    sendo uma coluna (oculta) da mesma linha, então geração, prévia, cópia e
+    área grande para o texto da caixa adaptativa (negrito, itálico e
+    sublinhado; colar mantém só isso). Por baixo, ele continua sendo uma
+    coluna (oculta) da mesma linha, então geração, prévia, cópia e
     controle por IA não mudam (`features/spreadsheet/long_text.py`). O texto
     **continua lá depois de gerar**; o botão **Limpar** fica onde ficam os de
     adicionar/excluir linhas. Imagens variáveis e prévia: como sempre.

@@ -34,10 +34,12 @@ class ChristmasCard(Phase):
                 preset="A5", tip=tr("A4 é a folha comum da impressora. A5 é a metade dela.")),
             Step("image", tr("Coloque a arte"),
                  tr("Clique em Imagens e escolha o arquivo {arquivo}.").format(arquivo=self.MATERIALS[0]),
-                 parts=(self.image_part("background", self.MATERIALS[0]),)),
-            Step("cover", tr("Estique até cobrir a folha"),
-                 tr("Arraste a imagem para um canto da folha e puxe a alça do canto oposto. "
+                 parts=(self.image_part("background", self.MATERIALS[0], placed=self._show_whole),)),
+            Step("cover", tr("Ajuste a arte à folha"),
+                 tr("Ela é maior que a folha: arraste-a para um canto e puxe a alça do canto oposto. "
                     "Perto da beirada, ela encaixa."),
+                 tip=tr("Diminuir uma imagem mantém a qualidade. Aumentar demais deixa a resolução "
+                        "abaixo da recomendada."),
                  needs=("background",), before=lambda: self._select("background"),
                  parts=(self.cover_part("background"),)),
             Step("lock", tr("Tranque a arte"), tr("Você já fez isso: o cadeado fica em Camadas."),

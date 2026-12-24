@@ -4,6 +4,10 @@ São ilustrações próprias, sem material de terceiros. As pessoas não existem
 há texto nas artes, para servirem nos três idiomas do programa. A do convite de
 aniversário (fase 1) não sai daqui.
 
+As artes de fundo saem maiores que a folha, a 300 DPI (``backdrop``): no tutorial,
+a pessoa sempre diminui a imagem. Esticar uma pequena ensinaria a fazer um
+trabalho com a resolução abaixo da recomendada.
+
 Uso: python tools/generate_tutorial_art.py [pasta de saída]
 """
 import math
@@ -20,16 +24,26 @@ from PySide6.QtGui import (QColor, QGuiApplication, QImage, QLinearGradient, QPa
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "templates" / "tutorial"
 NONE = Qt.PenStyle.NoPen
+# Quanto a arte de fundo passa da folha, em cada medida.
+SPARE = 1.15
 
 
-def canvas(width, height, color=None):
-    image = QImage(width, height, QImage.Format.Format_ARGB32_Premultiplied)
+def canvas(width, height, color=None, size=None):
+    """Área de desenho de ``width`` × ``height``; ``size`` é o tamanho da imagem, em pixels."""
+    size = size or (width, height)
+    image = QImage(*size, QImage.Format.Format_ARGB32_Premultiplied)
     image.fill(QColor(color) if color else Qt.GlobalColor.transparent)
     painter = QPainter(image)
+    painter.scale(size[0] / width, size[1] / height)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
     painter.setPen(NONE)
     return image, painter
+
+
+def backdrop(width, height, sheet, color=None):
+    """Arte de fundo para uma folha de ``sheet`` milímetros, com sobra a 300 DPI."""
+    return canvas(width, height, color, tuple(round(side / 25.4 * 300 * SPARE) for side in sheet))
 
 
 def save(image, painter, name, quality=88):
@@ -101,7 +115,7 @@ def tree(painter, x, base, height, color, snow="#F4FAFF"):
 
 def christmas():
     w, h = 1654, 1166
-    image, p = canvas(w, h)
+    image, p = backdrop(w, h, (210, 148))
     vertical(p, QRectF(0, 0, w, h), (0, "#0B1F3F"), (0.55, "#1E4470"), (1, "#5F8DB5"))
     rng = random.Random(7)
     glow(p, 1370, 210, 330, "#FFF3C9", 110)
@@ -290,7 +304,7 @@ def confetti(p, rng, area, amount, colors):
 
 def graduation():
     w, h = 709, 1260
-    image, p = canvas(w, h)
+    image, p = backdrop(w, h, (90, 160))
     vertical(p, QRectF(0, 0, w, h), (0, "#141B34"), (0.6, "#22315C"), (1, "#101629"))
     glow(p, w / 2, 330, 470, "#5B77C9", 120)
     confetti(p, random.Random(12), QRectF(0, 0, w, h * 0.55), 130, ("#E3B655", "#F4DDA0", "#C9D6F7", "#7F9BE8"))
@@ -359,7 +373,7 @@ def hexagon(p, x, y, radius, color):
 
 def badges():
     w, h = 510, 812
-    image, p = canvas(w, h, "#FFFFFF")
+    image, p = backdrop(w, h, (54, 86), "#FFFFFF")
     vertical(p, QRectF(0, 0, w, 370), (0, "#0E3A5D"), (1, "#1D6E95"))
     wave(p, w, h, 318, 26, "#58B7C9", phase=0.3, turns=0.9)
     wave(p, w, h, 338, 26, "#FFFFFF", phase=0.3, turns=0.9)
@@ -373,7 +387,7 @@ def badges():
     p.drawRect(QRectF(0, h - 68, w, 8))
     save(image, p, "cracha/fundo-cracha.jpg")
 
-    image, p = canvas(w, h)
+    image, p = backdrop(w, h, (54, 86))
     vertical(p, QRectF(0, 0, w, h), (0, "#0E3A5D"), (1, "#1D6E95"))
     for x, y, radius in ((60, 90, 130), (470, 250, 170), (120, 640, 200), (430, 720, 110)):
         hexagon(p, x, y, radius, QColor(255, 255, 255, 16))
@@ -385,7 +399,7 @@ def badges():
     p.drawRect(QRectF(0, h - 40, w, 8))
     save(image, p, "impressao/verso-cracha.jpg")
 
-    image, p = canvas(709, 1024, "#FFFFFF")
+    image, p = backdrop(709, 1024, (90, 130), "#FFFFFF")
     vertical(p, QRectF(0, 0, 709, 1024), (0, "#F3F7FB"), (1, "#FFFFFF"))
     vertical(p, QRectF(0, 0, 709, 380), (0, "#143A5A"), (1, "#28708F"))
     wave(p, 709, 1024, 352, 20, "#F3F7FB", phase=0.2, turns=1)
@@ -398,7 +412,7 @@ def badges():
 
 def certificate():
     w, h = 1754, 1240
-    image, p = canvas(w, h, "#FBF8F0")
+    image, p = backdrop(w, h, (297, 210), "#FBF8F0")
     glow(p, w / 2, h / 2, 900, "#FFFFFF", 200)
     # Cantos em duas cores.
     for flip_x, flip_y in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
@@ -458,7 +472,7 @@ def certificate():
 
 def report_card():
     w, h = 1166, 1654
-    image, p = canvas(w, h, "#FFFFFF")
+    image, p = backdrop(w, h, (148, 210), "#FFFFFF")
     vertical(p, QRectF(0, 0, w, 330), (0, "#2F6B4F"), (1, "#3F8C66"))
     wave(p, w, h, 292, 18, "#F3C64E", phase=0, turns=2)
     wave(p, w, h, 306, 18, "#FFFFFF", phase=0, turns=2)
@@ -483,7 +497,7 @@ def report_card():
 
 def letterhead():
     w, h = 1240, 1754
-    image, p = canvas(w, h, "#FFFFFF")
+    image, p = backdrop(w, h, (210, 297), "#FFFFFF")
     p.setBrush(QColor("#16324F"))
     p.drawRect(QRectF(0, 0, w, 26))
     p.setBrush(QColor("#C79A3F"))

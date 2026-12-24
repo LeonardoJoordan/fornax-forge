@@ -10,10 +10,14 @@ caminho equivalente para a IA:
 | Servidor MCP (`fornax-forge mcp`) | Não | Os mesmos comandos, como ferramentas nativas para assistentes compatíveis com MCP |
 | Controle do programa aberto | Sim | Acompanhar ao vivo: escolher modelo, preencher a tabela, gerar, capturar a tela |
 
-**O uso de IA é opcional.** Cada organização decide se o usa, de acordo com o
-sigilo dos dados que trata. Nenhum dos três caminhos usa a internet: tudo
-acontece no próprio computador. Quem envia dados a um serviço de IA é o
-assistente escolhido pela organização, não o FORNAX.
+**O FORNAX não coleta nem envia dados a ninguém, e não armazena os dados da
+tabela.** Nenhum dos três caminhos usa a internet: tudo acontece no
+próprio computador.
+
+**O uso de IA é opcional.** O assistente é outro programa: para ajudar, ele lê os
+dados do projeto, inclusive a tabela, e pode enviá-los ao serviço de IA que o
+opera. Isso depende do assistente escolhido, e não do FORNAX. Antes de trabalhar
+com dados pessoais, confira as regras desse serviço.
 
 ## Segurança
 
@@ -30,8 +34,6 @@ assistente escolhido pela organização, não o FORNAX.
   comandos de programas da mesma conta, sem ativação no menu ou autorização
   individual por aplicativo. O canal fica restrito à conta do usuário (no Linux, um soquete em `$XDG_RUNTIME_DIR`; no
   Windows, um *named pipe* restrito ao usuário).
-- **Esconder a tabela.** A pessoa pode impedir que a IA veja os dados (ver
-  [Sem dados pessoais](#sem-dados-pessoais)).
 - **Confirmações explícitas.** Gerar mais de 2.000 itens, exportar imagens de
   um modelo com links e excluir modelos exigem confirmação explícita da IA
   (`confirmar`, `--aceitar-sem-links`, `--confirmar`).
@@ -102,8 +104,8 @@ tela. É uma ferramenta só para a IA: a interface não tem botão para ela.
 - **Erro**: vai sair errado. **Aviso**: vale olhar. **Dica**: pode ser de
   propósito. `aprovado` é verdadeiro sem erros nem avisos.
 - As linhas contam a partir de 1, como na tabela. As cópias contam uma vez.
-- As mensagens **nunca trazem os valores da tabela**, só linhas, campos e
-  medidas, mesmo sem o modo que esconde os dados.
+- Foto que não foi achada e erro de planilha trazem também `valores`: o que está
+  escrito na tabela.
 - `--ignorar campo_vazio,foto_vazia` aceita problemas de propósito.
 - `criar` e `editar` já respondem com a conferência do modelo sem dados, em
   `conferencia` (`--sem-conferencia` a dispensa).
@@ -154,33 +156,6 @@ A comparação endireita a foto pelos cantos, mas não desfaz papel amassado ou
 curvo. Nos testes, feitos com fotos simuladas, as posições ficaram a menos de
 meio milímetro. Ela não funciona em organogramas nem lê PDF: salve a página
 como imagem.
-
-## Sem dados pessoais
-
-Em **Configurações → Esconder a tabela dos assistentes de IA**, a pessoa impede
-que a IA veja os valores da tabela. Vem desligado. Com ele ligado, a linha de
-comando, o MCP e o programa aberto:
-
-- mostram só as colunas, a quantidade de linhas, o tamanho dos textos e o tipo
-  (texto, número, data);
-- fazem prévias com letras trocadas ("Maria 12" vira "Xxxxx 00") e sem fotos;
-- cobrem a tabela, a prévia e o registro na captura de tela;
-- não repetem nomes em erros nem listam os arquivos gerados, cujo nome costuma
-  ser o da pessoa.
-
-A conferência continua medindo os valores verdadeiros aqui no computador, e a
-geração sai normal: a IA ajusta o modelo sem saber de quem são os dados.
-
-Também se liga com a variável `FORNAX_OCULTAR_DADOS=1`, com
-`fornax-forge --ocultar-dados mcp` (vale para todo o servidor) ou em cada
-comando com `--ocultar-dados`. Um pedido pode ligar o modo, mas não desligá-lo:
-quem escolhe é a pessoa, não o assistente.
-
-**O que isso não cobre.** O FORNAX só responde pelos próprios canais. Um
-assistente com acesso aos arquivos do computador ainda pode abrir a planilha
-original ou os PDFs gerados. Para sigilo de verdade, não dê esse acesso a ele.
-Dados que a pessoa cola na conversa ou que o assistente envia em `--dados`
-também já são conhecidos por ele.
 
 ## Editar modelos
 
@@ -270,7 +245,7 @@ O canal encerra quando a janela principal fecha.
 | `planilha_ler` | `limite` | Lê a tabela (em memória) |
 | `planilha_definir` | `linhas` (lista de `{coluna: valor}`), `acrescentar` | Preenche a tabela (em memória) |
 | `planilha_limpar` | — | Esvazia a tabela |
-| `planilha_resumo` | — | Colunas, vazios, tamanhos e tipos, sem nenhum valor |
+| `planilha_resumo` | — | Colunas, vazios, tamanhos e tipos |
 | `conferir` | `ignorar` | Confere o modelo com a tabela atual |
 | `previa` | `linha`, `piores`, `pagina`, `lado_max`, `saida` | Imagem de uma linha, dos piores casos ou do modelo sem dados |
 | `formato`, `pasta_saida`, `pasta_imagens` | `formato` / `pasta` | Configura a geração |
@@ -278,10 +253,10 @@ O canal encerra quando a janela principal fecha.
 | `abrir_editor` | — | Abre o editor do modelo ativo |
 | `captura` | `janela` (`principal`/`editor`), `saida` | Imagem da janela, em PNG |
 
-Nos **textos longos**, a tabela tem uma linha só (um documento por vez): os
-campos da caixa adaptativa aparecem numa área grande abaixo dela, mas continuam
-sendo colunas para `planilha_definir` e `planilha_ler`, que aceitam exatamente
-uma linha. A coluna `Cópias` só existe nos cartões. Se houver texto digitado e
+Nos **textos longos**, a tabela tem uma linha só (um documento por vez): o
+texto da caixa adaptativa aparece numa área grande abaixo dela, mas é uma coluna,
+sempre `texto_longo`, para `planilha_definir` e `planilha_ler`, que aceitam
+exatamente uma linha. A coluna `Cópias` só existe nos cartões. Se houver texto digitado e
 ainda não gerado, `selecionar_modelo` recusa a troca (`unsaved_text`) até
 gerar ou repetir com `"descartar": true`; na interface, a pessoa vê um aviso.
 

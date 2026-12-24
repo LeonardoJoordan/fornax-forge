@@ -172,6 +172,14 @@ QListWidget#layers::item:selected, QListWidget#tableFields::item:selected {
 }
 QListWidget#layers QWidget { background: transparent; }
 QListWidget#layers QLabel, QListWidget#tableFields { font-size: 13px; }
+QLabel#lowResolutionNotice {
+    background: @field@;
+    color: @text@;
+    border: 1px solid @warning@;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+}
 QLabel#emptyFields {
  background: @panel@; color: @muted@; border-radius: 9px; padding: 14px;
 }
@@ -293,6 +301,21 @@ class PanelColumnLayout(QVBoxLayout):
             if pull:
                 item = self.itemAt(index)
                 item.setGeometry(item.geometry().translated(0, -pull))
+
+
+class PanelNote(QLabel):
+    """Aviso em várias linhas. O painel usa só o tamanho sugerido, e o do QLabel
+    supõe um texto mais largo que a coluna: a última linha saía cortada."""
+
+    def __init__(self, text):
+        super().__init__(text)
+        self.setWordWrap(True)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        needed = self.heightForWidth(event.size().width())
+        if needed != self.minimumHeight():
+            self.setMinimumHeight(needed)
 
 
 def column():
@@ -1433,6 +1456,13 @@ def install_frontend(w):
     restore_layout.setContentsMargins(0, 0, 0, 0)
     restore_layout.setSpacing(10)
     restore_heading = property_heading(restore_layout, tr('ARQUIVO ORIGINAL'))
+    # Decisão do usuário (2026-12-24): dizer o que acontece, sem assustar.
+    w.low_resolution_notice = PanelNote(tr(
+        'Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. '
+        'Diminua a imagem ou use um arquivo maior.'))
+    w.low_resolution_notice.setObjectName('lowResolutionNotice')
+    w.low_resolution_notice.hide()
+    restore_layout.addWidget(w.low_resolution_notice)
     restore_button_container = centered_toggle_button(restore_layout, p.btn_restore)
     pl.addWidget(restore_controls)
 
@@ -1797,6 +1827,7 @@ def install_frontend(w):
     hint = QLabel(tr('Duplo clique no texto para editar no canvas.'))
     hint.setWordWrap(True)
     hint.setObjectName('muted')
+    t.edit_hint = hint
     tl.addWidget(hint)
     typography_heading = property_heading(tl, tr('TIPOGRAFIA'))
     from core.custom_widgets import MathDoubleSpinBox
@@ -2015,12 +2046,13 @@ def install_frontend(w):
         # O modelo interno também emite modelReset ao destruir a lista.
         if not isValid(w.lst_placeholders) or not isValid(order_hint):
             return
-        count = w.lst_placeholders.count()
+        count = sum(not w.lst_placeholders.item(row).isHidden() for row in range(w.lst_placeholders.count()))
         empty_fields.setVisible(count == 0)
         order_hint.setVisible(count > 1)
         w.lst_placeholders.setVisible(count > 0)
         w.lst_placeholders.setFixedHeight(12 + 28 * min(6, max(2, count)))
 
+    w.refresh_fields_hint = refresh_fields_hint
     field_model = w.lst_placeholders.model()
     field_model.rowsInserted.connect(refresh_fields_hint)
     field_model.rowsRemoved.connect(refresh_fields_hint)

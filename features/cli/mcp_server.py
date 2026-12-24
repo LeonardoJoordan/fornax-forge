@@ -50,9 +50,7 @@ montar_organograma).
 3. A conferência não julga a aparência. Veja fornax_previa com piores=6: uma imagem só, com os registros \
 mais longos, mais curtos e com problemas.
 4. Para refazer um documento a partir de uma foto, siga os passos descritos em fornax_comparar.
-5. Dados pessoais: envie-os direto em 'dados', sem criar arquivos; a planilha do programa nunca é gravada em \
-disco. Se a resposta trouxer 'dados_escondidos', a pessoa escolheu não mostrar os valores: trabalhe com o \
-resumo das colunas e com a conferência e não procure os dados por outros caminhos.
+5. Envie os dados direto em 'dados', sem criar arquivos: a planilha do programa nunca é gravada em disco.
 6. Para o programa aberto na tela da pessoa, use fornax_app (as ações estão na descrição dela)."""
 
 

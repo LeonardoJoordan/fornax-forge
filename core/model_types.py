@@ -84,9 +84,9 @@ def type_description(kind) -> str:
 
 
 def adaptive_fields(document) -> list[str]:
-    """Campos escritos dentro da caixa adaptativa, na ordem dos campos do modelo.
+    """Campos da caixa adaptativa: hoje, sempre o "Texto longo" (core/long_text_field.py).
 
-    Nos textos longos, a área de dados mostra esses campos numa área grande de
+    Nos textos longos, a área de dados mostra esse campo numa área grande de
     texto, abaixo da linha com os demais.
     """
     from core.text_layout import variables_in_html

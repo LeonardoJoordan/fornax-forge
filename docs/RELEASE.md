@@ -72,10 +72,15 @@ em Linux não substituem essa validação.
 
 ## Versão e atualização
 
-A versão do produto é `1.4.3`, definida em `core/version.py`. Manter o
+A versão do produto é `1.4.4-alpha.1`, definida em `core/version.py`. Manter o
 `AppVersion` de `instalador.iss` sincronizado; a tela Sobre, os pontos de entrada
 Qt e os metadados Nuitka usam a constante Python. Essa versão não é a versão do
 formato dos documentos: não alterar o schema apenas por lançar uma release.
+
+Versões de teste levam o número da versão que vão virar: `-alpha.N` ainda recebe
+ajustes, `-beta.N` está completa mas pode ter defeitos, `-rc.N` é candidata a
+final. No GitHub, saem marcadas como pré-release. O executável leva só os números
+(`NUMERIC_VERSION`), porque o Windows e o macOS não aceitam o final com letras.
 
 Preservar o AppId do instalador, o ID `com.leobelisario.FornaxForge`, o nome
 do executável e o namespace de preferências `FORNAX Forge` / `MainApp`.

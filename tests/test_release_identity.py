@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 
 from core.paths import APP_ID, WINDOWS_APP_DIR, get_models_dir
 from core.settings import SETTINGS_APPLICATION, SETTINGS_ORGANIZATION
-from core.version import APP_VERSION
+from core.version import APP_VERSION, NUMERIC_VERSION
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +28,14 @@ class ReleaseIdentityTest(unittest.TestCase):
         version = re.search(r'^#define AppVersion "([^"]+)"$', installer, re.M)
         self.assertIsNotNone(version)
         self.assertEqual(version.group(1), APP_VERSION)
+
+    def test_file_metadata_uses_only_numbers(self):
+        # Com "-alpha.1", o Nuitka e o Inno Setup recusariam a compilação.
+        self.assertRegex(NUMERIC_VERSION, r'^\d+\.\d+\.\d+$')
+        self.assertTrue(APP_VERSION == NUMERIC_VERSION or APP_VERSION.startswith(NUMERIC_VERSION + '-'))
+        installer = (ROOT / 'instalador.iss').read_text(encoding='utf-8').splitlines()
+        self.assertIn('VersionInfoVersion={#NumericVersion}', installer)
+        self.assertIn('VersionInfoProductVersion={#NumericVersion}', installer)
 
     def test_upgrade_keeps_published_windows_identity_and_directory(self):
         # Identidade publicada no instalador 1.0.1, independente da nova versão.

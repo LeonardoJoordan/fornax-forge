@@ -26,6 +26,7 @@ from core.model_document import (
     remove_model_page,
 )
 from core.text_layout import LETTER_SPACING_RANGE, PARAGRAPH_SPACING_RANGE, PLACEHOLDER_PATTERN
+from core.long_text_field import FIELD, MARKER, restore_own_text, sample_text, use_field
 from core.text_flow import MAX_MARGIN_MM, SHEET_BACKGROUND_KEY, flow_box_of, flow_roles
 from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
@@ -141,10 +142,36 @@ def _rewrite_html(box: dict, *, text=None, family=None, size=None, color=None,
 
 
 def _fit_text_height(box: dict) -> float:
-    from core.text_layout import build_document
-    document = build_document(box, box.get("html", ""))
+    from core.text_layout import build_document, resolve_rich_text
+    content = box.get("html", "")
+    if box.get("flow"):
+        # Altura de partida: a do texto de exemplo que o editor mostra na caixa.
+        content = resolve_rich_text(box, {FIELD: sample_text()}) or content
+    document = build_document(box, content)
     document.setTextWidth(max(1.0, float(box.get("w") or 1)))
     return round(max(1.0, document.size().height()) + 2, 2)
+
+
+def _leave_text_flow(box: dict) -> None:
+    """A caixa volta a ser comum, com o que estava escrito nela antes."""
+    if box.get("flow"):
+        restore_own_text(box)
+    for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
+        box.pop(key, None)
+
+
+def _apply_text_flow(box: dict, op: dict) -> None:
+    if "texto_corrido" not in op:
+        return
+    if not isinstance(op["texto_corrido"], bool):
+        raise EditError("invalid_value", "'texto_corrido' deve ser true ou false.")
+    if not op["texto_corrido"]:
+        _leave_text_flow(box)
+        return
+    box["flow"] = True
+    box.setdefault("flow_margin_top_mm", 20.0)
+    box.setdefault("flow_margin_bottom_mm", 20.0)
+    use_field(box)
 
 
 def apply_text_fields(box: dict, op: dict, units: _Units) -> None:
@@ -162,6 +189,13 @@ def apply_text_fields(box: dict, op: dict, units: _Units) -> None:
     text = op.get("texto")
     if text is not None and not isinstance(text, str):
         raise EditError("invalid_value", "'texto' deve ser um texto. Use {campo} para dados variáveis.")
+    # Antes da formatação: ela vale para o conteúdo que a caixa passa a usar.
+    _apply_text_flow(box, op)
+    if box.get("flow") and text is not None:
+        if text.strip() != MARKER:
+            raise EditError("invalid_value", "A caixa do texto corrido é sempre o campo {" + FIELD + "}: não envie "
+                            "'texto'. O texto é preenchido nos dados, no campo '" + FIELD + "'.")
+        text = None
     if text is not None or family or size or color or flags:
         box["html"] = _rewrite_html(box, text=text, family=family, size=size, color=color, **flags)
         box["rich_text_version"] = 1
@@ -195,16 +229,6 @@ def apply_text_fields(box: dict, op: dict, units: _Units) -> None:
             box["paragraph_spacing"] = paragraph
         else:
             box.pop("paragraph_spacing", None)
-    if "texto_corrido" in op:
-        if not isinstance(op["texto_corrido"], bool):
-            raise EditError("invalid_value", "'texto_corrido' deve ser true ou false.")
-        if op["texto_corrido"]:
-            box["flow"] = True
-            box.setdefault("flow_margin_top_mm", 20.0)
-            box.setdefault("flow_margin_bottom_mm", 20.0)
-        else:
-            for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
-                box.pop(key, None)
     for key, field in (("margem_cima_mm", "flow_margin_top_mm"), ("margem_baixo_mm", "flow_margin_bottom_mm")):
         margin = _number(op, key, minimum=0, maximum=MAX_MARGIN_MM)
         if margin is not None:
@@ -222,8 +246,7 @@ def _single_flow_box(document: dict, box: dict) -> None:
     for page in document.get("pages", []):
         for other in page.get("boxes", []):
             if other is not box and other.get("flow"):
-                for key in ("flow", "flow_margin_top_mm", "flow_margin_bottom_mm"):
-                    other.pop(key, None)
+                _leave_text_flow(other)
 
 
 # ---------------------------------------------------------------------------
@@ -404,7 +427,7 @@ def new_text_box(document, op, units) -> dict:
         "indent_px": 0.0, "line_height": 1.15, "group_id": None, "keep_proportion": False,
         "z_value": 0.0,
     }
-    if not isinstance(op.get("texto"), str):
+    if not isinstance(op.get("texto"), str) and op.get("texto_corrido") is not True:
         raise EditError("invalid_value", "Informe 'texto'. Use {campo} para dados variáveis, "
                         "por exemplo \"{nome}\".")
     apply_text_fields(box, op, units)
@@ -740,12 +763,13 @@ OPERATIONS = {
 }
 
 OPERATION_HELP = {
-    "adicionar_texto": "texto (obrigatório; {campo} para dados), x_mm, y_mm, largura_mm, altura_mm "
+    "adicionar_texto": "texto (obrigatório, menos com texto_corrido; {campo} para dados), x_mm, y_mm, largura_mm, altura_mm "
                        "(sem ela, ajusta ao texto), fonte, tamanho (pt de verdade, como no Word; aceita decimais, ex.: 12.5), cor, negrito, italico, sublinhado, "
                        "alinhamento (esquerda|centro|direita|justificado), vertical (topo|meio|base), "
                        "entrelinha, recuo_mm, espacamento_letras (%), espaco_paragrafos (linhas), "
-                       "texto_corrido (true: o texto continua em novas folhas e o que está abaixo da caixa "
-                       "acompanha o fim dele; só uma caixa por modelo de uma página), margem_cima_mm e "
+                       "texto_corrido (true: a caixa é o campo {texto_longo}, sem 'texto'; o texto vem dos dados, "
+                       "continua em novas folhas, e o que está abaixo da caixa acompanha o fim dele; só uma caixa "
+                       "por modelo de uma página), margem_cima_mm e "
                        "margem_baixo_mm (das folhas, com texto_corrido), rotacao, opacidade (%), nome, sombra, link, pagina",
     "adicionar_forma": "forma (retangulo|elipse|linha), x_mm, y_mm, largura_mm, altura_mm, cor_preenchimento, "
                        "opacidade_preenchimento (%), contorno {cor, espessura_mm, opacidade, posicao}, raio_mm, "

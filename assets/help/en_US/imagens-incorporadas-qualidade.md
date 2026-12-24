@@ -18,10 +18,11 @@ A diploma can hold its background and logos in the template itself, without depe
 
 ## Tip
 
-Check the quality at the final physical size: enlarging a small image does not create new details.
+Check the quality at the final physical size: enlarging a small image does not create new details. Making an image smaller keeps its quality.
 
 ## Details and limits
 
+- When the image resolution falls below the recommended level for printing, the editor shows a notice in the panel, under **Original file**.
 - The viewing copy may have fewer pixels than the original and does not define the exported quality by itself.
 - Variable photos come from the folder chosen on the main screen and are not embedded as fixed images of the template.
 - Huge images and high-resolution outputs still require memory; the program checks the dimensions of the images.

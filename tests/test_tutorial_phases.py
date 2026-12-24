@@ -2,7 +2,9 @@
 import unittest
 from unittest.mock import patch
 
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QImage
+from PySide6.QtTest import QTest
 from pypdf import PdfReader
 
 from core.starter_templates import TEMPLATES_DIR
@@ -70,6 +72,19 @@ class WholePhaseTest(PhaseCase):
         self.assertEqual(settings["active_preset_name"], "Crachás na folha A4")
 
 
+class ArtTest(unittest.TestCase):
+    def test_backgrounds_are_larger_than_the_sheet(self):
+        """O tutorial ensina a diminuir a imagem, nunca a esticar uma pequena."""
+        sheets = {"natal/fundo-natal.jpg": (210, 148), "digital/fundo-formatura.jpg": (90, 160),
+                  "cracha/fundo-cracha.jpg": (54, 86), "impressao/verso-cracha.jpg": (54, 86),
+                  "certificado/fundo-certificado.jpg": (297, 210), "boletim/fundo-boletim.jpg": (148, 210),
+                  "texto-longo/papel-timbrado.jpg": (210, 297), "organograma/fundo-cartao.jpg": (90, 130)}
+        for name, sheet in sheets.items():
+            image = QImage(str(TEMPLATES_DIR / "tutorial" / name))
+            for pixels, side in zip((image.width(), image.height()), sheet):
+                self.assertAlmostEqual(pixels / (side / 25.4 * 300), 1.15, delta=0.01, msg=name)
+
+
 class ByHandTest(PhaseCase):
     def test_known_steps_only_point_when_asked(self):
         self.start("natal", until="save")
@@ -105,6 +120,62 @@ class ByHandTest(PhaseCase):
         tutorial.editor.scene.removeItem(image)
         tutorial._changed()
         self.wait_stage("image")
+
+    def test_art_is_reduced_until_it_meets_the_edges(self):
+        tutorial = self.start("natal", until="cover")
+        editor, image = tutorial.editor, tutorial._item("background")
+        page = editor._document_rect
+        area = image.sceneBoundingRect()
+        # Já cobre a folha, mas sobra: o passo só termina com ela ajustada.
+        self.assertTrue(area.contains(page))
+        self.assertTrue(image.isSelected())
+        seen = editor.view.mapToScene(editor.view.viewport().rect()).boundingRect()
+        self.assertTrue(seen.contains(image.mapToScene(image.rect()).boundingRect()))
+        wait_until(lambda: False, 200)
+        self.assertEqual(tutorial.stage, "cover")
+        # Quase na beirada, o tutorial encaixa o resto.
+        ratio = image._logical_h / image._logical_w
+        image.resize_custom(page.width() + 20, (page.width() + 20) * ratio)
+        image.setPos(page.left() - 8, page.top() - 9)
+        self.wait_stage("lock")
+        rect = tutorial._item("background").mapToScene(image.rect()).boundingRect()
+        self.assertAlmostEqual(rect.width(), page.width(), delta=2)
+        self.assertAlmostEqual(rect.left(), page.left(), delta=2)
+
+    def test_art_dragged_to_a_corner_and_pulled_by_the_other(self):
+        """O gesto que o balão ensina, com o mouse."""
+        from features.editor.canvas_items import ResizeHandle
+        tutorial = self.start("natal", until="cover")
+        editor, image = tutorial.editor, tutorial._item("background")
+        editor.resize(1366, 740)
+        self.app.processEvents()
+        editor._zoom_to_fit()
+        view, page = editor.view, editor._document_rect
+
+        def drag(start, end):
+            port = view.viewport()
+            first, last = view.mapFromScene(start), view.mapFromScene(end)
+            QTest.mousePress(port, Qt.MouseButton.LeftButton, pos=first)
+            for step in range(1, 9):
+                QTest.mouseMove(port, first + (last - first) * step / 8)
+                self.app.processEvents()
+            QTest.mouseRelease(port, Qt.MouseButton.LeftButton, pos=last)
+            self.app.processEvents()
+
+        def corner(name):
+            return getattr(image.mapToScene(image.rect()).boundingRect(), name)()
+        middle = corner("center")
+        # Alguns pixels fora do lugar, como a mão de qualquer pessoa.
+        drag(middle, middle + page.topLeft() - corner("topLeft") + QPointF(12, -10))
+        self.assertAlmostEqual(corner("left"), page.left(), delta=15)
+        wait_until(lambda: False, 120)
+        self.assertEqual(tutorial.stage, "cover")
+        handle = next(item for item in image.childItems()
+                      if isinstance(item, ResizeHandle) and (item.x_dir, item.y_dir) == (1, 1))
+        spot = handle.sceneBoundingRect().center()
+        drag(spot, spot + page.bottomRight() - corner("bottomRight") + QPointF(8, 8))
+        self.wait_stage("lock")
+        self.assertAlmostEqual(corner("width"), page.width(), delta=2)
 
     def test_step_waits_while_another_page_is_open(self):
         tutorial = self.start("impressao", until="background")

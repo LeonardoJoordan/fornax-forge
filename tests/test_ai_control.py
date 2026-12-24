@@ -352,14 +352,6 @@ class McpServerTest(Base):
         self.assertEqual((reply["ok"], kinds), (True, ["text", "image"]), reply)
         self.assertEqual(reply["area_mm"][:2], [0, 0])
 
-    def test_server_started_with_hidden_data_hides_every_answer(self):
-        with patch.dict(os.environ), patch("features.cli.mcp_server.main", return_value=0) as started:
-            self.assertEqual(cli.main(["--ocultar-dados", "mcp"]), 0)
-            started.assert_called_once()
-            result = self.call(McpServer(), "tools/call", {"name": "fornax_conferir", "arguments": {
-                "modelo": str(BIRTHDAY), "dados": [{"nome": "Ana"}]}})["result"]["structuredContent"]
-            self.assertTrue(result["dados_escondidos"])
-
     def test_stdio_loop_keeps_stdout_for_protocol(self):
         server = McpServer()
         incoming = io.StringIO(json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}) + "\n")

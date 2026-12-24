@@ -244,6 +244,7 @@ class PageScenesMixin:
         self.op_eye.setOpacity(1 if visible else HIDDEN_ICON_OPACITY)
         self.op_lock.setOpacity(1 if locked else IDLE_ICON_OPACITY)
         self.lst_placeholders.clear(); self.lst_placeholders.addItems(state['placeholders'])
+        self._hide_long_text_field()
         self.sync_placeholders_list(); self.refresh_layer_list()
         self._on_physical_size_changed(document_rect=QRectF(self._document_rect))
         # Alças e caneta textual são adornos dependentes do zoom, atualizados

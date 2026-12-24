@@ -10,6 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import (QFont, QFontMetrics, QFontMetricsF, QImage, QTextCursor, QTextCharFormat,
                            QTextBlockFormat, QTextDocument, QColor, QBrush)
 from core.html_utils import TextOnlyDocument, normalize_text_decoration, sanitize_text_html
+from core.long_text_field import without_box_styles
 from core.object_style import outline_pen
 from core.font_utils import resolve_bundled_font_aliases
 from core.ui_font import resolve_font_family
@@ -315,10 +316,7 @@ def configure_text_document(doc, box, content, *, fresh=False, layout=True):
     rich = box.get("rich_text_version") == 1
     cleaned = sanitize_text_html(content)
     if not rich:
-        for name in ("color", "background-color", "font-size", "font-family"):
-            cleaned = re.sub(name + r'\s*:[^;"]+;?', "", cleaned)
-        cleaned = re.sub(r"(?i)<h[1-6]([^>]*)>", r"<p\1>", cleaned)
-        cleaned = re.sub(r"(?i)</h[1-6]>", "</p>", cleaned)
+        cleaned = without_box_styles(cleaned)
     cleaned = normalize_text_decoration(cleaned)
     # O espaçamento entre letras pertence à caixa, como a entrelinha.
     cleaned = _LETTER_SPACING_RE.sub("", cleaned)

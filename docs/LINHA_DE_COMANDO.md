@@ -140,6 +140,12 @@ informa o tipo em `tipo_de_modelo`. Modelos anteriores aos tipos são
 classificados pela estrutura: com organograma, `organograma`; com caixa
 adaptativa, `textos-longos`; os demais, `cartoes`.
 
+A caixa com `texto_corrido: true` é sempre o campo `{texto_longo}`: não envie
+`texto` (a operação é recusada). O texto do documento vem dos dados, na coluna
+`texto_longo`, e a formatação da caixa (`tamanho`, `cor`, `recuo_mm`,
+`espaco_paragrafos`…) vale para ele. Ao ligar a opção numa caixa que já existe, o
+conteúdo dela fica guardado no modelo e volta com `texto_corrido: false`.
+
 Nos `textos-longos`, a operação `fundo_das_folhas` faz o mesmo que a régua
 "Fundo das folhas" da lista de Camadas: `alvo` é a camada mais alta do fundo,
 e ela e as de baixo se repetem em todas as folhas, no mesmo lugar;
@@ -174,14 +180,6 @@ completa: [Controle por IA](CONTROLE_POR_IA.md#controle-do-programa-aberto).
 
 Inicia o servidor MCP via stdio, com uma ferramenta para cada comando.
 Configuração: [Controle por IA](CONTROLE_POR_IA.md#servidor-mcp).
-
-## Esconder os dados
-
-`--ocultar-dados`, **antes** do comando, faz a resposta sair sem nenhum valor da
-tabela: prévias com letras trocadas e sem fotos, e nenhum nome nas mensagens. A
-opção **Esconder a tabela dos assistentes de IA**, em Configurações, e a variável
-`FORNAX_OCULTAR_DADOS=1` ligam o mesmo modo para todos os pedidos. Alcance e
-limites: [Controle por IA](CONTROLE_POR_IA.md#sem-dados-pessoais).
 
 ## Arquivo de dados
 
@@ -264,5 +262,4 @@ saída do `.exe` digitado diretamente num terminal interativo.
 - Conferência: `features/generator/model_check.py` (regras) e `worst_cases.py`
   (imagem dos piores casos).
 - Comparação com foto: `features/generator/reference_compare.py`.
-- Modo sem dados pessoais: `core/data_privacy.py`.
 - Testes: `tests/test_cli.py` e `tests/test_ai_*.py`.
