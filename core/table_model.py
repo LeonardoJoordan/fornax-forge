@@ -10,6 +10,7 @@ import math
 import re
 from uuid import uuid4
 
+from core.lazy_i18n import tr
 from core.table_html import cell_html_has_unsupported_resources
 
 MAX_TABLE_ROWS = 100
@@ -40,7 +41,7 @@ class TableValidationError(ValueError):
 
 
 def _fail(message):
-    raise TableValidationError(message)
+    raise TableValidationError(tr(message))
 
 
 def _number(value, lower, upper):
@@ -208,7 +209,7 @@ def validate_table(table):
         try:
             size = len(content.encode('utf-8'))
         except UnicodeError as error:
-            raise TableValidationError('Texto Unicode inválido.') from error
+            raise TableValidationError(tr('Texto Unicode inválido.')) from error
         if size > MAX_CELL_HTML_BYTES:
             _fail('Conteúdo da célula excede o limite.')
         text_bytes += size
@@ -251,12 +252,12 @@ def _cell(row, column):
                 column_span=1, html='<p></p>', style={})
 
 
-def new_table(rows=3, columns=3, *, width=600, height=300, name='Tabela 1'):
+def new_table(rows=3, columns=3, *, width=600, height=300, name=None):
     if (not _integer(rows,1,MAX_TABLE_ROWS) or not _integer(columns,1,MAX_TABLE_COLUMNS)
             or rows*columns > MAX_TABLE_CELLS or not _number(width,1,MAX_TABLE_DIMENSION)
             or not _number(height,1,MAX_TABLE_DIMENSION)):
         _fail('Dimensões inválidas para criar uma tabela.')
-    result = dict(object_id='table-'+uuid4().hex, custom_name=name, x=0.0, y=0.0,
+    result = dict(object_id='table-'+uuid4().hex, custom_name=name or tr('Tabela 1'), x=0.0, y=0.0,
                   rotation=0.0, z_value=0.0, opacity=1.0, visible=True, locked=False,
                   rows=rows, columns=columns, column_widths=[width/columns]*columns,
                   row_heights=[height/rows]*rows, style=deepcopy(STYLE_DEFAULTS),

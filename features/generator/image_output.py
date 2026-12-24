@@ -44,7 +44,7 @@ def image_extension(export_format):
         return "png"
     if export_format.upper() in JPEG_QUALITY:
         return "jpg"
-    raise ValueError(f"Formato de imagem desconhecido: {export_format}")
+    raise ValueError(tr("Formato de imagem desconhecido: {formato}").format(formato=export_format))
 
 
 def save_image(image, path, export_format, *, intermediate_png=False):

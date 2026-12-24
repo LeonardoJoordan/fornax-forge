@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QStyleOptionGraphicsItem, QStyle,
 )
 from core.color_dialog import get_color
-from core.i18n import tr
+from core.i18n import decimal_text, tr
 from .live_opacity import connect_live_opacity
 from core.organogram import (
     UNITS_PER_MM, add_organogram, new_group, group_rect, slot_rect, board_bounds,
@@ -831,8 +831,8 @@ class OrganogramPanel(QWidget):
         self.margin.setValue(window._board_margin_mm)
         self.margin.blockSignals(False)
         rect = window._board_geometry()[3]
-        self.size_label.setText(tr("Tamanho sugerido: {largura:.1f} × {altura:.1f} mm").format(
-            largura=rect.width() / UNITS_PER_MM, altura=rect.height() / UNITS_PER_MM))
+        self.size_label.setText(tr("Tamanho sugerido: {largura} × {altura} mm").format(
+            largura=decimal_text(rect.width() / UNITS_PER_MM), altura=decimal_text(rect.height() / UNITS_PER_MM)))
         if refresh_inspector and hasattr(window, "_refresh_board_inspector"):
             window._refresh_board_inspector()
 

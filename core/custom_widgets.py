@@ -5,6 +5,8 @@ from PySide6.QtWidgets import QDoubleSpinBox
 from PySide6.QtGui import QValidator
 from PySide6.QtCore import Qt
 
+from core.i18n import tr
+
 class MathDoubleSpinBox(QDoubleSpinBox):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -56,28 +58,28 @@ class MathDoubleSpinBox(QDoubleSpinBox):
             node = ast.parse(expr_str, mode='eval')
             return self._eval_node(node.body)
         except Exception:
-            raise ValueError(f"Expressão inválida: {expr_str}")
+            raise ValueError(tr("Expressão inválida: {expressao}").format(expressao=expr_str))
 
     def _eval_node(self, node):
         if isinstance(node, ast.Constant):
             if isinstance(node.value, (int, float)):
                 return node.value
-            raise ValueError("Apenas números são permitidos")
+            raise ValueError(tr("Apenas números são permitidos"))
         elif isinstance(node, ast.BinOp):
             left = self._eval_node(node.left)
             right = self._eval_node(node.right)
             op_type = type(node.op)
             if op_type in self.allowed_operators:
                 return self.allowed_operators[op_type](left, right)
-            raise ValueError(f"Operador não suportado: {op_type}")
+            raise ValueError(tr("Operador não suportado: {operacao}").format(operacao=op_type))
         elif isinstance(node, ast.UnaryOp):
             operand = self._eval_node(node.operand)
             op_type = type(node.op)
             if op_type in self.allowed_operators:
                 return self.allowed_operators[op_type](operand)
-            raise ValueError(f"Operador unário não suportado: {op_type}")
+            raise ValueError(tr("Operador unário não suportado: {operacao}").format(operacao=op_type))
         else:
-            raise ValueError(f"Tipo de nó não suportado: {type(node)}")
+            raise ValueError(tr("Tipo de nó não suportado: {operacao}").format(operacao=type(node)))
 
 class FontSizeSpinBox(MathDoubleSpinBox):
     """Tamanho da fonte das caixas de texto, em pt de verdade.

@@ -185,6 +185,12 @@ class CanvasEdit(QObject):
                         active = {'bold': fmt.fontWeight() >= QFont.Weight.Bold, 'italic': fmt.fontItalic(), 'underline': fmt.fontUnderline()}[kind]
                         self.format(kind, not active)
                         return True
+                    if event.key() in (Qt.Key.Key_1, Qt.Key.Key_2):
+                        cursor = self.box.text_item.textCursor()
+                        if self.window.editor_texto_panel.wrap_selection(cursor, optional=event.key() == Qt.Key.Key_2):
+                            self.box.text_item.setTextCursor(cursor)
+                            self.checkpoint()
+                        return True
             elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                 selected = self.window.scene.selectedItems()
                 if len(selected) == 1 and isinstance(selected[0], DesignerBox):

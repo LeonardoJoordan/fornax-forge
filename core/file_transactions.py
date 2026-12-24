@@ -6,6 +6,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QLockFile
 
+from core.i18n import tr
+
 
 def file_sha256(path: Path) -> str:
     with path.open("rb") as stream:
@@ -19,7 +21,7 @@ def file_lock(path: Path):
     # Não considerar uma operação longa como abandonada; Qt detecta processo morto.
     lock.setStaleLockTime(0)
     if not lock.tryLock(0):
-        raise OSError(f"Outra operação está usando este arquivo: {path.name}.")
+        raise OSError(tr("Outra operação está usando este arquivo: {arquivo}.").format(arquivo=path.name))
     try:
         yield
     finally:

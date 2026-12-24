@@ -3,6 +3,8 @@ import unicodedata
 from pathlib import Path
 from typing import Dict, Set
 
+from core.i18n import tr
+
 _INVALID_WIN_CHARS = r'<>:"/\\|?*'
 _INVALID_WIN_RE = re.compile(f"[{re.escape(_INVALID_WIN_CHARS)}\x00-\x1f]")
 _WINDOWS_RESERVED = {
@@ -36,10 +38,10 @@ def sanitize_filename(name: str, replacement: str = "_") -> str:
     name = re.sub(r"\s+", " ", name).strip()
     name = re.sub(r"^\.+", replacement, name)
     name = name.rstrip(". ").strip()
-    name = name or "arquivo"
+    name = name or tr("arquivo")
     if name.split(".", 1)[0].upper() in _WINDOWS_RESERVED:
         name = f"_{name}"
-    return name[:MAX_OUTPUT_BASENAME].rstrip(". ") or "arquivo"
+    return name[:MAX_OUTPUT_BASENAME].rstrip(". ") or tr("arquivo")
 
 def unique_filename(base: str, used: Set[str]) -> str:
     """
@@ -63,10 +65,10 @@ def unique_filename(base: str, used: Set[str]) -> str:
 def confined_output_path(directory, filename: str) -> Path:
     """Retorna um destino simples dentro da pasta, recusando escapes e symlinks."""
     if not isinstance(filename, str) or not filename or Path(filename).name != filename:
-        raise ValueError("Nome de arquivo de saída inválido.")
+        raise ValueError(tr("Nome de arquivo de saída inválido."))
     root = Path(directory).resolve()
     candidate = root / filename
     resolved = candidate.resolve(strict=False)
     if not resolved.is_relative_to(root):
-        raise ValueError("O arquivo de saída está fora da pasta autorizada.")
+        raise ValueError(tr("O arquivo de saída está fora da pasta autorizada."))
     return resolved

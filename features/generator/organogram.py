@@ -28,7 +28,7 @@ class OrganogramRenderer:
         performance = getattr(self, 'performance', None)
         if performance is not None:
             return performance.validate(width, height)
-        return validate_raster_dimensions(width, height, label='quadro raster')
+        return validate_raster_dimensions(width, height, label=tr('quadro raster'))
 
     def __init__(self, document, rows_plain, rows_rich=None, *, asset_provider=None, dynamic_image_dir=None,
                  layout_preview=False, fixed_layout=False):

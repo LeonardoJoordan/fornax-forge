@@ -248,6 +248,8 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         super().__init__()
         self._workspace_window = parent
         self._workspace_session_active = False
+        self.ready_image = ""  # arte que o tutorial entrega no botão Imagens
+        self.start_folder = ""  # onde a janela de arquivos abre durante o tutorial
         self._current_model_name = None
         self._current_model_dir = None
         self._fornax_path = None
@@ -993,7 +995,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             return protected
         path = Path(reference)
         if not path.is_file():
-            raise FileNotFoundError(f"Asset não encontrado: {reference}")
+            raise FileNotFoundError(tr("Asset não encontrado: {arquivo}").format(arquivo=reference))
         return path.read_bytes()
 
     def load_from_fornax(
@@ -1028,7 +1030,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             try:
                 return assets[str(reference)]
             except KeyError as error:
-                raise FileNotFoundError(f"Asset não encontrado: {reference}") from error
+                raise FileNotFoundError(tr("Asset não encontrado: {arquivo}").format(arquivo=reference)) from error
 
         return resolve
 
@@ -1225,11 +1227,10 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         data = self.get_current_scene_state()
         
         if not self._current_model_name:
-            novo_nome, ok = dialog_get_text(
-                self, tr("Salvar modelo"), tr("Nome do modelo:")
-            )
-            if not ok or not novo_nome.strip(): return
-            self._current_model_name = novo_nome.strip()
+            novo_nome = self._ask_new_model_name(tr("Salvar modelo"), tr("Nome do modelo:"))
+            if not novo_nome:
+                return
+            self._current_model_name = novo_nome
             self._update_window_title()
             
         data["name"] = self._current_model_name
@@ -1297,7 +1298,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             if publish_thumbnail_cache(
                 model_dir, file_path, preview_image, self._active_page_id,
             ) is None:
-                raise OSError("Não foi possível gravar a miniatura.")
+                raise OSError(tr("Não foi possível gravar a miniatura."))
         except Exception as e:
             print(f"[WARN] Falha ao atualizar a miniatura do modelo: {e}")
 
@@ -1329,6 +1330,22 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
 
         if msg_box.clickedButton() == btn_exit:
             self.close() # Fecha a janela do editor
+
+    def _ask_new_model_name(self, title, label, text=""):
+        """Nome para um arquivo novo, ou vazio se a pessoa desistir.
+
+        Pergunta de novo enquanto o nome já estiver em uso: seguir com ele
+        impediria a gravação, e o editor não voltaria a perguntar.
+        """
+        while True:
+            name, accepted = dialog_get_text(self, title, label, text=text)
+            name = name.strip()
+            if not accepted or not name:
+                return ""
+            if not (get_models_dir() / f"{slugify_model_name(name)}.fornax").exists():
+                return name
+            QMessageBox.warning(self, tr("Erro"), tr("Já existe um modelo com esse nome."))
+            text = name
 
     def _choose_fornax_protection(self, has_signatures: bool):
         dialog = QMessageBox(self)
@@ -1604,13 +1621,10 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         model_name = self._current_model_name
         if self._fornax_save_as_required:
             suggested = tr("{nome} (Cópia)").format(nome=model_name)
-            new_name, accepted = dialog_get_text(
-                self, tr("Salvar como novo modelo"), tr("Nome do novo modelo:"),
-                text=suggested,
-            )
-            if not accepted or not new_name.strip():
+            model_name = self._ask_new_model_name(
+                tr("Salvar como novo modelo"), tr("Nome do novo modelo:"), suggested)
+            if not model_name:
                 return
-            model_name = new_name.strip()
             data["name"] = model_name
 
         document = self._model_document
@@ -1665,6 +1679,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         )
         if save_as and destination.exists():
             QMessageBox.warning(self, tr("Erro"), tr("Já existe um modelo com esse nome."))
+            if self._fornax_path is None:
+                self._current_model_name = ""  # a próxima gravação pergunta outro nome
+                self._update_window_title()
             return
 
         self._invalidate_recovery()
@@ -1893,9 +1910,9 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         x = center.x() - (w / 2)
         y = center.y() - (h / 2)
         
-        box = DesignerBox(x, y, w, h, "{campo}")
+        box = DesignerBox(x, y, w, h, "{" + tr("campo") + "}")
         box.keep_proportion = False
-        box.custom_name = self._unique_layer_name("Texto")
+        box.custom_name = self._unique_layer_name(tr("Texto"))
         
         # Força o Z-Value para o topo do grupo de Textos
         base_z = 101
@@ -2037,10 +2054,17 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         frame = self._ensure_selection_frame()
         members = self._selected_transform_roots(groupable=groupable)
         active = len(members) >= 2
+        # Com uma imagem recortada selecionada, as alças são as da forma. Ela não
+        # é o objeto selecionado, então ninguém a avisa quando a seleção acaba.
+        framed, self._framed_shape = getattr(self, '_framed_shape', None), None
+        if framed is not None and framed not in members and isValid(framed) and not framed.isSelected():
+            framed.hide_resize_handles()
         self.scene._multi_selection_active = active
         if not active:
             frame.hide()
             if len(members) == 1 and hasattr(members[0], 'resize_handles'):
+                if not members[0].isSelected():
+                    self._framed_shape = members[0]
                 parent = members[0].parentItem()
                 mask_blocks_handles = (
                     isinstance(parent, RectangleItem)
@@ -3727,26 +3751,38 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
     def _on_click_add_signature(self):
         if self._active_page_id == "organogram":
             return
-        path, _ = QFileDialog.getOpenFileName(self, tr("Selecionar assinatura"), "", tr("Imagens (*.png)"))
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("Selecionar assinatura"), self.start_folder, tr("Imagens (*.png)"))
         if path:
-            sig = SignatureItem(path)
-            sig.custom_name = self._unique_layer_name(name_from_file(path) or "Assinatura")
-            center = self.view.mapToScene(self.view.viewport().rect().center())
-            sig.setPos(center.x() - (sig._current_w / 2), center.y() - (sig._current_h / 2))
-            
-            # Força o Z-Value para o topo do grupo de Assinaturas
-            base_z = 201
-            for item in self.scene.items():
-                if isinstance(item, SignatureItem) and item.zValue() >= base_z:
-                    base_z = int(item.zValue()) + 1
-            sig.setZValue(self._next_object_z())
-            
-            self.scene.addItem(sig) # Bug fix: a assinatura não estava sendo adicionada à cena
-            self.refresh_layer_list()
-            self.save_snapshot()
+            self.add_signature_file(path)
+
+    def add_signature_file(self, path):
+        sig = SignatureItem(path)
+        sig.custom_name = self._unique_layer_name(name_from_file(path) or tr("Assinatura"))
+        center = self.view.mapToScene(self.view.viewport().rect().center())
+        sig.setPos(center.x() - (sig._current_w / 2), center.y() - (sig._current_h / 2))
+
+        # Força o Z-Value para o topo do grupo de Assinaturas
+        base_z = 201
+        for item in self.scene.items():
+            if isinstance(item, SignatureItem) and item.zValue() >= base_z:
+                base_z = int(item.zValue()) + 1
+        sig.setZValue(self._next_object_z())
+
+        self.scene.addItem(sig) # Bug fix: a assinatura não estava sendo adicionada à cena
+        self.refresh_layer_list()
+        self.save_snapshot()
 
     def _on_click_add_image(self):
-        path, _ = QFileDialog.getOpenFileName(self, tr("Selecionar imagem"), "", tr("Imagens (*.png *.jpg *.jpeg)"))
+        if self.ready_image:
+            # O tutorial entrega a arte dele no lugar da janela de arquivos.
+            # Um clique duplo não coloca duas.
+            if not any(getattr(item, '_original_path', None) == self.ready_image
+                       for item in self.scene.items()):
+                self.add_image_file(self.ready_image)
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("Selecionar imagem"), self.start_folder, tr("Imagens (*.png *.jpg *.jpeg)"))
         if path:
             self.add_image_file(path)
 
@@ -3759,7 +3795,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         img = ImageItem(path)
         if img.pixmap().isNull():
             return None
-        img.custom_name = self._unique_layer_name(name_from_file(path) or "Imagem")
+        img.custom_name = self._unique_layer_name(name_from_file(path) or tr("Imagem"))
         if center is None:
             center = self.view.mapToScene(self.view.viewport().rect().center())
         img.setPos(center.x() - (img._current_w / 2), center.y() - (img._current_h / 2))
@@ -4339,7 +4375,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 continue
             insertion = destination + 1 if source < destination else destination
             if source < 0 or not model.moveRows(QModelIndex(), source, 1, QModelIndex(), insertion):
-                raise LayerReconciliationError('Não foi possível reconciliar a ordem das camadas.')
+                raise LayerReconciliationError(tr('Não foi possível reconciliar a ordem das camadas.'))
 
     @staticmethod
     def _dim_hidden_layer_row(widget, hidden):
@@ -5134,7 +5170,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             item.mask_group_id = entry.get('mask_group_id')
             item.dynamic_image_field = str(entry.get('dynamic_image_field') or '').strip()
             item.dynamic_image_fit = entry.get('dynamic_image_fit', 'cover')
-            item.custom_name = entry.get('custom_name', 'Plano de fundo')
+            item.custom_name = entry.get('custom_name', tr('Plano de fundo'))
             item.setPos(entry.get('x', 0), entry.get('y', 0))
             item.setRotation(entry.get('rotation', 0))
             item.setZValue(entry.get('z_value', -1))
@@ -5147,6 +5183,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
                 item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
             self.scene.addItem(item)
             if (entry.get('is_document_background') or
+                    # Modelos antigos, sempre em português, só tinham o nome.
                     ('is_document_background' not in entry and entry.get('custom_name') == 'Plano de fundo')):
                 if not any(getattr(other, 'is_document_background', False) for other in self.scene.items() if other is not item):
                     item.bind_document(self._get_document_rect())
@@ -5666,23 +5703,23 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
 
     def _default_layer_name(self, item):
         if isinstance(item, TableItem):
-            return 'Tabela'
+            return tr('Tabela')
         if getattr(item, 'is_document_background', False) or isinstance(item, BackgroundItem):
-            return "Plano de fundo"
+            return tr("Plano de fundo")
         if isinstance(item, DesignerBox):
-            return "Texto"
+            return tr("Texto")
         if isinstance(item, RectangleItem):
             return {
-                'rectangle': 'Quadrado',
-                'ellipse': 'Círculo',
-                'circle': 'Círculo',
-                'line': 'Linha',
-            }.get(getattr(item, 'shape_type', 'rectangle'), 'Forma')
+                'rectangle': tr('Quadrado'),
+                'ellipse': tr('Círculo'),
+                'circle': tr('Círculo'),
+                'line': tr('Linha'),
+            }.get(getattr(item, 'shape_type', 'rectangle'), tr('Forma'))
         if isinstance(item, (SignatureItem, ImageItem)):
             # Dentro do .fornax, o arquivo tem um código no lugar do nome.
             path_name = name_from_file(getattr(item, '_original_path', ''))
-            return path_name or ('Assinatura' if isinstance(item, SignatureItem) else 'Imagem')
-        return "Objeto"
+            return path_name or (tr('Assinatura') if isinstance(item, SignatureItem) else tr('Imagem'))
+        return tr("Objeto")
 
     def layer_kind(self, item):
         """Tipo do objeto para a interface: (rótulo, caminho do ícone)."""

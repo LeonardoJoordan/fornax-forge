@@ -4,6 +4,7 @@ import math
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath
 
+from core.i18n import tr
 from core.model_document import ModelValidationError
 from core.object_style import rounded_rect_path, paint_shape_path
 
@@ -38,47 +39,47 @@ def border_style(group, target=None):
 
 def validate_border_style(style):
     if not isinstance(style, dict):
-        raise ModelValidationError("A aparência da borda deve ser um objeto.")
+        raise ModelValidationError(tr("A aparência da borda deve ser um objeto."))
     for key in ('cards_style', 'group_style'):
         appearance = style.get(key, {})
         if not isinstance(appearance, dict) or any(name not in APPEARANCE_KEYS for name in appearance):
-            raise ModelValidationError("A aparência individual do contorno é inválida.")
+            raise ModelValidationError(tr("A aparência individual do contorno é inválida."))
         validate_border_appearance(appearance)
     for key in ("cards", "group"):
         if type(style.get(key, DEFAULT_BORDER[key])) is not bool:
-            raise ModelValidationError("Opção de borda inválida.")
+            raise ModelValidationError(tr("Opção de borda inválida."))
     for key in ("cards_position", "group_position"):
         if style.get(key, DEFAULT_BORDER[key]) not in ("inside", "center", "outside"):
-            raise ModelValidationError("Posição da borda inválida.")
+            raise ModelValidationError(tr("Posição da borda inválida."))
     if style.get('target', 'cards') not in ('cards', 'group', 'both'):
-        raise ModelValidationError("Aplicação do contorno inválida.")
+        raise ModelValidationError(tr("Aplicação do contorno inválida."))
     validate_border_appearance(style)
     value = style.get('padding_mm', DEFAULT_BORDER['padding_mm'])
     if (isinstance(value, bool) or not isinstance(value, (int, float))
             or not math.isfinite(value) or not 0 <= value <= 1000):
-        raise ModelValidationError("Folga do contorno inválida.")
+        raise ModelValidationError(tr("Folga do contorno inválida."))
 
 
 def validate_border_appearance(style):
     if style.get("join", "miter") not in ("miter", "round"):
-        raise ModelValidationError("Cantos do contorno inválidos.")
+        raise ModelValidationError(tr("Cantos do contorno inválidos."))
     if type(style.get('corner_radii_linked', True)) is not bool:
-        raise ModelValidationError("Vínculo dos cantos inválido.")
+        raise ModelValidationError(tr("Vínculo dos cantos inválido."))
     radii = style.get('corner_radii_mm', {})
     if not isinstance(radii, dict) or any(key not in ('top_left', 'top_right', 'bottom_left', 'bottom_right') for key in radii):
-        raise ModelValidationError("Raios dos cantos inválidos.")
+        raise ModelValidationError(tr("Raios dos cantos inválidos."))
     for value in radii.values():
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1000:
-            raise ModelValidationError("Raio do canto inválido.")
+            raise ModelValidationError(tr("Raio do canto inválido."))
     color = style.get("color", DEFAULT_BORDER["color"])
     if not isinstance(color, str) or not QColor(color).isValid():
-        raise ModelValidationError("Cor de borda inválida.")
+        raise ModelValidationError(tr("Cor de borda inválida."))
     for key, low, high in (("width_mm", 0.01, 1000), ("opacity", 0, 1),
                            ("radius_mm", 0, 1000)):
         value = style.get(key, DEFAULT_BORDER[key])
         if (isinstance(value, bool) or not isinstance(value, (int, float))
                 or not math.isfinite(value) or not low <= value <= high):
-            raise ModelValidationError("Espessura, transparência, raio ou folga de borda inválidos.")
+            raise ModelValidationError(tr("Espessura, transparência, raio ou folga de borda inválidos."))
 
 
 def group_border_rect(group):

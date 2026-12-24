@@ -232,6 +232,9 @@ as imagens incorporadas em `models/corporate-organogram.fornax`. Ele aparece na
 última posição de **Novo modelo**, substituindo **Identificação de turma**, e abre
 como uma cópia editável sem nome.
 
+Os textos em inglês e espanhol ficam em `assets/templates/texts/en_US.json` e
+`es_ES.json`, com o texto em português como chave. Ao mudar um texto de um modelo
+pronto, atualize os dois arquivos; os testes barram texto sem tradução.
 
 ## Revisão dos exemplos em 12/10/2026
 

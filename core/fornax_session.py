@@ -39,6 +39,7 @@ from core.fornax_container import (
     save_protected_fornax_with_key,
     save_public_fornax,
 )
+from core.i18n import tr
 
 
 DEFAULT_GRACE_SECONDS = 300.0
@@ -107,7 +108,8 @@ class AuthorizedJobSnapshot:
         try:
             return self._assets[reference]
         except KeyError as exc:
-            raise FornaxAssetError(f"Asset inexistente no snapshot: {reference!r}.") from exc
+            raise FornaxAssetError(tr(
+                "Asset inexistente no snapshot: {arquivo!r}.").format(arquivo=reference)) from exc
 
     @property
     def asset_references(self) -> tuple[str, ...]:
@@ -121,7 +123,7 @@ class AuthorizedJobSnapshot:
 
     def _ensure_open(self) -> None:
         if self._closed:
-            raise FornaxFormatError("O snapshot autorizado já foi encerrado.")
+            raise FornaxFormatError(tr("O snapshot autorizado já foi encerrado."))
 
 
 class RecoveryCancelled(FornaxError):
@@ -156,20 +158,20 @@ class RecoveryAuthorization:
 
     def check(self):
         if self.cancelled.is_set():
-            raise RecoveryCancelled("Recuperação cancelada.")
+            raise RecoveryCancelled(tr("Recuperação cancelada."))
 
     def check_source(self):
         self.check()
         stamp = _file_stamp(self.descriptor.path)
         if stamp is None or stamp[-1].hex() != self.fingerprint:
-            raise FornaxExternalChangeError("O arquivo original mudou durante a recuperação.")
+            raise FornaxExternalChangeError(tr("O arquivo original mudou durante a recuperação."))
         self.source_stamp = stamp[:-1]
         self.check()
 
     def check_publication(self):
         self.check()
         if _stat_stamp(self.descriptor.path) != self.source_stamp:
-            raise FornaxExternalChangeError("O arquivo original mudou antes da publicação.")
+            raise FornaxExternalChangeError(tr("O arquivo original mudou antes da publicação."))
 
     @contextmanager
     def publication(self):
@@ -190,7 +192,7 @@ class RecoveryAuthorization:
                 _store_compressed_images=True,
             )
         if key is None:
-            raise FornaxPasswordError("A recuperação protegida exige autorização ativa.")
+            raise FornaxPasswordError(tr("A recuperação protegida exige autorização ativa."))
         return save_protected_fornax_with_key(
             document, destination, key, self.descriptor.salt,
             mode=self.descriptor.mode, asset_provider=provider,
@@ -247,7 +249,7 @@ class FornaxSessionManager:
         grace_seconds: float = DEFAULT_GRACE_SECONDS,
     ):
         if grace_seconds <= 0:
-            raise ValueError("grace_seconds deve ser positivo.")
+            raise ValueError(tr("grace_seconds deve ser positivo."))
         self._clock = clock
         self._grace_seconds = float(grace_seconds)
         self._sessions: dict[Path, _ModelSession] = {}
@@ -291,7 +293,7 @@ class FornaxSessionManager:
         status = self.select(path, temporary=temporary)
         session = self._sessions[status.descriptor.path]
         if session.state == AccessState.EXTERNAL_CHANGED:
-            raise FornaxFormatError("O arquivo mudou; recarregue antes de desbloquear.")
+            raise FornaxFormatError(tr("O arquivo mudou; recarregue antes de desbloquear."))
         if session.descriptor.mode == PUBLIC_MODE:
             return self._status(session)
         session.cancel_recoveries()
@@ -313,11 +315,11 @@ class FornaxSessionManager:
         status = self.select(path, temporary=temporary)
         session = self._sessions[status.descriptor.path]
         if session.state == AccessState.EXTERNAL_CHANGED:
-            raise FornaxFormatError("O arquivo mudou; recarregue antes de abrir a cópia.")
+            raise FornaxFormatError(tr("O arquivo mudou; recarregue antes de abrir a cópia."))
         if session.descriptor.mode != SIGNATURES_MODE:
             if session.descriptor.mode == FULL_MODE:
-                raise FornaxPasswordError("O modelo integral não pode ser aberto sem senha.")
-            raise FornaxFormatError("Este modelo não possui assinaturas protegidas.")
+                raise FornaxPasswordError(tr("O modelo integral não pode ser aberto sem senha."))
+            raise FornaxFormatError(tr("Este modelo não possui assinaturas protegidas."))
         session.discard_authorization(AccessState.SIGNATURE_FREE_COPY)
         session.opened = open_public_fornax(session.descriptor)
         session.notice = SIGNATURE_FREE_LABEL
@@ -437,7 +439,7 @@ class FornaxSessionManager:
         if self._changed_on_disk(session):
             session.discard_authorization(AccessState.EXTERNAL_CHANGED)
             raise FornaxExternalChangeError(
-                "O arquivo foi alterado externamente durante a edição."
+                tr("O arquivo foi alterado externamente durante a edição.")
             )
         session.cancel_recoveries()
         previous_key = session.kek
@@ -459,7 +461,7 @@ class FornaxSessionManager:
             retained_key = None
         else:
             if session.state != AccessState.AUTHORIZED_ACTIVE or session.kek is None:
-                raise FornaxPasswordError("O modelo protegido não possui autorização ativa para salvar.")
+                raise FornaxPasswordError(tr("O modelo protegido não possui autorização ativa para salvar."))
             descriptor = save_protected_fornax_with_key(
                 document, target, bytes(session.kek), session.descriptor.salt,
                 mode=selected_mode, asset_provider=provider,
@@ -493,11 +495,11 @@ class FornaxSessionManager:
         """Emite dados próprios sem reler o pacote nem emprestar a sessão à thread."""
         session = self._accessible_session(path)
         if session.save_as_required:
-            raise FornaxPasswordError("A cópia deve ser salva com uma nova identidade.")
+            raise FornaxPasswordError(tr("A cópia deve ser salva com uma nova identidade."))
         if session.descriptor.mode != PUBLIC_MODE and (
             session.state != AccessState.AUTHORIZED_ACTIVE or session.kek is None
         ):
-            raise FornaxPasswordError("O modelo protegido não possui autorização ativa para recuperar.")
+            raise FornaxPasswordError(tr("O modelo protegido não possui autorização ativa para recuperar."))
         authorization = RecoveryAuthorization(session, self.issue_token(path))
         session.recoveries.add(authorization)
         return authorization
@@ -510,7 +512,7 @@ class FornaxSessionManager:
         session = self._accessible_session(path)
         if self._changed_on_disk(session):
             session.discard_authorization(AccessState.EXTERNAL_CHANGED)
-            raise FornaxExternalChangeError("O arquivo original mudou durante a recuperação.")
+            raise FornaxExternalChangeError(tr("O arquivo original mudou durante a recuperação."))
         provider = asset_provider or session.opened.asset
         if session.descriptor.mode == PUBLIC_MODE:
             return save_public_fornax(
@@ -518,7 +520,7 @@ class FornaxSessionManager:
                 model_id=session.descriptor.model_id,
             )
         if session.state != AccessState.AUTHORIZED_ACTIVE or session.kek is None:
-            raise FornaxPasswordError("O modelo protegido não possui autorização ativa para recuperar.")
+            raise FornaxPasswordError(tr("O modelo protegido não possui autorização ativa para recuperar."))
         return save_protected_fornax_with_key(
             document, destination, bytes(session.kek), session.descriptor.salt,
             mode=session.descriptor.mode, asset_provider=provider,
@@ -535,11 +537,11 @@ class FornaxSessionManager:
             descriptor.model_id != session.descriptor.model_id
             or descriptor.mode != session.descriptor.mode
         ):
-            raise FornaxFormatError("O arquivo de recuperação não pertence a este modelo.")
+            raise FornaxFormatError(tr("O arquivo de recuperação não pertence a este modelo."))
         if descriptor.mode == PUBLIC_MODE:
             return open_public_fornax(descriptor)
         if session.kek is None:
-            raise FornaxPasswordError("A recuperação protegida exige uma sessão autorizada.")
+            raise FornaxPasswordError(tr("A recuperação protegida exige uma sessão autorizada."))
         return _unlock_fornax_with_retained_kek(descriptor, bytes(session.kek))
 
     def issue_token(self, path: str | Path | None = None) -> SessionToken:
@@ -599,17 +601,17 @@ class FornaxSessionManager:
             AccessState.AUTHORIZED_ACTIVE,
             AccessState.SIGNATURE_FREE_COPY,
         }:
-            raise FornaxPasswordError("O modelo não possui acesso ativo autorizado.")
+            raise FornaxPasswordError(tr("O modelo não possui acesso ativo autorizado."))
         return session
 
     def _resolve_requested_path(self, path: str | Path | None) -> Path:
         if path is None:
             if self._active_path is None:
-                raise FornaxFormatError("Nenhum modelo está ativo.")
+                raise FornaxFormatError(tr("Nenhum modelo está ativo."))
             return self._active_path
         selected = Path(path).resolve()
         if selected not in self._sessions:
-            raise FornaxFormatError("O modelo ainda não possui sessão.")
+            raise FornaxFormatError(tr("O modelo ainda não possui sessão."))
         return selected
 
     def _changed_on_disk(self, session: _ModelSession) -> bool:
@@ -657,18 +659,19 @@ class FornaxSessionManager:
 
     def _ensure_open(self) -> None:
         if self._closed:
-            raise FornaxFormatError("O gerenciador de sessões já foi encerrado.")
+            raise FornaxFormatError(tr("O gerenciador de sessões já foi encerrado."))
 
 
 def _fingerprint(path: Path) -> str:
     try:
         size = path.stat().st_size
         if size > MAX_PACKAGE_BYTES:
-            raise FornaxFormatError("O arquivo .fornax excede 512 MiB.")
+            raise FornaxFormatError(tr("O arquivo .fornax excede 512 MiB."))
         digest = hashlib.sha256()
         with path.open("rb") as stream:
             while chunk := stream.read(1024 * 1024):
                 digest.update(chunk)
         return digest.hexdigest()
     except OSError as exc:
-        raise FornaxFormatError(f"Não foi possível verificar a revisão do modelo: {exc}.") from exc
+        raise FornaxFormatError(tr(
+            "Não foi possível verificar a revisão do modelo: {erro}.").format(erro=exc)) from exc

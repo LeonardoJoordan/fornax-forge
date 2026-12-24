@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QDateTime, QLocale, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QFormLayout, QLabel, QTabWidget, QTreeWidget,
@@ -12,7 +10,8 @@ from PySide6.QtWidgets import (
 )
 
 from core.font_utils import is_font_available, system_font_families
-from core.i18n import tr
+from core.i18n import current_locale, decimal_text, tr
+from core.model_info import ORGANOGRAM_PAGE
 from core.dialog_buttons import style_dialog_button_box, style_form
 from core.resources import action_icon_path
 from core.themes import theme_color
@@ -44,10 +43,11 @@ QLabel#infoSection { color: #E0B866; }
 def _display_timestamp(value) -> str:
     if not value:
         return tr("Não informado")
-    try:
-        return datetime.fromisoformat(str(value)).astimezone().strftime("%d/%m/%Y %H:%M")
-    except (TypeError, ValueError):
+    when = QDateTime.fromString(str(value), Qt.DateFormat.ISODate)
+    if not when.isValid():
         return str(value)
+    # Dia/mês ou mês/dia, conforme o idioma do programa.
+    return QLocale(current_locale()).toString(when.toLocalTime(), QLocale.FormatType.ShortFormat)
 
 
 def _source_label(source: str) -> str:
@@ -55,8 +55,14 @@ def _source_label(source: str) -> str:
         "imported": tr("Importado"),
         "created": tr("Criado neste aplicativo"),
         "legacy": tr("Modelo anterior a este registro"),
+        "fornax": tr("Modelo anterior a este registro"),
         "current": tr("Estado atual"),
     }.get(source, source or tr("Não informado"))
+
+
+def _page_label(entry: dict) -> str:
+    page = str(entry.get("page", ""))
+    return tr("Organograma") if page == ORGANOGRAM_PAGE else page
 
 
 class ModelInfoDialog(QDialog):
@@ -93,7 +99,7 @@ class ModelInfoDialog(QDialog):
         height = snapshot.get("height_mm")
         dimensions = tr("Não informado")
         if width is not None and height is not None:
-            dimensions = f"{float(width):.2f} × {float(height):.2f} mm"
+            dimensions = f"{decimal_text(width, 2)} × {decimal_text(height, 2)} mm"
         form.addRow(tr("Dimensões:"), QLabel(dimensions))
         form.addRow(tr("Páginas:"), QLabel(str(snapshot.get("page_count", 0))))
         for row in range(form.rowCount()):
@@ -115,7 +121,7 @@ class ModelInfoDialog(QDialog):
                 display.append(tr("{fonte} (ausente)").format(fonte=family) if missing else family)
                 has_missing = has_missing or missing
             item = QTreeWidgetItem([
-                str(entry.get("page", "")),
+                _page_label(entry),
                 str(entry.get("name", "")),
                 ", ".join(display) if display else tr("Não informada"),
             ])
@@ -135,7 +141,7 @@ class ModelInfoDialog(QDialog):
         assets_tree.setRootIsDecorated(False)
         for entry in assets:
             assets_tree.addTopLevelItem(QTreeWidgetItem([
-                str(entry.get("page", "")), str(entry.get("name", "")),
+                _page_label(entry), str(entry.get("name", "")),
             ]))
         assets_tree.header().setStretchLastSection(True)
         assets_tree.setMinimumHeight(110)

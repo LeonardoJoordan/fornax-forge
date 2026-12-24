@@ -14,7 +14,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 LEGAL = ('LICENSE', 'NOTICE', 'AUTHORS.md', 'TRADEMARKS.md', 'SECURITY.md')
 DOCS = ('USO_INSTITUCIONAL.md', 'PRIVACIDADE_E_ARMAZENAMENTO.md',
-        'THIRD_PARTY_LICENSES.md', 'AVISO-DISTRIBUICAO.txt', 'ASSET_PROVENANCE.md',
+        'THIRD_PARTY_LICENSES.md', 'AVISO-DISTRIBUICAO.txt', 'AVISO-DISTRIBUICAO-en.txt', 'AVISO-DISTRIBUICAO-es.txt', 'ASSET_PROVENANCE.md',
         'RELEASE.md', 'GUIA_MODELOS_FORNAX.md', 'MODELOS_FRENTE_VERSO.md',
         'CHECKLIST_DISTRIBUICAO_FORNAX.md', 'REFERENCIAS_LEGADAS_E_REPOSITORIO.md',
         'MODELOS_INICIAIS.md', 'AJUDA_LOCAL.md', 'DESEMPENHO_E_QUALIDADE.md',
@@ -23,6 +23,9 @@ ASSETS = {'icons': {'.svg', '.png', '.ico', '.icns'}, 'fonts': {'.ttf'},
           'themes': {'.json'}, 'translations': {'.qm'}, 'linux': {'.xml'},
           'templates': {'.json', '.fornax', '.png', '.jpg', '.jpeg', '.svg'},
           'help': {'.json', '.md', '.png', '.jpg', '.jpeg', '.svg'}}
+
+
+QT_TRANSLATIONS = ('qtbase_pt_BR.qm', 'qtbase_es.qm')
 
 
 def sha256(path):
@@ -102,6 +105,21 @@ def remove_unavailable_input_plugins(artifact):
     for name in ('libqtvirtualkeyboardplugin.so',):
         path = folder/name
         if path.is_file(): path.unlink()
+
+
+def copy_qt_translations(output):
+    """Leva os textos do próprio Qt nos idiomas do programa.
+
+    O Nuitka só inclui essas traduções com o QtWebEngine. Sem elas, "Cancelar",
+    "Fechar" e a janela de cores saíam em inglês em qualquer idioma. O inglês
+    já é o texto de origem do Qt e não precisa de arquivo.
+    """
+    from PySide6.QtCore import QLibraryInfo
+    source = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+    target = output/'assets'/'translations'
+    target.mkdir(parents=True, exist_ok=True)
+    for name in QT_TRANSLATIONS:
+        shutil.copy2(source/name, target/name)
 
 
 def inventory(artifact, output, nuitka_report=None):

@@ -2,6 +2,8 @@
 from copy import deepcopy
 from uuid import uuid4
 
+from core.i18n import tr
+
 GROUPS = {"image": "images", "text": "boxes", "signature": "signatures", "shape": "shapes", "table": "tables"}
 
 
@@ -35,7 +37,7 @@ def upgrade_layers(source):
                       "width": props.get("w", data["canvas_size"]["w"]),
                       "height": props.get("h", data["canvas_size"]["h"]),
                       "rotation": 0, "locked": props.get("locked", True),
-                      "custom_name": props.get("custom_name") or "Fundo",
+                      "custom_name": props.get("custom_name") or tr("Fundo"),
                       "object_id": uuid4().hex}
         data.setdefault("images", []).insert(0, background)
         # Preserve original metadata, but remove its rendering role.

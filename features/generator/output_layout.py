@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QRectF
 
+from core.i18n import tr
 from core.tiling import build_tile_plan, UNITS_PER_MM, TilePlan, reserved_margin_mm, BLEED_MARGIN_MM
 from .imposition import SheetAssembler, DPI
 
@@ -68,10 +69,10 @@ def resolve_output_layout(settings, bounds, *, repeat=True):
         if assembler.capacity:
             return OutputLayout('imposition', assembler=assembler, imposition=imp)
         if mode == 'imposition':
-            raise ValueError('O item não cabe na folha escolhida. Reduza o tamanho do item, '
-                             'aumente a folha ou selecione Ladrilhos.')
+            raise ValueError(tr('O item não cabe na folha escolhida. Reduza o tamanho do item, '
+                             'aumente a folha ou selecione Ladrilhos.'))
     if mode == 'imposition' and len(plan.tiles) > 1:
-        raise ValueError('O quadro não cabe em uma folha. Reduza o tamanho ou selecione Ladrilhos.')
+        raise ValueError(tr('O quadro não cabe em uma folha. Reduza o tamanho ou selecione Ladrilhos.'))
     # Organogramas são um desenho único; mesmo quando cabem em uma folha,
     # o plano preserva o papel escolhido sem repetir os cartões da página 1.
     return OutputLayout('tiles', plan=plan)

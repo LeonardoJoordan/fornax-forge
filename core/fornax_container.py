@@ -30,6 +30,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 
 from core.file_transactions import file_lock, publish_new, sync_directory
+from core.i18n import tr
 from core.image_bytes import raster_size, svg_size
 from core.json_limits import MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_OBJECTS
 from core.legacy_copy import discard_legacy_copies
@@ -136,7 +137,7 @@ class OpenedFornax:
         try:
             return self._assets[reference]
         except KeyError as exc:
-            raise FornaxAssetError(f"Asset inexistente no pacote: {reference!r}.") from exc
+            raise FornaxAssetError(tr("Asset inexistente no pacote: {arquivo!r}.").format(arquivo=reference)) from exc
 
     @property
     def asset_references(self) -> tuple[str, ...]:
@@ -147,7 +148,7 @@ def _duplicate_key_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise FornaxFormatError(f"Chave JSON repetida: {key!r}.")
+            raise FornaxFormatError(tr("Chave JSON repetida: {chave!r}.").format(chave=key))
         result[key] = value
     return result
 
@@ -162,7 +163,7 @@ def _strict_json(raw: bytes, *, label: str) -> Any:
             ),
         )
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
-        raise FornaxFormatError(f"JSON inválido em {label}: {exc}.") from exc
+        raise FornaxFormatError(tr("JSON inválido em {parte}: {erro}.").format(parte=label, erro=exc)) from exc
     _validate_json_complexity(value, label=label)
     return value
 
@@ -174,17 +175,17 @@ def _validate_json_complexity(root: Any, *, label: str) -> None:
         value, depth = stack.pop()
         count += 1
         if count > MAX_JSON_OBJECTS:
-            raise FornaxLimitError(f"{label} excede o limite de elementos JSON.")
+            raise FornaxLimitError(tr("{parte} excede o limite de elementos JSON.").format(parte=label))
         if depth > MAX_JSON_DEPTH:
-            raise FornaxLimitError(f"{label} excede a profundidade JSON permitida.")
+            raise FornaxLimitError(tr("{parte} excede a profundidade JSON permitida.").format(parte=label))
         if isinstance(value, dict):
             if not all(isinstance(key, str) for key in value):
-                raise FornaxFormatError(f"{label} possui chave JSON inválida.")
+                raise FornaxFormatError(tr("{parte} possui chave JSON inválida.").format(parte=label))
             stack.extend((item, depth + 1) for item in value.values())
         elif isinstance(value, list):
             stack.extend((item, depth + 1) for item in value)
         elif isinstance(value, float) and not math.isfinite(value):
-            raise FornaxFormatError(f"{label} possui número não finito.")
+            raise FornaxFormatError(tr("{parte} possui número não finito.").format(parte=label))
 
 
 def _json_bytes(value: Any) -> bytes:
@@ -197,68 +198,69 @@ def _json_bytes(value: Any) -> bytes:
             separators=(",", ":"),
         ) + "\n").encode("utf-8")
     except (TypeError, ValueError) as exc:
-        raise FornaxFormatError(f"Conteúdo não serializável como JSON: {exc}.") from exc
+        raise FornaxFormatError(tr("Conteúdo não serializável como JSON: {erro}.").format(erro=exc)) from exc
 
 
 def _canonical_uuid(value: Any, *, field: str) -> str:
     if not isinstance(value, str):
-        raise FornaxFormatError(f"{field} deve ser UUIDv4 textual.")
+        raise FornaxFormatError(tr("{campo} deve ser UUIDv4 textual.").format(campo=field))
     try:
         parsed = UUID(value)
     except (ValueError, AttributeError) as exc:
-        raise FornaxFormatError(f"{field} inválido.") from exc
+        raise FornaxFormatError(tr("{campo} inválido.").format(campo=field)) from exc
     if parsed.version != 4 or str(parsed) != value:
-        raise FornaxFormatError(f"{field} deve ser UUIDv4 canônico em minúsculas.")
+        raise FornaxFormatError(tr("{campo} deve ser UUIDv4 canônico em minúsculas.").format(campo=field))
     return value
 
 
 def _hex_bytes(value: Any, *, field: str, length: int) -> bytes:
     if not isinstance(value, str) or len(value) != length * 2 or value.lower() != value:
-        raise FornaxFormatError(f"{field} deve conter {length} bytes em hexadecimal minúsculo.")
+        raise FornaxFormatError(tr(
+            "{campo} deve conter {tamanho} bytes em hexadecimal minúsculo.").format(campo=field, tamanho=length))
     try:
         result = bytes.fromhex(value)
     except ValueError as exc:
-        raise FornaxFormatError(f"{field} possui hexadecimal inválido.") from exc
+        raise FornaxFormatError(tr("{campo} possui hexadecimal inválido.").format(campo=field)) from exc
     if len(result) != length:
-        raise FornaxFormatError(f"{field} possui tamanho inválido.")
+        raise FornaxFormatError(tr("{campo} possui tamanho inválido.").format(campo=field))
     return result
 
 
 def _parse_manifest(raw: bytes, path: Path) -> FornaxDescriptor:
     manifest = _strict_json(raw, label=MANIFEST_PATH)
     if not isinstance(manifest, dict) or "header" not in manifest:
-        raise FornaxFormatError("Manifesto deve conter 'header'.")
+        raise FornaxFormatError(tr("Manifesto deve conter 'header'."))
     header = manifest["header"]
     base_fields = {"format", "version", "mode", "model_id", "revision_id"}
     if not isinstance(header, dict) or not base_fields.issubset(header):
-        raise FornaxFormatError("Cabeçalho possui campos obrigatórios ausentes.")
+        raise FornaxFormatError(tr("Cabeçalho possui campos obrigatórios ausentes."))
     if header["format"] != FORMAT_NAME:
-        raise FornaxFormatError("O arquivo não declara o formato FORNAX.")
+        raise FornaxFormatError(tr("O arquivo não declara o formato FORNAX."))
     version = header["version"]
     if isinstance(version, bool) or not isinstance(version, int):
-        raise FornaxFormatError("A versão do contêiner deve ser inteira.")
+        raise FornaxFormatError(tr("A versão do contêiner deve ser inteira."))
     if version not in SUPPORTED_CONTAINER_VERSIONS:
-        raise UnsupportedFornaxFeature(f"Versão .fornax não suportada: {version!r}.")
+        raise UnsupportedFornaxFeature(tr("Versão .fornax não suportada: {versao!r}.").format(versao=version))
     mode = header["mode"]
     if not isinstance(mode, str) or mode not in SUPPORTED_MODES:
-        raise UnsupportedFornaxFeature(f"Modo .fornax não suportado: {mode!r}.")
+        raise UnsupportedFornaxFeature(tr("Modo .fornax não suportado: {modo!r}.").format(modo=mode))
     if version == PUBLIC_SIGNATURES_VERSION and mode != PUBLIC_MODE:
         raise UnsupportedFornaxFeature(
-            "A versão 2 do contêiner é exclusiva para modelos públicos com assinaturas."
+            tr("A versão 2 do contêiner é exclusiva para modelos públicos com assinaturas.")
         )
     model_id = _canonical_uuid(header["model_id"], field="model_id")
     revision_id = _canonical_uuid(header["revision_id"], field="revision_id")
     if mode == PUBLIC_MODE:
         if set(manifest) != {"header"} or set(header) != base_fields:
-            raise FornaxFormatError("Manifesto público possui campos desconhecidos.")
+            raise FornaxFormatError(tr("Manifesto público possui campos desconhecidos."))
         return FornaxDescriptor(path.resolve(), mode, model_id, revision_id, version)
     crypto_fields = {
         "crypto_profile", "salt", "wrap_nonce", "payload_nonce",
     }
     if set(manifest) != {"header", "wrapped_key_hex"} or set(header) != base_fields | crypto_fields:
-        raise FornaxFormatError("Manifesto protegido possui campos ausentes ou desconhecidos.")
+        raise FornaxFormatError(tr("Manifesto protegido possui campos ausentes ou desconhecidos."))
     if header["crypto_profile"] != CRYPTO_PROFILE:
-        raise UnsupportedFornaxFeature("Perfil criptográfico .fornax não suportado.")
+        raise UnsupportedFornaxFeature(tr("Perfil criptográfico .fornax não suportado."))
     return FornaxDescriptor(
         path=path.resolve(),
         mode=mode,
@@ -300,16 +302,16 @@ def _header_bytes(descriptor: FornaxDescriptor) -> bytes:
 
 def _validate_entry_name(name: str) -> None:
     if not name or not name.isascii() or "\\" in name or name.endswith("/"):
-        raise FornaxFormatError(f"Nome de entrada ZIP inválido: {name!r}.")
+        raise FornaxFormatError(tr("Nome de entrada ZIP inválido: {nome!r}.").format(nome=name))
     pure = PurePosixPath(name)
     if pure.is_absolute() or any(part in {"", ".", ".."} for part in name.split("/")) or ":" in name or any(ord(c) < 32 for c in name):
-        raise FornaxFormatError(f"Caminho inseguro no ZIP: {name!r}.")
+        raise FornaxFormatError(tr("Caminho inseguro no ZIP: {nome!r}.").format(nome=name))
 
 
 def _validated_inventory(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
     entries = archive.infolist()
     if len(entries) > MAX_ENTRIES:
-        raise FornaxLimitError("O pacote possui entradas demais.")
+        raise FornaxLimitError(tr("O pacote possui entradas demais."))
     inventory = {}
     folded = set()
     total = 0
@@ -317,16 +319,17 @@ def _validated_inventory(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]
         _validate_entry_name(info.filename)
         lowered = info.filename.casefold()
         if info.filename in inventory or lowered in folded:
-            raise FornaxFormatError(f"Entrada ZIP duplicada ou ambígua: {info.filename!r}.")
+            raise FornaxFormatError(tr(
+                "Entrada ZIP duplicada ou ambígua: {arquivo!r}.").format(arquivo=info.filename))
         if info.flag_bits & 0x1:
-            raise FornaxFormatError("Criptografia ZIP tradicional não é aceita.")
+            raise FornaxFormatError(tr("Criptografia ZIP tradicional não é aceita."))
         if info.compress_type not in SUPPORTED_COMPRESSION:
-            raise FornaxFormatError(f"Compressão ZIP não suportada em {info.filename!r}.")
+            raise FornaxFormatError(tr("Compressão ZIP não suportada em {arquivo!r}.").format(arquivo=info.filename))
         file_type = (info.external_attr >> 16) & 0o170000
         if file_type == stat.S_IFLNK:
-            raise FornaxFormatError(f"Link simbólico não é permitido: {info.filename!r}.")
+            raise FornaxFormatError(tr("Link simbólico não é permitido: {arquivo!r}.").format(arquivo=info.filename))
         if info.file_size < 0 or info.compress_size < 0:
-            raise FornaxFormatError("Tamanho negativo no diretório ZIP.")
+            raise FornaxFormatError(tr("Tamanho negativo no diretório ZIP."))
         entry_limit = (
             MAX_ASSET_BYTES
             if info.filename.startswith((PUBLIC_ASSET_PREFIX, INNER_ASSET_PREFIX))
@@ -337,10 +340,10 @@ def _validated_inventory(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]
         elif info.filename == PROTECTED_PATH:
             entry_limit = MAX_PROTECTED_BYTES
         if info.file_size > entry_limit:
-            raise FornaxLimitError(f"Entrada excede o limite: {info.filename!r}.")
+            raise FornaxLimitError(tr("Entrada excede o limite: {arquivo!r}.").format(arquivo=info.filename))
         total += info.file_size
         if total > MAX_UNCOMPRESSED_BYTES:
-            raise FornaxLimitError("Conteúdo descompactado excede o limite do modelo.")
+            raise FornaxLimitError(tr("Conteúdo descompactado excede o limite do modelo."))
         inventory[info.filename] = info
         folded.add(lowered)
     return inventory
@@ -357,24 +360,26 @@ def _read_entry(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> 
                     break
                 size += len(chunk)
                 if size > limit:
-                    raise FornaxLimitError(f"Entrada excede o limite durante leitura: {info.filename!r}.")
+                    raise FornaxLimitError(tr(
+                        "Entrada excede o limite durante leitura: {arquivo!r}.").format(arquivo=info.filename))
                 chunks.append(chunk)
             return b"".join(chunks)
     except (RuntimeError, zipfile.BadZipFile, EOFError, OSError) as exc:
-        raise FornaxFormatError(f"Não foi possível validar {info.filename!r}: {exc}.") from exc
+        raise FornaxFormatError(tr(
+            "Não foi possível validar {arquivo!r}: {erro}.").format(arquivo=info.filename, erro=exc)) from exc
 
 
 def _open_archive(path: Path):
     try:
         size = path.stat().st_size
     except OSError as exc:
-        raise FornaxFormatError(f"Não foi possível acessar o pacote: {exc}.") from exc
+        raise FornaxFormatError(tr("Não foi possível acessar o pacote: {erro}.").format(erro=exc)) from exc
     if size > MAX_PACKAGE_BYTES:
-        raise FornaxLimitError("O arquivo .fornax excede 512 MiB.")
+        raise FornaxLimitError(tr("O arquivo .fornax excede 512 MiB."))
     try:
         return zipfile.ZipFile(path, "r")
     except (zipfile.BadZipFile, OSError) as exc:
-        raise FornaxFormatError(f"Contêiner ZIP inválido: {exc}.") from exc
+        raise FornaxFormatError(tr("Contêiner ZIP inválido: {erro}.").format(erro=exc)) from exc
 
 
 def inspect_fornax(path: str | Path) -> FornaxDescriptor:
@@ -383,7 +388,7 @@ def inspect_fornax(path: str | Path) -> FornaxDescriptor:
     with _open_archive(package_path) as archive:
         inventory = _validated_inventory(archive)
         if MANIFEST_PATH not in inventory:
-            raise FornaxFormatError("O pacote não contém manifest.json.")
+            raise FornaxFormatError(tr("O pacote não contém manifest.json."))
         raw = _read_entry(archive, inventory[MANIFEST_PATH], MAX_MANIFEST_BYTES)
         descriptor = _parse_manifest(raw, package_path)
         if descriptor.mode == PUBLIC_MODE:
@@ -397,12 +402,14 @@ def inspect_fornax(path: str | Path) -> FornaxDescriptor:
             allowed_prefix = None
         missing = required - set(inventory)
         if missing:
-            raise FornaxFormatError(f"Entrada obrigatória ausente: {sorted(missing)[0]!r}.")
+            raise FornaxFormatError(tr(
+                "Entrada obrigatória ausente: {entrada!r}.").format(entrada=sorted(missing)[0]))
         unexpected = [name for name in inventory if name not in required and not (
             allowed_prefix and name.startswith(allowed_prefix)
         )]
         if unexpected:
-            raise FornaxFormatError(f"Entrada não permitida no modo {descriptor.mode}: {unexpected[0]!r}.")
+            raise FornaxFormatError(tr(
+                "Entrada não permitida no modo {modo}: {entrada!r}.").format(modo=descriptor.mode, entrada=unexpected[0]))
         return descriptor
 
 
@@ -423,14 +430,15 @@ def _document_asset_references(document: dict) -> list[str]:
 def _validate_public_reference(reference: str) -> None:
     _validate_entry_name(reference)
     if not reference.startswith(PUBLIC_ASSET_PREFIX):
-        raise FornaxFormatError(f"Referência de asset fora do escopo público: {reference!r}.")
+        raise FornaxFormatError(tr(
+            "Referência de asset fora do escopo público: {arquivo!r}.").format(arquivo=reference))
     tail = reference.removeprefix(PUBLIC_ASSET_PREFIX)
     if "/" in tail or not tail:
-        raise FornaxFormatError(f"Referência de asset público inválida: {reference!r}.")
+        raise FornaxFormatError(tr("Referência de asset público inválida: {arquivo!r}.").format(arquivo=reference))
     asset_path = PurePosixPath(tail)
     if asset_path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".svg"}:
-        raise FornaxFormatError(f"Extensão de asset público inválida: {reference!r}.")
-    _canonical_uuid(asset_path.stem, field="ID do asset")
+        raise FornaxFormatError(tr("Extensão de asset público inválida: {arquivo!r}.").format(arquivo=reference))
+    _canonical_uuid(asset_path.stem, field=tr("ID do asset"))
 
 
 def _validate_svg(data: bytes, *, reference: str) -> None:
@@ -439,17 +447,20 @@ def _validate_svg(data: bytes, *, reference: str) -> None:
     # externas são avaliadas somente nos atributos de referência abaixo.
     forbidden = (b"<!doctype", b"<!entity", b"<script", b"javascript:")
     if any(token in lowered for token in forbidden):
-        raise FornaxFormatError(f"SVG contém conteúdo externo ou executável: {reference!r}.")
+        raise FornaxFormatError(tr(
+            "SVG contém conteúdo externo ou executável: {arquivo!r}.").format(arquivo=reference))
     try:
         root = ElementTree.fromstring(data, forbid_dtd=True, forbid_entities=True, forbid_external=True)
     except (ElementTree.ParseError, DefusedXmlException) as exc:
-        raise FornaxFormatError(f"SVG inválido em {reference!r}: {exc}.") from exc
+        raise FornaxFormatError(tr(
+            "SVG inválido em {arquivo!r}: {erro}.").format(arquivo=reference, erro=exc)) from exc
     if root.tag.rsplit("}", 1)[-1].lower() != "svg":
-        raise FornaxFormatError(f"Asset com extensão SVG não contém um SVG: {reference!r}.")
+        raise FornaxFormatError(tr(
+            "Asset com extensão SVG não contém um SVG: {arquivo!r}.").format(arquivo=reference))
     for element in root.iter():
         tag = element.tag.rsplit("}", 1)[-1].lower()
         if tag in {"script", "foreignobject"}:
-            raise FornaxFormatError(f"SVG contém conteúdo executável: {reference!r}.")
+            raise FornaxFormatError(tr("SVG contém conteúdo executável: {arquivo!r}.").format(arquivo=reference))
         # CSS pode buscar recursos por url()/@import, inclusive com escapes.
         # O formato aceita referências locais (#id), mas não CSS escapado.
         css_values = list(element.attrib.values())
@@ -457,18 +468,21 @@ def _validate_svg(data: bytes, *, reference: str) -> None:
             css_values.append("".join(element.itertext()))
         for css in css_values:
             if "\\" in css or "@import" in css.lower():
-                raise FornaxFormatError(f"SVG possui CSS externo ou escapado: {reference!r}.")
+                raise FornaxFormatError(tr(
+                    "SVG possui CSS externo ou escapado: {arquivo!r}.").format(arquivo=reference))
             for target in re.findall(r"url\s*\((.*?)\)", css, flags=re.I | re.S):
                 if not target.strip().strip("'\"").startswith("#"):
-                    raise FornaxFormatError(f"SVG possui referência externa: {reference!r}.")
+                    raise FornaxFormatError(tr(
+                        "SVG possui referência externa: {arquivo!r}.").format(arquivo=reference))
         for key, value in element.attrib.items():
             local_key = key.rsplit("}", 1)[-1].lower()
             if local_key.startswith("on"):
-                raise FornaxFormatError(f"SVG possui evento executável: {reference!r}.")
+                raise FornaxFormatError(tr("SVG possui evento executável: {arquivo!r}.").format(arquivo=reference))
             if local_key in {"href", "src"}:
                 normalized = value.strip().lower()
                 if normalized and not normalized.startswith("#") and not normalized.startswith("data:"):
-                    raise FornaxFormatError(f"SVG possui referência externa: {reference!r}.")
+                    raise FornaxFormatError(tr(
+                        "SVG possui referência externa: {arquivo!r}.").format(arquivo=reference))
 
 
 def _validate_image_asset(data: bytes, *, reference: str) -> None:
@@ -476,7 +490,7 @@ def _validate_image_asset(data: bytes, *, reference: str) -> None:
     if suffix == ".svg":
         _validate_svg(data, reference=reference)
     elif suffix not in {".png", ".jpg", ".jpeg"}:
-        raise FornaxFormatError(f"Tipo de asset gráfico não permitido: {reference!r}.")
+        raise FornaxFormatError(tr("Tipo de asset gráfico não permitido: {arquivo!r}.").format(arquivo=reference))
     # Sem ``QImageReader`` sobre um ``QBuffer`` do Python: com uma geração ou
     # prévia rodando, essa leitura trava o programa (ver core/image_bytes.py).
     size = svg_size(data) if suffix == ".svg" else raster_size(data)
@@ -486,14 +500,14 @@ def _validate_image_asset(data: bytes, *, reference: str) -> None:
         image = QImage.fromData(bytes(data))
         size = None if image.isNull() else (image.width(), image.height())
     if size is None or size[0] <= 0 or size[1] <= 0:
-        raise FornaxFormatError(f"Asset gráfico inválido: {reference!r}.")
+        raise FornaxFormatError(tr("Asset gráfico inválido: {arquivo!r}.").format(arquivo=reference))
     width, height = size
     if (
         width > MAX_IMAGE_DIMENSION
         or height > MAX_IMAGE_DIMENSION
         or width * height > MAX_IMAGE_PIXELS
     ):
-        raise FornaxLimitError(f"Dimensões do asset excedem o limite: {reference!r}.")
+        raise FornaxLimitError(tr("Dimensões do asset excedem o limite: {arquivo!r}.").format(arquivo=reference))
 
 
 SAVED_WITH_KEY = "saved_with_version"
@@ -534,48 +548,48 @@ def open_public_fornax(path_or_descriptor: str | Path | FornaxDescriptor) -> Ope
     with _open_archive(package_path) as archive:
         inventory = _validated_inventory(archive)
         if MANIFEST_PATH not in inventory:
-            raise FornaxFormatError("O pacote não contém manifest.json.")
+            raise FornaxFormatError(tr("O pacote não contém manifest.json."))
         descriptor = _parse_manifest(
             _read_entry(archive, inventory[MANIFEST_PATH], MAX_MANIFEST_BYTES), package_path
         )
         if expected is not None and descriptor != expected:
-            raise FornaxFormatError("O pacote mudou depois de ser inspecionado.")
+            raise FornaxFormatError(tr("O pacote mudou depois de ser inspecionado."))
         if descriptor.mode == FULL_MODE:
-            raise FornaxPasswordError("O modelo integralmente protegido exige senha.")
+            raise FornaxPasswordError(tr("O modelo integralmente protegido exige senha."))
         allowed_fixed = {MANIFEST_PATH, PUBLIC_DOCUMENT_PATH}
         if descriptor.mode == SIGNATURES_MODE:
             allowed_fixed.add(PROTECTED_PATH)
         if PUBLIC_DOCUMENT_PATH not in inventory:
-            raise FornaxFormatError("O pacote público não contém public/document.json.")
+            raise FornaxFormatError(tr("O pacote público não contém public/document.json."))
         unexpected = [
             name for name in inventory
             if name not in allowed_fixed and not name.startswith(PUBLIC_ASSET_PREFIX)
         ]
         if unexpected:
-            raise FornaxFormatError(f"Entrada não permitida: {unexpected[0]!r}.")
+            raise FornaxFormatError(tr("Entrada não permitida: {entrada!r}.").format(entrada=unexpected[0]))
         raw_document = _read_entry(archive, inventory[PUBLIC_DOCUMENT_PATH], MAX_JSON_BYTES)
         source = _strict_json(raw_document, label=PUBLIC_DOCUMENT_PATH)
         if not isinstance(source, dict):
-            raise FornaxFormatError("O documento público deve ser um objeto JSON.")
+            raise FornaxFormatError(tr("O documento público deve ser um objeto JSON."))
         try:
             document = persistent_model_document(normalize_model_document(_without_saved_with(source)))
         except UnsupportedSchemaError as exc:
             raise UnsupportedFornaxFeature(str(exc)) from exc
         except (TypeError, ValueError) as exc:
-            raise FornaxFormatError(f"Documento gráfico inválido: {exc}.") from exc
+            raise FornaxFormatError(tr("Documento gráfico inválido: {erro}.").format(erro=exc)) from exc
         signatures = document_signatures(document)
         acknowledged = (
             document.get("protection_preferences", {})
             .get("public_signatures_acknowledged") is True
         )
         if descriptor.version == CONTAINER_VERSION and signatures:
-            raise FornaxFormatError("A parte pública v1 não pode conter assinaturas.")
+            raise FornaxFormatError(tr("A parte pública v1 não pode conter assinaturas."))
         if descriptor.version == PUBLIC_SIGNATURES_VERSION:
             if not signatures:
-                raise FornaxFormatError("Um pacote público v2 deve conter assinaturas.")
+                raise FornaxFormatError(tr("Um pacote público v2 deve conter assinaturas."))
             if not acknowledged:
                 raise FornaxFormatError(
-                    "Um pacote público com assinaturas exige aceite explícito."
+                    tr("Um pacote público com assinaturas exige aceite explícito.")
                 )
         references = _document_asset_references(document)
         for reference in references:
@@ -585,8 +599,10 @@ def open_public_fornax(path_or_descriptor: str | Path | FornaxDescriptor) -> Ope
             missing = set(references) - asset_entries
             orphaned = asset_entries - set(references)
             if missing:
-                raise FornaxAssetError(f"Asset referenciado está ausente: {sorted(missing)[0]!r}.")
-            raise FornaxFormatError(f"Asset não referenciado no pacote: {sorted(orphaned)[0]!r}.")
+                raise FornaxAssetError(tr(
+                    "Asset referenciado está ausente: {entrada!r}.").format(entrada=sorted(missing)[0]))
+            raise FornaxFormatError(tr(
+                "Asset não referenciado no pacote: {entrada!r}.").format(entrada=sorted(orphaned)[0]))
         assets = {
             reference: _read_entry(archive, inventory[reference], MAX_ASSET_BYTES)
             for reference in references
@@ -602,28 +618,29 @@ def _source_asset_path(reference: str, source_dir: Path | None) -> Path:
     if not source.is_absolute():
         if source_dir is None:
             raise FornaxAssetError(
-                f"É necessário informar source_dir para o asset relativo {reference!r}."
+                tr("É necessário informar source_dir para o asset relativo {arquivo!r}.").format(arquivo=reference)
             )
         source = source_dir / source
     try:
         resolved = source.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
-        raise FornaxAssetError(f"Asset não encontrado: {reference!r}.") from exc
+        raise FornaxAssetError(tr("Asset não encontrado: {arquivo!r}.").format(arquivo=reference)) from exc
     if not resolved.is_file():
-        raise FornaxAssetError(f"Asset não é um arquivo regular: {reference!r}.")
+        raise FornaxAssetError(tr("Asset não é um arquivo regular: {arquivo!r}.").format(arquivo=reference))
     return resolved
 
 
 def _load_source_asset(path: Path) -> bytes:
     try:
         if path.stat().st_size > MAX_ASSET_BYTES:
-            raise FornaxLimitError(f"Asset excede 128 MiB: {path.name!r}.")
+            raise FornaxLimitError(tr("Asset excede 128 MiB: {arquivo!r}.").format(arquivo=path.name))
         with path.open("rb") as stream:
             data = stream.read(MAX_ASSET_BYTES + 1)
     except OSError as exc:
-        raise FornaxAssetError(f"Não foi possível ler o asset {path.name!r}: {exc}.") from exc
+        raise FornaxAssetError(tr(
+            "Não foi possível ler o asset {arquivo!r}: {erro}.").format(arquivo=path.name, erro=exc)) from exc
     if len(data) > MAX_ASSET_BYTES:
-        raise FornaxLimitError(f"Asset excede 128 MiB: {path.name!r}.")
+        raise FornaxLimitError(tr("Asset excede 128 MiB: {arquivo!r}.").format(arquivo=path.name))
     return data
 
 
@@ -656,9 +673,9 @@ def save_public_fornax(
     destination = Path(destination)
     expected_stamp = _file_stamp(destination)
     if destination.suffix.lower() != ".fornax":
-        raise FornaxFormatError("O destino deve usar a extensão .fornax.")
+        raise FornaxFormatError(tr("O destino deve usar a extensão .fornax."))
     if destination.exists() and not destination.is_file():
-        raise FornaxFormatError("O destino .fornax não é um arquivo regular.")
+        raise FornaxFormatError(tr("O destino .fornax não é um arquivo regular."))
     normalized = persistent_model_document(document)
     has_signatures = bool(document_signatures(normalized))
     preferences = normalized.get("protection_preferences")
@@ -668,7 +685,7 @@ def save_public_fornax(
     )
     if has_signatures and not acknowledged:
         raise FornaxFormatError(
-            "Salvar assinaturas sem proteção exige aceite explícito do usuário."
+            tr("Salvar assinaturas sem proteção exige aceite explícito do usuário.")
         )
     if not has_signatures:
         normalized.pop("protection_preferences", None)
@@ -685,17 +702,17 @@ def save_public_fornax(
     manifest_bytes = _json_bytes(_manifest(selected_model_id, revision_id, version=version))
     document_bytes = _document_bytes(rewritten)
     if len(manifest_bytes) > MAX_MANIFEST_BYTES or len(document_bytes) > MAX_JSON_BYTES:
-        raise FornaxLimitError("Metadados do modelo excedem o limite do formato.")
+        raise FornaxLimitError(tr("Metadados do modelo excedem o limite do formato."))
     total = len(manifest_bytes) + len(document_bytes) + sum(map(len, assets.values()))
     if total > MAX_UNCOMPRESSED_BYTES:
-        raise FornaxLimitError("Conteúdo do modelo excede 512 MiB.")
+        raise FornaxLimitError(tr("Conteúdo do modelo excede 512 MiB."))
 
     def verify(path):
         verified = open_public_fornax(path)
         if verified.document() != rewritten:
-            raise FornaxFormatError("A verificação lógica do pacote recém-gravado falhou.")
+            raise FornaxFormatError(tr("A verificação lógica do pacote recém-gravado falhou."))
         if any(verified.asset(reference) != data for reference, data in assets.items()):
-            raise FornaxFormatError("A verificação dos assets recém-gravados falhou.")
+            raise FornaxFormatError(tr("A verificação dos assets recém-gravados falhou."))
 
     entries = {MANIFEST_PATH: manifest_bytes, PUBLIC_DOCUMENT_PATH: document_bytes, **assets}
     _publish_package(destination, entries, verify, expected_stamp=expected_stamp, commit=_commit,
@@ -708,14 +725,14 @@ def save_public_fornax(
 def password_bytes(password: str) -> bytes:
     """Normaliza uma senha segundo o contrato interoperável do formato v1."""
     if not isinstance(password, str):
-        raise FornaxPasswordError("A senha deve ser texto.")
+        raise FornaxPasswordError(tr("A senha deve ser texto."))
     try:
         normalized = unicodedata.normalize("NFC", password)
         encoded = normalized.encode("utf-8", errors="strict")
     except UnicodeError as exc:
-        raise FornaxPasswordError("A senha contém Unicode inválido.") from exc
+        raise FornaxPasswordError(tr("A senha contém Unicode inválido.")) from exc
     if not 8 <= len(normalized) <= 64:
-        raise FornaxPasswordError("A senha deve possuir entre 8 e 64 caracteres.")
+        raise FornaxPasswordError(tr("A senha deve possuir entre 8 e 64 caracteres."))
     return encoded
 
 
@@ -730,10 +747,10 @@ def _derive_kek(
     # adquirir este lock; uma derivação já iniciada não é interrompida.
     while not _KDF_LOCK.acquire(timeout=0.05):
         if cancel_check is not None and cancel_check():
-            raise FornaxOperationCancelled("Desbloqueio cancelado antes da derivação da chave.")
+            raise FornaxOperationCancelled(tr("Desbloqueio cancelado antes da derivação da chave."))
     try:
         if cancel_check is not None and cancel_check():
-            raise FornaxOperationCancelled("Desbloqueio cancelado antes da derivação da chave.")
+            raise FornaxOperationCancelled(tr("Desbloqueio cancelado antes da derivação da chave."))
         return Argon2id(
             salt=salt, length=32, iterations=3, lanes=1, memory_cost=65536,
         ).derive(password_bytes(password))
@@ -751,7 +768,8 @@ def _asset_source(
         try:
             data = bytes(asset_provider(reference))
         except Exception as exc:
-            raise FornaxAssetError(f"Não foi possível obter o asset {reference!r}.") from exc
+            raise FornaxAssetError(tr(
+                "Não foi possível obter o asset {arquivo!r}.").format(arquivo=reference)) from exc
         suffix = PurePosixPath(reference).suffix.lower()
         return ("provider", reference), data, suffix
     source = _source_asset_path(reference, source_dir)
@@ -777,10 +795,10 @@ def _rewrite_selected_assets(
         if key in by_source:
             return by_source[key]
         if suffix not in {".png", ".jpg", ".jpeg", ".svg"}:
-            raise FornaxFormatError(f"Tipo de asset gráfico não permitido: {reference!r}.")
+            raise FornaxFormatError(tr("Tipo de asset gráfico não permitido: {arquivo!r}.").format(arquivo=reference))
         internal = f"{prefix}{uuid4()}{suffix}"
         if len(data) > MAX_ASSET_BYTES:
-            raise FornaxLimitError(f"Asset excede 128 MiB: {reference!r}.")
+            raise FornaxLimitError(tr("Asset excede 128 MiB: {arquivo!r}.").format(arquivo=reference))
         _validate_image_asset(data, reference=internal)
         by_source[key] = internal
         assets[internal] = data
@@ -824,7 +842,7 @@ def _inner_zip(entries: Mapping[str, bytes], *, store_images=False) -> bytes:
             output.close()
             del payload
             return _inner_zip(entries, store_images=False)
-        raise FornaxLimitError("O conteúdo protegido excede 256 MiB.")
+        raise FornaxLimitError(tr("O conteúdo protegido excede 256 MiB."))
     return payload
 
 
@@ -865,12 +883,12 @@ def _encrypt_payload(
 ) -> tuple[FornaxDescriptor, bytes]:
     if retained_kek is not None:
         if retained_salt is None or len(retained_salt) != 16 or len(retained_kek) != 32:
-            raise FornaxFormatError("Material de sessão protegido inválido.")
+            raise FornaxFormatError(tr("Material de sessão protegido inválido."))
         salt = bytes(retained_salt)
         kek = bytes(retained_kek)
     else:
         if password is None:
-            raise FornaxPasswordError("A senha do modelo protegido está ausente.")
+            raise FornaxPasswordError(tr("A senha do modelo protegido está ausente."))
         salt = os.urandom(16)
         kek = _derive_kek(password, salt)
     wrap_nonce = os.urandom(12)
@@ -942,7 +960,8 @@ def _split_signatures(
                         reference, source_dir=source_dir, asset_provider=asset_provider,
                     )
                     if suffix not in {".png", ".jpg", ".jpeg", ".svg"}:
-                        raise FornaxFormatError(f"Tipo de assinatura não permitido: {reference!r}.")
+                        raise FornaxFormatError(tr(
+                            "Tipo de assinatura não permitido: {arquivo!r}.").format(arquivo=reference))
                     target = f"{INNER_ASSET_PREFIX}{uuid4()}{suffix}"
                     _validate_image_asset(data, reference=target)
                     protected_by_reference[reference] = target
@@ -982,25 +1001,25 @@ def _split_signatures(
 def _stat_stamp(path):
     """Cheap last-boundary check; the full content stamp is checked beforehand."""
     if path.is_symlink():
-        raise FornaxFormatError("O destino não pode ser um link simbólico.")
+        raise FornaxFormatError(tr("O destino não pode ser um link simbólico."))
     try:
         info = path.stat()
     except FileNotFoundError:
         return None
     if not stat.S_ISREG(info.st_mode):
-        raise FornaxFormatError("O destino não é um arquivo regular.")
+        raise FornaxFormatError(tr("O destino não é um arquivo regular."))
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _file_stamp(path):
     if path.is_symlink():
-        raise FornaxFormatError("O destino não pode ser um link simbólico.")
+        raise FornaxFormatError(tr("O destino não pode ser um link simbólico."))
     try:
         info = path.stat()
     except FileNotFoundError:
         return None
     if not path.is_file():
-        raise FornaxFormatError("O destino não é um arquivo regular.")
+        raise FornaxFormatError(tr("O destino não é um arquivo regular."))
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").digest()
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, digest)
@@ -1010,7 +1029,7 @@ def _publish_package(destination: Path, entries: Mapping[str, bytes], verify, *,
                      store_images=False, original_schema_version=None) -> None:
     with file_lock(destination.with_name(f".{destination.name}.write.lock")):
         if _file_stamp(destination) != expected_stamp:
-            raise FornaxFormatError("O destino mudou durante o salvamento; nada foi substituído.")
+            raise FornaxFormatError(tr("O destino mudou durante o salvamento; nada foi substituído."))
         _publish_package_locked(destination, entries, verify, expected_stamp, commit, store_images=store_images,
                                 original_schema_version=original_schema_version)
 
@@ -1045,7 +1064,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
             os.fsync(stream.fileno())
         verify(temporary_path)
         if _file_stamp(destination) != expected_stamp:
-            raise FornaxFormatError("O destino mudou durante a gravação; nada foi substituído.")
+            raise FornaxFormatError(tr("O destino mudou durante a gravação; nada foi substituído."))
         if destination.is_file():
             # Nunca substituir um backup válido por um original inválido.
             previous = inspect_fornax(destination)
@@ -1074,7 +1093,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
         # Recovery may dispatch only this short, durable publication to the UI.
         # Recheck metadata at the commit boundary against the hash verified here.
         if commit is not None and _file_stamp(destination) != expected_stamp:
-            raise FornaxFormatError("O destino mudou antes da publicação; nada foi substituído.")
+            raise FornaxFormatError(tr("O destino mudou antes da publicação; nada foi substituído."))
 
         def publish(validate=None):
             nonlocal backup_temporary, temporary_path
@@ -1083,7 +1102,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
             if commit is not None and _stat_stamp(destination) != (
                 expected_stamp[:-1] if expected_stamp is not None else None
             ):
-                raise FornaxFormatError("O destino mudou antes da publicação; nada foi substituído.")
+                raise FornaxFormatError(tr("O destino mudou antes da publicação; nada foi substituído."))
             if credentials_raised:
                 original_copy_path(destination).unlink(missing_ok=True)
                 discard_legacy_copies(destination)
@@ -1101,7 +1120,7 @@ def _publish_package_locked(destination: Path, entries: Mapping[str, bytes], ver
                 stamp = _file_stamp(destination) if commit is None else _stat_stamp(destination)
                 expected = expected_stamp if commit is None else expected_stamp[:-1]
                 if stamp != expected:
-                    raise FornaxFormatError("O destino mudou antes da publicação; nada foi substituído.")
+                    raise FornaxFormatError(tr("O destino mudou antes da publicação; nada foi substituído."))
                 os.replace(temporary_path, destination)
             temporary_path = None
             _fsync_directory(destination.parent)
@@ -1141,18 +1160,18 @@ def _save_protected_fornax(
 ) -> FornaxDescriptor:
     """Cria um pacote parcial ou integral com uma nova chave por revisão."""
     if mode not in PROTECTED_MODES:
-        raise FornaxFormatError("O modo protegido deve ser 'signatures' ou 'full'.")
+        raise FornaxFormatError(tr("O modo protegido deve ser 'signatures' ou 'full'."))
     if retained_kek is None:
         password_bytes(password)
     destination = Path(destination)
     expected_stamp = _file_stamp(destination)
     if destination.suffix.lower() != ".fornax":
-        raise FornaxFormatError("O destino deve usar a extensão .fornax.")
+        raise FornaxFormatError(tr("O destino deve usar a extensão .fornax."))
     normalized = persistent_model_document(document)
     normalized.pop("protection_preferences", None)
     signatures = document_signatures(normalized)
     if mode == SIGNATURES_MODE and not signatures:
-        raise FornaxFormatError("Proteção de assinaturas exige ao menos uma assinatura.")
+        raise FornaxFormatError(tr("Proteção de assinaturas exige ao menos uma assinatura."))
     source_root = Path(source_dir).resolve() if source_dir is not None else None
     selected_model_id = model_id or str(uuid4())
     _canonical_uuid(selected_model_id, field="model_id")
@@ -1191,7 +1210,7 @@ def _save_protected_fornax(
     outer_entries[PROTECTED_PATH] = ciphertext
     total = sum(map(len, outer_entries.values()))
     if total > MAX_PACKAGE_BYTES:
-        raise FornaxLimitError("O pacote protegido excede 512 MiB.")
+        raise FornaxLimitError(tr("O pacote protegido excede 512 MiB."))
 
     def verify(path: Path):
         opened = (
@@ -1199,7 +1218,7 @@ def _save_protected_fornax(
             if retained_kek is not None else unlock_fornax(path, password)
         )
         if opened.document() != expected_document:
-            raise FornaxFormatError("A verificação lógica do pacote protegido falhou.")
+            raise FornaxFormatError(tr("A verificação lógica do pacote protegido falhou."))
 
     _publish_package(destination, outer_entries, verify, expected_stamp=expected_stamp, commit=_commit,
                      store_images=_store_compressed_images, original_schema_version=original_schema_version)
@@ -1254,22 +1273,22 @@ def save_protected_fornax_with_key(
 
 def _read_inner_zip(payload: bytes, *, mode: str) -> tuple[dict[str, bytes], dict]:
     if len(payload) > MAX_INNER_BYTES:
-        raise FornaxLimitError("O conteúdo protegido excede 256 MiB.")
+        raise FornaxLimitError(tr("O conteúdo protegido excede 256 MiB."))
     try:
         archive = zipfile.ZipFile(BytesIO(payload), "r")
     except zipfile.BadZipFile as exc:
-        raise FornaxFormatError("O conteúdo protegido interno não é um ZIP válido.") from exc
+        raise FornaxFormatError(tr("O conteúdo protegido interno não é um ZIP válido.")) from exc
     with archive:
         inventory = _validated_inventory(archive)
         required_json = INNER_DOCUMENT_PATH if mode == FULL_MODE else INNER_SIGNATURES_PATH
         if required_json not in inventory:
-            raise FornaxFormatError(f"Conteúdo protegido sem {required_json!r}.")
+            raise FornaxFormatError(tr("Conteúdo protegido sem {entrada!r}.").format(entrada=required_json))
         unexpected = [
             name for name in inventory
             if name != required_json and not name.startswith(INNER_ASSET_PREFIX)
         ]
         if unexpected:
-            raise FornaxFormatError(f"Entrada interna não permitida: {unexpected[0]!r}.")
+            raise FornaxFormatError(tr("Entrada interna não permitida: {entrada!r}.").format(entrada=unexpected[0]))
         raw_json = _read_entry(archive, inventory[required_json], MAX_JSON_BYTES)
         metadata = _strict_json(raw_json, label=required_json)
         assets = {
@@ -1285,14 +1304,14 @@ def _read_inner_zip(payload: bytes, *, mode: str) -> tuple[dict[str, bytes], dic
 def _validate_inner_asset_reference(reference: str) -> None:
     _validate_entry_name(reference)
     if not reference.startswith(INNER_ASSET_PREFIX):
-        raise FornaxFormatError(f"Referência interna inválida: {reference!r}.")
+        raise FornaxFormatError(tr("Referência interna inválida: {arquivo!r}.").format(arquivo=reference))
     tail = reference.removeprefix(INNER_ASSET_PREFIX)
     if "/" in tail:
-        raise FornaxFormatError(f"Referência interna inválida: {reference!r}.")
+        raise FornaxFormatError(tr("Referência interna inválida: {arquivo!r}.").format(arquivo=reference))
     path = PurePosixPath(tail)
     if path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".svg"}:
-        raise FornaxFormatError(f"Extensão interna inválida: {reference!r}.")
-    _canonical_uuid(path.stem, field="ID do asset protegido")
+        raise FornaxFormatError(tr("Extensão interna inválida: {arquivo!r}.").format(arquivo=reference))
+    _canonical_uuid(path.stem, field=tr("ID do asset protegido"))
 
 
 def _outer_contents(path: Path, descriptor: FornaxDescriptor):
@@ -1302,7 +1321,7 @@ def _outer_contents(path: Path, descriptor: FornaxDescriptor):
             _read_entry(archive, inventory[MANIFEST_PATH], MAX_MANIFEST_BYTES), path,
         )
         if current != descriptor:
-            raise FornaxFormatError("O pacote mudou depois de ser inspecionado.")
+            raise FornaxFormatError(tr("O pacote mudou depois de ser inspecionado."))
         ciphertext = _read_entry(archive, inventory[PROTECTED_PATH], MAX_PROTECTED_BYTES)
         public_document_bytes = None
         public_assets = {}
@@ -1335,7 +1354,7 @@ def _decrypt_payload(
         return plaintext, kek
     except InvalidTag as exc:
         raise FornaxPasswordError(
-            "Senha incorreta ou conteúdo protegido danificado/alterado."
+            tr("Senha incorreta ou conteúdo protegido danificado/alterado.")
         ) from exc
 
 
@@ -1344,7 +1363,7 @@ def _decrypt_payload_with_kek(
 ) -> bytes:
     """Autentica uma revisão usando somente o material da sessão ativa."""
     if len(kek) != 32:
-        raise FornaxFormatError("Material de sessão protegido inválido.")
+        raise FornaxFormatError(tr("Material de sessão protegido inválido."))
     header = _header_bytes(descriptor)
     try:
         dek = AESGCM(kek).decrypt(
@@ -1356,21 +1375,21 @@ def _decrypt_payload_with_kek(
             b"FORNAX/v1/payload\0" + header,
         )
     except InvalidTag as exc:
-        raise FornaxPasswordError("A autorização da sessão não corresponde ao modelo.") from exc
+        raise FornaxPasswordError(tr("A autorização da sessão não corresponde ao modelo.")) from exc
 
 
 def _validated_full_document(metadata: Any, assets: Mapping[str, bytes]) -> dict:
     if not isinstance(metadata, dict):
-        raise FornaxFormatError("document.json protegido deve ser um objeto.")
+        raise FornaxFormatError(tr("document.json protegido deve ser um objeto."))
     try:
         document = persistent_model_document(normalize_model_document(_without_saved_with(metadata)))
     except (TypeError, ValueError) as exc:
-        raise FornaxFormatError(f"Documento protegido inválido: {exc}.") from exc
+        raise FornaxFormatError(tr("Documento protegido inválido: {erro}.").format(erro=exc)) from exc
     references = set(_document_asset_references(document))
     for reference in references:
         _validate_inner_asset_reference(reference)
     if references != set(assets):
-        raise FornaxAssetError("Os assets protegidos não correspondem ao documento.")
+        raise FornaxAssetError(tr("Os assets protegidos não correspondem ao documento."))
     return document
 
 
@@ -1378,7 +1397,7 @@ def _public_reference_changed(
     expected: Any, document_bytes: bytes, assets: Mapping[str, bytes],
 ) -> bool:
     if not isinstance(expected, list):
-        raise FornaxFormatError("public_reference inválido.")
+        raise FornaxFormatError(tr("public_reference inválido."))
     actual = _public_hashes(document_bytes, assets)
     expected_paths = []
     for item in expected:
@@ -1388,10 +1407,10 @@ def _public_reference_changed(
             or not isinstance(item["sha256"], str)
             or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])
         ):
-            raise FornaxFormatError("Entrada de public_reference inválida.")
+            raise FornaxFormatError(tr("Entrada de public_reference inválida."))
         expected_paths.append(item["path"])
     if expected_paths != sorted(expected_paths) or len(expected_paths) != len(set(expected_paths)):
-        raise FornaxFormatError("public_reference deve possuir paths únicos e ordenados.")
+        raise FornaxFormatError(tr("public_reference deve possuir paths únicos e ordenados."))
     return expected != actual
 
 
@@ -1399,7 +1418,7 @@ def _merge_protected_signatures(public: dict, protected: Any) -> dict:
     if not isinstance(protected, dict) or set(protected) != {
         "version", "public_reference", "pages", "protected_origin_info",
     } or protected["version"] != 1 or not isinstance(protected["pages"], list):
-        raise FornaxFormatError("signatures.json possui estrutura inválida.")
+        raise FornaxFormatError(tr("signatures.json possui estrutura inválida."))
     result = deepcopy(public)
     pages = {page["page_id"]: page for page in result["pages"]}
     seen_pages = set()
@@ -1407,15 +1426,15 @@ def _merge_protected_signatures(public: dict, protected: Any) -> dict:
         if not isinstance(protected_page, dict) or set(protected_page) != {
             "page_id", "signatures", "original_layer_order", "public_object_ids",
         }:
-            raise FornaxFormatError("Página protegida possui estrutura inválida.")
+            raise FornaxFormatError(tr("Página protegida possui estrutura inválida."))
         page_id = protected_page["page_id"]
         if page_id in seen_pages or page_id not in pages:
-            raise FornaxFormatError("Página protegida ausente, repetida ou incompatível.")
+            raise FornaxFormatError(tr("Página protegida ausente, repetida ou incompatível."))
         seen_pages.add(page_id)
         page = pages[page_id]
         signatures = deepcopy(protected_page["signatures"])
         if not isinstance(signatures, list) or not all(isinstance(item, dict) for item in signatures):
-            raise FornaxFormatError("Lista de assinaturas protegidas inválida.")
+            raise FornaxFormatError(tr("Lista de assinaturas protegidas inválida."))
         occupied = {
             item["object_id"]
             for collection in ("boxes", "images", "shapes")
@@ -1425,7 +1444,7 @@ def _merge_protected_signatures(public: dict, protected: Any) -> dict:
         for signature in signatures:
             object_id = signature.get("object_id")
             if not isinstance(object_id, str) or not object_id:
-                raise FornaxFormatError("Assinatura protegida sem object_id.")
+                raise FornaxFormatError(tr("Assinatura protegida sem object_id."))
             if object_id in occupied or object_id in remapped.values():
                 new_id = f"signature:{uuid4()}"
                 remapped[object_id] = new_id
@@ -1434,7 +1453,7 @@ def _merge_protected_signatures(public: dict, protected: Any) -> dict:
         original_order = protected_page["original_layer_order"]
         public_ids = protected_page["public_object_ids"]
         if not isinstance(original_order, list) or not isinstance(public_ids, list):
-            raise FornaxFormatError("Ordem protegida inválida.")
+            raise FornaxFormatError(tr("Ordem protegida inválida."))
         original_order = [remapped.get(item, item) for item in original_order]
         signature_ids = {item["object_id"] for item in signatures}
         current_order = list(page["layer_order"])
@@ -1456,13 +1475,13 @@ def _merge_protected_signatures(public: dict, protected: Any) -> dict:
         page["signatures"] = signatures
         page["layer_order"] = merged_order
     if seen_pages != set(pages):
-        raise FornaxFormatError("signatures.json não descreve todas as páginas.")
+        raise FornaxFormatError(tr("signatures.json não descreve todas as páginas."))
     if protected["protected_origin_info"] is not None:
         result["origin_info"] = deepcopy(protected["protected_origin_info"])
     try:
         return persistent_model_document(normalize_model_document(result))
     except (TypeError, ValueError) as exc:
-        raise FornaxFormatError(f"Não foi possível recombinar as assinaturas: {exc}.") from exc
+        raise FornaxFormatError(tr("Não foi possível recombinar as assinaturas: {erro}.").format(erro=exc)) from exc
 
 
 def unlock_fornax(
@@ -1500,7 +1519,7 @@ def _unlock_fornax_with_retained_kek(
     document = _merge_protected_signatures(public_opened.document(), metadata)
     assets = {**public_assets, **protected_assets}
     if set(_document_asset_references(document)) != set(assets):
-        raise FornaxAssetError("Os assets recombinados não correspondem ao documento.")
+        raise FornaxAssetError(tr("Os assets recombinados não correspondem ao documento."))
     return OpenedFornax(descriptor, document, MappingProxyType(assets), changed,
                         source_schema_version=public_opened.source_schema_version)
 
@@ -1515,7 +1534,7 @@ def _unlock_fornax_with_key(
     if isinstance(path_or_descriptor, FornaxDescriptor):
         descriptor = path_or_descriptor
         if inspect_fornax(descriptor.path) != descriptor:
-            raise FornaxFormatError("O pacote mudou depois de ser inspecionado.")
+            raise FornaxFormatError(tr("O pacote mudou depois de ser inspecionado."))
     else:
         descriptor = inspect_fornax(path_or_descriptor)
     if descriptor.mode == PUBLIC_MODE:
@@ -1541,7 +1560,7 @@ def _unlock_fornax_with_key(
     references = set(_document_asset_references(document))
     assets = {**public_assets, **protected_assets}
     if references != set(assets):
-        raise FornaxAssetError("Os assets recombinados não correspondem ao documento.")
+        raise FornaxAssetError(tr("Os assets recombinados não correspondem ao documento."))
     return OpenedFornax(descriptor, document, MappingProxyType(assets), changed,
                         source_schema_version=public_opened.source_schema_version), kek
 
@@ -1558,10 +1577,10 @@ def reencrypt_fornax(
     """Troca a senha ou cria cópia protegida com material criptográfico novo."""
     opened = unlock_fornax(source, current_password)
     if opened.descriptor.mode == PUBLIC_MODE:
-        raise FornaxFormatError("Um modelo público não possui senha para trocar.")
+        raise FornaxFormatError(tr("Um modelo público não possui senha para trocar."))
     target_mode = mode or opened.descriptor.mode
     if target_mode not in PROTECTED_MODES:
-        raise FornaxFormatError("A recriptografia exige modo protegido.")
+        raise FornaxFormatError(tr("A recriptografia exige modo protegido."))
     model_id = None if new_identity else opened.descriptor.model_id
     return save_protected_fornax(
         opened.document(), destination, new_password, mode=target_mode,
@@ -1579,10 +1598,10 @@ def save_signature_free_copy(
     descriptor = source if isinstance(source, FornaxDescriptor) else inspect_fornax(source)
     destination_path = Path(destination)
     if destination_path.resolve() == descriptor.path.resolve():
-        raise FornaxFormatError("A cópia sem assinaturas não pode sobrescrever o original.")
+        raise FornaxFormatError(tr("A cópia sem assinaturas não pode sobrescrever o original."))
     if descriptor.mode == FULL_MODE:
         if password is None:
-            raise FornaxPasswordError("O modelo integral exige senha antes de criar a cópia.")
+            raise FornaxPasswordError(tr("O modelo integral exige senha antes de criar a cópia."))
         opened = unlock_fornax(descriptor, password)
         document = opened.document()
         signature_paths = {

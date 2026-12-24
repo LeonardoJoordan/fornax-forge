@@ -19,6 +19,7 @@ from core.text_flow import (
 )
 from core.text_effects import active_shadow, paint_text_shadow, new_shadow_cache, paint_image_shadow
 from core.dynamic_images import resolve_dynamic_image
+from core.i18n import tr
 from core.image_memory_cache import ImageMemoryCache
 from core.table_model import table_fields, validate_table
 from core.table_layout import TableLayout
@@ -145,7 +146,7 @@ class NativeRenderer:
     def __init__(self, template_data: dict, asset_provider=None):
         if isinstance(template_data.get("pages"), list):
             raise ValueError(
-                "NativeRenderer recebe uma única página. Use renderers_for_document()."
+                tr("NativeRenderer recebe uma única página. Use renderers_for_document().")
             )
         self.tpl = template_data
         for table in self.tpl.get("tables", []):
@@ -375,7 +376,7 @@ class NativeRenderer:
         saved = (save_png(image, out_path, intermediate=intermediate_png) if export_format == "PNG"
                  else save_image(image, out_path, export_format))
         if not saved:
-            raise OSError(f"Não foi possível gravar {out_path}.")
+            raise OSError(tr("Não foi possível gravar {arquivo}.").format(arquivo=out_path))
 
     
     def render_to_pixmap(self, row_rich: dict = None, max_side: int = None, transparent=False) -> QPixmap:
@@ -405,7 +406,7 @@ class NativeRenderer:
         sheet = QImage(columns * page_w + (columns - 1) * gap, rows * page_h + (rows - 1) * gap,
                        QImage.Format_ARGB32)
         if sheet.isNull():
-            raise MemoryError("Não foi possível reservar memória para a imagem.")
+            raise MemoryError(tr("Não foi possível reservar memória para a imagem."))
         sheet.setDotsPerMeterX(3780)
         sheet.setDotsPerMeterY(3780)
         sheet.fill(Qt.GlobalColor.transparent)
@@ -439,11 +440,11 @@ class NativeRenderer:
             render_w = w
             render_h = h
 
-        validate_raster_dimensions(render_w, render_h, label='prévia')
+        validate_raster_dimensions(render_w, render_h, label=tr('prévia'))
         
         image = QImage(render_w, render_h, QImage.Format_ARGB32)
         if image.isNull():
-            raise MemoryError("Não foi possível reservar memória para a imagem.")
+            raise MemoryError(tr("Não foi possível reservar memória para a imagem."))
         image.setDotsPerMeterX(3780) # Trava o Gerador em exatos 96 DPI
         image.setDotsPerMeterY(3780)
         image.fill(Qt.GlobalColor.transparent if transparent else Qt.GlobalColor.white)

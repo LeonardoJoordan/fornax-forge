@@ -6,6 +6,7 @@ from io import StringIO
 import json
 from uuid import uuid4
 
+from core.i18n import tr
 from core.json_limits import validate_json_budget
 from core.table_model import (new_table, validate_table, _selection, _edge_map,
                               _store_edges, edge_keys, effective_cell_style,
@@ -48,19 +49,19 @@ def encode_range(table):
     validate_json_budget(payload)
     encoded = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     if len(encoded) > MAX_CLIPBOARD_BYTES:
-        raise TableValidationError('O intervalo excede o limite da área de transferência.')
+        raise TableValidationError(tr('O intervalo excede o limite da área de transferência.'))
     return encoded
 
 
 def decode_range(raw):
     if not isinstance(raw, bytes) or len(raw) > MAX_CLIPBOARD_BYTES:
-        raise TableValidationError('Área de transferência inválida ou excessiva.')
+        raise TableValidationError(tr('Área de transferência inválida ou excessiva.'))
     try:
         payload = json.loads(raw.decode('utf-8'))
         validate_json_budget(payload)
         if (not isinstance(payload, dict) or set(payload) != {'version', 'table'}
                 or type(payload['version']) is not int or payload['version'] != 1):
-            raise ValueError('Versão de intervalo não reconhecida.')
+            raise ValueError(tr('Versão de intervalo não reconhecida.'))
         validate_table(payload['table'])
     except (ValueError, TypeError, RecursionError, OverflowError) as error:
         raise TableValidationError(str(error)) from error
@@ -78,7 +79,7 @@ def paste_range(table, source, row, column, *, content_only=False):
             counterpart = source_by_anchor.get((cell['row'], cell['column']))
             if (counterpart is None or (cell['row_span'], cell['column_span']) !=
                     (counterpart['row_span'], counterpart['column_span'])):
-                raise TableValidationError('O intervalo intercepta uma mesclagem incompatível.')
+                raise TableValidationError(tr('O intervalo intercepta uma mesclagem incompatível.'))
     result = deepcopy(table)
     if content_only:
         # Planilhas externas trazem somente texto, nunca estilo/estrutura HTML.
@@ -106,15 +107,15 @@ def paste_range(table, source, row, column, *, content_only=False):
 
 def table_from_tsv(text):
     if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_CLIPBOARD_BYTES:
-        raise TableValidationError('Texto da área de transferência excessivo.')
+        raise TableValidationError(tr('Texto da área de transferência excessivo.'))
     try:
         rows = []
         for values in csv.reader(StringIO(text, newline=''), delimiter='\t', strict=True):
             rows.append(values or [''])
             if len(rows) > 100 or len(values) > 100 or sum(len(r) for r in rows) > MAX_TABLE_CELLS:
-                raise TableValidationError('O intervalo colado excede os limites da tabela.')
+                raise TableValidationError(tr('O intervalo colado excede os limites da tabela.'))
         if not rows:
-            raise TableValidationError('A área de transferência está vazia.')
+            raise TableValidationError(tr('A área de transferência está vazia.'))
         columns = max(len(row) for row in rows)
         result = new_table(len(rows), columns, width=max(600, columns*30),
                            height=max(300, len(rows)*30))
@@ -126,4 +127,4 @@ def table_from_tsv(text):
         validate_table(result)
         return result
     except csv.Error as error:
-        raise TableValidationError('Texto tabular inválido: '+str(error)) from error
+        raise TableValidationError(tr('Texto tabular inválido: {erro}').format(erro=error)) from error

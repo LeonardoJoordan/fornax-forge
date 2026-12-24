@@ -10,7 +10,7 @@ from .pdf_links import inject_pdf_links
 from .png_output import save_png
 from .renderer import row_page_renderers
 from .image_output import image_extension, save_image
-from .pdf_naming import grouped_pdf_name, face_labels, sheet_page_labels
+from .pdf_naming import face_labels, grouped_pdf_name, page_suffix, sheet_page_labels, side_suffix
 from core.i18n import tr
 from core.model_document import resolve_model_file
 from core.naming_engine import confined_output_path
@@ -127,7 +127,7 @@ class DirectRenderWorker(QThread):
                     for page_index, renderer in enumerate(page_renderers):
                         if not self._is_running:
                             break
-                        suffix = f"_pag{page_index + 1}" if multiple_pages else ""
+                        suffix = page_suffix(page_index) if multiple_pages else ""
                         out_path = confined_output_path(self.output_dir, f"{filename}{suffix}.{extension}")
                         temporary = (
                             out_path if self.secure_output else
@@ -287,7 +287,7 @@ class PageRenderWorker(QThread):
                     final_names.append(out_path.name)
                 else:
                     staged = []
-                    suffixes = ("_frente", "_verso") if self.duplex else ("",)
+                    suffixes = (side_suffix(0), side_suffix(1)) if self.duplex else ("",)
                     extension = image_extension(self.export_format)
                     for face_index, image in enumerate(face_images):
                         suffix = suffixes[face_index]
@@ -537,7 +537,8 @@ class HybridAssemblerWorker(QThread):
                 img = QImage(str(img_path))
                 if img.isNull():
                     painter.end()
-                    raise OSError(f"Imagem ausente ou inválida na montagem: {img_path.name}")
+                    raise OSError(tr(
+                        "Imagem ausente ou inválida na montagem: {arquivo}").format(arquivo=img_path.name))
                 painter.drawImage(layout.paintRectPixels(writer.resolution()), img)
                 del img 
             
@@ -565,7 +566,7 @@ class HybridAssemblerWorker(QThread):
                     scale_content_to_page=True,
                 )
             except Exception as e:
-                raise OSError(f"Erro ao injetar links no PDF Híbrido: {e}") from e
+                raise OSError(tr("Erro ao injetar links no PDF Híbrido: {erro}").format(erro=e)) from e
 
             temporary_pdf.replace(out_path_single)
             shutil.rmtree(self.work_dir, ignore_errors=True)
@@ -625,7 +626,7 @@ class PreviewRenderWorker(QThread):
                 self.model_dir, source, img, self.page_id, self._source_revision,
             )
             if thumb_path is None:
-                raise OSError("Não foi possível gravar a miniatura.")
+                raise OSError(tr("Não foi possível gravar a miniatura."))
 
             # Avisa a Janela Principal que terminou
             self.preview_ready.emit(self.model_name, str(thumb_path))

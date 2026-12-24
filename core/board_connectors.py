@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QPen, QPainterPath, QTransform, QPainterPathSt
 
 from core.model_document import ModelValidationError
 from core.board_borders import bordered_group_bounds
+from core.i18n import tr
 
 UNITS_PER_MM = 300 / 25.4
 MAX_CURVE_RADIUS_MM = 100000
@@ -24,18 +25,18 @@ def connector_style(edge=None, board=None):
 
 def validate_connector_style(style):
     if not isinstance(style, dict):
-        raise ModelValidationError("A aparência do conector deve ser um objeto.")
+        raise ModelValidationError(tr("A aparência do conector deve ser um objeto."))
     color = style.get("color", DEFAULT_STYLE["color"])
     if not isinstance(color, str) or not QColor(color).isValid():
-        raise ModelValidationError("Cor de conector inválida.")
+        raise ModelValidationError(tr("Cor de conector inválida."))
     if style.get("mode", "square") not in ("square", "rounded", "curved"):
-        raise ModelValidationError("Formato de conector inválido.")
+        raise ModelValidationError(tr("Formato de conector inválido."))
     for key, minimum, maximum in (("width_mm", 0.05, 20), ("opacity", 0, 1),
                                   ("radius_mm", 0, MAX_CURVE_RADIUS_MM)):
         value = style.get(key, DEFAULT_STYLE[key])
         if (isinstance(value, bool) or not isinstance(value, (int, float))
                 or not math.isfinite(value) or not minimum <= value <= maximum):
-            raise ModelValidationError("Espessura, transparência ou raio de conector inválido.")
+            raise ModelValidationError(tr("Espessura, transparência ou raio de conector inválido."))
 
 
 def connector_pen(style):

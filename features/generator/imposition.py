@@ -3,6 +3,7 @@ from copy import copy
 
 from PySide6.QtGui import QImage, QPainter, QColor, QPen, QPageLayout, QTransform
 from PySide6.QtCore import Qt, QPointF, QRectF
+from core.i18n import tr
 from core.model_document import ModelValidationError, validate_raster_dimensions
 from core.tiling import crop_mark_segments
 from core.performance import ExportPerformance, allocation_failure_message, set_physical_density
@@ -31,11 +32,11 @@ class SheetAssembler:
 
     def __init__(self, target_w_mm: float, target_h_mm: float, sheet_w_mm: float = 210.0, sheet_h_mm: float = 297.0, crop_marks: bool = True, bleed_margin: bool = False, auto_rotate: bool = True, *, margin_mm=None, offset_mm=None, performance=None, validate_output=True):
         for label, value in (
-            ("largura do item", target_w_mm), ("altura do item", target_h_mm),
-            ("largura da folha", sheet_w_mm), ("altura da folha", sheet_h_mm),
+            (tr("largura do item"), target_w_mm), (tr("altura do item"), target_h_mm),
+            (tr("largura da folha"), sheet_w_mm), (tr("altura da folha"), sheet_h_mm),
         ):
             if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
-                raise ModelValidationError(f"A {label} deve ser um número positivo.")
+                raise ModelValidationError(tr("A {parte} deve ser um número positivo.").format(parte=label))
         self.performance = performance
         self.dpi = performance.dpi if performance else DPI
         self.target_w_mm = target_w_mm
@@ -65,11 +66,11 @@ class SheetAssembler:
         # conservam a reserva cumulativa original quando este campo está ausente.
         if margin_mm is not None:
             if isinstance(margin_mm, bool) or not isinstance(margin_mm, (int, float)) or not math.isfinite(margin_mm) or margin_mm < 0:
-                raise ModelValidationError("A margem deve ser um número positivo ou zero.")
+                raise ModelValidationError(tr("A margem deve ser um número positivo ou zero."))
             self.edge_reserve_mm = margin_mm
         if offset_mm is not None and (len(offset_mm) != 2 or any(
                 isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 for value in offset_mm)):
-            raise ModelValidationError("A posição deve conter duas medidas positivas ou zero.")
+            raise ModelValidationError(tr("A posição deve conter duas medidas positivas ou zero."))
         offset_x, offset_y = offset_mm or (0, 0)
 
         self.card_w_px = self.mm_to_px(target_w_mm)
@@ -128,7 +129,7 @@ class SheetAssembler:
         size = (self.mm_to_px(self.sheet_w_mm), self.mm_to_px(self.sheet_h_mm))
         if self.performance:
             return self.performance.validate(*size)
-        return validate_raster_dimensions(*size, label='folha de impressão')
+        return validate_raster_dimensions(*size, label=tr('folha de impressão'))
 
     def _grid_x(self, col: int):
         return self.mm_to_px(self.margin_left_mm + (col * self.target_w_mm))

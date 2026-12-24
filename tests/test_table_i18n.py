@@ -40,7 +40,7 @@ class TableI18nTest(unittest.TestCase):
                     and node.func.id in ('tr','_fail','TableValidationError') and node.args
                     and isinstance(node.args[0],ast.Constant) and isinstance(node.args[0].value,str)):
                     sources.add(node.args[0].value)
-        sources.update(['Elementos','Elementos (formas e tabela)','Formas e tabela','Adicionar tabela'])
+        sources.update(['Elementos','Formas e tabela','Adicionar tabela'])
         fields=lambda text:Counter(name for _,name,_,_ in Formatter().parse(text) if name is not None)
         for locale in ('en_US','es_ES'):
             messages={m.findtext('source'):m for context in ET.parse(PROJECT_ROOT/f'assets/translations/fornax_{locale}.ts').findall('context')

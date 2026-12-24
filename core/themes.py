@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QPalette, QPen
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
+from core.i18n import tr
 from core.paths import get_app_data_dir
 from core.resources import PROJECT_ROOT, navigation_icon_path
 
@@ -141,15 +142,15 @@ def load_theme(path, fallback=None):
 
 def validate_theme(data, fallback=None):
     if not isinstance(data, dict):
-        raise ValueError('Formato de tema inválido')
+        raise ValueError(tr('Formato de tema inválido'))
     if data.get('version') != 1 or not isinstance(data.get('colors'), dict):
-        raise ValueError('Formato de tema inválido')
+        raise ValueError(tr('Formato de tema inválido'))
     result = dict(fallback or {})
     for key, value in data['colors'].items():
         if fallback is not None and key not in fallback:
-            raise ValueError(f'Cor desconhecida: {key}')
+            raise ValueError(tr("Cor desconhecida: {chave}").format(chave=key))
         if not isinstance(value, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', value):
-            raise ValueError(f'Cor inválida: {key}')
+            raise ValueError(tr("Cor inválida: {chave}").format(chave=key))
         result[key] = value.lower()
     return {'version': 1, 'name': str(data.get('name', 'Tema')), 'colors': result}
 
@@ -277,7 +278,7 @@ class ThemeManager(QObject):
     @staticmethod
     def custom_path(theme_id):
         if not isinstance(theme_id, str) or not CUSTOM_THEME_ID.fullmatch(theme_id):
-            raise ValueError('Identificador de tema inválido')
+            raise ValueError(tr('Identificador de tema inválido'))
         return get_app_data_dir() / 'themes' / (theme_id + '.json')
 
     @staticmethod
@@ -300,7 +301,7 @@ class ThemeManager(QObject):
         """Grava um tema novo, ou regrava ``theme_id``, e o aplica."""
         name = ' '.join(str(name).split())[:THEME_NAME_LIMIT]
         if not name:
-            raise ValueError('Informe um nome para o tema.')
+            raise ValueError(tr('Informe um nome para o tema.'))
         theme_id = theme_id or 'custom-' + uuid.uuid4().hex
         path = self.custom_path(theme_id)
         path.parent.mkdir(parents=True, exist_ok=True)

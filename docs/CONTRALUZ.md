@@ -77,7 +77,7 @@ iniciantes (decisão em `AGENTS.md`): conferir com o usuário antes.
 padrão), cancelar (`active='border_strong'`, `focus='#78B8FA'`), principal do Grafite
 (`focus='#FFE1C9'`). Os de `QMessageBox` são estilizados durante `Polish`;
 ler a nota sobre isso em `AGENTS.md` antes. Também os botões do tutorial
-(`features/tutorial/coach_marks.py` ~linha 171).
+(`features/tutorial/coach_marks.py`).
 
 **Depois, só com aprovação:** botões genéricos das janelas
 (`QPushButton:hover` de `features/workspace/frontend.py` e

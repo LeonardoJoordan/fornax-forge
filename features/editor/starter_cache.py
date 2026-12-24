@@ -8,6 +8,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
+from core.i18n import tr
 from core.i18n import current_locale
 from core.model_document import adapt_model_page, iter_page_asset_paths
 from features.generator.renderer import NativeRenderer
@@ -57,7 +58,7 @@ class StarterPreviewCache(QObject):
         if validator:
             self.timer.start()
             if not self.check_authorization():
-                raise PermissionError('A autorização do modelo não está mais disponível.')
+                raise PermissionError(tr('A autorização do modelo não está mais disponível.'))
 
     def check_authorization(self):
         if self.revoked:
@@ -85,7 +86,7 @@ class StarterPreviewCache(QObject):
 
     def preview(self, document, provider, recipe, render, *, assets=None):
         if not self.check_authorization():
-            raise PermissionError('A autorização do modelo não está mais disponível.')
+            raise PermissionError(tr('A autorização do modelo não está mais disponível.'))
         assets = asset_snapshot(document, provider) if assets is None else assets
         fingerprints = [(path, sha256(data).hexdigest() if data is not None else None)
                         for path, data in sorted(assets.items())]
@@ -101,7 +102,7 @@ class StarterPreviewCache(QObject):
         # Arquivos legados conservam inclusive o caminho de proxies do renderer.
         pixmap = render(document, snapshot_provider if provider is not None else None)
         if not self.check_authorization():
-            raise PermissionError('A autorização do modelo não está mais disponível.')
+            raise PermissionError(tr('A autorização do modelo não está mais disponível.'))
         if not pixmap.isNull():
             self.pixels.put(key, QPixmap(pixmap), pixmap.width() * pixmap.height() * pixmap.depth() // 8)
         return pixmap

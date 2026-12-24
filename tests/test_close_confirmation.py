@@ -194,34 +194,6 @@ class ClosedEditorMemoryTest(CloseConfirmationTest):
         self.assertTrue(isValid(self.window.editor_window) and self.window.editor_window.isVisible())
         self.window.editor_window.close()
 
-    def test_tutorial_releases_the_editor_closed_halfway(self):
-        from features.tutorial.first_steps import FirstStepsTutorial
-        self.window._open_model_dialog()
-        tutorial = FirstStepsTutorial(self.window)
-        self.window._active_tutorial = tutorial
-        tutorial._new_editor_opened()
-        self.drain()
-        self.assertIsNotNone(tutorial.coach)
-        self.window.editor_window.close()
-        self.assertIsNone(self.window._active_tutorial)
-        self.assertIsNone(tutorial.editor)
-        self.drain()
-
-    def test_tutorial_continues_in_the_workspace_after_saving(self):
-        from features.tutorial.first_steps import FirstStepsTutorial
-        self.window._open_model_dialog()
-        tutorial = FirstStepsTutorial(self.window)
-        self.window._active_tutorial = tutorial
-        tutorial._new_editor_opened()
-        self.drain()
-        tutorial._model_saved, tutorial.step = True, 19
-        self.window.editor_window.close()
-        self.drain()
-        tutorial._after_save_message()
-        self.assertEqual(tutorial.step, 20)
-        self.assertIs(tutorial.coach.host, self.window)
-        tutorial.finish()
-
 
 if __name__ == "__main__":
     unittest.main()

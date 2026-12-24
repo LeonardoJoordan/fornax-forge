@@ -22,6 +22,7 @@ from core.fornax_container import (
     save_protected_fornax,
     save_public_fornax,
 )
+from core.i18n import tr
 from core.model_document import document_signatures, load_model_document
 
 
@@ -68,28 +69,28 @@ def _atomic_json(path: Path, value: dict) -> None:
 
 def _safe_relative(raw: str) -> Path:
     if not isinstance(raw, str) or "\\" in raw or ":" in raw or any(ord(c) < 32 for c in raw):
-        raise LegacyMigrationError("O diário de migração contém um caminho inválido.")
+        raise LegacyMigrationError(tr("O diário de migração contém um caminho inválido."))
     pure = PurePosixPath(raw)
     if pure.as_posix() != raw or pure.is_absolute() or not pure.parts or any(part in {"", ".", ".."} for part in pure.parts):
-        raise LegacyMigrationError("O diário de migração contém um caminho inválido.")
+        raise LegacyMigrationError(tr("O diário de migração contém um caminho inválido."))
     return Path(*pure.parts)
 
 
 def _inventory(source: Path) -> list[dict]:
     if not source.is_dir() or source.is_symlink():
-        raise LegacyMigrationError("A origem legada deve ser um diretório real.")
+        raise LegacyMigrationError(tr("A origem legada deve ser um diretório real."))
     entries = []
     for root, directories, files in os.walk(source, followlinks=False):
         root_path = Path(root)
         for name in directories:
             if (root_path / name).is_symlink():
-                raise LegacyMigrationError("O modelo legado contém link simbólico.")
+                raise LegacyMigrationError(tr("O modelo legado contém link simbólico."))
         for name in files:
             path = root_path / name
             if path.is_symlink():
-                raise LegacyMigrationError("O modelo legado contém link simbólico.")
+                raise LegacyMigrationError(tr("O modelo legado contém link simbólico."))
             if not path.is_file():
-                raise LegacyMigrationError("O modelo legado contém entrada não regular.")
+                raise LegacyMigrationError(tr("O modelo legado contém entrada não regular."))
             relative = path.relative_to(source).as_posix()
             stat = path.stat()
             entries.append({
@@ -135,7 +136,7 @@ def _validate_package(path: Path, expected_hash: str | None = None) -> str:
     inspect_fornax(path)
     digest = _sha256(path)
     if expected_hash is not None and digest != expected_hash:
-        raise LegacyMigrationError("O pacote publicado mudou durante a migração.")
+        raise LegacyMigrationError(tr("O pacote publicado mudou durante a migração."))
     return digest
 
 
@@ -228,7 +229,7 @@ def migrate_legacy_model(
         for journal_path in _migration_dir(models_dir).glob("*.json"):
             journal = _load_journal(journal_path)
             if journal["source"] == Path(source).name:
-                raise LegacyMigrationError("Há uma migração pendente para este modelo.")
+                raise LegacyMigrationError(tr("Há uma migração pendente para este modelo."))
         result = _migrate_legacy_model(
             source, models_dir, mode=mode, password=password,
             public_signatures_acknowledged=public_signatures_acknowledged,
@@ -247,14 +248,14 @@ def _migrate_legacy_model(
     """Converte uma pasta, publica o pacote validado e limpa somente a origem intacta."""
     source = Path(source).absolute()
     if source.is_symlink():
-        raise LegacyMigrationError("A origem legada contém link simbólico.")
+        raise LegacyMigrationError(tr("A origem legada contém link simbólico."))
     models_dir = Path(models_dir).resolve()
     try:
         source.relative_to(models_dir)
     except ValueError as exc:
-        raise LegacyMigrationError("A origem não pertence à biblioteca de modelos.") from exc
+        raise LegacyMigrationError(tr("A origem não pertence à biblioteca de modelos.")) from exc
     if source.parent != models_dir:
-        raise LegacyMigrationError("Somente modelos na raiz da biblioteca podem ser convertidos.")
+        raise LegacyMigrationError(tr("Somente modelos na raiz da biblioteca podem ser convertidos."))
     inventory = _inventory(source)
     document = load_model_document(source)
     # Depois da conversão, o arquivo da imagem tem um código no lugar do nome.
@@ -262,12 +263,12 @@ def _migrate_legacy_model(
     has_signatures = bool(document_signatures(document))
     if has_signatures and mode == PUBLIC_MODE and not public_signatures_acknowledged:
         raise LegacyMigrationError(
-            "A conversão pública de assinaturas exige aceite explícito."
+            tr("A conversão pública de assinaturas exige aceite explícito.")
         )
     if has_signatures and mode not in {PUBLIC_MODE, SIGNATURES_MODE, FULL_MODE}:
-        raise LegacyMigrationError("Modo de proteção inválido para assinaturas.")
+        raise LegacyMigrationError(tr("Modo de proteção inválido para assinaturas."))
     if not has_signatures and mode != PUBLIC_MODE:
-        raise LegacyMigrationError("A migração pública esperava um modelo sem assinatura.")
+        raise LegacyMigrationError(tr("A migração pública esperava um modelo sem assinatura."))
 
     operation_id = str(uuid4())
     destination = _destination_for(source, models_dir)
@@ -294,16 +295,16 @@ def _migrate_legacy_model(
             save_public_fornax(document, staging, source_dir=source)
         else:
             if password is None:
-                raise LegacyMigrationError("A senha é obrigatória para proteger assinaturas.")
+                raise LegacyMigrationError(tr("A senha é obrigatória para proteger assinaturas."))
             save_protected_fornax(
                 document, staging, password, mode=mode, source_dir=source,
             )
         if not _inventory_matches(source, inventory):
-            raise LegacyMigrationError("O modelo legado mudou durante a conversão.")
+            raise LegacyMigrationError(tr("O modelo legado mudou durante a conversão."))
         journal["package_sha256"] = _validate_package(staging)
         _write_state(journal_path, journal, "VERIFIED")
         if destination.exists():
-            raise LegacyMigrationError("O destino da migração passou a existir durante a conversão.")
+            raise LegacyMigrationError(tr("O destino da migração passou a existir durante a conversão."))
         publish_new(staging, destination)
         _validate_package(destination, journal["package_sha256"])
         _write_state(journal_path, journal, "PUBLISHED")
@@ -330,46 +331,46 @@ def _load_journal(path: Path) -> dict:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
-        raise LegacyMigrationError(f"Diário de migração inválido: {path.name}.") from exc
+        raise LegacyMigrationError(tr("Diário de migração inválido: {arquivo}.").format(arquivo=path.name)) from exc
     required = {
         "version", "operation_id", "state", "source", "destination", "staging",
         "mode", "source_inventory", "package_sha256",
     }
     if not isinstance(value, dict) or set(value) != required:
-        raise LegacyMigrationError(f"Diário de migração inválido: {path.name}.")
+        raise LegacyMigrationError(tr("Diário de migração inválido: {arquivo}.").format(arquivo=path.name))
     if type(value["version"]) is not int or value["version"] != JOURNAL_VERSION or not isinstance(value["state"], str) or value["state"] not in STATES:
-        raise LegacyMigrationError(f"Diário de migração incompatível: {path.name}.")
+        raise LegacyMigrationError(tr("Diário de migração incompatível: {arquivo}.").format(arquivo=path.name))
     try:
         operation = str(UUID(value["operation_id"]))
     except (ValueError, TypeError, AttributeError) as exc:
-        raise LegacyMigrationError("Identidade do diário inválida.") from exc
+        raise LegacyMigrationError(tr("Identidade do diário inválida.")) from exc
     if path.name != f"{operation}.json" or not isinstance(value["mode"], str) or value["mode"] not in {PUBLIC_MODE, FULL_MODE, SIGNATURES_MODE}:
-        raise LegacyMigrationError("Identidade do diário inválida.")
+        raise LegacyMigrationError(tr("Identidade do diário inválida."))
     for key in ("source", "destination", "staging"):
         if len(_safe_relative(value[key]).parts) != 1:
-            raise LegacyMigrationError("O diário aponta para fora da raiz da biblioteca.")
+            raise LegacyMigrationError(tr("O diário aponta para fora da raiz da biblioteca."))
     if (value["source"].startswith(".") or not value["destination"].endswith(".fornax")
             or value["destination"].startswith(".")
             or value["staging"] != f".{value['destination']}.migration-{operation}.fornax"
             or len({value[key] for key in ("source", "destination", "staging")}) != 3):
-        raise LegacyMigrationError("Caminhos do diário inconsistentes.")
+        raise LegacyMigrationError(tr("Caminhos do diário inconsistentes."))
     digest = value["package_sha256"]
     if value["state"] != "PREPARED" and (
         not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)
     ):
-        raise LegacyMigrationError("Hash do pacote ausente ou inválido.")
+        raise LegacyMigrationError(tr("Hash do pacote ausente ou inválido."))
     if not isinstance(value["source_inventory"], list):
-        raise LegacyMigrationError("Inventário inválido.")
+        raise LegacyMigrationError(tr("Inventário inválido."))
     seen = set()
     for item in value["source_inventory"]:
         if not isinstance(item, dict) or set(item) != {"path", "size", "sha256"}:
-            raise LegacyMigrationError("Entrada do inventário inválida.")
+            raise LegacyMigrationError(tr("Entrada do inventário inválida."))
         relative = str(_safe_relative(item["path"]))
         if relative in seen or type(item["size"]) is not int or item["size"] < 0:
-            raise LegacyMigrationError("Entrada do inventário inválida.")
+            raise LegacyMigrationError(tr("Entrada do inventário inválida."))
         seen.add(relative)
         if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64 or any(c not in "0123456789abcdef" for c in item["sha256"]):
-            raise LegacyMigrationError("Hash de asset inválido.")
+            raise LegacyMigrationError(tr("Hash de asset inválido."))
     return value
 
 
@@ -378,12 +379,12 @@ def publish_legacy_replacement(source: Path, destination: Path, staged: Path, in
     models_dir = destination.parent.resolve()
     source = source.absolute()
     if source.parent != models_dir or source.is_symlink():
-        raise LegacyMigrationError("Origem legada inválida para substituição.")
+        raise LegacyMigrationError(tr("Origem legada inválida para substituição."))
     with file_lock(_migration_dir(models_dir) / ".migration.lock"):
         if not _inventory_matches(source, inventory):
-            raise LegacyMigrationError("O modelo legado mudou durante a importação.")
+            raise LegacyMigrationError(tr("O modelo legado mudou durante a importação."))
         if destination.exists() or destination.is_symlink():
-            raise LegacyMigrationError("O destino da importação já existe.")
+            raise LegacyMigrationError(tr("O destino da importação já existe."))
         operation = str(uuid4())
         pending = models_dir / f".{destination.name}.migration-{operation}.fornax"
         journal_path = _migration_dir(models_dir) / f"{operation}.json"
@@ -451,7 +452,7 @@ def _resume_legacy_migrations(models_dir: str | Path) -> tuple[Path, ...]:
                 else:
                     _validate_package(staging, expected_hash)
                     if not _inventory_matches(source, journal["source_inventory"]):
-                        raise LegacyMigrationError("A origem mudou antes da publicação retomada.")
+                        raise LegacyMigrationError(tr("A origem mudou antes da publicação retomada."))
                     publish_new(staging, destination)
                 staging.unlink(missing_ok=True)
                 _write_state(journal_path, journal, "PUBLISHED")

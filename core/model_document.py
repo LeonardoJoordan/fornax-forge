@@ -12,6 +12,7 @@ import tempfile
 from typing import Any
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from core.i18n import tr
 from core.layer_names import clear_internal_codes
 from core.text_safety import text_html_has_unsupported_resources
 from core.table_model import validate_table, validate_document_tables, table_fields, TableValidationError
@@ -118,17 +119,17 @@ def document_contains_tables(document):
 def _document_tables(document):
     pages = document.get("pages", [])
     if not isinstance(pages, list):
-        raise ModelValidationError("pages deve ser uma lista.")
+        raise ModelValidationError(tr("pages deve ser uma lista."))
     board = document.get("organogram")
     if board is not None and not isinstance(board, dict):
-        raise ModelValidationError("organogram deve ser um objeto.")
+        raise ModelValidationError(tr("organogram deve ser um objeto."))
     tables = []
     for page in [*pages, *([board] if board is not None else [])]:
         if not isinstance(page, dict):
             continue  # A validação de página apresenta o erro correspondente.
         collection = page.get("tables", [])
         if not isinstance(collection, list):
-            raise ModelValidationError("tables deve ser uma lista.")
+            raise ModelValidationError(tr("tables deve ser uma lista."))
         tables.extend(collection)
     return tables
 
@@ -138,7 +139,7 @@ def require_table_free_editor(document):
     # reconhecerem tabelas. Abrir e salvar hoje não pode descartá-las.
     if document_contains_tables(document):
         raise TableFeatureUnavailableError(
-            "Este modelo contém tabelas. A edição de tabelas ainda está em implementação."
+            tr("Este modelo contém tabelas. A edição de tabelas ainda está em implementação.")
         )
 
 
@@ -151,21 +152,27 @@ def _positive_number(value: Any) -> bool:
     )
 
 
-def validate_raster_dimensions(width: Any, height: Any, *, label: str = "imagem") -> tuple[int, int]:
-    """Valida dimensões antes de entregá-las a um buffer raster do Qt."""
+def validate_raster_dimensions(width: Any, height: Any, *, label: str | None = None) -> tuple[int, int]:
+    """Valida dimensões antes de entregá-las a um buffer raster do Qt.
+
+    ``label``, já traduzido, entra nas mensagens de erro.
+    """
+    label = label or tr("imagem")
     if not _positive_number(width) or not _positive_number(height):
-        raise ModelValidationError(f"As dimensões de {label} devem ser positivas.")
+        raise ModelValidationError(tr("As dimensões de {parte} devem ser positivas.").format(parte=label))
     numeric_width = float(width)
     numeric_height = float(height)
     if not numeric_width.is_integer() or not numeric_height.is_integer():
-        raise ModelValidationError(f"As dimensões de {label} devem ser números inteiros de pixels.")
+        raise ModelValidationError(tr(
+            "As dimensões de {parte} devem ser números inteiros de pixels.").format(parte=label))
     pixel_width, pixel_height = int(numeric_width), int(numeric_height)
     if (
         pixel_width > MAX_CANVAS_DIMENSION
         or pixel_height > MAX_CANVAS_DIMENSION
         or pixel_width * pixel_height > MAX_CANVAS_PIXELS
     ):
-        raise ModelValidationError(f"As dimensões de {label} excedem o limite seguro do programa.")
+        raise ModelValidationError(tr(
+            "As dimensões de {parte} excedem o limite seguro do programa.").format(parte=label))
     return pixel_width, pixel_height
 
 
@@ -173,28 +180,28 @@ def validate_canvas_dimensions(width: Any, height: Any) -> tuple[int, int]:
     """Cena lógica a 300 unidades/polegada; não representa uma alocação raster."""
     if any(not _positive_number(v) or not float(v).is_integer()
            or v > MAX_LOGICAL_DIMENSION for v in (width, height)):
-        raise ModelValidationError('As dimensões do documento excedem o limite de 10 metros por lado ou são inválidas.')
+        raise ModelValidationError(tr('As dimensões do documento excedem o limite de 10 metros por lado ou são inválidas.'))
     return int(width), int(height)
 
 
 def _validate_dimensions(document: dict) -> None:
     canvas = document.get("canvas_size")
     if not isinstance(canvas, dict) or not _positive_number(canvas.get("w")) or not _positive_number(canvas.get("h")):
-        raise ModelValidationError("canvas_size deve conter largura e altura positivas.")
+        raise ModelValidationError(tr("canvas_size deve conter largura e altura positivas."))
 
     validate_canvas_dimensions(canvas["w"], canvas["h"])
 
     width = document.get("target_w_mm")
     height = document.get("target_h_mm")
     if (width is None) != (height is None):
-        raise ModelValidationError("As dimensões físicas devem possuir largura e altura juntas.")
+        raise ModelValidationError(tr("As dimensões físicas devem possuir largura e altura juntas."))
     if width is not None and (not _positive_number(width) or not _positive_number(height)):
-        raise ModelValidationError("As dimensões físicas devem ser positivas.")
+        raise ModelValidationError(tr("As dimensões físicas devem ser positivas."))
     if width is not None and (
         float(width) > MAX_PHYSICAL_DIMENSION_MM
         or float(height) > MAX_PHYSICAL_DIMENSION_MM
     ):
-        raise ModelValidationError("As dimensões físicas excedem o limite seguro do programa.")
+        raise ModelValidationError(tr("As dimensões físicas excedem o limite seguro do programa."))
 
 
 def _validate_object_geometry(item: dict, *, page_id: str) -> None:
@@ -203,15 +210,16 @@ def _validate_object_geometry(item: dict, *, page_id: str) -> None:
         if value is None:
             continue
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
-            raise ModelValidationError(f"Geometria inválida em objeto da página {page_id}.")
+            raise ModelValidationError(tr("Geometria inválida em objeto da página {pagina}.").format(pagina=page_id))
         if abs(float(value)) > MAX_OBJECT_COORDINATE:
-            raise ModelValidationError(f"Geometria de objeto excede o limite na página {page_id}.")
+            raise ModelValidationError(tr(
+                "Geometria de objeto excede o limite na página {pagina}.").format(pagina=page_id))
     for key in ("w", "h", "width", "height"):
         if key not in item:
             continue
         value = item[key]
         if not _positive_number(value) or float(value) > MAX_OBJECT_COORDINATE:
-            raise ModelValidationError(f"Dimensão de objeto inválida na página {page_id}.")
+            raise ModelValidationError(tr("Dimensão de objeto inválida na página {pagina}.").format(pagina=page_id))
 
 
 def _ensure_legacy_object_ids(page: dict) -> None:
@@ -316,40 +324,43 @@ def _normalize_legacy(source: dict) -> dict:
 
 def _validate_page(page: Any, expected_id: str, *, legacy_source: bool) -> None:
     if not isinstance(page, dict):
-        raise ModelValidationError("Cada página deve ser um objeto.")
+        raise ModelValidationError(tr("Cada página deve ser um objeto."))
     if page.get("page_id") != expected_id:
-        raise ModelValidationError(f"A página {expected_id} está ausente ou fora de ordem.")
+        raise ModelValidationError(tr("A página {pagina} está ausente ou fora de ordem.").format(pagina=expected_id))
     shared_keys = {"canvas_size", "target_w_mm", "target_h_mm", "guidelines_visible", "guidelines_locked"}
     if shared_keys.intersection(page):
-        raise ModelValidationError("Dimensões e estado global das guias pertencem ao documento, não às páginas.")
+        raise ModelValidationError(tr("Dimensões e estado global das guias pertencem ao documento, não às páginas."))
     if not isinstance(page.get("field_ids", []), list) or not all(isinstance(value, str) for value in page.get("field_ids", [])):
-        raise ModelValidationError(f"field_ids inválido na página {expected_id}.")
+        raise ModelValidationError(tr("field_ids inválido na página {pagina}.").format(pagina=expected_id))
     if len(page.get("field_ids", [])) != len(set(page.get("field_ids", []))):
-        raise ModelValidationError(f"field_ids contém identificadores repetidos na página {expected_id}.")
+        raise ModelValidationError(tr(
+            "field_ids contém identificadores repetidos na página {pagina}.").format(pagina=expected_id))
     if not isinstance(page.get("guidelines", []), list) or not all(isinstance(value, dict) for value in page.get("guidelines", [])):
-        raise ModelValidationError(f"guidelines inválido na página {expected_id}.")
+        raise ModelValidationError(tr("guidelines inválido na página {pagina}.").format(pagina=expected_id))
     background_path = page.get("background_path")
     if background_path is not None and not isinstance(background_path, str):
-        raise ModelValidationError(f"background_path inválido na página {expected_id}.")
+        raise ModelValidationError(tr("background_path inválido na página {pagina}.").format(pagina=expected_id))
 
     object_ids = []
     for collection in PAGE_COLLECTIONS:
         items = page.get(collection, []) if collection == "tables" else page.get(collection)
         if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
-            raise ModelValidationError(f"{collection} deve ser uma lista na página {expected_id}.")
+            raise ModelValidationError(tr(
+                "{lista} deve ser uma lista na página {pagina}.").format(lista=collection, pagina=expected_id))
         for item in items:
             if collection == "tables":
                 try:
                     validate_table(item)
                 except TableValidationError as error:
-                    raise ModelValidationError(f"Tabela inválida na página {expected_id}: {error}") from error
+                    raise ModelValidationError(tr(
+                        "Tabela inválida na página {pagina}: {erro}").format(pagina=expected_id, erro=error)) from error
             object_id = item.get("object_id")
             if not isinstance(object_id, str) or not object_id.strip():
-                raise ModelValidationError(f"Objeto sem identidade na página {expected_id}.")
+                raise ModelValidationError(tr("Objeto sem identidade na página {pagina}.").format(pagina=expected_id))
             object_ids.append(object_id)
             _validate_object_geometry(item, page_id=expected_id)
     if len(object_ids) != len(set(object_ids)):
-        raise ModelValidationError(f"Há object_id repetido na página {expected_id}.")
+        raise ModelValidationError(tr("Há object_id repetido na página {pagina}.").format(pagina=expected_id))
 
     shapes = {item['object_id']: item for item in page.get('shapes', [])}
     for collection in ('boxes', 'images', 'shapes', 'tables'):
@@ -364,33 +375,34 @@ def _validate_page(page: Any, expected_id: str, *, legacy_source: bool) -> None:
     for box in page.get("boxes", []):
         html = box.get("html", "")
         if not isinstance(html, str):
-            raise ModelValidationError(f"HTML de texto inválido na página {expected_id}.")
+            raise ModelValidationError(tr("HTML de texto inválido na página {pagina}.").format(pagina=expected_id))
         if text_html_has_unsupported_resources(html):
             raise ModelValidationError(
-                f"Caixa de texto contém recurso externo ou gráfico não permitido na página {expected_id}."
+                tr("Caixa de texto contém recurso externo ou gráfico não permitido na página "
+                   "{pagina}.").format(pagina=expected_id)
             )
     for shape in shapes.values():
         field = shape.get("dynamic_image_field")
         if field is not None and not isinstance(field, str):
             raise ModelValidationError(
-                f"Campo de imagem dinâmica inválido na página {expected_id}."
+                tr("Campo de imagem dinâmica inválido na página {pagina}.").format(pagina=expected_id)
             )
         if isinstance(field, str) and field and not field.strip():
             raise ModelValidationError(
-                f"Campo de imagem dinâmica inválido na página {expected_id}."
+                tr("Campo de imagem dinâmica inválido na página {pagina}.").format(pagina=expected_id)
             )
         if field:
             if shape.get("shape_type") not in ("rectangle", "ellipse", "circle"):
                 raise ModelValidationError(
-                    f"Imagem dinâmica exige uma forma fechada na página {expected_id}."
+                    tr("Imagem dinâmica exige uma forma fechada na página {pagina}.").format(pagina=expected_id)
                 )
             if shape.get("is_document_background"):
                 raise ModelValidationError(
-                    f"O plano de fundo não pode ser uma imagem dinâmica na página {expected_id}."
+                    tr("O plano de fundo não pode ser uma imagem dinâmica na página {pagina}.").format(pagina=expected_id)
                 )
             if shape.get("dynamic_image_fit", "cover") not in ("cover", "contain"):
                 raise ModelValidationError(
-                    f"Enquadramento de imagem dinâmica inválido na página {expected_id}."
+                    tr("Enquadramento de imagem dinâmica inválido na página {pagina}.").format(pagina=expected_id)
                 )
     mask_orders = {}
     for image in page.get('images', []):
@@ -400,66 +412,71 @@ def _validate_page(page: Any, expected_id: str, *, legacy_source: bool) -> None:
         shape = shapes.get(mask_id)
         if shape is None or shape.get('shape_type') not in ('rectangle', 'ellipse', 'circle'):
             raise ModelValidationError(
-                f"Imagem vinculada a uma máscara inexistente ou incompatível na página {expected_id}."
+                tr("Imagem vinculada a uma máscara inexistente ou incompatível na página {pagina}.").format(pagina=expected_id)
             )
         if shape.get("dynamic_image_field"):
             raise ModelValidationError(
-                f"Uma forma dinâmica não pode conter imagens fixas na página {expected_id}."
+                tr("Uma forma dinâmica não pode conter imagens fixas na página {pagina}.").format(pagina=expected_id)
             )
         order = image.get('mask_order', 0)
         if not isinstance(order, int) or order < 0:
-            raise ModelValidationError(f"Ordem interna de máscara inválida na página {expected_id}.")
+            raise ModelValidationError(tr(
+                "Ordem interna de máscara inválida na página {pagina}.").format(pagina=expected_id))
         if order in mask_orders.setdefault(mask_id, set()):
-            raise ModelValidationError(f"Ordem interna de máscara repetida na página {expected_id}.")
+            raise ModelValidationError(tr(
+                "Ordem interna de máscara repetida na página {pagina}.").format(pagina=expected_id))
         mask_orders[mask_id].add(order)
 
     layer_order = page.get("layer_order")
     if layer_order is None and legacy_source:
         return
     if not isinstance(layer_order, list) or not all(isinstance(value, str) for value in layer_order):
-        raise ModelValidationError(f"layer_order inválido na página {expected_id}.")
+        raise ModelValidationError(tr("layer_order inválido na página {pagina}.").format(pagina=expected_id))
     if len(layer_order) != len(set(layer_order)):
-        raise ModelValidationError(f"layer_order contém identidades repetidas na página {expected_id}.")
+        raise ModelValidationError(tr(
+            "layer_order contém identidades repetidas na página {pagina}.").format(pagina=expected_id))
     if legacy_source:
         # O renderer legado ignora referências antigas e acrescenta objetos
         # ausentes. Manter essa tolerância evita recusar modelos já válidos.
         return
     if set(layer_order) != set(object_ids):
-        raise ModelValidationError(f"layer_order não corresponde aos objetos da página {expected_id}.")
+        raise ModelValidationError(tr(
+            "layer_order não corresponde aos objetos da página {pagina}.").format(pagina=expected_id))
 
 
 def validate_model_document(document: dict) -> None:
     if not isinstance(document, dict):
-        raise ModelValidationError("O modelo deve ser um objeto JSON.")
+        raise ModelValidationError(tr("O modelo deve ser um objeto JSON."))
     if type(document.get("schema_version")) is not int or document.get("schema_version") not in SUPPORTED_SCHEMA_VERSIONS:
-        raise UnsupportedSchemaError(f"Versão de modelo não suportada: {document.get('schema_version')!r}.")
+        raise UnsupportedSchemaError(tr(
+            "Versão de modelo não suportada: {versao!r}.").format(versao=document.get('schema_version')))
     if "protection_preferences" in document:
         preferences = document["protection_preferences"]
         if not isinstance(preferences, dict):
-            raise ModelValidationError("protection_preferences deve ser um objeto.")
+            raise ModelValidationError(tr("protection_preferences deve ser um objeto."))
         if set(preferences) != {"public_signatures_acknowledged"}:
-            raise ModelValidationError("protection_preferences possui campos inválidos.")
+            raise ModelValidationError(tr("protection_preferences possui campos inválidos."))
         if not isinstance(preferences["public_signatures_acknowledged"], bool):
             raise ModelValidationError(
-                "public_signatures_acknowledged deve ser um valor booleano."
+                tr("public_signatures_acknowledged deve ser um valor booleano.")
             )
     _validate_dimensions(document)
     if "tables" in document:
-        raise ModelValidationError("As tabelas pertencem às páginas, não à raiz do documento.")
+        raise ModelValidationError(tr("As tabelas pertencem às páginas, não à raiz do documento."))
     placeholders = document.get("placeholders", [])
     if not isinstance(placeholders, list) or not all(isinstance(value, str) for value in placeholders):
-        raise ModelValidationError("placeholders deve ser uma lista de identificadores.")
+        raise ModelValidationError(tr("placeholders deve ser uma lista de identificadores."))
     if len(placeholders) != len(set(placeholders)):
-        raise ModelValidationError("placeholders contém identificadores repetidos.")
+        raise ModelValidationError(tr("placeholders contém identificadores repetidos."))
 
     pages = document.get("pages")
     if not isinstance(pages, list) or not 1 <= len(pages) <= 2:
-        raise ModelValidationError("O modelo deve possuir uma ou duas páginas.")
+        raise ModelValidationError(tr("O modelo deve possuir uma ou duas páginas."))
     legacy_source = (document["schema_version"] in (SCHEMA_VERSION, CURRENT_SCHEMA_VERSION)
                      and document.get("__source_schema_version") == LEGACY_SCHEMA_VERSION)
     tables = _document_tables(document)
     if tables and document["schema_version"] not in TABLE_SCHEMA_VERSIONS:
-        raise ModelValidationError("Tabelas exigem a versão 6 do documento.")
+        raise ModelValidationError(tr("Tabelas exigem a versão 6 do documento."))
     if tables or document["schema_version"] in TABLE_SCHEMA_VERSIONS:
         try:
             validate_document_tables(tables)
@@ -474,14 +491,14 @@ def validate_model_document(document: dict) -> None:
             signature_id = signature.get("signature_id")
             if not isinstance(signature_id, str) or not signature_id.strip():
                 raise ModelValidationError(
-                    f"Assinatura sem identidade persistente na página {PAGE_IDS[index]}."
+                    tr("Assinatura sem identidade persistente na página {pagina}.").format(pagina=PAGE_IDS[index])
                 )
             signature_ids.append(signature_id)
     if len(signature_ids) != len(set(signature_ids)):
-        raise ModelValidationError("Há signature_id repetido no documento.")
+        raise ModelValidationError(tr("Há signature_id repetido no documento."))
     if document.get("organogram") is not None:
         if document["schema_version"] not in ORGANOGRAM_SCHEMA_VERSIONS or len(pages) != 1:
-            raise ModelValidationError("O organograma exige a versão 5 ou 6 e apenas a página 1.")
+            raise ModelValidationError(tr("O organograma exige a versão 5 ou 6 e apenas a página 1."))
         from core.organogram import validate_organogram
         _validate_page(document["organogram"], "organogram", legacy_source=False)
         validate_organogram(document["organogram"])
@@ -493,17 +510,17 @@ def validate_model_document(document: dict) -> None:
 def normalize_model_document(source: dict) -> dict:
     """Retorna uma cópia validada e atualizada, sem modificar ou gravar a origem."""
     if not isinstance(source, dict):
-        raise ModelValidationError("O modelo deve ser um objeto JSON.")
+        raise ModelValidationError(tr("O modelo deve ser um objeto JSON."))
     version = source.get("schema_version", LEGACY_SCHEMA_VERSION)
     if type(version) is not int:
-        raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
+        raise UnsupportedSchemaError(tr("Versão de modelo não suportada: {versao!r}.").format(versao=version))
     if version not in (LEGACY_SCHEMA_VERSION, *SUPPORTED_SCHEMA_VERSIONS):
-        raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
+        raise UnsupportedSchemaError(tr("Versão de modelo não suportada: {versao!r}.").format(versao=version))
     if version not in TABLE_SCHEMA_VERSIONS:
         # Uma entrada com versão antiga não pode perder tabelas durante a
         # conversão legada, inclusive se elas estiverem em páginas aninhadas.
         if source.get("tables") or _document_tables(source):
-            raise ModelValidationError("Tabelas exigem a versão 6 do modelo.")
+            raise ModelValidationError(tr("Tabelas exigem a versão 6 do modelo."))
     if version in TABLE_SCHEMA_VERSIONS:
         # Validar as tabelas/limites antes de copiar a entrada ou alocar Qt.
         from core.json_limits import validate_json_budget
@@ -517,7 +534,7 @@ def normalize_model_document(source: dict) -> dict:
     elif version in SUPPORTED_SCHEMA_VERSIONS:
         document = deepcopy(source)
     else:
-        raise UnsupportedSchemaError(f"Versão de modelo não suportada: {version!r}.")
+        raise UnsupportedSchemaError(tr("Versão de modelo não suportada: {versao!r}.").format(versao=version))
     _ensure_signature_ids(document)
     if version in ORGANOGRAM_SCHEMA_VERSIONS and document.get("organogram") is not None:
         from core.organogram import upgrade_legacy_block_names
@@ -547,7 +564,7 @@ def adapt_model_page(document: dict, page_id: str = "front") -> dict:
         return scene_page(normalized)
     page = next((value for value in normalized["pages"] if value["page_id"] == page_id), None)
     if page is None:
-        raise ModelValidationError(f"Página inexistente: {page_id!r}.")
+        raise ModelValidationError(tr("Página inexistente: {pagina!r}.").format(pagina=page_id))
 
     adapted = {
         key: deepcopy(value)
@@ -569,7 +586,7 @@ def replace_model_page(document: dict, page_data: dict, page_id: str = "front") 
     if page_id == "organogram":
         board = normalized.get("organogram")
         if board is None:
-            raise ModelValidationError("Organograma inexistente.")
+            raise ModelValidationError(tr("Organograma inexistente."))
         for key in PAGE_KEYS:
             if key in page_data:
                 board[key] = deepcopy(page_data[key])
@@ -589,7 +606,7 @@ def replace_model_page(document: dict, page_data: dict, page_id: str = "front") 
     page_index = next((index for index, value in enumerate(normalized["pages"])
                        if value["page_id"] == page_id), None)
     if page_index is None:
-        raise ModelValidationError(f"Página inexistente: {page_id!r}.")
+        raise ModelValidationError(tr("Página inexistente: {pagina!r}.").format(pagina=page_id))
 
     page_fields = (
         page_data.get("__page_field_ids", [])
@@ -629,7 +646,7 @@ def add_model_table(document, table, page_id="front"):
     page = (result.get("organogram") if page_id == "organogram" else
             next((page for page in result["pages"] if page["page_id"] == page_id), None))
     if page is None:
-        raise ModelValidationError(f"Página inexistente: {page_id!r}.")
+        raise ModelValidationError(tr("Página inexistente: {pagina!r}.").format(pagina=page_id))
     page.setdefault("tables", []).append(deepcopy(table))
     page["layer_order"].append(table["object_id"])
     return normalize_model_document(result)
@@ -639,7 +656,7 @@ def _blank_page(document: dict, page_id: str) -> dict:
     canvas = document["canvas_size"]
     background = {
         "object_id": "shape:0", "layer_id": 0,
-        "custom_name": "Plano de fundo", "shape_type": "rectangle",
+        "custom_name": tr("Plano de fundo"), "shape_type": "rectangle",
         "x": 0.0, "y": 0.0,
         "width": float(canvas["w"]), "height": float(canvas["h"]),
         "rotation": 0.0, "z_value": -100.0,
@@ -668,9 +685,9 @@ def _blank_page(document: dict, page_id: str) -> dict:
 def add_blank_back_page(document: dict) -> dict:
     normalized = normalize_model_document(document)
     if normalized.get("organogram") is not None:
-        raise ModelValidationError("Remova o organograma antes de adicionar outra página.")
+        raise ModelValidationError(tr("Remova o organograma antes de adicionar outra página."))
     if len(normalized["pages"]) != 1:
-        raise ModelValidationError("O documento já possui duas páginas.")
+        raise ModelValidationError(tr("O documento já possui duas páginas."))
     normalized["pages"].append(_blank_page(normalized, "back"))
     normalized.pop("__source_schema_version", None)
     validate_model_document(normalized)
@@ -688,7 +705,7 @@ def clear_model_page(document: dict, page_id: str) -> dict:
     index = next((i for i, page in enumerate(normalized["pages"])
                   if page["page_id"] == page_id), None)
     if index is None:
-        raise ModelValidationError(f"Página inexistente: {page_id!r}.")
+        raise ModelValidationError(tr("Página inexistente: {pagina!r}.").format(pagina=page_id))
     normalized["pages"][index] = _blank_page(normalized, page_id)
     _reconcile_document_fields(normalized, normalized.get("placeholders", []))
     normalized.pop("__source_schema_version", None)
@@ -704,10 +721,10 @@ def remove_model_page(document: dict, page_id: str) -> dict:
         validate_model_document(normalized)
         return normalized
     if len(normalized["pages"]) == 1:
-        raise ModelValidationError("A única página do documento não pode ser removida.")
+        raise ModelValidationError(tr("A única página do documento não pode ser removida."))
     remaining = [deepcopy(page) for page in normalized["pages"] if page["page_id"] != page_id]
     if len(remaining) != 1:
-        raise ModelValidationError(f"Página inexistente: {page_id!r}.")
+        raise ModelValidationError(tr("Página inexistente: {pagina!r}.").format(pagina=page_id))
     remaining[0]["page_id"] = "front"
     normalized["pages"] = remaining
     _reconcile_document_fields(normalized, normalized.get("placeholders", []))
@@ -938,7 +955,8 @@ def resolve_model_file(model_dir: str | Path) -> Path:
     v3 = directory / V3_FILENAME
     if v3.is_file():
         return v3
-    raise FileNotFoundError(f"Nenhum {V4_FILENAME} ou {V3_FILENAME} encontrado em {directory}.")
+    raise FileNotFoundError(tr(
+        "Nenhum {atual} ou {antigo} encontrado em {pasta}.").format(atual=V4_FILENAME, antigo=V3_FILENAME, pasta=directory))
 
 
 def load_model_document(path: str | Path) -> dict:
@@ -947,7 +965,8 @@ def load_model_document(path: str | Path) -> dict:
     try:
         source = json.loads(model_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ModelDocumentError(f"Não foi possível ler {model_path.name}: {exc}") from exc
+        raise ModelDocumentError(tr(
+            "Não foi possível ler {arquivo}: {erro}").format(arquivo=model_path.name, erro=exc)) from exc
     document = normalize_model_document(source)
     document["__model_dir"] = str(model_path.parent.resolve())
     document["__model_file"] = str(model_path.resolve())

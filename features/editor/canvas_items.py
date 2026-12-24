@@ -12,6 +12,7 @@ from PySide6.QtGui import (QPen, QBrush, QColor, QTextCursor, QGuiApplication,
                            QPixmap, QPainterPathStroker,
                            QImageReader, QPainterPath, QPainter,
                            QImageIOHandler)
+from core.i18n import tr
 from core.image_bytes import decode_image_bytes
 from core.text_layout import configure_text_document, text_geometry, variables_in_html
 from core.text_state import TextState
@@ -1384,7 +1385,7 @@ class RectangleItem(ImageItem):
         self.corner_radii_linked = True
         self.fill_opacity = 1.0
         self.outline_opacity = 1.0
-        self.custom_name = 'Plano de fundo'
+        self.custom_name = tr('Plano de fundo')
         self.keep_proportion = False
         self._mask_editing = False
         self._mask_overlay = None

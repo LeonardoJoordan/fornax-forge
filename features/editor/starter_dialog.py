@@ -307,7 +307,7 @@ class StarterDialog(QDialog):
     def __init__(self, kind, parent=None, *, document=None, model_type=None):
         super().__init__(parent)
         if model_type is not None and model_type not in MODEL_TYPES:
-            raise ValueError(f"Tipo de modelo desconhecido: {model_type!r}.")
+            raise ValueError(tr("Tipo de modelo desconhecido: {tipo!r}.").format(tipo=model_type))
         self.kind, self.document = kind, document
         # "Novo modelo" começa pela escolha do tipo, a menos que ele já venha dado.
         self.model_type = model_type
@@ -449,7 +449,7 @@ class StarterDialog(QDialog):
 
     def choose_model_type(self, kind):
         if kind not in MODEL_TYPES:
-            raise ValueError(f"Tipo de modelo desconhecido: {kind!r}.")
+            raise ValueError(tr("Tipo de modelo desconhecido: {tipo!r}.").format(tipo=kind))
         if kind != self.model_type or not self.gallery.count():
             self.model_type = kind
             self._populate_gallery()
@@ -527,14 +527,14 @@ class StarterDialog(QDialog):
                 authorization = (token.model_id, token.revision_id, token.generation)
                 self._preview_validator = lambda: manager.token_is_current(token)
             elif getattr(parent, '_fornax_mode', None) in ('full', 'signatures'):
-                raise PermissionError('A autorização do modelo não está mais disponível.')
+                raise PermissionError(tr('A autorização do modelo não está mais disponível.'))
             scope = ('organogram', digest(self.document), authorization)
         self._preview_cache.bind(scope, self._preview_validator)
 
     def _cached_thumbnail(self, preview, provider, template, *, source_stamp=None):
         if not self._starter_valid or (self._preview_validator and not self._preview_validator()):
             self._discard_starter_preview()
-            raise PermissionError('A autorização do modelo não está mais disponível.')
+            raise PermissionError(tr('A autorização do modelo não está mais disponível.'))
         source = sha256(template.path.read_bytes()).hexdigest()
         # Não publicar uma miniatura sob a identidade de um exemplo substituído
         # entre sua leitura e a renderização. A próxima abertura usa o novo arquivo.

@@ -3,6 +3,7 @@ import math
 from PySide6.QtCore import QObject, QEvent, Qt, QRectF, QPointF
 from PySide6.QtGui import QPainterPath, QPen, QColor
 from PySide6.QtWidgets import QGraphicsPathItem
+from core.i18n import tr
 from core.themes import theme_color
 from .canvas_items import RectangleItem, mm_to_px
 
@@ -43,6 +44,32 @@ class ShapeDrawing(QObject):
                 side = max(abs(delta.x()), abs(delta.y()))
                 delta = QPointF(math.copysign(side, delta.x()), math.copysign(side, delta.y()))
         return self.start + delta
+
+    def add_shape(self, kind, start, end):
+        """Cria a forma entre dois pontos da folha, como no arraste do mouse."""
+        rect = QRectF(start, end).normalized()
+        distance = math.hypot(end.x()-start.x(), end.y()-start.y())
+        height = mm_to_px(0.25) if kind == 'line' else rect.height()
+        item = RectangleItem(distance if kind == 'line' else rect.width(), height, '#d9d9d9')
+        item.shape_type = kind
+        base_name = {'rectangle': tr('Quadrado'), 'ellipse': tr('Círculo'), 'line': tr('Linha')}[kind]
+        item.custom_name = self.w._unique_layer_name(base_name)
+        if kind == 'line':
+            center = (start + end)/2
+            item.setPos(center.x()-distance/2, center.y()-height/2)
+            item.setRotation(math.degrees(math.atan2(end.y()-start.y(), end.x()-start.x())))
+            item.fill_color = '#000000'
+            item.keep_proportion = False
+            item.outline_position = 'center'
+        else:
+            item.setPos(rect.topLeft())
+        item.setZValue(self.w._next_object_z())
+        self.w.scene.addItem(item)
+        self.w.scene.clearSelection()
+        item.setSelected(True)
+        self.w.refresh_layer_list()
+        self.w.save_snapshot()
+        return item
 
     def eventFilter(self, source, event):
         if not self.kind:
@@ -87,26 +114,7 @@ class ShapeDrawing(QObject):
             if event.type() == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
                 distance = math.hypot(end.x()-self.start.x(), end.y()-self.start.y())
                 if distance * self.w.view.transform().m11() >= 3 and (self.kind == 'line' or min(rect.width(), rect.height()) > 0):
-                    height = mm_to_px(0.25) if self.kind == 'line' else rect.height()
-                    item = RectangleItem(distance if self.kind == 'line' else rect.width(), height, '#d9d9d9')
-                    item.shape_type = self.kind
-                    base_name = {'rectangle': 'Quadrado', 'ellipse': 'Círculo', 'line': 'Linha'}[self.kind]
-                    item.custom_name = self.w._unique_layer_name(base_name)
-                    if self.kind == 'line':
-                        center = (self.start + end)/2
-                        item.setPos(center.x()-distance/2, center.y()-height/2)
-                        item.setRotation(math.degrees(math.atan2(end.y()-self.start.y(), end.x()-self.start.x())))
-                        item.fill_color = '#000000'
-                        item.keep_proportion = False
-                        item.outline_position = 'center'
-                    else:
-                        item.setPos(rect.topLeft())
-                    item.setZValue(self.w._next_object_z())
-                    self.w.scene.addItem(item)
-                    self.w.scene.clearSelection()
-                    item.setSelected(True)
-                    self.w.refresh_layer_list()
-                    self.w.save_snapshot()
+                    self.add_shape(self.kind, self.start, end)
                 self.cancel()
             return True
         return False
