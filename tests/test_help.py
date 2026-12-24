@@ -26,13 +26,13 @@ class HelpCatalogTest(unittest.TestCase):
         catalog = help_catalog()
         inventory = (PROJECT_ROOT / "docs/INVENTARIO_AJUDA_EDITOR.md").read_text(encoding="utf-8")
         expected = set(re.findall(r"^- \[[ x]\] ([A-Z]+-\d+) — ", inventory, re.M))
-        self.assertEqual(set(catalog.by_id), expected - {"REV-01", "REV-02"})
-        self.assertEqual(len(catalog.topics), 429)
+        self.assertEqual(set(catalog.by_id), expected)
+        self.assertEqual(len(catalog.topics), 437)
         packaged = set(selected_files())
         self.assertIn(HELP_DIR / "pt_BR/catalog.json", packaged)
         entries = json.loads((HELP_DIR / "pt_BR/catalog.json").read_text(encoding="utf-8"))["topics"]
         public_entries = [entry for entry in entries if entry.get("status") != "review"]
-        self.assertEqual(len(public_entries), 429)
+        self.assertEqual(len(public_entries), 437)
         for entry in public_entries:
             self.assertEqual(entry["status"], "published", entry["id"])
             self.assertTrue(entry.get("file"), entry["id"])
@@ -53,7 +53,7 @@ class HelpCatalogTest(unittest.TestCase):
         self.assertEqual(catalog.search("Editar máscara")[0].id, "MAS-09")
         self.assertEqual(catalog.search("mascara")[0].category, "editor-12")
         self.assertEqual(catalog.search("texto inexistente xyz987"), ())
-        self.assertEqual(len(catalog.search()), 429)
+        self.assertEqual(len(catalog.search()), 437)
 
     def test_search_combines_terms_and_category_with_title_priority(self):
         catalog = HelpCatalog({"a": "Objetos", "b": "Máscaras"}, (
@@ -104,7 +104,45 @@ class HelpCatalogTest(unittest.TestCase):
         self.assertNotIn('Grande formato', article)
 
     def test_missing_language_falls_back_to_portuguese(self):
-        self.assertEqual(help_catalog("en_US").topics, help_catalog("pt_BR").topics)
+        self.assertEqual(help_catalog("fr_FR").topics, help_catalog("pt_BR").topics)
+
+    def test_every_language_has_the_same_articles_and_links(self):
+        portuguese = json.loads((HELP_DIR / "pt_BR/catalog.json").read_text(encoding="utf-8"))
+        packaged = set(selected_files())
+        headings = {
+            "en_US": ["What it is", "What it is for", "How to use it", "Example", "Tip",
+                      "Details and limits", "See also"],
+            "es_ES": ["Qué es", "Para qué sirve", "Cómo usarlo", "Ejemplo de uso", "Consejo",
+                      "Particularidades y límites", "Consulte también"],
+        }
+        link = re.compile(r"\]\(help:([^)]+)\)")
+        for locale, expected in headings.items():
+            folder = HELP_DIR / locale
+            entries = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
+            self.assertEqual([c["id"] for c in entries["categories"]],
+                             [c["id"] for c in portuguese["categories"]])
+            self.assertEqual([(t["id"], t["category"], t["file"]) for t in entries["topics"]],
+                             [(t["id"], t["category"], t["file"]) for t in portuguese["topics"]])
+            self.assertIn(folder / "catalog.json", packaged)
+            files = {topic["file"] for topic in entries["topics"]}
+            self.assertEqual(files, {path.name for path in folder.glob("*.md")})
+            for name in files:
+                with self.subTest(locale=locale, article=name):
+                    text = (folder / name).read_text(encoding="utf-8")
+                    original = (HELP_DIR / "pt_BR" / name).read_text(encoding="utf-8")
+                    self.assertIn(folder / name, packaged)
+                    self.assertEqual(re.findall(r"^## (.+)$", text, re.M), expected)
+                    self.assertEqual(sorted(link.findall(text)), sorted(link.findall(original)))
+                    self.assertNotRegex(text, r"(?i)\b(não|você|também)\b|[ãõ]")
+
+    def test_search_works_in_the_other_languages(self):
+        for locale, query, expected in (
+            ("en_US", "edit mask", "MAS-09"), ("en_US", "long text", "TXT-31"),
+            ("en_US", "support", "UI-22"), ("es_ES", "textos largos", "TXT-31"),
+            ("es_ES", "editar mascara", "MAS-09"), ("es_ES", "soporte", "UI-22"),
+        ):
+            with self.subTest(locale=locale, query=query):
+                self.assertIn(expected, [t.id for t in help_catalog(locale).search(query)])
 
     def test_recent_tools_and_output_changes_are_searchable(self):
         catalog = help_catalog()
@@ -147,7 +185,7 @@ class HelpDialogTest(unittest.TestCase):
 
     def test_search_selects_item_by_keyboard_and_shows_article(self):
         dialog = self.dialog()
-        self.assertEqual(len(self.visible_ids(dialog)), 429)
+        self.assertEqual(len(self.visible_ids(dialog)), 437)
         self.assertEqual(dialog.results.topLevelItemCount(), 23)
         QTest.keyClicks(dialog.search, "editar mascara")
         self.assertEqual(dialog.article_title.text(), "Editar máscara.")
@@ -172,7 +210,7 @@ class HelpDialogTest(unittest.TestCase):
         dialog.search.clear()
         self.assertEqual(len(self.visible_ids(dialog)), 16)
         dialog.category_filter.setCurrentIndex(0)
-        self.assertEqual(len(self.visible_ids(dialog)), 429)
+        self.assertEqual(len(self.visible_ids(dialog)), 437)
 
     def test_category_name_and_arrow_toggle_once_and_keep_open_article(self):
         dialog = self.dialog()

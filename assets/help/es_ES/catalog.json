@@ -1,0 +1,6308 @@
+{
+  "version": 1,
+  "locale": "es_ES",
+  "categories": [
+    {
+      "id": "editor-01",
+      "title": "Puntos de partida y plantillas listas"
+    },
+    {
+      "id": "editor-02",
+      "title": "Organización de la interfaz"
+    },
+    {
+      "id": "editor-03",
+      "title": "Navegación y visualización del dibujo"
+    },
+    {
+      "id": "editor-04",
+      "title": "Selección y operaciones sobre objetos"
+    },
+    {
+      "id": "editor-05",
+      "title": "Posición, tamaño, rotación y opacidad"
+    },
+    {
+      "id": "editor-06",
+      "title": "Reglas, guías y magnetismo"
+    },
+    {
+      "id": "editor-07",
+      "title": "Capas y orden visual"
+    },
+    {
+      "id": "editor-08",
+      "title": "Texto y tipografía"
+    },
+    {
+      "id": "editor-09",
+      "title": "Campos variables y fragmentos opcionales"
+    },
+    {
+      "id": "editor-10",
+      "title": "Formas, relleno y contorno"
+    },
+    {
+      "id": "editor-11",
+      "title": "Imágenes y firmas"
+    },
+    {
+      "id": "editor-12",
+      "title": "Máscaras de imagen"
+    },
+    {
+      "id": "editor-13",
+      "title": "Imagen variable"
+    },
+    {
+      "id": "editor-14",
+      "title": "Enlaces"
+    },
+    {
+      "id": "editor-15",
+      "title": "Documento y páginas"
+    },
+    {
+      "id": "editor-16",
+      "title": "Estructuras listas de organigrama"
+    },
+    {
+      "id": "editor-17",
+      "title": "Bloques, conjuntos y datos del organigrama"
+    },
+    {
+      "id": "editor-18",
+      "title": "Jerarquía y creación de conexiones"
+    },
+    {
+      "id": "editor-19",
+      "title": "Lados permitidos y aspecto de los conectores"
+    },
+    {
+      "id": "editor-20",
+      "title": "Contornos de tarjetas y conjuntos"
+    },
+    {
+      "id": "editor-21",
+      "title": "Elementos adicionales y dimensiones del organigrama"
+    },
+    {
+      "id": "editor-22",
+      "title": "Historial, guardado y protección"
+    },
+    {
+      "id": "editor-24",
+      "title": "Tablas gráficas y celdas"
+    }
+  ],
+  "topics": [
+    {
+      "id": "INI-01",
+      "title": "Panel «Elija un punto de partida» al crear una nueva plantilla.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "nueva plantilla",
+        "punto de partida"
+      ],
+      "file": "escolha-ponto-de-partida.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-02",
+      "title": "Empezar en blanco.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "página vacía",
+        "plantilla en blanco"
+      ],
+      "file": "comecar-em-branco.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-03",
+      "title": "Miniaturas y selección de una plantilla lista.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "vista previa",
+        "selección",
+        "doble clic"
+      ],
+      "file": "miniaturas-modelos-prontos.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-04",
+      "title": "Nombre y descripción de la plantilla lista.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "título",
+        "descripción",
+        "nombre del ejemplo"
+      ],
+      "file": "nome-descricao-modelo-pronto.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-05",
+      "title": "Dimensiones en milímetros e identificación del formato de la hoja.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "tamaño",
+        "milímetros",
+        "formato",
+        "A4",
+        "A6"
+      ],
+      "file": "dimensoes-modelos-prontos.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-06",
+      "title": "Usar plantilla.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "confirmar elección",
+        "abrir ejemplo"
+      ],
+      "file": "usar-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-07",
+      "title": "Cancelar la elección de plantilla.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "cancelar",
+        "desistir",
+        "cerrar galería"
+      ],
+      "file": "cancelar-escolha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-08",
+      "title": "Personalización de la copia independiente de una plantilla lista.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "personalizar",
+        "copia independiente",
+        "adaptar plantilla"
+      ],
+      "file": "personalizar-copia-modelo-pronto.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-09",
+      "title": "Tarjeta de cumpleaños del personal.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "felicitación",
+        "cumpleaños",
+        "saludos"
+      ],
+      "file": "cartao-aniversario-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-10",
+      "title": "Certificado de prácticas.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "certificado",
+        "prácticas",
+        "carga horaria",
+        "pasantía"
+      ],
+      "file": "certificado-estagio.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-11",
+      "title": "Prisma de identificación.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "prisma",
+        "identificación de mesa",
+        "doblez",
+        "tratamiento"
+      ],
+      "file": "prisma-identificacao.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-12",
+      "title": "Invitación institucional.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "invitación",
+        "ceremonia",
+        "evento",
+        "WhatsApp"
+      ],
+      "file": "convite-institucional.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-13",
+      "title": "Organigrama institucional.",
+      "category": "editor-01",
+      "keywords": [
+        "plantillas listas",
+        "ejemplos",
+        "galería",
+        "cuadro de fotos",
+        "jerarquía",
+        "equipos",
+        "foto"
+      ],
+      "file": "organograma-institucional.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-14",
+      "title": "Tipos de plantilla: tarjetas, textos largos y organigramas.",
+      "category": "editor-01",
+      "keywords": [
+        "tipo de plantilla",
+        "tarjetas",
+        "certificados",
+        "diplomas",
+        "textos largos",
+        "organigramas",
+        "nueva plantilla"
+      ],
+      "file": "tipos-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-01",
+      "title": "Nombre de la plantilla al inicio de la barra superior del editor.",
+      "category": "editor-02",
+      "keywords": [
+        "encabezado",
+        "barra superior",
+        "nombre de la plantilla",
+        "nueva plantilla"
+      ],
+      "file": "nome-modelo-cabecalho.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-02",
+      "title": "Barra superior de transformación, guías e historial.",
+      "category": "editor-02",
+      "keywords": [
+        "barra de herramientas",
+        "transformación",
+        "guías",
+        "historial",
+        "deshacer",
+        "posición",
+        "tamaño"
+      ],
+      "file": "barra-superior-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-03",
+      "title": "Descripción de la selección en la barra inferior del editor.",
+      "category": "editor-02",
+      "keywords": [
+        "objeto seleccionado",
+        "resumen",
+        "selección",
+        "barra inferior",
+        "descripción"
+      ],
+      "file": "resumo-selecao-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-04",
+      "title": "Panel izquierdo «Añadir a la plantilla».",
+      "category": "editor-02",
+      "keywords": [
+        "insertar elementos",
+        "panel izquierdo",
+        "bloques"
+      ],
+      "file": "painel-adicionar-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-05",
+      "title": "Panel izquierdo «Capas».",
+      "category": "editor-02",
+      "keywords": [
+        "capas",
+        "superposición",
+        "ojo",
+        "candado"
+      ],
+      "file": "painel-camadas-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-06",
+      "title": "Área de dibujo (lienzo, mesa de trabajo, página).",
+      "category": "editor-02",
+      "keywords": [
+        "lienzo",
+        "canvas",
+        "mesa de trabajo",
+        "área de dibujo",
+        "zoom"
+      ],
+      "file": "area-desenho-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-07",
+      "title": "Panel derecho «Documento».",
+      "category": "editor-02",
+      "keywords": [
+        "documento",
+        "dimensiones",
+        "campos de la tabla",
+        "salida del cuadro"
+      ],
+      "file": "painel-documento-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-08",
+      "title": "Panel derecho «Propiedades».",
+      "category": "editor-02",
+      "keywords": [
+        "propiedades",
+        "máscara",
+        "contorno",
+        "relleno",
+        "sombra exterior",
+        "sombreado",
+        "expansión",
+        "grosor de la sombra",
+        "desenfoque",
+        "posición de la luz",
+        "sombra imagen formas"
+      ],
+      "file": "painel-propriedades-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-09",
+      "title": "Panel derecho «Texto».",
+      "category": "editor-02",
+      "keywords": [
+        "tipografía",
+        "formato",
+        "fuente",
+        "interlineado",
+        "sombra exterior",
+        "sombreado",
+        "expansión",
+        "grosor de la sombra",
+        "desenfoque",
+        "posición de la luz",
+        "sombra texto letras"
+      ],
+      "file": "painel-texto-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-10",
+      "title": "Panel derecho «Estructura del cuadro» en el organigrama.",
+      "category": "editor-02",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "superior",
+        "árbol"
+      ],
+      "file": "painel-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-11",
+      "title": "Expandir y contraer secciones de la barra lateral.",
+      "category": "editor-02",
+      "keywords": [
+        "contraer",
+        "expandir",
+        "abrir panel",
+        "cerrar sección"
+      ],
+      "file": "expandir-recolher-secoes.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-12",
+      "title": "Controles disponibles según el tipo de selección.",
+      "category": "editor-02",
+      "keywords": [
+        "deshabilitado",
+        "no disponible",
+        "selección múltiple",
+        "contexto"
+      ],
+      "file": "controles-conforme-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-13",
+      "title": "Cambiar el ancho de los paneles con los divisores laterales.",
+      "category": "editor-02",
+      "keywords": [
+        "divisores",
+        "ancho de los paneles",
+        "espacio del lienzo"
+      ],
+      "file": "redimensionar-paineis-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-14",
+      "title": "Desplazamiento de las barras y los paneles cuando falta espacio.",
+      "category": "editor-02",
+      "keywords": [
+        "desplazamiento",
+        "barra horizontal",
+        "barra vertical",
+        "rueda del ratón"
+      ],
+      "file": "rolagem-barras-paineis.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-15",
+      "title": "Ayudas de los controles al pasar el ratón sobre los iconos.",
+      "category": "editor-02",
+      "keywords": [
+        "tooltip",
+        "ayuda",
+        "icono",
+        "atajo"
+      ],
+      "file": "dicas-controles-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-16",
+      "title": "Aspecto de los controles en los temas claro y oscuro.",
+      "category": "editor-02",
+      "keywords": [
+        "tema",
+        "aspecto",
+        "claro",
+        "oscuro",
+        "contraste",
+        "crear tema",
+        "editar tema",
+        "eliminar tema",
+        "colores de la interfaz"
+      ],
+      "file": "temas-controles-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-17",
+      "title": "Barras flotantes: atajos, ocho posiciones de anclaje y contracción.",
+      "category": "editor-02",
+      "keywords": [
+        "barra flotante",
+        "menú flotante",
+        "atajos",
+        "anclaje",
+        "arrastrar",
+        "ocho posiciones",
+        "contraer",
+        "minimizar",
+        "expandir",
+        "opacidad",
+        "máscara"
+      ],
+      "file": "barras-flutuantes-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-18",
+      "title": "Colores recientes en el selector de color.",
+      "category": "editor-02",
+      "keywords": [
+        "color",
+        "colores recientes",
+        "paleta",
+        "selector de color",
+        "cuentagotas"
+      ],
+      "file": "cores-recentes.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-19",
+      "title": "Campos numéricos: escribir, arrastrar y Shift.",
+      "category": "editor-02",
+      "keywords": [
+        "campo numérico",
+        "valor",
+        "arrastrar",
+        "flechas",
+        "shift",
+        "milímetros",
+        "unidad",
+        "rueda"
+      ],
+      "file": "campos-numericos.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-20",
+      "title": "Control por IA en el programa abierto.",
+      "category": "editor-02",
+      "keywords": [
+        "inteligencia artificial",
+        "ia",
+        "asistente",
+        "automatización",
+        "mcp",
+        "línea de comandos",
+        "control"
+      ],
+      "file": "controle-por-ia.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-21",
+      "title": "Tutorial interactivo por fases.",
+      "category": "editor-02",
+      "keywords": [
+        "tutorial",
+        "aprender",
+        "fases",
+        "práctica",
+        "primeros pasos",
+        "principiante"
+      ],
+      "file": "tutorial-interativo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-22",
+      "title": "Soporte y sugerencias.",
+      "category": "editor-02",
+      "keywords": [
+        "soporte",
+        "contacto",
+        "correo",
+        "error",
+        "defecto",
+        "bug",
+        "sugerencia",
+        "informe",
+        "ayuda"
+      ],
+      "file": "suporte-sugestoes.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-01",
+      "title": "Ajustar al tamaño de la ventana.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "encuadrar",
+        "vista general",
+        "zoom",
+        "ajustar a la pantalla"
+      ],
+      "file": "ajustar-a-janela.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-02",
+      "title": "Ampliar y reducir con Ctrl + rueda del ratón.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "Ctrl scroll",
+        "ampliar",
+        "reducir",
+        "rueda del ratón"
+      ],
+      "file": "zoom-ctrl-roda.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-03",
+      "title": "Zoom con el gesto de pellizco en el panel táctil.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "ampliar",
+        "reducir",
+        "pellizco",
+        "touchpad",
+        "panel táctil",
+        "portátil",
+        "gesto"
+      ],
+      "file": "zoom-pinca-touchpad.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-04",
+      "title": "Punto de referencia del zoom junto al cursor.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "ampliar",
+        "reducir",
+        "puntero",
+        "ancla del zoom",
+        "foco del zoom"
+      ],
+      "file": "referencia-zoom-cursor.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-05",
+      "title": "Desplazar la vista manteniendo pulsada Espacio (mano).",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "mano",
+        "pan",
+        "Espacio",
+        "arrastrar la vista"
+      ],
+      "file": "deslocar-visualizacao-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-06",
+      "title": "Desplazar la vista con el botón central del ratón.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "botón central",
+        "pulsar la rueda",
+        "pan"
+      ],
+      "file": "deslocar-visualizacao-botao-meio.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-07",
+      "title": "Barras de desplazamiento horizontal y vertical.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "barra horizontal",
+        "barra vertical",
+        "recorrer el dibujo"
+      ],
+      "file": "barras-rolagem-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-08",
+      "title": "Terminar una interacción de arrastre o navegación con Esc.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "esc",
+        "escape",
+        "cancelar",
+        "arrastre atascado",
+        "panel táctil"
+      ],
+      "file": "encerrar-interacao-esc.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-09",
+      "title": "Área exterior a la página y contenido con aspecto atenuado.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "fuera de la página",
+        "área exterior",
+        "atenuado",
+        "límites"
+      ],
+      "file": "area-externa-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-10",
+      "title": "Fondo cuadriculado e indicación visual de transparencia.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "opacidad",
+        "transparente",
+        "fondo",
+        "cuadriculado",
+        "transparencia",
+        "ajedrez"
+      ],
+      "file": "fundo-quadriculado-transparencia.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-11",
+      "title": "Diferencia entre el zoom de la vista y el tamaño físico del documento.",
+      "category": "editor-03",
+      "keywords": [
+        "navegación",
+        "vista",
+        "lienzo",
+        "ampliar",
+        "reducir",
+        "zoom",
+        "tamaño físico",
+        "milímetros",
+        "dimensiones"
+      ],
+      "file": "zoom-tamanho-fisico.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-12",
+      "title": "Controles de zoom en la barra inferior.",
+      "category": "editor-03",
+      "keywords": [
+        "zoom",
+        "ampliar",
+        "reducir",
+        "porcentaje",
+        "100%",
+        "barra inferior",
+        "Ctrl 0"
+      ],
+      "file": "zoom-barra-inferior.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-01",
+      "title": "Seleccionar un objeto en el lienzo.",
+      "category": "editor-04",
+      "keywords": [
+        "seleccionar",
+        "objeto",
+        "clic",
+        "lienzo"
+      ],
+      "file": "selecionar-objeto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-02",
+      "title": "Seleccionar objetos desde las capas.",
+      "category": "editor-04",
+      "keywords": [
+        "seleccionar",
+        "capas",
+        "lista",
+        "intervalo"
+      ],
+      "file": "selecionar-objetos-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-03",
+      "title": "Selección de varios objetos con teclas modificadoras.",
+      "category": "editor-04",
+      "keywords": [
+        "selección múltiple",
+        "ctrl",
+        "shift",
+        "modificadores"
+      ],
+      "file": "selecao-multipla-modificadores.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-04",
+      "title": "Selección por área al hacer clic y arrastrar en el espacio vacío.",
+      "category": "editor-04",
+      "keywords": [
+        "selección por área",
+        "arrastrar",
+        "rectángulo de selección",
+        "conectores"
+      ],
+      "file": "selecao-por-area.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-05",
+      "title": "Limpiar la selección al hacer clic en el espacio vacío.",
+      "category": "editor-04",
+      "keywords": [
+        "limpiar selección",
+        "deseleccionar",
+        "espacio vacío"
+      ],
+      "file": "limpar-selecao-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-06",
+      "title": "Seleccionar todo en la página activa (Ctrl+A).",
+      "category": "editor-04",
+      "keywords": [
+        "seleccionar todo",
+        "ctrl+a",
+        "página activa"
+      ],
+      "file": "selecionar-tudo-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-07",
+      "title": "Mover objetos arrastrando.",
+      "category": "editor-04",
+      "keywords": [
+        "mover",
+        "arrastre",
+        "magnetismo",
+        "centro"
+      ],
+      "file": "mover-objetos-arraste.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-08",
+      "title": "Mover la selección con las flechas del teclado.",
+      "category": "editor-04",
+      "keywords": [
+        "flechas",
+        "teclado",
+        "mover",
+        "paso"
+      ],
+      "file": "mover-selecao-setas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-09",
+      "title": "Movimiento ampliado con Shift + flechas.",
+      "category": "editor-04",
+      "keywords": [
+        "shift",
+        "flechas",
+        "movimiento ampliado",
+        "diez veces"
+      ],
+      "file": "movimento-ampliado-shift-setas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-10",
+      "title": "Tiradores de tamaño de los objetos.",
+      "category": "editor-04",
+      "keywords": [
+        "tiradores",
+        "cambiar tamaño",
+        "proporción",
+        "tamaño"
+      ],
+      "file": "alcas-redimensionamento.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-11",
+      "title": "Marco y tiradores de transformación de la selección múltiple.",
+      "category": "editor-04",
+      "keywords": [
+        "marco",
+        "selección múltiple",
+        "escala",
+        "cambiar tamaño"
+      ],
+      "file": "moldura-selecao-multipla.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-12",
+      "title": "Transformación conjunta que conserva la disposición de los objetos.",
+      "category": "editor-04",
+      "keywords": [
+        "transformación conjunta",
+        "escala",
+        "proporción",
+        "disposición"
+      ],
+      "file": "transformacao-conjunta-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-13",
+      "title": "Copiar objetos (Ctrl+C).",
+      "category": "editor-04",
+      "keywords": [
+        "copiar",
+        "ctrl+c",
+        "objetos",
+        "memoria interna"
+      ],
+      "file": "copiar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-14",
+      "title": "Pegar objetos (Ctrl+V).",
+      "category": "editor-04",
+      "keywords": [
+        "pegar",
+        "ctrl+v",
+        "copia",
+        "superposición"
+      ],
+      "file": "colar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-15",
+      "title": "Copiar y pegar objetos entre páginas de la plantilla.",
+      "category": "editor-04",
+      "keywords": [
+        "copiar",
+        "pegar",
+        "entre páginas",
+        "anverso y reverso"
+      ],
+      "file": "copiar-objetos-entre-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-16",
+      "title": "Duplicar objetos (Duplicar / Ctrl+D).",
+      "category": "editor-04",
+      "keywords": [
+        "duplicar",
+        "ctrl+d",
+        "duplicación",
+        "copia"
+      ],
+      "file": "duplicar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-17",
+      "title": "Nombres e identidades de las copias y duplicaciones.",
+      "category": "editor-04",
+      "keywords": [
+        "nombre",
+        "identificador",
+        "duplicación",
+        "copia",
+        "renombrar"
+      ],
+      "file": "nomes-identidades-copias.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-18",
+      "title": "Eliminar objetos (Eliminar / Supr).",
+      "category": "editor-04",
+      "keywords": [
+        "eliminar",
+        "delete",
+        "supr",
+        "borrar",
+        "quitar"
+      ],
+      "file": "excluir-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-19",
+      "title": "Agrupar objetos (Agrupar / Ctrl+G).",
+      "category": "editor-04",
+      "keywords": [
+        "agrupar",
+        "ctrl+g",
+        "grupo",
+        "reunir"
+      ],
+      "file": "agrupar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-20",
+      "title": "Desagrupar objetos (Ctrl+Shift+G).",
+      "category": "editor-04",
+      "keywords": [
+        "desagrupar",
+        "ctrl+shift+g",
+        "separar",
+        "grupo"
+      ],
+      "file": "desagrupar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-21",
+      "title": "Seleccionar, mover y cambiar el tamaño de un grupo.",
+      "category": "editor-04",
+      "keywords": [
+        "grupo",
+        "seleccionar",
+        "mover",
+        "cambiar tamaño"
+      ],
+      "file": "selecionar-mover-redimensionar-grupo.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-22",
+      "title": "Diferencia entre selección múltiple, grupo de objetos y conjunto de tarjetas.",
+      "category": "editor-04",
+      "keywords": [
+        "selección múltiple",
+        "grupo",
+        "conjunto",
+        "tarjetas",
+        "bloque"
+      ],
+      "file": "selecao-grupo-conjunto-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-23",
+      "title": "Diferencia entre copiar objetos y copiar texto durante la edición.",
+      "category": "editor-04",
+      "keywords": [
+        "copiar",
+        "pegar",
+        "texto",
+        "ctrl+c",
+        "ctrl+v",
+        "foco"
+      ],
+      "file": "copiar-objetos-ou-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-24",
+      "title": "Objetos ocultos, bloqueados y especiales en las operaciones de selección.",
+      "category": "editor-04",
+      "keywords": [
+        "oculto",
+        "bloqueado",
+        "candado",
+        "selección",
+        "especial"
+      ],
+      "file": "objetos-ocultos-bloqueados-especiais.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-25",
+      "title": "Menú del botón derecho en el lienzo.",
+      "category": "editor-04",
+      "keywords": [
+        "botón derecho",
+        "menú contextual",
+        "copiar",
+        "pegar",
+        "duplicar",
+        "eliminar",
+        "bloquear"
+      ],
+      "file": "menu-botao-direito-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-01",
+      "title": "Posición X, en milímetros.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "posición x",
+        "horizontal",
+        "milímetros",
+        "coordenadas",
+        "centro"
+      ],
+      "file": "posicao-x-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-02",
+      "title": "Posición Y, en milímetros.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "posición y",
+        "vertical",
+        "milímetros",
+        "coordenadas",
+        "centro"
+      ],
+      "file": "posicao-y-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-03",
+      "title": "Referencia de las coordenadas en páginas comunes y en el organigrama.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "coordenadas",
+        "origen",
+        "centro",
+        "esquina superior izquierda"
+      ],
+      "file": "referencia-coordenadas-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-04",
+      "title": "Coordenadas de una selección múltiple.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "coordenadas",
+        "selección múltiple",
+        "centro",
+        "grupo"
+      ],
+      "file": "coordenadas-selecao-multipla.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-05",
+      "title": "Ancho (An), en milímetros.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "ancho",
+        "An",
+        "milímetros",
+        "cambiar tamaño"
+      ],
+      "file": "largura-objeto-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-06",
+      "title": "Altura (Al), en milímetros.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "altura",
+        "Al",
+        "milímetros",
+        "cambiar tamaño"
+      ],
+      "file": "altura-objeto-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-07",
+      "title": "Mantener o liberar la proporción al cambiar el tamaño de un objeto.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "proporción",
+        "aspect ratio",
+        "candado",
+        "deformar",
+        "ancho",
+        "altura"
+      ],
+      "file": "manter-liberar-proporcao-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-08",
+      "title": "Proporción y tamaño de grupos y selecciones múltiples.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "proporción",
+        "aspect ratio",
+        "grupo",
+        "selección múltiple",
+        "escala uniforme"
+      ],
+      "file": "proporcao-grupos-selecoes.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-09",
+      "title": "Girar 90° en sentido antihorario.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "rotar",
+        "rotación",
+        "girar",
+        "90",
+        "antihorario",
+        "izquierda"
+      ],
+      "file": "girar-90-anti-horario.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-10",
+      "title": "Girar 90° en sentido horario.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "rotar",
+        "rotación",
+        "girar",
+        "90",
+        "horario",
+        "derecha"
+      ],
+      "file": "girar-90-horario.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-11",
+      "title": "Ángulo de rotación en grados.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "ángulo",
+        "rotación",
+        "grados",
+        "inclinar",
+        "girar",
+        "girar por la esquina",
+        "flecha curva",
+        "rotar con el ratón",
+        "girar arrastrando"
+      ],
+      "file": "angulo-rotacao-graus.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-12",
+      "title": "Opacidad general del objeto.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "transparencia",
+        "transparente",
+        "opacidad",
+        "porcentaje",
+        "objeto"
+      ],
+      "file": "opacidade-geral-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-13",
+      "title": "Diferencia entre la opacidad general, del texto, del relleno y del contorno.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "transparencia",
+        "transparente",
+        "borde",
+        "opacidad",
+        "texto",
+        "relleno",
+        "contorno"
+      ],
+      "file": "tipos-opacidade-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-14",
+      "title": "Restaurar original: tamaño y rotación de imágenes y firmas.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "restaurar original",
+        "imagen",
+        "firma",
+        "tamaño nativo",
+        "rotación"
+      ],
+      "file": "restaurar-original-imagens-assinaturas.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-15",
+      "title": "Cálculos en los campos numéricos que aceptan expresiones matemáticas.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "cálculos",
+        "expresión matemática",
+        "sumar",
+        "dividir",
+        "calculadora"
+      ],
+      "file": "calculos-campos-numericos.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-16",
+      "title": "Unidades, decimales y límites de los campos de transformación.",
+      "category": "editor-05",
+      "keywords": [
+        "transformación",
+        "dimensiones del objeto",
+        "unidades",
+        "decimales",
+        "límites",
+        "milímetros",
+        "grados",
+        "porcentaje"
+      ],
+      "file": "unidades-precisao-limites-transformacao.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-17",
+      "title": "Alinear con la página o entre objetos.",
+      "category": "editor-05",
+      "keywords": [
+        "alinear",
+        "centrar",
+        "alineación",
+        "página",
+        "borde",
+        "centro"
+      ],
+      "file": "alinhar-pagina-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-18",
+      "title": "Distribuir el espacio entre objetos.",
+      "category": "editor-05",
+      "keywords": [
+        "distribuir",
+        "espaciado",
+        "espacios iguales",
+        "alinear",
+        "organizar"
+      ],
+      "file": "distribuir-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-01",
+      "title": "Regla horizontal.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "regla horizontal",
+        "medidas",
+        "milímetros",
+        "guía",
+        "arriba"
+      ],
+      "file": "regua-horizontal-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-02",
+      "title": "Regla vertical.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "regla vertical",
+        "lateral",
+        "milímetros",
+        "altura"
+      ],
+      "file": "regua-vertical-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-03",
+      "title": "Origen, escala y medidas en milímetros en las reglas.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "regla",
+        "origen",
+        "escala",
+        "milímetros",
+        "zoom"
+      ],
+      "file": "origem-escala-medidas-reguas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-04",
+      "title": "Crear una guía horizontal arrastrando la regla superior.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía horizontal",
+        "arrastrar",
+        "regla superior",
+        "crear guía"
+      ],
+      "file": "criar-guia-regua-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-05",
+      "title": "Crear una guía vertical arrastrando la regla lateral.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía vertical",
+        "arrastrar",
+        "regla lateral",
+        "crear guía"
+      ],
+      "file": "criar-guia-regua-lateral.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-06",
+      "title": "Añadir una guía horizontal con el botón de la barra superior.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía horizontal",
+        "botón",
+        "centro",
+        "barra superior"
+      ],
+      "file": "adicionar-guia-horizontal-botao.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-07",
+      "title": "Añadir una guía vertical con el botón de la barra superior.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía vertical",
+        "botón",
+        "centro",
+        "barra superior"
+      ],
+      "file": "adicionar-guia-vertical-botao.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-08",
+      "title": "Vista previa de la guía durante la creación y cancelación con Esc.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "vista previa",
+        "guía",
+        "esc",
+        "cancelar",
+        "arrastre"
+      ],
+      "file": "previa-guia-cancelar-esc.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-09",
+      "title": "Seleccionar y mover una guía.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "seleccionar",
+        "mover",
+        "posición",
+        "x",
+        "y"
+      ],
+      "file": "selecionar-mover-guia.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-10",
+      "title": "Mostrar u ocultar guías.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "visibilidad",
+        "ojo",
+        "ocultar",
+        "magnetismo"
+      ],
+      "file": "exibir-ocultar-guias.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-11",
+      "title": "Bloquear o desbloquear el movimiento de las guías.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "bloquear",
+        "candado",
+        "desbloquear",
+        "magnetismo"
+      ],
+      "file": "bloquear-desbloquear-guias.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-12",
+      "title": "Eliminar una guía seleccionada.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "eliminar",
+        "quitar",
+        "supr",
+        "delete"
+      ],
+      "file": "remover-guia-selecionada.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-13",
+      "title": "Eliminar una guía arrastrándola de vuelta a la regla.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "eliminar",
+        "arrastrar",
+        "regla",
+        "quitar"
+      ],
+      "file": "remover-guia-volta-regua.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-14",
+      "title": "Ajuste de las guías al centro y a los límites de la página.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "ajuste",
+        "centro",
+        "límites",
+        "página"
+      ],
+      "file": "encaixe-guias-centro-limites.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-15",
+      "title": "Magnetismo de objetos en guías y referencias de la página.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "magnetismo",
+        "ajuste",
+        "guía",
+        "límites"
+      ],
+      "file": "magnetismo-objetos-guias-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-16",
+      "title": "Magnetismo al cambiar el tamaño con los tiradores.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "magnetismo",
+        "tiradores",
+        "cambiar tamaño",
+        "guía",
+        "proporción"
+      ],
+      "file": "magnetismo-redimensionamento-alcas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-17",
+      "title": "Magnetismo de selecciones múltiples.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "magnetismo",
+        "selección múltiple",
+        "grupo",
+        "distancia",
+        "arrastre"
+      ],
+      "file": "magnetismo-selecoes-multiplas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-18",
+      "title": "Cuadrícula de magnetismo del organigrama.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "cuadrícula",
+        "magnetismo",
+        "organigrama",
+        "ajuste",
+        "cuadro"
+      ],
+      "file": "grade-magnetismo-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-19",
+      "title": "Paso de 5 mm para bloques y de 2,5 mm para textos en el organigrama.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "5 mm",
+        "2,5 mm",
+        "paso",
+        "cuadrícula",
+        "texto",
+        "bloque"
+      ],
+      "file": "passos-blocos-textos-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-20",
+      "title": "Anclaje por el centro de los elementos en el organigrama.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "anclaje",
+        "centro",
+        "simetría",
+        "cuadrícula"
+      ],
+      "file": "ancoragem-centro-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-21",
+      "title": "Diferencia entre guía de edición, límite de la página y elemento del diseño.",
+      "category": "editor-06",
+      "keywords": [
+        "líneas guía",
+        "líneas de referencia",
+        "alineación",
+        "guía",
+        "límite",
+        "página",
+        "diseño",
+        "línea",
+        "impresión"
+      ],
+      "file": "guia-limite-pagina-elemento-arte.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-22",
+      "title": "Guías inteligentes: ajuste a otros objetos.",
+      "category": "editor-06",
+      "keywords": [
+        "guías inteligentes",
+        "magnetismo",
+        "ajuste",
+        "alinear",
+        "distancia",
+        "línea rosa"
+      ],
+      "file": "guias-inteligentes.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-23",
+      "title": "Botón Magnetismo: activar, desactivar y elegir el ajuste.",
+      "category": "editor-06",
+      "keywords": [
+        "magnetismo",
+        "imán",
+        "ajuste",
+        "desactivar magnetismo",
+        "snap"
+      ],
+      "file": "botao-magnetismo.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-01",
+      "title": "Lista de capas y tipos de objeto.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "tipos de objeto",
+        "lista de capas"
+      ],
+      "file": "camadas-tipos-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-02",
+      "title": "Selección múltiple en la lista de capas.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "selección múltiple"
+      ],
+      "file": "camadas-tipos-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-03",
+      "title": "Orden de las capas y superposición de objetos.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "delante",
+        "detrás"
+      ],
+      "file": "ordem-camadas-arrastar.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-04",
+      "title": "Reordenar capas arrastrando y soltando.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "arrastrar capas",
+        "reordenar"
+      ],
+      "file": "ordem-camadas-arrastar.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-05",
+      "title": "Renombrar una capa (Renombrar / F2 / doble clic en la lista).",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "renombrar capa"
+      ],
+      "file": "renomear-camada.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-06",
+      "title": "Mostrar u ocultar una capa con el icono del ojo.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "visibilidad",
+        "ojo",
+        "ocultar capa"
+      ],
+      "file": "visibilidade-bloqueio-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-07",
+      "title": "Bloquear o desbloquear una capa con el candado.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "bloqueo",
+        "candado",
+        "desbloquear capa"
+      ],
+      "file": "visibilidade-bloqueio-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-08",
+      "title": "Identificar y seleccionar grupos con los indicadores de la lista.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "indicador de grupo"
+      ],
+      "file": "indicadores-grupo-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-09",
+      "title": "Reordenar un grupo con el indicador de grupo.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "indicador de grupo",
+        "reordenar grupo"
+      ],
+      "file": "indicadores-grupo-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-10",
+      "title": "Identificar máscaras e imágenes vinculadas en la lista.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "máscara",
+        "imágenes vinculadas"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-11",
+      "title": "Seleccionar el grupo de una máscara con el indicador.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "indicador de máscara"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-12",
+      "title": "Orden de las imágenes dentro de una máscara.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "máscara",
+        "orden de imágenes"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-13",
+      "title": "Capa especial del fondo del documento.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "fondo",
+        "fondo del documento"
+      ],
+      "file": "camada-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-14",
+      "title": "Restricciones para mover, duplicar y eliminar el fondo.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "fondo",
+        "restricciones"
+      ],
+      "file": "camada-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-15",
+      "title": "Capa especial «Organigrama».",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "capa organigrama"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-16",
+      "title": "Reordenar la capa Organigrama respecto a textos, imágenes y formas.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "capa organigrama",
+        "reordenar"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-17",
+      "title": "Elementos delante o detrás del organigrama.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "delante",
+        "detrás",
+        "organigrama"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-18",
+      "title": "Diferencia entre las capas del diseño y la jerarquía de subordinación.",
+      "category": "editor-07",
+      "keywords": [
+        "capas",
+        "orden visual",
+        "superposición",
+        "jerarquía",
+        "subordinación"
+      ],
+      "file": "camadas-hierarquia-diferenca.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-19",
+      "title": "Traer al frente y enviar al fondo.",
+      "category": "editor-07",
+      "keywords": [
+        "frente",
+        "fondo",
+        "orden",
+        "superposición",
+        "capas",
+        "escondido"
+      ],
+      "file": "trazer-frente-enviar-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-01",
+      "title": "Añadir una caja de texto (Texto / Campo dinámico).",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "añadir caja de texto"
+      ],
+      "file": "adicionar-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-02",
+      "title": "Iniciar la edición con doble clic en el texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "doble clic",
+        "editar texto"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-03",
+      "title": "Iniciar la edición de una caja seleccionada con Enter.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "enter",
+        "editar texto"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-04",
+      "title": "Seleccionar caracteres, palabras y fragmentos de texto en el lienzo.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "seleccionar texto",
+        "palabras"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-05",
+      "title": "Terminar la edición del texto con Esc o al cambiar la selección.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "esc",
+        "terminar la edición"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-06",
+      "title": "Seleccionar la familia de la fuente.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "fuente",
+        "familia de fuente"
+      ],
+      "file": "fonte-tamanho-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-07",
+      "title": "Tamaño de la fuente.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "tamaño de fuente",
+        "tamaño de letra"
+      ],
+      "file": "fonte-tamanho-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-08",
+      "title": "Negrita (Ctrl+B).",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "negrita",
+        "bold",
+        "énfasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-09",
+      "title": "Cursiva (Ctrl+I).",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "cursiva",
+        "itálica",
+        "énfasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-10",
+      "title": "Subrayado (Ctrl+U).",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "subrayado",
+        "énfasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-11",
+      "title": "Formato de un fragmento y formato de la caja de texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "formato",
+        "fragmento"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-12",
+      "title": "Color del texto con el selector de color.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "color del texto",
+        "selector de color"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-13",
+      "title": "Color del texto con el código hexadecimal.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "color del texto",
+        "hexadecimal"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-14",
+      "title": "Opacidad del color del texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "transparencia",
+        "transparente",
+        "opacidad del texto"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-15",
+      "title": "Alinear texto a la izquierda.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación horizontal",
+        "izquierda"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-16",
+      "title": "Centrar texto horizontalmente.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación horizontal",
+        "centro"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-17",
+      "title": "Alinear texto a la derecha.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación horizontal",
+        "derecha"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-18",
+      "title": "Justificar texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación horizontal",
+        "justificado"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-19",
+      "title": "Alinear texto en la parte superior de la caja.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación vertical",
+        "arriba"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-20",
+      "title": "Alinear texto en el medio de la caja.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación vertical",
+        "medio"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-21",
+      "title": "Alinear texto en la parte inferior de la caja.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "alineación vertical",
+        "abajo"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-22",
+      "title": "Interlineado (espacio entre líneas).",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "interlineado",
+        "espacio entre líneas"
+      ],
+      "file": "entrelinha-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-23",
+      "title": "Sangría de la primera línea del párrafo.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "sangría",
+        "primera línea",
+        "párrafo"
+      ],
+      "file": "recuo-primeira-linha.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-24",
+      "title": "Saltos de línea y párrafos.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "salto de línea",
+        "párrafo"
+      ],
+      "file": "quebras-espaco-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-25",
+      "title": "Ajuste automático del texto y espacio disponible en la caja de texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "ajuste automático",
+        "espacio",
+        "caja"
+      ],
+      "file": "quebras-espaco-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-26",
+      "title": "Copiar, cortar y pegar texto durante la edición.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "copiar",
+        "cortar",
+        "pegar",
+        "portapapeles"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-27",
+      "title": "Pegar texto externo y qué ocurre con su formato.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "pegar",
+        "formato",
+        "portapapeles"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-28",
+      "title": "Deshacer y rehacer durante la edición de texto.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "deshacer",
+        "rehacer",
+        "historial"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-29",
+      "title": "Disponibilidad de fuentes y fidelidad entre editor, vista previa y archivo generado.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "fuentes",
+        "fuentes ausentes",
+        "fidelidad"
+      ],
+      "file": "fontes-fidelidade-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-30",
+      "title": "Espaciado entre letras.",
+      "category": "editor-08",
+      "keywords": [
+        "texto",
+        "tipografía",
+        "espaciado entre letras",
+        "kerning",
+        "tracking",
+        "letras"
+      ],
+      "file": "espacamento-entre-letras.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-31",
+      "title": "Caja adaptable: texto que continúa en otras hojas.",
+      "category": "editor-08",
+      "keywords": [
+        "texto largo",
+        "textos largos",
+        "caja adaptable",
+        "texto continuo",
+        "varias hojas",
+        "margen de las hojas",
+        "documento"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-33",
+      "title": "Rellenar los textos largos en la pantalla principal.",
+      "category": "editor-08",
+      "keywords": [
+        "texto largo",
+        "textos largos",
+        "tabla de datos",
+        "área de texto",
+        "limpiar"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-32",
+      "title": "Línea «Fondo de las hojas» en la lista de capas.",
+      "category": "editor-08",
+      "keywords": [
+        "texto largo",
+        "textos largos",
+        "fondo de las hojas",
+        "papel membretado",
+        "repetir en todas las hojas",
+        "capas"
+      ],
+      "file": "fundo-das-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-01",
+      "title": "Marcador de texto (variable / campo dinámico / `{campo}`).",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "placeholder",
+        "variable",
+        "campos de la tabla",
+        "campo dinámico"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-02",
+      "title": "Texto fijo y texto variable en la misma caja.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "texto fijo"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-03",
+      "title": "Nombres de los marcadores e identificación de los campos.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "nombre del campo"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-04",
+      "title": "Reutilizar un campo en varias cajas y páginas.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "reutilizar campo"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-05",
+      "title": "Formato aplicado al marcador y al contenido que lo sustituye.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "formato heredado"
+      ],
+      "file": "formatacao-herdada-placeholder.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-06",
+      "title": "Fragmento opcional delimitado por barras verticales (`|fragmento|`).",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "fragmento opcional",
+        "barras verticales"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-07",
+      "title": "Fragmentos opcionales con una o más variables.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "fragmento opcional"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-08",
+      "title": "Campos vacíos y reglas para mostrar el texto rellenado.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "campos vacíos"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-09",
+      "title": "Lista «Campos de la tabla» en el panel Documento.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "lista de campos"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-10",
+      "title": "Reordenar los campos de la tabla arrastrando y soltando.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "reordenar",
+        "orden de columnas"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-11",
+      "title": "Campos de texto, de enlace y de imagen variable en la lista del documento.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "enlace",
+        "imagen"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-12",
+      "title": "Relación de los campos de la plantilla con las columnas de la tabla de datos.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "columnas",
+        "tabla de datos"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-13",
+      "title": "Marcadores visibles en el diseño sin datos rellenados.",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "campos de la tabla",
+        "diseño sin datos"
+      ],
+      "file": "placeholder-layout-sem-dados.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-14",
+      "title": "Aviso de textos que no caben en la plantilla.",
+      "category": "editor-09",
+      "keywords": [
+        "hoja de cálculo",
+        "tabla de datos",
+        "texto grande",
+        "no cabe",
+        "aviso",
+        "nombre largo",
+        "desbordar"
+      ],
+      "file": "aviso-texto-nao-cabe.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-15",
+      "title": "Transformar la selección en campo (Ctrl+1).",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "placeholder",
+        "variable",
+        "atajo",
+        "ctrl+1",
+        "llaves"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-16",
+      "title": "Transformar la selección en fragmento opcional (Ctrl+2).",
+      "category": "editor-09",
+      "keywords": [
+        "marcador",
+        "variable",
+        "atajo",
+        "ctrl+2",
+        "barras verticales",
+        "fragmento opcional"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-01",
+      "title": "Menú Elementos (antes Formas).",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "elementos",
+        "formas y tabla",
+        "añadir tabla"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-02",
+      "title": "Rectángulo / cuadrado.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "cuadrado",
+        "rectángulo"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-03",
+      "title": "Círculo / elipse.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "círculo",
+        "elipse",
+        "óvalo"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-04",
+      "title": "Línea.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "línea",
+        "separador"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-05",
+      "title": "Dibujar una forma haciendo clic y arrastrando en el lienzo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "dibujar",
+        "arrastrar"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-06",
+      "title": "Mantener la proporción con Shift durante el dibujo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "proporción",
+        "aspect ratio",
+        "shift",
+        "cuadrado perfecto",
+        "círculo perfecto"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-07",
+      "title": "Restringir el ángulo de la línea con Shift durante el dibujo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "línea",
+        "ángulo",
+        "shift"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-08",
+      "title": "Cancelar el dibujo de una forma con Esc.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "esc",
+        "cancelar dibujo"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-09",
+      "title": "Color de relleno con el selector.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "relleno",
+        "color de relleno",
+        "selector de color"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-10",
+      "title": "Color de relleno con el código hexadecimal.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "relleno",
+        "hexadecimal"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-11",
+      "title": "Opacidad del relleno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "transparencia",
+        "transparente",
+        "opacidad del relleno"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-12",
+      "title": "Redondeo de la esquina superior izquierda.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "esquina redondeada",
+        "superior izquierda"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-13",
+      "title": "Redondeo de la esquina superior derecha.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "esquina redondeada",
+        "superior derecha"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-14",
+      "title": "Redondeo de la esquina inferior izquierda.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "esquina redondeada",
+        "inferior izquierda"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-15",
+      "title": "Redondeo de la esquina inferior derecha.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "esquina redondeada",
+        "inferior derecha"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-16",
+      "title": "Sincronizar o liberar los cuatro radios de redondeo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "sincronizar esquinas"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-17",
+      "title": "Habilitar o deshabilitar el contorno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "habilitar contorno"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-18",
+      "title": "Color del contorno con el selector.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "color del contorno"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-19",
+      "title": "Color del contorno con el código hexadecimal.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "hexadecimal"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-20",
+      "title": "Opacidad del contorno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "transparencia",
+        "transparente",
+        "borde",
+        "opacidad del contorno"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-21",
+      "title": "Grosor del contorno en milímetros.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "grosor"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-22",
+      "title": "Posición del contorno: Interno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "contorno interno"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-23",
+      "title": "Posición del contorno: Centrado.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "contorno centrado"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-24",
+      "title": "Posición del contorno: Externo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "contorno externo"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-25",
+      "title": "Esquinas rectas del contorno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "esquinas rectas"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-26",
+      "title": "Esquinas redondeadas del contorno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "borde",
+        "contorno",
+        "esquinas redondeadas"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-27",
+      "title": "Diferencia entre redondear la forma y redondear la unión del contorno.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "radio",
+        "curva",
+        "borde",
+        "contorno",
+        "unión"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-28",
+      "title": "Particularidades del relleno y del contorno en líneas y elipses.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "líneas",
+        "elipses",
+        "estilo"
+      ],
+      "file": "linhas-elipses-estilo.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-29",
+      "title": "Relleno, transparencia y contorno del fondo.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "opacidad",
+        "transparente",
+        "borde",
+        "contorno",
+        "fondo",
+        "fondo del documento"
+      ],
+      "file": "estilo-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-30",
+      "title": "Contorno interno del fondo y vínculo con las dimensiones de la página.",
+      "category": "editor-10",
+      "keywords": [
+        "formas",
+        "borde",
+        "contorno",
+        "fondo",
+        "dimensiones de la página"
+      ],
+      "file": "estilo-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-01",
+      "title": "Añadir una imagen (Imágenes / Foto, logo o QR).",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "añadir imagen"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-02",
+      "title": "Seleccionar un archivo de imagen y formatos aceptados.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "png",
+        "jpg",
+        "formatos"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-03",
+      "title": "Tamaño inicial y proporción de la imagen importada.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "proporción",
+        "aspect ratio",
+        "tamaño inicial"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-04",
+      "title": "Orientación de la imagen importada.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "orientación",
+        "foto girada"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-05",
+      "title": "Tamaño, rotación y opacidad de las imágenes.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "transparencia",
+        "transparente",
+        "cambiar tamaño",
+        "girar"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-06",
+      "title": "Restaurar el original de una imagen.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "restaurar original"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-07",
+      "title": "Usar imágenes como fondo por el orden de las capas.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "fondo",
+        "imagen de fondo"
+      ],
+      "file": "imagem-como-fundo.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-08",
+      "title": "Añadir una firma opcional.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "añadir firma"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-09",
+      "title": "Diferencia entre una imagen común y una firma opcional.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "imagen común"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-10",
+      "title": "Nombre de la firma e identificación en la tabla de datos.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "nombre de la firma"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-11",
+      "title": "Restaurar el original de una firma.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma",
+        "restaurar original"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-12",
+      "title": "Relación entre la firma de la plantilla y la marca en la tabla.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "marcar firma"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-13",
+      "title": "Firmas en plantillas con dos páginas.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "dos páginas"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-14",
+      "title": "Disponibilidad de la herramienta Firma en la página común y su cambio por Cuadro en el organigrama.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "firma opcional",
+        "cuadro"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-15",
+      "title": "Archivos de imagen incorporados a la plantilla guardada.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "imágenes incorporadas"
+      ],
+      "file": "imagens-incorporadas-qualidade.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-16",
+      "title": "Calidad de la imagen original, visualización en el editor y resultado final.",
+      "category": "editor-11",
+      "keywords": [
+        "imágenes",
+        "foto",
+        "logotipo",
+        "calidad",
+        "nitidez"
+      ],
+      "file": "imagens-incorporadas-qualidade.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-01",
+      "title": "Usar como máscara / Aplicar máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "aplicar máscara"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-02",
+      "title": "Formas compatibles y formas no disponibles para máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "formas compatibles"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-03",
+      "title": "Aplicar una forma a una imagen ya existente.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "imagen existente"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-04",
+      "title": "Añadir una imagen a una forma con el botón «+ Imagen».",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "añadir imagen"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-05",
+      "title": "Elegir la imagen o la forma de destino en el menú de la máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "menú de máscara"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-06",
+      "title": "Confirmar la aplicación de la máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "confirmar máscara"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-07",
+      "title": "Varias imágenes vinculadas a la misma máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "varias imágenes"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-08",
+      "title": "Elegir la imagen vinculada para editar.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "imagen vinculada"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-09",
+      "title": "Editar máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "editar máscara"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-10",
+      "title": "Mover y cambiar el tamaño de la imagen dentro de la máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "mover imagen"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-11",
+      "title": "Visualización atenuada de la imagen fuera de la máscara durante el encuadre.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "imagen atenuada"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-12",
+      "title": "Finalizar el encuadre (Finalizar / Enter).",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "finalizar",
+        "enter"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-13",
+      "title": "Cancelar el encuadre (Cancelar / Esc).",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "cancelar",
+        "esc"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-14",
+      "title": "Eliminar máscara.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "eliminar máscara"
+      ],
+      "file": "remover-transformar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-15",
+      "title": "Mover, cambiar el tamaño, copiar y duplicar una máscara con sus imágenes.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "duplicar máscara"
+      ],
+      "file": "remover-transformar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-16",
+      "title": "Relación entre el recorte de la máscara, el relleno, el contorno y el redondeo.",
+      "category": "editor-12",
+      "keywords": [
+        "máscara",
+        "recorte",
+        "cortar foto",
+        "encuadre",
+        "radio",
+        "curva",
+        "borde",
+        "contorno"
+      ],
+      "file": "mascara-estilo-recorte.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-01",
+      "title": "Usar una imagen variable en una forma.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "usar imagen variable"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-02",
+      "title": "Nombre del campo de la tabla para la imagen variable.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "campo de la tabla"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-03",
+      "title": "Ajuste: Rellenar y recortar.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "rellenar y recortar"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-04",
+      "title": "Ajuste: Ajustar imagen completa.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "ajustar imagen completa"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-05",
+      "title": "Relación entre el valor de la celda, el nombre del archivo y la carpeta de imágenes.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "nombre del archivo",
+        "carpeta de imágenes"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-06",
+      "title": "Forma de recorte de la imagen variable.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "forma de recorte"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-07",
+      "title": "Imagen variable en tarjetas repetidas del organigrama.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "tarjetas repetidas"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-08",
+      "title": "Disponibilidad en las formas y relación con las máscaras de imágenes fijas.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "máscara"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-09",
+      "title": "Imágenes ausentes, campos vacíos y representación en el diseño de edición.",
+      "category": "editor-13",
+      "keywords": [
+        "imagen variable",
+        "foto por persona",
+        "foto por registro",
+        "imagen ausente"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-01",
+      "title": "Habilitar o deshabilitar un enlace.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "habilitar enlace"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-02",
+      "title": "Nombre del «Campo de la tabla» para el enlace.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "campo de la tabla"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-03",
+      "title": "Enlace en una caja de texto.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "caja de texto"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-04",
+      "title": "Enlace en una imagen o firma.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "imagen",
+        "firma"
+      ],
+      "file": "link-imagem-assinatura-limite.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-05",
+      "title": "Enlace en una forma o máscara.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "forma",
+        "máscara"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-06",
+      "title": "Área de clic del objeto en el PDF.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "área de clic",
+        "pdf"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-07",
+      "title": "Enlaces variables por registro y en tarjetas del organigrama.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "enlace variable"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-08",
+      "title": "Tipos de dirección y validación de los enlaces indicados.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "mailto",
+        "tel",
+        "https"
+      ],
+      "file": "enderecos-links-qr.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-09",
+      "title": "Diferencia entre una imagen de código QR importada y un enlace.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "código qr"
+      ],
+      "file": "enderecos-links-qr.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-10",
+      "title": "Disponibilidad del enlace en el PDF y en los demás formatos de salida.",
+      "category": "editor-14",
+      "keywords": [
+        "enlace",
+        "hipervínculo",
+        "url",
+        "dirección",
+        "pdf",
+        "png",
+        "jpeg"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-01",
+      "title": "Ancho del documento (An), en milímetros.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "ancho",
+        "dimensiones",
+        "rendimiento",
+        "ppp",
+        "dpi",
+        "megapíxeles",
+        "memoria",
+        "3 metros",
+        "calidad",
+        "falta de memoria",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-02",
+      "title": "Altura del documento (Al), en milímetros.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "altura",
+        "dimensiones",
+        "rendimiento",
+        "ppp",
+        "dpi",
+        "megapíxeles",
+        "memoria",
+        "3 metros",
+        "calidad",
+        "falta de memoria",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-03",
+      "title": "Mantener o liberar la proporción del documento.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "proporción",
+        "aspect ratio",
+        "dimensiones"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-04",
+      "title": "Cambio de la página cuando ya hay objetos colocados.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "cambiar tamaño de página",
+        "dimensiones"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-05",
+      "title": "Límites de tamaño de la página común.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "límites de tamaño",
+        "dimensiones",
+        "rendimiento",
+        "ppp",
+        "dpi",
+        "megapíxeles",
+        "memoria",
+        "3 metros",
+        "falta de memoria",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-06",
+      "title": "Botón «+» para añadir una página o un organigrama.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "botón añadir"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-07",
+      "title": "Añadir página.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "añadir página",
+        "reverso"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-08",
+      "title": "Alternar entre Página 1 y Página 2.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "alternar páginas"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-09",
+      "title": "Acciones de la página con el botón de tres puntos.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "acciones de la página",
+        "tres puntos"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-10",
+      "title": "Limpiar página.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "limpiar página"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-11",
+      "title": "Eliminar página.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "eliminar página"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-12",
+      "title": "Contenido propio y dimensiones compartidas entre páginas.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "dimensiones compartidas",
+        "dos páginas"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-13",
+      "title": "Campos compartidos entre las páginas de la plantilla.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "campos compartidos"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-14",
+      "title": "La segunda página y el organigrama se excluyen entre sí.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "organigrama",
+        "segunda página"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-15",
+      "title": "Añadir organigrama.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "añadir organigrama"
+      ],
+      "file": "organograma-cartao-pagina-um.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-16",
+      "title": "Alternar entre Página 1 y Organigrama.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "alternar",
+        "organigrama"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-17",
+      "title": "Limpiar o eliminar el organigrama desde las acciones de la página.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "limpiar organigrama",
+        "eliminar organigrama"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-18",
+      "title": "Página 1 como plantilla de tarjeta del organigrama.",
+      "category": "editor-15",
+      "keywords": [
+        "documento",
+        "página",
+        "organigrama",
+        "tarjeta"
+      ],
+      "file": "organograma-cartao-pagina-um.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-01",
+      "title": "Panel para elegir una estructura al añadir un organigrama.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "elegir estructura"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-02",
+      "title": "Empezar un organigrama en blanco.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "empezar en blanco"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-03",
+      "title": "Miniaturas, nombres y descripciones de las estructuras.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "miniaturas"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-04",
+      "title": "Cuadro de personal.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "orla",
+        "cuadrícula",
+        "personal",
+        "clase"
+      ],
+      "file": "estrutura-quadro-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-05",
+      "title": "Columnas y filas del cuadro de personal.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "orla",
+        "cuadrícula",
+        "columnas",
+        "filas"
+      ],
+      "file": "estrutura-quadro-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-06",
+      "title": "Mando y responsables.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "mando",
+        "responsables",
+        "suplente",
+        "jefatura"
+      ],
+      "file": "estrutura-comando-responsaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-07",
+      "title": "Sectores y equipos.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "sectores",
+        "equipos",
+        "secciones",
+        "jerarquía"
+      ],
+      "file": "estrutura-setores-equipes.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-08",
+      "title": "Clases y grupos.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "clases",
+        "grupos",
+        "escuela",
+        "iglesia",
+        "instructores"
+      ],
+      "file": "estrutura-turmas-grupos.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-09",
+      "title": "Equipo de actividad.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "actividad",
+        "evento",
+        "comisión",
+        "logística",
+        "recepción"
+      ],
+      "file": "estrutura-equipe-atividade.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-10",
+      "title": "Usar estructura.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "usar estructura"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-11",
+      "title": "Cancelar la elección de estructura.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "cancelar"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-12",
+      "title": "Diferencia entre una plantilla completa lista y una estructura aplicada a la tarjeta actual.",
+      "category": "editor-16",
+      "keywords": [
+        "estructura lista",
+        "organigrama",
+        "plantilla lista"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-01",
+      "title": "Menú Bloques y conexiones del cuadro.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "menú cuadro"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-02",
+      "title": "Añadir bloque.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "añadir bloque"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-03",
+      "title": "Editar bloque seleccionado.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "editar bloque"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-04",
+      "title": "Abrir la edición de un bloque con doble clic.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "doble clic"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-05",
+      "title": "Nombre del bloque e identificador de destino de los datos.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "nombre del bloque"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-06",
+      "title": "Regla de nombres únicos y aviso de nombre ya utilizado.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "nombre único"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-07",
+      "title": "Nombres automáticos de bloques nuevos, copiados y duplicados.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "nombres automáticos"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-08",
+      "title": "Número de columnas del conjunto.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "columnas"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-09",
+      "title": "Número de filas del conjunto.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "filas"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-10",
+      "title": "Capacidad del conjunto (cantidad de tarjetas / posiciones).",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "capacidad",
+        "posiciones"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-11",
+      "title": "Ancho de la tarjeta en milímetros.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "ancho de la tarjeta"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-12",
+      "title": "Altura proporcional a la plantilla de la Página 1.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "proporción",
+        "aspect ratio",
+        "altura"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-13",
+      "title": "Espaciado horizontal entre tarjetas.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "espaciado horizontal"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-14",
+      "title": "Espaciado vertical entre tarjetas.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "espaciado vertical"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-15",
+      "title": "Confirmar o cancelar la creación y la edición del bloque.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "confirmar",
+        "cancelar"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-16",
+      "title": "Seleccionar y mover uno o varios bloques en el lienzo.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "mover bloque"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-17",
+      "title": "Copiar, pegar y duplicar bloques y sus conexiones internas.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "duplicar bloque",
+        "copiar"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-18",
+      "title": "Eliminar un bloque y qué ocurre con sus conexiones.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "eliminar bloque"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-19",
+      "title": "Relación entre el nombre del bloque y la columna Bloque de la tabla de datos.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "columna bloque",
+        "tabla de datos"
+      ],
+      "file": "distribuir-dados-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-20",
+      "title": "Orden de los registros dentro de cada conjunto.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "orden de los registros"
+      ],
+      "file": "distribuir-dados-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-21",
+      "title": "Tarjetas vacías, información válida y ocultación de posiciones sin datos.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "posiciones vacías"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-22",
+      "title": "Capacidad insuficiente y datos sin destino correspondiente.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "capacidad insuficiente",
+        "pendientes"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-23",
+      "title": "Actualizar la Página 1 y ver el cambio en las tarjetas.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "actualizar tarjeta",
+        "página 1"
+      ],
+      "file": "atualizar-cartao-replicado.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-24",
+      "title": "Diferencia entre la representación del diseño y el organigrama rellenado.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "diseño",
+        "rellenado"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-25",
+      "title": "Diferencia entre el nombre del bloque y un título visible en el diseño.",
+      "category": "editor-17",
+      "keywords": [
+        "bloque",
+        "conjunto",
+        "tarjeta",
+        "organigrama",
+        "título visible"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-01",
+      "title": "Árbol «Jerarquía» en Estructura del cuadro.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "árbol",
+        "estructura del cuadro"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-02",
+      "title": "Nombres y dimensiones de los conjuntos en el árbol.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "nombres en el árbol"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-03",
+      "title": "Selección de uno o varios bloques desde el árbol.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "seleccionar bloques"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-04",
+      "title": "Expandir y contraer ramas de la jerarquía.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "expandir",
+        "contraer"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-05",
+      "title": "Arrastrar bloques en el árbol para cambiar el superior.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "cambiar superior"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-06",
+      "title": "Campo «Superior».",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "campo superior"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-07",
+      "title": "Opción «Sin superior» y eliminación de la subordinación.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "sin superior"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-08",
+      "title": "Conectar a elemento desde el menú Cuadro o desde el panel de la estructura.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "conectar bloques"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-09",
+      "title": "Elegir varios subordinados antes de iniciar una conexión.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "conectar varios bloques"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-10",
+      "title": "Estado atenuado y bloqueado de los bloques durante la elección del superior.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "bloques atenuados"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-11",
+      "title": "Elegir el superior haciendo clic en el lienzo.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "elegir en el lienzo"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-12",
+      "title": "Elegir el superior haciendo clic en el árbol.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "elegir en el árbol"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-13",
+      "title": "Cancelar la conexión con el botón o con Esc.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "cancelar conexión",
+        "esc"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-14",
+      "title": "Diferencia entre subordinado, superior, salida y entrada de conectores.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "jefe",
+        "responsable",
+        "entrada",
+        "salida"
+      ],
+      "file": "hierarquia-entrada-saida.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-15",
+      "title": "Restricciones de conexión con el propio bloque y de ciclos en la jerarquía.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "ciclo",
+        "conexión no válida"
+      ],
+      "file": "regras-ciclos-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-16",
+      "title": "Cambiar la jerarquía sin recolocar automáticamente los bloques.",
+      "category": "editor-18",
+      "keywords": [
+        "jerarquía",
+        "subordinación",
+        "organigrama",
+        "mantener posiciones"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-01",
+      "title": "Entrada: permitir por el lado de arriba.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "entrada",
+        "arriba"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-02",
+      "title": "Entrada: permitir por el lado de abajo.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "entrada",
+        "abajo"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-03",
+      "title": "Entrada: permitir por el lado izquierdo.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "entrada",
+        "izquierda"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-04",
+      "title": "Entrada: permitir por el lado derecho.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "entrada",
+        "derecha"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-05",
+      "title": "Salida: permitir por el lado de arriba.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "salida",
+        "arriba"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-06",
+      "title": "Salida: permitir por el lado de abajo.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "salida",
+        "abajo"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-07",
+      "title": "Salida: permitir por el lado izquierdo.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "salida",
+        "izquierda"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-08",
+      "title": "Salida: permitir por el lado derecho.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "salida",
+        "derecha"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-09",
+      "title": "Entrada por abajo y salida por arriba de forma predeterminada.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "lados predeterminados"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-10",
+      "title": "Permitir varios lados y mantener al menos un lado permitido.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "varios lados"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-11",
+      "title": "Estados diferentes de los lados permitidos en una selección múltiple.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "selección múltiple"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-12",
+      "title": "Seleccionar un conector con un clic.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "seleccionar conector"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-13",
+      "title": "Seleccionar conectores con un área de selección.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "área de selección"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-14",
+      "title": "Seleccionar y editar varios conectores a la vez.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "editar varios conectores"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-15",
+      "title": "Eliminar conectores seleccionados.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "eliminar conector"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-16",
+      "title": "Aspecto de las nuevas conexiones y de las conexiones seleccionadas.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "aspecto"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-17",
+      "title": "Color del conector con el selector.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "color del conector"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-18",
+      "title": "Color del conector con el código hexadecimal.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "hexadecimal"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-19",
+      "title": "Grosor del conector en milímetros.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "grosor"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-20",
+      "title": "Transparencia del conector en porcentaje.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "opacidad",
+        "transparente"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-21",
+      "title": "Radio de curva en milímetros.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "radio de curva"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-22",
+      "title": "Esquinas rectas con radio cero.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "esquinas rectas"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-23",
+      "title": "Límite del radio según el espacio disponible.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "límite del radio"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-24",
+      "title": "Trazado automático y ajuste al mover los bloques.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "trazado automático"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-25",
+      "title": "Conectores en relación con el contorno de la tarjeta o del conjunto.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "borde",
+        "contorno"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-26",
+      "title": "Cruces, desvíos y tramos compartidos de conectores.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "cruces",
+        "desvíos"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-27",
+      "title": "Ocultación de tramos de los conectores bajo cajas de texto.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "caja de texto"
+      ],
+      "file": "texto-interrompe-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-28",
+      "title": "Aviso de falta de espacio para trazar conexiones.",
+      "category": "editor-19",
+      "keywords": [
+        "conector",
+        "conexión",
+        "organigrama",
+        "falta de espacio"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-01",
+      "title": "Habilitar o deshabilitar el contorno en el bloque seleccionado.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "habilitar contorno"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-02",
+      "title": "Aplicar en: En cada tarjeta.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "en cada tarjeta"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-03",
+      "title": "Aplicar en: Alrededor del conjunto.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "alrededor del conjunto"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-04",
+      "title": "Aplicar en: Tarjetas y conjunto.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "tarjetas y conjunto"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-05",
+      "title": "Configuraciones independientes para tarjeta, conjunto y conectores.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "configuraciones independientes"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-06",
+      "title": "Conservación de las configuraciones al cambiar el destino del contorno.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "conservar configuración"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-07",
+      "title": "Color del contorno con el selector.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "color del contorno"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-08",
+      "title": "Color del contorno con el código hexadecimal.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "hexadecimal"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-09",
+      "title": "Opacidad del contorno.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "transparencia",
+        "transparente"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-10",
+      "title": "Grosor del contorno en milímetros.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "grosor"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-11",
+      "title": "Posición del contorno: Interno.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "interno"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-12",
+      "title": "Posición del contorno: Centrado.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "centrado"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-13",
+      "title": "Posición del contorno: Externo.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "externo"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-14",
+      "title": "Esquinas rectas del contorno.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "esquinas rectas"
+      ],
+      "file": "juncoes-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-15",
+      "title": "Esquinas redondeadas del contorno.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "curva",
+        "esquinas redondeadas"
+      ],
+      "file": "juncoes-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-16",
+      "title": "Radio de la esquina superior izquierda.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "superior izquierda"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-17",
+      "title": "Radio de la esquina superior derecha.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "superior derecha"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-18",
+      "title": "Radio de la esquina inferior izquierda.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "inferior izquierda"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-19",
+      "title": "Radio de la esquina inferior derecha.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "inferior derecha"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-20",
+      "title": "Sincronizar o liberar los cuatro radios.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "sincronizar"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-21",
+      "title": "Recorte del contenido de la tarjeta con esquinas redondeadas.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "curva",
+        "tarjeta redondeada"
+      ],
+      "file": "recorte-cartao-arredondado.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-22",
+      "title": "Separación del conjunto en milímetros.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "separación del conjunto"
+      ],
+      "file": "folga-raio-seguro-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-23",
+      "title": "Límite del redondeo del conjunto respecto al espacio de las tarjetas.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "radio",
+        "curva",
+        "radio seguro"
+      ],
+      "file": "folga-raio-seguro-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-24",
+      "title": "Edición de contornos en varios bloques seleccionados.",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "varios bloques"
+      ],
+      "file": "editar-contornos-multiplos.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-25",
+      "title": "Indicaciones «Contornos diferentes» y «Posiciones diferentes».",
+      "category": "editor-20",
+      "keywords": [
+        "contorno",
+        "borde",
+        "tarjeta",
+        "conjunto",
+        "contornos diferentes",
+        "posiciones diferentes"
+      ],
+      "file": "editar-contornos-multiplos.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-01",
+      "title": "Añadir texto libre al cuadro.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "texto libre",
+        "título"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-02",
+      "title": "Añadir una imagen libre al cuadro.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "imagen libre",
+        "logotipo"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-03",
+      "title": "Añadir una forma libre al cuadro.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "forma libre",
+        "tabla"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-04",
+      "title": "Posición en Capas del cuadro: Delante del organigrama.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "capas",
+        "delante"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-05",
+      "title": "Posición en Capas del cuadro: Detrás del organigrama.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "capas",
+        "detrás"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-06",
+      "title": "Imagen de fondo del cuadro y relación con la capa Organigrama.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "fondo",
+        "capa"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-07",
+      "title": "Área de montaje ampliable del organigrama.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "área ampliable"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-08",
+      "title": "Salida del cuadro: Margen de salida.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "margen de salida"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-09",
+      "title": "Tamaño sugerido del cuadro en milímetros.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "tamaño sugerido"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-10",
+      "title": "Dimensiones calculadas a partir de tarjetas, contornos y elementos adicionales.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "borde",
+        "contorno",
+        "dimensiones"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-11",
+      "title": "Diferencia entre el tamaño de la tarjeta, del cuadro y de la hoja de impresión.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "tarjeta",
+        "hoja de impresión",
+        "mosaico",
+        "falta de memoria",
+        "ram"
+      ],
+      "file": "cartao-quadro-folha-impressao.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-12",
+      "title": "Relación del cuadro con la vista previa de la tarjeta y la vista previa de la composición completa.",
+      "category": "editor-21",
+      "keywords": [
+        "cuadro",
+        "organigrama",
+        "vista previa de la tarjeta",
+        "vista previa del cuadro"
+      ],
+      "file": "previas-cartao-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-01",
+      "title": "Deshacer (Ctrl+Z).",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "historial",
+        "deshacer",
+        "ctrl+z"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-02",
+      "title": "Rehacer (Ctrl+Y / Ctrl+Shift+Z).",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "historial",
+        "rehacer",
+        "ctrl+y"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-03",
+      "title": "Disponibilidad de los botones según el historial.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "historial",
+        "botón deshacer",
+        "botón rehacer"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-04",
+      "title": "Historial de edición entre páginas y organigrama.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "historial",
+        "páginas",
+        "organigrama"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-05",
+      "title": "Límites del historial y diferencia entre deshacer texto y deshacer objetos.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "historial",
+        "límites del historial",
+        "deshacer texto"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-06",
+      "title": "Guardar plantilla (Ctrl+S).",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "guardar plantilla",
+        "ctrl+s"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-07",
+      "title": "Nombre solicitado al guardar por primera vez.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "nombre de la plantilla",
+        "primera vez"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-08",
+      "title": "Plantilla guardada en un archivo `.fornax` y recursos incorporados.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "archivo fornax",
+        "recursos incorporados"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-09",
+      "title": "Guardar una copia cuando la edición exige una nueva plantilla.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "guardar copia",
+        "nueva plantilla"
+      ],
+      "file": "salvar-copia-conflito-externo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-10",
+      "title": "Archivo modificado fuera del editor: volver a cargarlo o guardar una nueva copia.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "archivo modificado",
+        "volver a cargar",
+        "conflicto"
+      ],
+      "file": "salvar-copia-conflito-externo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-11",
+      "title": "Finalizar la edición después de guardar.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "finalizar edición"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-12",
+      "title": "Continuar editando después de guardar.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "continuar editando"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-13",
+      "title": "Cerrar el editor con cambios sin guardar.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "cambios sin guardar",
+        "cerrar editor"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-14",
+      "title": "Guardar, descartar los cambios o cancelar el cierre.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "descartar cambios",
+        "cancelar cierre"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-15",
+      "title": "Copia de recuperación automática y diferencia respecto a guardar la plantilla.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "recuperación automática",
+        "recuperar edición"
+      ],
+      "file": "recuperacao-automatica-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-16",
+      "title": "Menú de protección al lado de Guardar plantilla.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "seguridad",
+        "menú de protección"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-17",
+      "title": "Sin protección.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "seguridad",
+        "sin protección"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-18",
+      "title": "Proteger firmas.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "proteger firmas"
+      ],
+      "file": "proteger-assinaturas.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-19",
+      "title": "Proteger toda la plantilla.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "proteger toda la plantilla"
+      ],
+      "file": "proteger-modelo-inteiro.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-20",
+      "title": "Definir y confirmar una contraseña.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "protección",
+        "seguridad",
+        "crear contraseña"
+      ],
+      "file": "definir-alterar-senha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-21",
+      "title": "Cambiar contraseña: contraseña actual, nueva contraseña y confirmación.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "protección",
+        "seguridad",
+        "cambiar contraseña"
+      ],
+      "file": "definir-alterar-senha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-22",
+      "title": "Eliminar o cambiar el nivel de protección.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "seguridad",
+        "cambiar protección"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-23",
+      "title": "Aviso al guardar firmas sin protección.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "seguridad",
+        "firmas sin protección"
+      ],
+      "file": "assinaturas-sem-protecao-aviso.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-24",
+      "title": "Autorización y edición de plantillas protegidas.",
+      "category": "editor-22",
+      "keywords": [
+        "guardar",
+        "contraseña",
+        "desbloquear plantilla",
+        "bloquear plantilla"
+      ],
+      "file": "autorizacao-edicao-modelos-protegidos.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-01",
+      "title": "Tabla gráfica: insertarla y distinguirla de la tabla de datos.",
+      "category": "editor-24",
+      "keywords": [
+        "insertar tabla",
+        "elementos",
+        "formas",
+        "tabla gráfica",
+        "tabla de datos",
+        "hoja de cálculo"
+      ],
+      "file": "tabela-inserir.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-02",
+      "title": "Seleccionar celdas y editar texto en la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "selección",
+        "doble clic",
+        "enter",
+        "f2",
+        "tab",
+        "shift",
+        "seleccionar celdas"
+      ],
+      "file": "tabela-selecionar-editar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-03",
+      "title": "Añadir o eliminar filas y columnas de la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "estructura",
+        "añadir arriba",
+        "añadir abajo",
+        "filas",
+        "columnas"
+      ],
+      "file": "tabela-linhas-colunas.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-04",
+      "title": "Combinar y separar celdas de la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "combinar",
+        "dividir celdas",
+        "encabezado"
+      ],
+      "file": "tabela-mesclar-separar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-05",
+      "title": "Medidas de la tabla, las filas y las columnas en milímetros.",
+      "category": "editor-24",
+      "keywords": [
+        "ancho",
+        "altura",
+        "cambiar tamaño",
+        "medidas"
+      ],
+      "file": "tabela-medidas.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-06",
+      "title": "Texto, alineación, ajuste y espacio interno de las celdas.",
+      "category": "editor-24",
+      "keywords": [
+        "tipografía",
+        "espaciado interno",
+        "negrita",
+        "vertical",
+        "salto de línea",
+        "ajustar texto"
+      ],
+      "file": "tabela-texto-alinhamento.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-07",
+      "title": "Relleno y transparencia de las celdas.",
+      "category": "editor-24",
+      "keywords": [
+        "fondo",
+        "color",
+        "opacidad",
+        "filas alternas",
+        "relleno"
+      ],
+      "file": "tabela-preenchimento.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-08",
+      "title": "Bordes de las celdas: color, grosor y opacidad.",
+      "category": "editor-24",
+      "keywords": [
+        "bordes",
+        "cuadrícula",
+        "grosor",
+        "contornos",
+        "opacidad"
+      ],
+      "file": "tabela-contornos.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-09",
+      "title": "Campos variables y marcadores en las celdas de la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "marcador",
+        "nota",
+        "campo dinámico",
+        "negrita",
+        "datos vacíos"
+      ],
+      "file": "tabela-campos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-10",
+      "title": "Copiar y pegar celdas, intervalos o texto en la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "excel",
+        "hojas de cálculo de google",
+        "tsv",
+        "portapapeles",
+        "ctrl+c",
+        "ctrl+v"
+      ],
+      "file": "tabela-copiar-colar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-11",
+      "title": "Atajos y deshacer/rehacer por contexto en la tabla.",
+      "category": "editor-24",
+      "keywords": [
+        "atajos",
+        "esc",
+        "ctrl+a",
+        "supr",
+        "ctrl+d",
+        "ctrl+z",
+        "ctrl+y"
+      ],
+      "file": "tabela-atalhos-historico.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-12",
+      "title": "Tabla entera: capas, copias, grupos y organigrama.",
+      "category": "editor-24",
+      "keywords": [
+        "duplicar",
+        "bloquear",
+        "agrupar",
+        "rotación",
+        "leyenda",
+        "tarjeta",
+        "sombra exterior",
+        "expansión",
+        "grosor de la sombra",
+        "desenfoque",
+        "posición de la luz",
+        "sombra de la tabla"
+      ],
+      "file": "tabela-objeto-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-13",
+      "title": "Texto que no cabe (desbordamiento) y límites de las tablas.",
+      "category": "editor-24",
+      "keywords": [
+        "desbordamiento",
+        "texto cortado",
+        "1000",
+        "2000",
+        "límites",
+        "aviso"
+      ],
+      "file": "tabela-overflow-limites.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-14",
+      "title": "Ejemplo: boletín escolar con tabla y datos variables.",
+      "category": "editor-24",
+      "keywords": [
+        "boletín",
+        "escuela",
+        "estudiantes",
+        "asignaturas",
+        "notas",
+        "promedio"
+      ],
+      "file": "tabela-boletim-escolar.md",
+      "status": "published"
+    }
+  ]
+}

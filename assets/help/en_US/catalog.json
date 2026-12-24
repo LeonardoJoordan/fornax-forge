@@ -1,0 +1,6325 @@
+{
+  "version": 1,
+  "locale": "en_US",
+  "categories": [
+    {
+      "id": "editor-01",
+      "title": "Starting points and ready-made templates"
+    },
+    {
+      "id": "editor-02",
+      "title": "Interface layout"
+    },
+    {
+      "id": "editor-03",
+      "title": "Moving around and viewing the drawing"
+    },
+    {
+      "id": "editor-04",
+      "title": "Selecting and working with objects"
+    },
+    {
+      "id": "editor-05",
+      "title": "Position, size, rotation and opacity"
+    },
+    {
+      "id": "editor-06",
+      "title": "Rulers, guides and snapping"
+    },
+    {
+      "id": "editor-07",
+      "title": "Layers and visual order"
+    },
+    {
+      "id": "editor-08",
+      "title": "Text and typography"
+    },
+    {
+      "id": "editor-09",
+      "title": "Variable fields and optional sections"
+    },
+    {
+      "id": "editor-10",
+      "title": "Shapes, fill and outline"
+    },
+    {
+      "id": "editor-11",
+      "title": "Images and signatures"
+    },
+    {
+      "id": "editor-12",
+      "title": "Image masks"
+    },
+    {
+      "id": "editor-13",
+      "title": "Variable image"
+    },
+    {
+      "id": "editor-14",
+      "title": "Clickable links"
+    },
+    {
+      "id": "editor-15",
+      "title": "Document and pages"
+    },
+    {
+      "id": "editor-16",
+      "title": "Ready-made organization chart structures"
+    },
+    {
+      "id": "editor-17",
+      "title": "Organization chart blocks, groups and data"
+    },
+    {
+      "id": "editor-18",
+      "title": "Hierarchy and creating connections"
+    },
+    {
+      "id": "editor-19",
+      "title": "Allowed sides and connector appearance"
+    },
+    {
+      "id": "editor-20",
+      "title": "Card and group outlines"
+    },
+    {
+      "id": "editor-21",
+      "title": "Additional artwork and organization chart dimensions"
+    },
+    {
+      "id": "editor-22",
+      "title": "History, saving and protection"
+    },
+    {
+      "id": "editor-24",
+      "title": "Graphic tables and cells"
+    }
+  ],
+  "topics": [
+    {
+      "id": "INI-01",
+      "title": "“Choose a starting point” panel when creating a new template.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "new template",
+        "starting point"
+      ],
+      "file": "escolha-ponto-de-partida.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-02",
+      "title": "Start blank.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "empty page",
+        "blank template"
+      ],
+      "file": "comecar-em-branco.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-03",
+      "title": "Thumbnails and selection of a ready-made template.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "preview",
+        "selection",
+        "double-click"
+      ],
+      "file": "miniaturas-modelos-prontos.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-04",
+      "title": "Name and description of a ready-made template.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "title",
+        "description",
+        "example name"
+      ],
+      "file": "nome-descricao-modelo-pronto.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-05",
+      "title": "Dimensions in millimeters and paper size identification.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "size",
+        "millimeters",
+        "format",
+        "A4",
+        "A6"
+      ],
+      "file": "dimensoes-modelos-prontos.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-06",
+      "title": "Use template.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "confirm choice",
+        "open example"
+      ],
+      "file": "usar-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-07",
+      "title": "Cancel the template choice.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "cancel",
+        "give up",
+        "close gallery"
+      ],
+      "file": "cancelar-escolha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-08",
+      "title": "Customizing the independent copy of a ready-made template.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "customize",
+        "independent copy",
+        "adapt template"
+      ],
+      "file": "personalizar-copia-modelo-pronto.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-09",
+      "title": "Personnel birthday card.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "congratulations",
+        "birthday",
+        "greetings"
+      ],
+      "file": "cartao-aniversario-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-10",
+      "title": "Internship certificate.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "certificate",
+        "internship",
+        "hours",
+        "period"
+      ],
+      "file": "certificado-estagio.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-11",
+      "title": "Name tent.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "name tent",
+        "table sign",
+        "desk name plate",
+        "folding",
+        "title"
+      ],
+      "file": "prisma-identificacao.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-12",
+      "title": "Institutional invitation.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "invitation",
+        "ceremony",
+        "event",
+        "WhatsApp"
+      ],
+      "file": "convite-institucional.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-13",
+      "title": "Institutional organization chart.",
+      "category": "editor-01",
+      "keywords": [
+        "ready-made templates",
+        "examples",
+        "gallery",
+        "photo board",
+        "hierarchy",
+        "teams",
+        "photo"
+      ],
+      "file": "organograma-institucional.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-14",
+      "title": "Template types: cards, long texts and organization charts.",
+      "category": "editor-01",
+      "keywords": [
+        "template type",
+        "cards",
+        "certificates",
+        "diplomas",
+        "long texts",
+        "organization charts",
+        "new template"
+      ],
+      "file": "tipos-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-01",
+      "title": "Template name at the start of the editor's top bar.",
+      "category": "editor-02",
+      "keywords": [
+        "header",
+        "top bar",
+        "template name",
+        "new template"
+      ],
+      "file": "nome-modelo-cabecalho.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-02",
+      "title": "Top bar with transform, guide and history controls.",
+      "category": "editor-02",
+      "keywords": [
+        "toolbar",
+        "transform",
+        "guides",
+        "history",
+        "undo",
+        "position",
+        "size"
+      ],
+      "file": "barra-superior-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-03",
+      "title": "Selection description in the editor's bottom bar.",
+      "category": "editor-02",
+      "keywords": [
+        "selected object",
+        "summary",
+        "selection",
+        "bottom bar",
+        "description"
+      ],
+      "file": "resumo-selecao-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-04",
+      "title": "“Add to template” panel on the left.",
+      "category": "editor-02",
+      "keywords": [
+        "insert elements",
+        "left panel",
+        "blocks"
+      ],
+      "file": "painel-adicionar-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-05",
+      "title": "“Layers” panel on the left.",
+      "category": "editor-02",
+      "keywords": [
+        "layers",
+        "overlap",
+        "eye",
+        "padlock"
+      ],
+      "file": "painel-camadas-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-06",
+      "title": "Drawing area (canvas, artboard, page).",
+      "category": "editor-02",
+      "keywords": [
+        "canvas",
+        "artboard",
+        "drawing area",
+        "zoom"
+      ],
+      "file": "area-desenho-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-07",
+      "title": "“Document” panel on the right.",
+      "category": "editor-02",
+      "keywords": [
+        "document",
+        "dimensions",
+        "table fields",
+        "board output"
+      ],
+      "file": "painel-documento-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-08",
+      "title": "“Properties” panel on the right.",
+      "category": "editor-02",
+      "keywords": [
+        "properties",
+        "mask",
+        "outline",
+        "fill",
+        "drop shadow",
+        "shading",
+        "spread",
+        "shadow thickness",
+        "blur",
+        "light position",
+        "shadow image shapes"
+      ],
+      "file": "painel-propriedades-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-09",
+      "title": "“Text” panel on the right.",
+      "category": "editor-02",
+      "keywords": [
+        "typography",
+        "formatting",
+        "font",
+        "line spacing",
+        "drop shadow",
+        "shading",
+        "spread",
+        "shadow thickness",
+        "blur",
+        "light position",
+        "shadow text letters"
+      ],
+      "file": "painel-texto-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-10",
+      "title": "“Board structure” panel on the right in the organization chart.",
+      "category": "editor-02",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "parent",
+        "tree"
+      ],
+      "file": "painel-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-11",
+      "title": "Expand and collapse sidebar sections.",
+      "category": "editor-02",
+      "keywords": [
+        "collapse",
+        "expand",
+        "open panel",
+        "close section"
+      ],
+      "file": "expandir-recolher-secoes.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-12",
+      "title": "Controls available for each type of selection.",
+      "category": "editor-02",
+      "keywords": [
+        "disabled",
+        "unavailable",
+        "multiple selection",
+        "context"
+      ],
+      "file": "controles-conforme-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-13",
+      "title": "Resize panels with the side dividers.",
+      "category": "editor-02",
+      "keywords": [
+        "dividers",
+        "panel width",
+        "canvas space"
+      ],
+      "file": "redimensionar-paineis-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-14",
+      "title": "Scrolling bars and panels when space runs out.",
+      "category": "editor-02",
+      "keywords": [
+        "scrolling",
+        "horizontal bar",
+        "vertical bar",
+        "mouse wheel"
+      ],
+      "file": "rolagem-barras-paineis.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-15",
+      "title": "Tooltips when resting the mouse on icons.",
+      "category": "editor-02",
+      "keywords": [
+        "tooltip",
+        "hint",
+        "icon",
+        "shortcut"
+      ],
+      "file": "dicas-controles-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-16",
+      "title": "Appearance of the controls in light and dark themes.",
+      "category": "editor-02",
+      "keywords": [
+        "theme",
+        "appearance",
+        "light",
+        "dark",
+        "contrast",
+        "create theme",
+        "edit theme",
+        "delete theme",
+        "interface colors"
+      ],
+      "file": "temas-controles-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-17",
+      "title": "Floating bars: shortcuts, eight docking positions and collapsing.",
+      "category": "editor-02",
+      "keywords": [
+        "floating bar",
+        "floating menu",
+        "shortcuts",
+        "docking",
+        "drag",
+        "eight positions",
+        "collapse",
+        "minimize",
+        "expand",
+        "opacity",
+        "mask"
+      ],
+      "file": "barras-flutuantes-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-18",
+      "title": "Recent colors in the color picker.",
+      "category": "editor-02",
+      "keywords": [
+        "color",
+        "recent colors",
+        "palette",
+        "color picker",
+        "eyedropper"
+      ],
+      "file": "cores-recentes.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-19",
+      "title": "Number fields: type, drag and Shift.",
+      "category": "editor-02",
+      "keywords": [
+        "number field",
+        "value",
+        "drag",
+        "arrows",
+        "shift",
+        "millimeters",
+        "unit",
+        "mouse wheel"
+      ],
+      "file": "campos-numericos.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-20",
+      "title": "AI control of the open program.",
+      "category": "editor-02",
+      "keywords": [
+        "artificial intelligence",
+        "ai",
+        "assistant",
+        "automation",
+        "mcp",
+        "command line",
+        "control"
+      ],
+      "file": "controle-por-ia.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-21",
+      "title": "Interactive tutorial in levels.",
+      "category": "editor-02",
+      "keywords": [
+        "tutorial",
+        "learn",
+        "levels",
+        "practice",
+        "first steps",
+        "beginner"
+      ],
+      "file": "tutorial-interativo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-22",
+      "title": "Support and suggestions.",
+      "category": "editor-02",
+      "keywords": [
+        "support",
+        "contact",
+        "email",
+        "error",
+        "defect",
+        "bug",
+        "suggestion",
+        "report",
+        "help"
+      ],
+      "file": "suporte-sugestoes.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-01",
+      "title": "Fit to window.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "frame",
+        "overview",
+        "zoom",
+        "fit to screen"
+      ],
+      "file": "ajustar-a-janela.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-02",
+      "title": "Zoom in and out with Ctrl + mouse wheel.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "Ctrl scroll",
+        "zoom in",
+        "zoom out",
+        "mouse wheel"
+      ],
+      "file": "zoom-ctrl-roda.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-03",
+      "title": "Zoom with a pinch gesture on the touchpad.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "zoom in",
+        "zoom out",
+        "pinch",
+        "touchpad",
+        "laptop",
+        "gesture"
+      ],
+      "file": "zoom-pinca-touchpad.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-04",
+      "title": "Zoom reference point at the cursor.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "zoom in",
+        "zoom out",
+        "pointer",
+        "zoom anchor",
+        "zoom focus"
+      ],
+      "file": "referencia-zoom-cursor.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-05",
+      "title": "Move the view by holding Space (hand).",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "hand",
+        "pan",
+        "Space",
+        "drag the view"
+      ],
+      "file": "deslocar-visualizacao-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-06",
+      "title": "Move the view with the middle mouse button.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "middle button",
+        "press wheel",
+        "pan"
+      ],
+      "file": "deslocar-visualizacao-botao-meio.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-07",
+      "title": "Horizontal and vertical scroll bars.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "horizontal bar",
+        "vertical bar",
+        "move through the drawing"
+      ],
+      "file": "barras-rolagem-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-08",
+      "title": "End a dragging or navigation interaction with Esc.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "esc",
+        "escape",
+        "cancel",
+        "stuck drag",
+        "touchpad"
+      ],
+      "file": "encerrar-interacao-esc.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-09",
+      "title": "Area outside the page and content shown faded.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "outside the page",
+        "outer area",
+        "faded",
+        "limits"
+      ],
+      "file": "area-externa-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-10",
+      "title": "Checkered background and visual indication of transparency.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "opacity",
+        "transparent",
+        "background",
+        "checkered",
+        "transparency",
+        "checkerboard"
+      ],
+      "file": "fundo-quadriculado-transparencia.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-11",
+      "title": "Difference between view zoom and the physical size of the document.",
+      "category": "editor-03",
+      "keywords": [
+        "navigation",
+        "view",
+        "canvas",
+        "zoom in",
+        "zoom out",
+        "zoom",
+        "physical size",
+        "millimeters",
+        "dimensions"
+      ],
+      "file": "zoom-tamanho-fisico.md",
+      "status": "published"
+    },
+    {
+      "id": "NAV-12",
+      "title": "Zoom controls in the bottom bar.",
+      "category": "editor-03",
+      "keywords": [
+        "zoom",
+        "zoom in",
+        "zoom out",
+        "percentage",
+        "100%",
+        "bottom bar",
+        "Ctrl 0"
+      ],
+      "file": "zoom-barra-inferior.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-01",
+      "title": "Select an object on the canvas.",
+      "category": "editor-04",
+      "keywords": [
+        "select",
+        "object",
+        "click",
+        "canvas"
+      ],
+      "file": "selecionar-objeto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-02",
+      "title": "Select objects from the layers.",
+      "category": "editor-04",
+      "keywords": [
+        "select",
+        "layers",
+        "list",
+        "range"
+      ],
+      "file": "selecionar-objetos-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-03",
+      "title": "Select several objects with keyboard modifiers.",
+      "category": "editor-04",
+      "keywords": [
+        "multiple selection",
+        "ctrl",
+        "shift",
+        "modifiers"
+      ],
+      "file": "selecao-multipla-modificadores.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-04",
+      "title": "Area selection by clicking and dragging on empty space.",
+      "category": "editor-04",
+      "keywords": [
+        "area selection",
+        "drag",
+        "selection rectangle",
+        "connectors"
+      ],
+      "file": "selecao-por-area.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-05",
+      "title": "Clear the selection by clicking on empty space.",
+      "category": "editor-04",
+      "keywords": [
+        "clear selection",
+        "deselect",
+        "empty space"
+      ],
+      "file": "limpar-selecao-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-06",
+      "title": "Select all on the active page (Ctrl+A).",
+      "category": "editor-04",
+      "keywords": [
+        "select all",
+        "ctrl+a",
+        "active page"
+      ],
+      "file": "selecionar-tudo-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-07",
+      "title": "Move objects by dragging.",
+      "category": "editor-04",
+      "keywords": [
+        "move",
+        "drag",
+        "snapping",
+        "center"
+      ],
+      "file": "mover-objetos-arraste.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-08",
+      "title": "Move the selection with the arrow keys.",
+      "category": "editor-04",
+      "keywords": [
+        "arrows",
+        "keyboard",
+        "move",
+        "step"
+      ],
+      "file": "mover-selecao-setas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-09",
+      "title": "Larger movement with Shift + arrows.",
+      "category": "editor-04",
+      "keywords": [
+        "shift",
+        "arrows",
+        "larger movement",
+        "ten times"
+      ],
+      "file": "movimento-ampliado-shift-setas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-10",
+      "title": "Resize handles of objects.",
+      "category": "editor-04",
+      "keywords": [
+        "handles",
+        "resize",
+        "proportions",
+        "size"
+      ],
+      "file": "alcas-redimensionamento.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-11",
+      "title": "Frame and transform handles of a multiple selection.",
+      "category": "editor-04",
+      "keywords": [
+        "frame",
+        "multiple selection",
+        "scale",
+        "resize"
+      ],
+      "file": "moldura-selecao-multipla.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-12",
+      "title": "Joint transformation keeping the layout of the objects.",
+      "category": "editor-04",
+      "keywords": [
+        "joint transformation",
+        "scale",
+        "proportions",
+        "layout"
+      ],
+      "file": "transformacao-conjunta-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-13",
+      "title": "Copy objects (Ctrl+C).",
+      "category": "editor-04",
+      "keywords": [
+        "copy",
+        "ctrl+c",
+        "objects",
+        "internal memory"
+      ],
+      "file": "copiar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-14",
+      "title": "Paste objects (Ctrl+V).",
+      "category": "editor-04",
+      "keywords": [
+        "paste",
+        "ctrl+v",
+        "copy",
+        "overlap"
+      ],
+      "file": "colar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-15",
+      "title": "Copy and paste objects between pages of the template.",
+      "category": "editor-04",
+      "keywords": [
+        "copy",
+        "paste",
+        "between pages",
+        "front and back"
+      ],
+      "file": "copiar-objetos-entre-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-16",
+      "title": "Duplicate objects (Duplicate / Ctrl+D).",
+      "category": "editor-04",
+      "keywords": [
+        "duplicate",
+        "ctrl+d",
+        "duplication",
+        "copy"
+      ],
+      "file": "duplicar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-17",
+      "title": "Names and identities of copies and duplicates.",
+      "category": "editor-04",
+      "keywords": [
+        "name",
+        "identifier",
+        "duplication",
+        "copy",
+        "rename"
+      ],
+      "file": "nomes-identidades-copias.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-18",
+      "title": "Delete objects (Delete button / Delete key).",
+      "category": "editor-04",
+      "keywords": [
+        "delete",
+        "erase",
+        "remove"
+      ],
+      "file": "excluir-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-19",
+      "title": "Group objects (Group / Ctrl+G).",
+      "category": "editor-04",
+      "keywords": [
+        "group",
+        "ctrl+g",
+        "put together"
+      ],
+      "file": "agrupar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-20",
+      "title": "Ungroup objects (Ctrl+Shift+G).",
+      "category": "editor-04",
+      "keywords": [
+        "ungroup",
+        "ctrl+shift+g",
+        "separate",
+        "group"
+      ],
+      "file": "desagrupar-objetos-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-21",
+      "title": "Select, move and resize a group.",
+      "category": "editor-04",
+      "keywords": [
+        "group",
+        "select",
+        "move",
+        "resize"
+      ],
+      "file": "selecionar-mover-redimensionar-grupo.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-22",
+      "title": "Difference between multiple selection, group of objects and group of cards.",
+      "category": "editor-04",
+      "keywords": [
+        "multiple selection",
+        "group",
+        "set",
+        "cards",
+        "block"
+      ],
+      "file": "selecao-grupo-conjunto-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-23",
+      "title": "Difference between copying objects and copying text while editing.",
+      "category": "editor-04",
+      "keywords": [
+        "copy",
+        "paste",
+        "text",
+        "ctrl+c",
+        "ctrl+v",
+        "focus"
+      ],
+      "file": "copiar-objetos-ou-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-24",
+      "title": "Hidden, locked and special objects in selection operations.",
+      "category": "editor-04",
+      "keywords": [
+        "hidden",
+        "locked",
+        "padlock",
+        "selection",
+        "special"
+      ],
+      "file": "objetos-ocultos-bloqueados-especiais.md",
+      "status": "published"
+    },
+    {
+      "id": "OBJ-25",
+      "title": "Right-click menu on the canvas.",
+      "category": "editor-04",
+      "keywords": [
+        "right button",
+        "context menu",
+        "copy",
+        "paste",
+        "duplicate",
+        "delete",
+        "lock"
+      ],
+      "file": "menu-botao-direito-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-01",
+      "title": "X position, in millimeters.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "x position",
+        "horizontal",
+        "millimeters",
+        "coordinates",
+        "center"
+      ],
+      "file": "posicao-x-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-02",
+      "title": "Y position, in millimeters.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "y position",
+        "vertical",
+        "millimeters",
+        "coordinates",
+        "center"
+      ],
+      "file": "posicao-y-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-03",
+      "title": "Coordinate reference on regular pages and in the organization chart.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "coordinates",
+        "origin",
+        "center",
+        "upper left corner"
+      ],
+      "file": "referencia-coordenadas-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-04",
+      "title": "Coordinates of a multiple selection.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "coordinates",
+        "multiple selection",
+        "center",
+        "group"
+      ],
+      "file": "coordenadas-selecao-multipla.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-05",
+      "title": "Width (W), in millimeters.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "width",
+        "W",
+        "millimeters",
+        "resize"
+      ],
+      "file": "largura-objeto-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-06",
+      "title": "Height (H), in millimeters.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "height",
+        "H",
+        "millimeters",
+        "resize"
+      ],
+      "file": "altura-objeto-milimetros.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-07",
+      "title": "Keep or release proportions when resizing an object.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "proportions",
+        "aspect ratio",
+        "padlock",
+        "distort",
+        "width",
+        "height"
+      ],
+      "file": "manter-liberar-proporcao-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-08",
+      "title": "Proportions and resizing of groups and multiple selections.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "proportions",
+        "aspect ratio",
+        "group",
+        "multiple selection",
+        "uniform scale"
+      ],
+      "file": "proporcao-grupos-selecoes.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-09",
+      "title": "Rotate 90° counterclockwise.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "rotate",
+        "rotation",
+        "turn",
+        "90",
+        "counterclockwise",
+        "left"
+      ],
+      "file": "girar-90-anti-horario.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-10",
+      "title": "Rotate 90° clockwise.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "rotate",
+        "rotation",
+        "turn",
+        "90",
+        "clockwise",
+        "right"
+      ],
+      "file": "girar-90-horario.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-11",
+      "title": "Rotation angle in degrees.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "angle",
+        "rotation",
+        "degrees",
+        "tilt",
+        "rotate",
+        "rotate by the corner",
+        "curved arrow",
+        "rotate with the mouse",
+        "rotate by dragging"
+      ],
+      "file": "angulo-rotacao-graus.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-12",
+      "title": "Overall opacity of the object.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "transparency",
+        "transparent",
+        "opacity",
+        "percentage",
+        "object"
+      ],
+      "file": "opacidade-geral-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-13",
+      "title": "Difference between overall, text, fill and outline opacity.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "transparency",
+        "transparent",
+        "border",
+        "outline",
+        "opacity",
+        "text",
+        "fill"
+      ],
+      "file": "tipos-opacidade-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-14",
+      "title": "Restore original: size and rotation of images and signatures.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "restore original",
+        "image",
+        "signature",
+        "native size",
+        "rotation"
+      ],
+      "file": "restaurar-original-imagens-assinaturas.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-15",
+      "title": "Calculations in number fields that accept mathematical expressions.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "calculations",
+        "mathematical expression",
+        "add",
+        "divide",
+        "calculator"
+      ],
+      "file": "calculos-campos-numericos.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-16",
+      "title": "Units, decimal places and limits of the transform fields.",
+      "category": "editor-05",
+      "keywords": [
+        "transform",
+        "object dimensions",
+        "units",
+        "decimal places",
+        "limits",
+        "millimeters",
+        "degrees",
+        "percentage"
+      ],
+      "file": "unidades-precisao-limites-transformacao.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-17",
+      "title": "Align to the page or between objects.",
+      "category": "editor-05",
+      "keywords": [
+        "align",
+        "center",
+        "alignment",
+        "page",
+        "edge"
+      ],
+      "file": "alinhar-pagina-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "TRA-18",
+      "title": "Distribute spacing between objects.",
+      "category": "editor-05",
+      "keywords": [
+        "distribute",
+        "spacing",
+        "equal spaces",
+        "align",
+        "organize"
+      ],
+      "file": "distribuir-objetos.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-01",
+      "title": "Horizontal ruler.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "horizontal ruler",
+        "measurements",
+        "millimeters",
+        "guide",
+        "top"
+      ],
+      "file": "regua-horizontal-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-02",
+      "title": "Vertical ruler.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "vertical ruler",
+        "side",
+        "millimeters",
+        "height"
+      ],
+      "file": "regua-vertical-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-03",
+      "title": "Origin, scale and measurements in millimeters on the rulers.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "ruler",
+        "origin",
+        "scale",
+        "millimeters",
+        "zoom"
+      ],
+      "file": "origem-escala-medidas-reguas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-04",
+      "title": "Create a horizontal guide by dragging the top ruler.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "horizontal guide",
+        "drag",
+        "top ruler",
+        "create guide"
+      ],
+      "file": "criar-guia-regua-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-05",
+      "title": "Create a vertical guide by dragging the side ruler.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "vertical guide",
+        "drag",
+        "side ruler",
+        "create guide"
+      ],
+      "file": "criar-guia-regua-lateral.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-06",
+      "title": "Add a horizontal guide with the button in the top bar.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "horizontal guide",
+        "button",
+        "center",
+        "top bar"
+      ],
+      "file": "adicionar-guia-horizontal-botao.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-07",
+      "title": "Add a vertical guide with the button in the top bar.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "vertical guide",
+        "button",
+        "center",
+        "top bar"
+      ],
+      "file": "adicionar-guia-vertical-botao.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-08",
+      "title": "Guide preview while creating it, and canceling with Esc.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "preview",
+        "guide",
+        "esc",
+        "cancel",
+        "drag"
+      ],
+      "file": "previa-guia-cancelar-esc.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-09",
+      "title": "Select and move a guide.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "select",
+        "move",
+        "position",
+        "x",
+        "y"
+      ],
+      "file": "selecionar-mover-guia.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-10",
+      "title": "Show or hide guides.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "visibility",
+        "eye",
+        "hide",
+        "snapping"
+      ],
+      "file": "exibir-ocultar-guias.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-11",
+      "title": "Lock or unlock guide movement.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "lock",
+        "padlock",
+        "unlock",
+        "snapping"
+      ],
+      "file": "bloquear-desbloquear-guias.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-12",
+      "title": "Remove a selected guide.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "remove",
+        "delete"
+      ],
+      "file": "remover-guia-selecionada.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-13",
+      "title": "Remove a guide by dragging it back to the ruler.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "remove",
+        "drag",
+        "ruler",
+        "delete"
+      ],
+      "file": "remover-guia-volta-regua.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-14",
+      "title": "Guides snapping to the center and limits of the page.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "snap",
+        "center",
+        "limits",
+        "page"
+      ],
+      "file": "encaixe-guias-centro-limites.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-15",
+      "title": "Objects snapping to guides and page references.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "snapping",
+        "snap",
+        "guide",
+        "limits"
+      ],
+      "file": "magnetismo-objetos-guias-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-16",
+      "title": "Snapping when resizing with handles.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "snapping",
+        "handles",
+        "resize",
+        "guide",
+        "proportions"
+      ],
+      "file": "magnetismo-redimensionamento-alcas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-17",
+      "title": "Snapping of multiple selections.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "snapping",
+        "multiple selection",
+        "group",
+        "distance",
+        "drag"
+      ],
+      "file": "magnetismo-selecoes-multiplas.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-18",
+      "title": "Snapping grid of the organization chart.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "grid",
+        "snapping",
+        "organization chart",
+        "snap",
+        "board"
+      ],
+      "file": "grade-magnetismo-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-19",
+      "title": "5 mm step for blocks and 2.5 mm step for text in the organization chart.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "5 mm",
+        "2.5 mm",
+        "step",
+        "grid",
+        "text",
+        "block"
+      ],
+      "file": "passos-blocos-textos-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-20",
+      "title": "Elements anchored by the center in the organization chart.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "anchoring",
+        "center",
+        "symmetry",
+        "grid"
+      ],
+      "file": "ancoragem-centro-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-21",
+      "title": "Difference between editing guide, page limit and artwork element.",
+      "category": "editor-06",
+      "keywords": [
+        "guide lines",
+        "reference lines",
+        "alignment",
+        "guide",
+        "limit",
+        "page",
+        "artwork",
+        "line",
+        "printing"
+      ],
+      "file": "guia-limite-pagina-elemento-arte.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-22",
+      "title": "Smart guides: snapping to other objects.",
+      "category": "editor-06",
+      "keywords": [
+        "smart guides",
+        "snapping",
+        "snap",
+        "align",
+        "distance",
+        "pink line"
+      ],
+      "file": "guias-inteligentes.md",
+      "status": "published"
+    },
+    {
+      "id": "GUI-23",
+      "title": "Snapping button: turn on, turn off and choose where to snap.",
+      "category": "editor-06",
+      "keywords": [
+        "snapping",
+        "magnet",
+        "snap",
+        "turn off snapping"
+      ],
+      "file": "botao-magnetismo.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-01",
+      "title": "Layer list and object types.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "object types",
+        "layer list"
+      ],
+      "file": "camadas-tipos-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-02",
+      "title": "Multiple selection in the layer list.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "multiple selection"
+      ],
+      "file": "camadas-tipos-selecao.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-03",
+      "title": "Layer order and overlapping objects.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "in front",
+        "behind"
+      ],
+      "file": "ordem-camadas-arrastar.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-04",
+      "title": "Reorder layers by dragging and dropping.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "drag layers",
+        "reorder"
+      ],
+      "file": "ordem-camadas-arrastar.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-05",
+      "title": "Rename a layer (Rename / F2 / double-click in the list).",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "rename layer"
+      ],
+      "file": "renomear-camada.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-06",
+      "title": "Show or hide a layer with the eye icon.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "visibility",
+        "eye",
+        "hide layer"
+      ],
+      "file": "visibilidade-bloqueio-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-07",
+      "title": "Lock or unlock a layer with the padlock.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "lock",
+        "padlock",
+        "unlock layer"
+      ],
+      "file": "visibilidade-bloqueio-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-08",
+      "title": "Identify and select groups with the indicators in the list.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "group indicator"
+      ],
+      "file": "indicadores-grupo-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-09",
+      "title": "Reorder a group with the group indicator.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "group indicator",
+        "reorder group"
+      ],
+      "file": "indicadores-grupo-camadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-10",
+      "title": "Identify masks and linked images in the list.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "mask",
+        "linked images"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-11",
+      "title": "Select the group of a mask with the indicator.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "mask indicator"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-12",
+      "title": "Order of the images inside a mask.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "mask",
+        "image order"
+      ],
+      "file": "camadas-mascara-imagens-vinculadas.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-13",
+      "title": "Special layer of the document background.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "background",
+        "document background"
+      ],
+      "file": "camada-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-14",
+      "title": "Restrictions on moving, duplicating and deleting the background.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "background",
+        "restrictions"
+      ],
+      "file": "camada-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-15",
+      "title": "Special “Organization chart” layer.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "organization chart layer"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-16",
+      "title": "Reorder the Organization chart layer in relation to text, images and shapes.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "organization chart layer",
+        "reorder"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-17",
+      "title": "Elements in front of or behind the organization chart.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "in front",
+        "behind",
+        "organization chart"
+      ],
+      "file": "camada-organograma-frente-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-18",
+      "title": "Difference between artwork layers and the reporting hierarchy.",
+      "category": "editor-07",
+      "keywords": [
+        "layers",
+        "visual order",
+        "overlap",
+        "hierarchy",
+        "reporting"
+      ],
+      "file": "camadas-hierarquia-diferenca.md",
+      "status": "published"
+    },
+    {
+      "id": "CAM-19",
+      "title": "Bring to front and send to back.",
+      "category": "editor-07",
+      "keywords": [
+        "front",
+        "back",
+        "order",
+        "overlap",
+        "layers",
+        "hidden behind"
+      ],
+      "file": "trazer-frente-enviar-tras.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-01",
+      "title": "Add a text box (Text / Dynamic field).",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "add text box"
+      ],
+      "file": "adicionar-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-02",
+      "title": "Start editing by double-clicking the text.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "double-click",
+        "edit text"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-03",
+      "title": "Start editing a selected box with Enter.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "enter",
+        "edit text"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-04",
+      "title": "Select characters, words and sections of text on the canvas.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "select text",
+        "words"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-05",
+      "title": "End text editing with Esc or by changing the selection.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "esc",
+        "end editing"
+      ],
+      "file": "editar-texto-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-06",
+      "title": "Choose the font family.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "font",
+        "font family"
+      ],
+      "file": "fonte-tamanho-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-07",
+      "title": "Font size.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "font size",
+        "letter size"
+      ],
+      "file": "fonte-tamanho-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-08",
+      "title": "Bold (Ctrl+B).",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "bold",
+        "emphasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-09",
+      "title": "Italic (Ctrl+I).",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "italic",
+        "emphasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-10",
+      "title": "Underline (Ctrl+U).",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "underline",
+        "emphasis"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-11",
+      "title": "Formatting a section and formatting the text box.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "formatting",
+        "section"
+      ],
+      "file": "enfase-formatacao-trechos.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-12",
+      "title": "Text color with the color picker.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "text color",
+        "color picker"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-13",
+      "title": "Text color with the hexadecimal code.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "text color",
+        "hexadecimal",
+        "hex code"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-14",
+      "title": "Opacity of the text color.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "transparency",
+        "transparent",
+        "text opacity"
+      ],
+      "file": "cor-opacidade-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-15",
+      "title": "Align text left.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "horizontal alignment",
+        "left"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-16",
+      "title": "Center text horizontally.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "horizontal alignment",
+        "center"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-17",
+      "title": "Align text right.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "horizontal alignment",
+        "right"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-18",
+      "title": "Justify text.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "horizontal alignment",
+        "justified"
+      ],
+      "file": "alinhamento-horizontal-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-19",
+      "title": "Align text to the top of the box.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "vertical alignment",
+        "top"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-20",
+      "title": "Align text to the middle of the box.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "vertical alignment",
+        "middle"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-21",
+      "title": "Align text to the bottom of the box.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "vertical alignment",
+        "bottom"
+      ],
+      "file": "alinhamento-vertical-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-22",
+      "title": "Line spacing.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "line spacing",
+        "leading"
+      ],
+      "file": "entrelinha-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-23",
+      "title": "First-line indent of the paragraph.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "first-line indent",
+        "paragraph"
+      ],
+      "file": "recuo-primeira-linha.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-24",
+      "title": "Line breaks and paragraphs.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "line break",
+        "paragraph"
+      ],
+      "file": "quebras-espaco-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-25",
+      "title": "Automatic wrapping and space available in the text box.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "automatic wrapping",
+        "space",
+        "box"
+      ],
+      "file": "quebras-espaco-caixa-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-26",
+      "title": "Copy, cut and paste text while editing.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "copy",
+        "cut",
+        "paste",
+        "clipboard"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-27",
+      "title": "Pasting external text and how its formatting is handled.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "paste",
+        "formatting",
+        "clipboard"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-28",
+      "title": "Undo and redo while editing text.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "undo",
+        "redo",
+        "history"
+      ],
+      "file": "clipboard-historico-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-29",
+      "title": "Font availability and consistency between editor, preview and generated file.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "fonts",
+        "missing fonts",
+        "consistency"
+      ],
+      "file": "fontes-fidelidade-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-30",
+      "title": "Letter spacing.",
+      "category": "editor-08",
+      "keywords": [
+        "text",
+        "typography",
+        "letter spacing",
+        "kerning",
+        "tracking",
+        "letters"
+      ],
+      "file": "espacamento-entre-letras.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-31",
+      "title": "Adaptive box: text that continues on other sheets.",
+      "category": "editor-08",
+      "keywords": [
+        "long text",
+        "adaptive box",
+        "flowing text",
+        "several sheets",
+        "sheet margins",
+        "document"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-33",
+      "title": "Fill in long texts on the main screen.",
+      "category": "editor-08",
+      "keywords": [
+        "long text",
+        "data table",
+        "text area",
+        "clear"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-32",
+      "title": "“Sheet background” line in the layer list.",
+      "category": "editor-08",
+      "keywords": [
+        "long text",
+        "sheet background",
+        "letterhead",
+        "repeat on every sheet",
+        "layers"
+      ],
+      "file": "fundo-das-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-01",
+      "title": "Text placeholder (variable / dynamic field / `{field}`).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "dynamic field"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-02",
+      "title": "Fixed text and variable text in the same box.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "fixed text"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-03",
+      "title": "Placeholder names and how fields are identified.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "field name"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-04",
+      "title": "Reuse a field in several boxes and pages.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "reuse field"
+      ],
+      "file": "campos-placeholder-texto.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-05",
+      "title": "Formatting applied to the placeholder and to the content that replaces it.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "inherited formatting"
+      ],
+      "file": "formatacao-herdada-placeholder.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-06",
+      "title": "Optional section between vertical bars (`|section|`).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "optional section",
+        "vertical bars"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-07",
+      "title": "Optional sections with one or more variables.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "optional section"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-08",
+      "title": "Empty fields and how filled-in text is shown.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "empty fields"
+      ],
+      "file": "trechos-opcionais-campos-vazios.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-09",
+      "title": "“Table fields” list in the Document panel.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "field list"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-10",
+      "title": "Reorder table fields by dragging and dropping.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "reorder",
+        "column order"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-11",
+      "title": "Text, link and variable image fields in the document list.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "link",
+        "image"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-12",
+      "title": "How the template fields relate to the columns of the data table.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "columns",
+        "data table"
+      ],
+      "file": "campos-tabela-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-13",
+      "title": "Placeholders visible in the drawing without data.",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "table fields",
+        "layout without data"
+      ],
+      "file": "placeholder-layout-sem-dados.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-14",
+      "title": "Highlight of text that does not fit in the template.",
+      "category": "editor-09",
+      "keywords": [
+        "spreadsheet",
+        "data table",
+        "long text",
+        "does not fit",
+        "warning",
+        "long name",
+        "overflow"
+      ],
+      "file": "aviso-texto-nao-cabe.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-15",
+      "title": "Turn the selection into a field (Ctrl+1).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "shortcut",
+        "ctrl+1",
+        "braces"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-16",
+      "title": "Turn the selection into an optional section (Ctrl+2).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variable",
+        "shortcut",
+        "ctrl+2",
+        "vertical bars",
+        "optional section"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-01",
+      "title": "Elements menu (formerly Shapes).",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "elements",
+        "shapes and table",
+        "add table"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-02",
+      "title": "Rectangle / square.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "square",
+        "rectangle"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-03",
+      "title": "Circle / ellipse.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "circle",
+        "ellipse",
+        "oval"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-04",
+      "title": "Line.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "line",
+        "separator"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-05",
+      "title": "Draw a shape by clicking and dragging on the canvas.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "draw",
+        "drag"
+      ],
+      "file": "formas-desenhar-canvas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-06",
+      "title": "Keep proportions with Shift while drawing.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "proportions",
+        "aspect ratio",
+        "shift",
+        "perfect square",
+        "perfect circle"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-07",
+      "title": "Restrict the angle of the line with Shift while drawing.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "line",
+        "angle",
+        "shift"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-08",
+      "title": "Cancel drawing a shape with Esc.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "esc",
+        "cancel drawing"
+      ],
+      "file": "formas-shift-cancelar.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-09",
+      "title": "Fill color with the picker.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "fill",
+        "fill color",
+        "color picker"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-10",
+      "title": "Fill color with the hexadecimal code.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "fill",
+        "hexadecimal",
+        "hex code"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-11",
+      "title": "Fill opacity.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "transparency",
+        "transparent",
+        "fill opacity"
+      ],
+      "file": "preenchimento-formas.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-12",
+      "title": "Rounding of the upper left corner.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "rounded corner",
+        "upper left"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-13",
+      "title": "Rounding of the upper right corner.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "rounded corner",
+        "upper right"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-14",
+      "title": "Rounding of the lower left corner.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "rounded corner",
+        "lower left"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-15",
+      "title": "Rounding of the lower right corner.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "rounded corner",
+        "lower right"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-16",
+      "title": "Synchronize or release the four rounding radii.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "synchronize corners"
+      ],
+      "file": "raios-cantos-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-17",
+      "title": "Enable or disable the outline.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "enable outline"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-18",
+      "title": "Outline color with the picker.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "outline color"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-19",
+      "title": "Outline color with the hexadecimal code.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "hexadecimal",
+        "hex code"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-20",
+      "title": "Outline opacity.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "transparency",
+        "transparent",
+        "border",
+        "outline opacity"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-21",
+      "title": "Outline thickness in millimeters.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "thickness"
+      ],
+      "file": "contorno-forma-cor-espessura.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-22",
+      "title": "Outline position: Inside.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "inside outline"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-23",
+      "title": "Outline position: Centered.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "centered outline"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-24",
+      "title": "Outline position: Outside.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "outside outline"
+      ],
+      "file": "posicao-contorno-forma.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-25",
+      "title": "Square corners of the outline.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "square corners"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-26",
+      "title": "Rounded corners of the outline.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "border",
+        "outline",
+        "rounded corners"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-27",
+      "title": "Difference between rounding the shape and rounding the outline joins.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "radius",
+        "curve",
+        "border",
+        "outline",
+        "joins"
+      ],
+      "file": "cantos-contorno-versus-raio.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-28",
+      "title": "Fill and outline details for lines and ellipses.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "lines",
+        "ellipses",
+        "style"
+      ],
+      "file": "linhas-elipses-estilo.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-29",
+      "title": "Fill, transparency and outline of the background.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "opacity",
+        "transparent",
+        "border",
+        "outline",
+        "background",
+        "document background"
+      ],
+      "file": "estilo-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "FOR-30",
+      "title": "Inner outline of the background and its link to the page dimensions.",
+      "category": "editor-10",
+      "keywords": [
+        "shapes",
+        "border",
+        "outline",
+        "background",
+        "page dimensions"
+      ],
+      "file": "estilo-plano-fundo-documento.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-01",
+      "title": "Add an image (Images / Photo, logo, or QR code).",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "add image"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-02",
+      "title": "Choose an image file and accepted formats.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "png",
+        "jpg",
+        "formats"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-03",
+      "title": "Initial size and proportions of the imported image.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "proportions",
+        "aspect ratio",
+        "initial size"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-04",
+      "title": "Orientation of the imported image.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "orientation",
+        "rotated photo"
+      ],
+      "file": "importar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-05",
+      "title": "Resizing, rotation and opacity of images.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "transparency",
+        "transparent",
+        "resize",
+        "rotate"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-06",
+      "title": "Restore the original of an image.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "restore original"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-07",
+      "title": "Use images as a background through the layer order.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "background",
+        "image as background"
+      ],
+      "file": "imagem-como-fundo.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-08",
+      "title": "Add an optional signature.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "add signature"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-09",
+      "title": "Difference between a regular image and an optional signature.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "regular image"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-10",
+      "title": "Signature name and how it is identified in the data table.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "signature name"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-11",
+      "title": "Restore the original of a signature.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "signature",
+        "restore original"
+      ],
+      "file": "transformar-restaurar-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-12",
+      "title": "How the template signature relates to the check in the table.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "check signature"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-13",
+      "title": "Signatures in templates with two pages.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "two pages"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-14",
+      "title": "Availability of the Signature tool on the regular page and its replacement by Board in the organization chart.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "optional signature",
+        "board"
+      ],
+      "file": "assinaturas-opcionais.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-15",
+      "title": "Image files embedded in the saved template.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "embedded images"
+      ],
+      "file": "imagens-incorporadas-qualidade.md",
+      "status": "published"
+    },
+    {
+      "id": "IMG-16",
+      "title": "Quality of the original image, view in the editor and final result.",
+      "category": "editor-11",
+      "keywords": [
+        "images",
+        "photo",
+        "logo",
+        "image quality",
+        "sharpness"
+      ],
+      "file": "imagens-incorporadas-qualidade.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-01",
+      "title": "Use as mask / Apply mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "apply mask"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-02",
+      "title": "Shapes that can and cannot be used as a mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "compatible shapes"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-03",
+      "title": "Apply a shape to an existing image.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "existing image"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-04",
+      "title": "Add an image to a shape with the “+ Image” button.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "add image"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-05",
+      "title": "Choose the destination image or shape in the mask menu.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "mask menu"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-06",
+      "title": "Confirm applying the mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "confirm mask"
+      ],
+      "file": "aplicar-mascara-imagem.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-07",
+      "title": "Several images linked to the same mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "several images"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-08",
+      "title": "Choose the linked image to edit.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "linked image"
+      ],
+      "file": "adicionar-escolher-imagens-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-09",
+      "title": "Edit mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "edit mask"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-10",
+      "title": "Move and resize the image inside the mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "resize inside mask"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-11",
+      "title": "Dimmed view of the image outside the mask while framing.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "dimmed image"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-12",
+      "title": "Finish framing (Finish / Enter).",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "finish",
+        "enter"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-13",
+      "title": "Cancel framing (Cancel / Esc).",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "cancel",
+        "esc"
+      ],
+      "file": "enquadrar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-14",
+      "title": "Remove mask.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "remove mask"
+      ],
+      "file": "remover-transformar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-15",
+      "title": "Move, resize, copy and duplicate a mask with its images.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "duplicate mask"
+      ],
+      "file": "remover-transformar-mascara.md",
+      "status": "published"
+    },
+    {
+      "id": "MAS-16",
+      "title": "How the mask crop relates to fill, outline and rounding.",
+      "category": "editor-12",
+      "keywords": [
+        "mask",
+        "clipping",
+        "crop photo",
+        "framing",
+        "radius",
+        "border",
+        "outline",
+        "mask style"
+      ],
+      "file": "mascara-estilo-recorte.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-01",
+      "title": "Use a variable image in a shape.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "use variable image"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-02",
+      "title": "Table field name for the variable image.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "table field"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-03",
+      "title": "Fit: Fill and crop.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "fill and crop"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-04",
+      "title": "Fit: Fit entire image.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "fit entire image"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-05",
+      "title": "How the cell value, the file name and the image folder relate.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "file name",
+        "image folder"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-06",
+      "title": "Cropping shape of the variable image.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "cropping shape"
+      ],
+      "file": "enquadramento-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-07",
+      "title": "Variable image in cards repeated in the organization chart.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "repeated cards"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-08",
+      "title": "Availability in shapes and how it relates to masks with fixed images.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "mask"
+      ],
+      "file": "configurar-imagem-variavel.md",
+      "status": "published"
+    },
+    {
+      "id": "DIN-09",
+      "title": "Missing images, empty fields and how they appear in the editing layout.",
+      "category": "editor-13",
+      "keywords": [
+        "variable image",
+        "photo per person",
+        "photo per record",
+        "missing image"
+      ],
+      "file": "arquivos-fotos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-01",
+      "title": "Enable or disable a link.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "enable link"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-02",
+      "title": "“Table field” name for the link.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "table field"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-03",
+      "title": "Link in a text box.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "text box"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-04",
+      "title": "Link in an image or signature.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "image",
+        "signature"
+      ],
+      "file": "link-imagem-assinatura-limite.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-05",
+      "title": "Link in a shape or mask.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "shape",
+        "mask"
+      ],
+      "file": "habilitar-link-objeto.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-06",
+      "title": "Clickable area of the object in the PDF.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "clickable area",
+        "pdf"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-07",
+      "title": "Variable links per record and in organization chart cards.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "variable link"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-08",
+      "title": "Address types and validation of the links you provide.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "mailto",
+        "tel",
+        "https"
+      ],
+      "file": "enderecos-links-qr.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-09",
+      "title": "Difference between an imported QR code image and a clickable link.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "qr code"
+      ],
+      "file": "enderecos-links-qr.md",
+      "status": "published"
+    },
+    {
+      "id": "LNK-10",
+      "title": "Availability of links in PDF and in the other output formats.",
+      "category": "editor-14",
+      "keywords": [
+        "link",
+        "hyperlink",
+        "url",
+        "clickable address",
+        "pdf",
+        "png",
+        "jpeg"
+      ],
+      "file": "area-clicavel-pdf.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-01",
+      "title": "Document width (W), in millimeters.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "width",
+        "dimensions",
+        "performance",
+        "dpi",
+        "megapixels",
+        "memory",
+        "3 meters",
+        "quality",
+        "out of memory",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-02",
+      "title": "Document height (H), in millimeters.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "height",
+        "dimensions",
+        "performance",
+        "dpi",
+        "megapixels",
+        "memory",
+        "3 meters",
+        "quality",
+        "out of memory",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-03",
+      "title": "Keep or release the document proportions.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "proportions",
+        "aspect ratio",
+        "dimensions"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-04",
+      "title": "Changing the page when objects are already in place.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "change page size",
+        "dimensions"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-05",
+      "title": "Size limits of the regular page.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "size limits",
+        "dimensions",
+        "performance",
+        "dpi",
+        "megapixels",
+        "memory",
+        "3 meters",
+        "out of memory",
+        "ram"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-06",
+      "title": "“+” button to add a page or organization chart.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "add button"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-07",
+      "title": "Add page.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "add page",
+        "back side"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-08",
+      "title": "Switch between Page 1 and Page 2.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "switch pages"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-09",
+      "title": "Page actions with the three-dot button.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "page actions",
+        "three dots"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-10",
+      "title": "Clear page.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "clear page"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-11",
+      "title": "Remove page.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "remove page",
+        "delete page"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-12",
+      "title": "Own content and shared dimensions between pages.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "shared dimensions",
+        "two pages"
+      ],
+      "file": "dimensoes-documento-paginas.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-13",
+      "title": "Fields shared between the pages of the template.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "shared fields"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-14",
+      "title": "Second page and organization chart cannot be used together.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "organization chart",
+        "second page"
+      ],
+      "file": "adicionar-pagina-ou-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-15",
+      "title": "Add organization chart.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "add organization chart",
+        "org chart"
+      ],
+      "file": "organograma-cartao-pagina-um.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-16",
+      "title": "Switch between Page 1 and Organization chart.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "switch",
+        "organization chart"
+      ],
+      "file": "alternar-paginas-campos.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-17",
+      "title": "Clear or remove the organization chart from the page actions.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "clear organization chart",
+        "remove organization chart"
+      ],
+      "file": "limpar-remover-pagina.md",
+      "status": "published"
+    },
+    {
+      "id": "DOC-18",
+      "title": "Page 1 as the card template of the organization chart.",
+      "category": "editor-15",
+      "keywords": [
+        "document",
+        "page",
+        "organization chart",
+        "card"
+      ],
+      "file": "organograma-cartao-pagina-um.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-01",
+      "title": "Panel for choosing a structure when adding an organization chart.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "choose structure"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-02",
+      "title": "Start an organization chart blank.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "start blank"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-03",
+      "title": "Thumbnails, names and descriptions of the structures.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "thumbnails"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-04",
+      "title": "Personnel board.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "photo board",
+        "grid",
+        "personnel",
+        "class"
+      ],
+      "file": "estrutura-quadro-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-05",
+      "title": "Columns and rows of the personnel board.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "photo board",
+        "grid",
+        "columns",
+        "rows"
+      ],
+      "file": "estrutura-quadro-pessoal.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-06",
+      "title": "Command and leaders.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "command",
+        "leaders",
+        "deputy",
+        "management"
+      ],
+      "file": "estrutura-comando-responsaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-07",
+      "title": "Departments and teams.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "departments",
+        "teams",
+        "sections",
+        "hierarchy"
+      ],
+      "file": "estrutura-setores-equipes.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-08",
+      "title": "Classes and groups.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "classes",
+        "groups",
+        "school",
+        "church",
+        "instructors"
+      ],
+      "file": "estrutura-turmas-grupos.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-09",
+      "title": "Activity team.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "activity",
+        "event",
+        "committee",
+        "logistics",
+        "reception"
+      ],
+      "file": "estrutura-equipe-atividade.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-10",
+      "title": "Use structure.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "use structure"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-11",
+      "title": "Cancel choosing a structure.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "cancel"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "EST-12",
+      "title": "Difference between a complete ready-made template and a structure applied to the current card.",
+      "category": "editor-16",
+      "keywords": [
+        "ready-made structure",
+        "organization chart",
+        "ready-made template"
+      ],
+      "file": "escolher-estrutura-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-01",
+      "title": "Board blocks and connections menu.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "board menu"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-02",
+      "title": "Add block.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "add block"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-03",
+      "title": "Edit selected block.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "edit block"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-04",
+      "title": "Open block editing with a double-click.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "double-click"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-05",
+      "title": "Block name and identifier of the data destination.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "block name"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-06",
+      "title": "Unique name rule and warning for a name already in use.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "unique name"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-07",
+      "title": "Automatic names of new, copied and duplicated blocks.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "automatic names"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-08",
+      "title": "Number of columns in the group.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "columns"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-09",
+      "title": "Number of rows in the group.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "rows"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-10",
+      "title": "Group capacity (number of cards / positions).",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "capacity",
+        "positions"
+      ],
+      "file": "capacidade-linhas-colunas-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-11",
+      "title": "Card width in millimeters.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "card width"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-12",
+      "title": "Height proportional to the Page 1 template.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "proportions",
+        "aspect ratio",
+        "card height"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-13",
+      "title": "Horizontal spacing between cards.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "horizontal spacing"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-14",
+      "title": "Vertical spacing between cards.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "vertical spacing"
+      ],
+      "file": "tamanho-espacamento-cartoes.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-15",
+      "title": "Confirm or cancel creating and editing a block.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "confirm",
+        "cancel"
+      ],
+      "file": "adicionar-editar-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-16",
+      "title": "Select and move one or several blocks on the canvas.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "move block"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-17",
+      "title": "Copy, paste and duplicate blocks and their inner connections.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "duplicate block",
+        "copy"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-18",
+      "title": "Delete a block and what happens to its connections.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "delete block"
+      ],
+      "file": "mover-duplicar-excluir-blocos.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-19",
+      "title": "How the block name relates to the Block column of the data table.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "block column",
+        "data table"
+      ],
+      "file": "distribuir-dados-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-20",
+      "title": "Order of the records inside each group.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "order of records"
+      ],
+      "file": "distribuir-dados-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-21",
+      "title": "Empty cards, valid information and hidden positions without data.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "empty positions"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-22",
+      "title": "Not enough capacity and data without a matching destination.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "not enough capacity",
+        "pending items"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-23",
+      "title": "Update Page 1 and see the change on every card.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "update card",
+        "page 1"
+      ],
+      "file": "atualizar-cartao-replicado.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-24",
+      "title": "Difference between the layout view and the filled-in organization chart.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "layout",
+        "filled in"
+      ],
+      "file": "posicoes-vazias-layout-preenchido.md",
+      "status": "published"
+    },
+    {
+      "id": "BLO-25",
+      "title": "Difference between the block name and a title visible in the artwork.",
+      "category": "editor-17",
+      "keywords": [
+        "block",
+        "group",
+        "card",
+        "organization chart",
+        "visible title"
+      ],
+      "file": "nome-unico-bloco.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-01",
+      "title": "“Hierarchy” tree in Board structure.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "tree",
+        "board structure"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-02",
+      "title": "Names and dimensions of the groups in the tree.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "names in tree"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-03",
+      "title": "Select one or several blocks from the tree.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "select blocks"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-04",
+      "title": "Expand and collapse hierarchy branches.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "expand",
+        "collapse"
+      ],
+      "file": "arvore-estrutura-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-05",
+      "title": "Drag blocks in the tree to change the parent.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "change parent"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-06",
+      "title": "“Parent” field.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "parent field"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-07",
+      "title": "“No parent” option and removing the reporting relationship.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "no parent"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-08",
+      "title": "Connect to element from the Board menu or from the structure panel.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "connect blocks"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-09",
+      "title": "Choose several lower blocks before starting a connection.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "connect several blocks"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-10",
+      "title": "Dimmed and locked state of the blocks while choosing the parent.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "dimmed blocks"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-11",
+      "title": "Choose the parent by clicking on the canvas.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "choose on canvas"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-12",
+      "title": "Choose the parent by clicking in the tree.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "choose in tree"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-13",
+      "title": "Cancel the connection with the button or with Esc.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "cancel connection",
+        "esc"
+      ],
+      "file": "conectar-blocos-escolher-superior.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-14",
+      "title": "Difference between lower block, parent, outgoing and incoming connectors.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "head",
+        "leader",
+        "incoming",
+        "outgoing"
+      ],
+      "file": "hierarquia-entrada-saida.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-15",
+      "title": "Restrictions on connecting a block to itself and on cycles in the hierarchy.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "cycle",
+        "invalid connection"
+      ],
+      "file": "regras-ciclos-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "HIE-16",
+      "title": "Change the hierarchy without automatically moving the blocks.",
+      "category": "editor-18",
+      "keywords": [
+        "hierarchy",
+        "reporting",
+        "organization chart",
+        "keep positions"
+      ],
+      "file": "alterar-superior-hierarquia.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-01",
+      "title": "Incoming: allow on the top side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "incoming",
+        "top"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-02",
+      "title": "Incoming: allow on the bottom side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "incoming",
+        "bottom"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-03",
+      "title": "Incoming: allow on the left side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "incoming",
+        "left"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-04",
+      "title": "Incoming: allow on the right side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "incoming",
+        "right"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-05",
+      "title": "Outgoing: allow on the top side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "outgoing",
+        "top"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-06",
+      "title": "Outgoing: allow on the bottom side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "outgoing",
+        "bottom"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-07",
+      "title": "Outgoing: allow on the left side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "outgoing",
+        "left"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-08",
+      "title": "Outgoing: allow on the right side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "outgoing",
+        "right"
+      ],
+      "file": "lados-saida-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-09",
+      "title": "Incoming at the bottom and outgoing at the top by default.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "default sides"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-10",
+      "title": "Allow several sides and keep at least one allowed side.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "several sides"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-11",
+      "title": "Different states of the allowed sides in a multiple selection.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "multiple selection"
+      ],
+      "file": "lados-entrada-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-12",
+      "title": "Select a connector by clicking.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "select connector"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-13",
+      "title": "Select connectors with a selection area.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "selection area"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-14",
+      "title": "Select and edit several connectors at the same time.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "edit several connectors"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-15",
+      "title": "Delete selected connectors.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "delete connector"
+      ],
+      "file": "selecionar-excluir-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-16",
+      "title": "Appearance of new connections and of selected connections.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "appearance"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-17",
+      "title": "Connector color with the picker.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "connector color"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-18",
+      "title": "Connector color with the hexadecimal code.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "hexadecimal",
+        "hex code"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-19",
+      "title": "Connector thickness in millimeters.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "thickness"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-20",
+      "title": "Connector transparency as a percentage.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "opacity",
+        "transparent"
+      ],
+      "file": "aparencia-conectores.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-21",
+      "title": "Curve radius in millimeters.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "curve radius"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-22",
+      "title": "Square corners with radius zero.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "square corners"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-23",
+      "title": "Radius limit according to the space available.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "radius limit"
+      ],
+      "file": "raio-curva-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-24",
+      "title": "Automatic routing and adjustment when moving the blocks.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "routing"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-25",
+      "title": "Connectors in relation to the outline of the card or group.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "border",
+        "outline"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-26",
+      "title": "Crossings, detours and shared sections of connectors.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "crossings",
+        "detours"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-27",
+      "title": "Hiding sections of connectors under text boxes.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "text box"
+      ],
+      "file": "texto-interrompe-conector.md",
+      "status": "published"
+    },
+    {
+      "id": "CON-28",
+      "title": "Warning of not enough space to route connections.",
+      "category": "editor-19",
+      "keywords": [
+        "connector",
+        "connection",
+        "line",
+        "organization chart",
+        "not enough space"
+      ],
+      "file": "roteamento-conectores-espaco.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-01",
+      "title": "Enable or disable the outline on the selected block.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "enable outline"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-02",
+      "title": "Apply to: On each card.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "on each card"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-03",
+      "title": "Apply to: Around the group.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "around the group"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-04",
+      "title": "Apply to: Cards and group.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "cards and group"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-05",
+      "title": "Independent settings for card, group and connectors.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "independent settings"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-06",
+      "title": "Settings kept when you switch what the outline applies to.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "keep settings"
+      ],
+      "file": "contornos-cartoes-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-07",
+      "title": "Outline color with the picker.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "outline color"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-08",
+      "title": "Outline color with the hexadecimal code.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "hexadecimal",
+        "hex code"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-09",
+      "title": "Outline opacity.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "transparency",
+        "transparent"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-10",
+      "title": "Outline thickness in millimeters.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "thickness"
+      ],
+      "file": "cor-espessura-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-11",
+      "title": "Outline position: Inside.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "inside"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-12",
+      "title": "Outline position: Centered.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "centered"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-13",
+      "title": "Outline position: Outside.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "outside"
+      ],
+      "file": "posicao-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-14",
+      "title": "Square corners of the outline.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "square corners"
+      ],
+      "file": "juncoes-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-15",
+      "title": "Rounded corners of the outline.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "radius",
+        "curve",
+        "rounded corners"
+      ],
+      "file": "juncoes-contorno-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-16",
+      "title": "Radius of the upper left corner.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "corner radius",
+        "upper left"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-17",
+      "title": "Radius of the upper right corner.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "corner radius",
+        "upper right"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-18",
+      "title": "Radius of the lower left corner.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "corner radius",
+        "lower left"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-19",
+      "title": "Radius of the lower right corner.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "corner radius",
+        "lower right"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-20",
+      "title": "Synchronize or release the four radii.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "corner radius",
+        "synchronize"
+      ],
+      "file": "raios-cantos-cartao-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-21",
+      "title": "Cropping the card content with rounded corners.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "radius",
+        "curve",
+        "rounded card"
+      ],
+      "file": "recorte-cartao-arredondado.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-22",
+      "title": "Group padding in millimeters.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "group padding"
+      ],
+      "file": "folga-raio-seguro-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-23",
+      "title": "Limit of the group rounding in relation to the space around the cards.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "radius",
+        "curve",
+        "safe radius"
+      ],
+      "file": "folga-raio-seguro-conjunto.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-24",
+      "title": "Editing outlines on several selected blocks.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "several blocks"
+      ],
+      "file": "editar-contornos-multiplos.md",
+      "status": "published"
+    },
+    {
+      "id": "BOR-25",
+      "title": "“Mixed outlines” and “Mixed positions” notes.",
+      "category": "editor-20",
+      "keywords": [
+        "outline",
+        "border",
+        "card",
+        "group",
+        "mixed outlines",
+        "mixed positions"
+      ],
+      "file": "editar-contornos-multiplos.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-01",
+      "title": "Add free text to the board.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "free text",
+        "title"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-02",
+      "title": "Add a free image to the board.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "free image",
+        "logo"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-03",
+      "title": "Add a free shape to the board.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "free shape",
+        "table"
+      ],
+      "file": "elementos-livres-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-04",
+      "title": "Position in Board layers: In front of the organization chart.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "layers",
+        "in front"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-05",
+      "title": "Position in Board layers: Behind the organization chart.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "layers",
+        "behind"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-06",
+      "title": "Board background image and how it relates to the Organization chart layer.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "background",
+        "layer"
+      ],
+      "file": "planos-frente-tras-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-07",
+      "title": "Expandable assembly area of the organization chart.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "expandable area"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-08",
+      "title": "Board output: Output margin.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "output margin"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-09",
+      "title": "Suggested board size in millimeters.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "suggested size"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-10",
+      "title": "Dimensions worked out from cards, outlines and additional artwork.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "border",
+        "outline",
+        "dimensions"
+      ],
+      "file": "limites-margem-saida-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-11",
+      "title": "Difference between the size of the card, of the board and of the print sheet.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "card",
+        "print sheet",
+        "tiles",
+        "out of memory",
+        "ram"
+      ],
+      "file": "cartao-quadro-folha-impressao.md",
+      "status": "published"
+    },
+    {
+      "id": "QUA-12",
+      "title": "How the board relates to the card preview and to the preview of the complete composition.",
+      "category": "editor-21",
+      "keywords": [
+        "board",
+        "organization chart",
+        "card preview",
+        "board preview"
+      ],
+      "file": "previas-cartao-quadro.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-01",
+      "title": "Undo (Ctrl+Z).",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "history",
+        "undo",
+        "ctrl+z"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-02",
+      "title": "Redo (Ctrl+Y / Ctrl+Shift+Z).",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "history",
+        "redo",
+        "ctrl+y"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-03",
+      "title": "Buttons available according to the history.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "history",
+        "undo button",
+        "redo button"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-04",
+      "title": "Editing history across pages and organization chart.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "history",
+        "pages",
+        "organization chart"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-05",
+      "title": "Limits of the history and difference between undoing text and undoing objects.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "history",
+        "history limits",
+        "undo text"
+      ],
+      "file": "historico-desfazer-refazer.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-06",
+      "title": "Save template (Ctrl+S).",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "save template",
+        "ctrl+s"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-07",
+      "title": "Name requested the first time you save.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "template name",
+        "first save"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-08",
+      "title": "Template saved in a `.fornax` file and embedded resources.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "fornax file",
+        "embedded resources"
+      ],
+      "file": "salvar-modelo-arquivo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-09",
+      "title": "Saving a copy when the edit requires a new template.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "save copy",
+        "new template"
+      ],
+      "file": "salvar-copia-conflito-externo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-10",
+      "title": "File changed outside the editor: reload or save a new copy.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "file changed",
+        "reload",
+        "conflict"
+      ],
+      "file": "salvar-copia-conflito-externo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-11",
+      "title": "Close the editor after saving.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "close editor"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-12",
+      "title": "Continue editing after saving.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "continue editing"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-13",
+      "title": "Close the editor with unsaved changes.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "unsaved changes",
+        "close editor"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-14",
+      "title": "Save, discard changes or cancel closing.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "discard changes",
+        "cancel closing"
+      ],
+      "file": "salvar-fechar-continuar-editor.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-15",
+      "title": "Automatic recovery copy and how it differs from saving the template.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "automatic recovery",
+        "recover edit",
+        "backup"
+      ],
+      "file": "recuperacao-automatica-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-16",
+      "title": "Protection menu next to Save template.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "security",
+        "protection menu"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-17",
+      "title": "No protection.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "security",
+        "no protection"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-18",
+      "title": "Protect signatures.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "protect signatures"
+      ],
+      "file": "proteger-assinaturas.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-19",
+      "title": "Protect entire template.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "protect entire template"
+      ],
+      "file": "proteger-modelo-inteiro.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-20",
+      "title": "Set and confirm a password.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "protection",
+        "security",
+        "create password"
+      ],
+      "file": "definir-alterar-senha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-21",
+      "title": "Change password: current password, new password and confirmation.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "protection",
+        "security",
+        "change password"
+      ],
+      "file": "definir-alterar-senha-modelo.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-22",
+      "title": "Remove or change the protection level.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "security",
+        "change protection"
+      ],
+      "file": "menu-niveis-protecao.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-23",
+      "title": "Warning when saving signatures without protection.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "security",
+        "unprotected signatures"
+      ],
+      "file": "assinaturas-sem-protecao-aviso.md",
+      "status": "published"
+    },
+    {
+      "id": "SAL-24",
+      "title": "Authorization and editing of protected templates.",
+      "category": "editor-22",
+      "keywords": [
+        "save",
+        "password",
+        "unlock template",
+        "lock template"
+      ],
+      "file": "autorizacao-edicao-modelos-protegidos.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-01",
+      "title": "Graphic table: insert it and tell it from the data table.",
+      "category": "editor-24",
+      "keywords": [
+        "insert table",
+        "elements",
+        "shapes",
+        "graphic table",
+        "data table",
+        "spreadsheet"
+      ],
+      "file": "tabela-inserir.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-02",
+      "title": "Select cells and edit text in the table.",
+      "category": "editor-24",
+      "keywords": [
+        "selection",
+        "double-click",
+        "enter",
+        "f2",
+        "tab",
+        "shift",
+        "select cells"
+      ],
+      "file": "tabela-selecionar-editar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-03",
+      "title": "Add or remove table rows and columns.",
+      "category": "editor-24",
+      "keywords": [
+        "structure",
+        "add above",
+        "add below",
+        "rows",
+        "columns"
+      ],
+      "file": "tabela-linhas-colunas.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-04",
+      "title": "Merge and split table cells.",
+      "category": "editor-24",
+      "keywords": [
+        "merge",
+        "split cells",
+        "header"
+      ],
+      "file": "tabela-mesclar-separar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-05",
+      "title": "Table, row and column dimensions in millimeters.",
+      "category": "editor-24",
+      "keywords": [
+        "width",
+        "height",
+        "resize",
+        "dimensions"
+      ],
+      "file": "tabela-medidas.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-06",
+      "title": "Text, alignment, wrapping and inner space of the cells.",
+      "category": "editor-24",
+      "keywords": [
+        "typography",
+        "padding",
+        "bold",
+        "vertical",
+        "line break",
+        "wrap text"
+      ],
+      "file": "tabela-texto-alinhamento.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-07",
+      "title": "Cell fill and transparency.",
+      "category": "editor-24",
+      "keywords": [
+        "background",
+        "color",
+        "opacity",
+        "striped rows",
+        "fill"
+      ],
+      "file": "tabela-preenchimento.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-08",
+      "title": "Cell borders: color, thickness and opacity.",
+      "category": "editor-24",
+      "keywords": [
+        "borders",
+        "grid",
+        "thickness",
+        "outlines",
+        "opacity"
+      ],
+      "file": "tabela-contornos.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-09",
+      "title": "Variable fields and placeholders in table cells.",
+      "category": "editor-24",
+      "keywords": [
+        "placeholder",
+        "grade",
+        "dynamic field",
+        "bold",
+        "empty data"
+      ],
+      "file": "tabela-campos-variaveis.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-10",
+      "title": "Copy and paste cells, ranges or text in the table.",
+      "category": "editor-24",
+      "keywords": [
+        "excel",
+        "google sheets",
+        "tsv",
+        "clipboard",
+        "ctrl+c",
+        "ctrl+v"
+      ],
+      "file": "tabela-copiar-colar.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-11",
+      "title": "Shortcuts and undo/redo by context in the table.",
+      "category": "editor-24",
+      "keywords": [
+        "shortcuts",
+        "esc",
+        "ctrl+a",
+        "delete",
+        "ctrl+d",
+        "ctrl+z",
+        "ctrl+y"
+      ],
+      "file": "tabela-atalhos-historico.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-12",
+      "title": "Whole table: layers, copies, groups and organization chart.",
+      "category": "editor-24",
+      "keywords": [
+        "duplicate",
+        "lock",
+        "group",
+        "rotation",
+        "caption",
+        "card",
+        "drop shadow",
+        "spread",
+        "shadow thickness",
+        "blur",
+        "light position",
+        "table shadow"
+      ],
+      "file": "tabela-objeto-organograma.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-13",
+      "title": "Text that does not fit (overflow) and table limits.",
+      "category": "editor-24",
+      "keywords": [
+        "overflow",
+        "cut text",
+        "1000",
+        "2000",
+        "limits",
+        "warning"
+      ],
+      "file": "tabela-overflow-limites.md",
+      "status": "published"
+    },
+    {
+      "id": "TBL-14",
+      "title": "Example: school report card with a table and variable data.",
+      "category": "editor-24",
+      "keywords": [
+        "report card",
+        "school",
+        "students",
+        "subjects",
+        "grades",
+        "average"
+      ],
+      "file": "tabela-boletim-escolar.md",
+      "status": "published"
+    }
+  ]
+}

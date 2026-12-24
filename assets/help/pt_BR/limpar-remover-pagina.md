@@ -4,7 +4,7 @@ O botão de três pontos de cada página abre suas ações. Limpar deixa a área
 
 ## Para que serve
 
-Recomeçar uma composição ou mudar a modalidade do documento.
+Recomeçar uma composição ou retirar uma área que não será usada.
 
 ## Como usar
 
@@ -15,7 +15,7 @@ Recomeçar uma composição ou mudar a modalidade do documento.
 
 ## Exemplo de uso
 
-Remova um verso que não será usado e adicione um organograma; ou limpe só o organograma para reconstruir os blocos.
+Remova um verso que não será usado; em um organograma, limpe só o quadro para reconstruir os blocos.
 
 ## Dica de uso
 
@@ -25,7 +25,7 @@ Confira o nome da área antes de confirmar: limpar e remover afetam o conteúdo 
 
 - A única página comum não pode ser removida.
 - Em duas páginas, remover uma mantém a restante, que passa a ser Página 1.
-- Limpar o organograma conserva a modalidade com uma estrutura vazia; remover libera a escolha de uma segunda página.
+- Limpar o organograma deixa uma estrutura vazia; depois de removê-lo, você pode adicionar outro pelo botão +.
 - Campos sem uso podem deixar de integrar a lista do modelo.
 
 ## Veja também

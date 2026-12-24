@@ -93,10 +93,6 @@
     {
       "id": "editor-24",
       "title": "Tabelas gráficas e células"
-    },
-    {
-      "id": "editor-23",
-      "title": "Atalhos registrados que precisam de revisão de acesso"
     }
   ],
   "topics": [
@@ -296,6 +292,22 @@
         "foto"
       ],
       "file": "organograma-institucional.md",
+      "status": "published"
+    },
+    {
+      "id": "INI-14",
+      "title": "Tipos de modelo: cartões, textos longos e organogramas.",
+      "category": "editor-01",
+      "keywords": [
+        "tipo de modelo",
+        "cartões",
+        "certificados",
+        "diplomas",
+        "textos longos",
+        "organogramas",
+        "novo modelo"
+      ],
+      "file": "tipos-modelo.md",
       "status": "published"
     },
     {
@@ -591,6 +603,39 @@
         "controle"
       ],
       "file": "controle-por-ia.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-21",
+      "title": "Tutorial interativo em fases.",
+      "category": "editor-02",
+      "keywords": [
+        "tutorial",
+        "aprender",
+        "fases",
+        "treino",
+        "primeiros passos",
+        "iniciante"
+      ],
+      "file": "tutorial-interativo.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-22",
+      "title": "Suporte e sugestões.",
+      "category": "editor-02",
+      "keywords": [
+        "suporte",
+        "contato",
+        "e-mail",
+        "erro",
+        "defeito",
+        "bug",
+        "sugestão",
+        "relatório",
+        "ajuda"
+      ],
+      "file": "suporte-sugestoes.md",
       "status": "published"
     },
     {
@@ -2422,6 +2467,51 @@
       "status": "published"
     },
     {
+      "id": "TXT-31",
+      "title": "Caixa adaptativa: texto que continua em outras folhas.",
+      "category": "editor-08",
+      "keywords": [
+        "texto longo",
+        "textos longos",
+        "caixa adaptativa",
+        "texto corrido",
+        "várias folhas",
+        "margem das folhas",
+        "documento"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-33",
+      "title": "Preencher os textos longos na tela principal.",
+      "category": "editor-08",
+      "keywords": [
+        "texto longo",
+        "textos longos",
+        "tabela de dados",
+        "área de texto",
+        "limpar"
+      ],
+      "file": "texto-continua-folhas.md",
+      "status": "published"
+    },
+    {
+      "id": "TXT-32",
+      "title": "Linha “Fundo das folhas” na lista de camadas.",
+      "category": "editor-08",
+      "keywords": [
+        "texto longo",
+        "textos longos",
+        "fundo das folhas",
+        "papel timbrado",
+        "repetir em todas as folhas",
+        "camadas"
+      ],
+      "file": "fundo-das-folhas.md",
+      "status": "published"
+    },
+    {
       "id": "VAR-01",
       "title": "Placeholder de texto (variável / campo dinâmico / `{campo}`).",
       "category": "editor-09",
@@ -2604,6 +2694,35 @@
         "transbordar"
       ],
       "file": "aviso-texto-nao-cabe.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-15",
+      "title": "Transformar a seleção em campo (Ctrl+1).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variável",
+        "atalho",
+        "ctrl+1",
+        "chaves"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
+      "status": "published"
+    },
+    {
+      "id": "VAR-16",
+      "title": "Transformar a seleção em trecho opcional (Ctrl+2).",
+      "category": "editor-09",
+      "keywords": [
+        "placeholder",
+        "variável",
+        "atalho",
+        "ctrl+2",
+        "barras verticais",
+        "trecho opcional"
+      ],
+      "file": "atalhos-campo-trecho-opcional.md",
       "status": "published"
     },
     {
@@ -3173,7 +3292,7 @@
     },
     {
       "id": "IMG-14",
-      "title": "Disponibilidade da ferramenta Assinatura na página comum e sua troca por Blocos no organograma.",
+      "title": "Disponibilidade da ferramenta Assinatura na página comum e sua troca por Quadro no organograma.",
       "category": "editor-11",
       "keywords": [
         "imagens",
@@ -4623,7 +4742,7 @@
     },
     {
       "id": "HIE-08",
-      "title": "Conectar a elemento pelo menu Blocos ou pelo painel da estrutura.",
+      "title": "Conectar a elemento pelo menu Quadro ou pelo painel da estrutura.",
       "category": "editor-18",
       "keywords": [
         "hierarquia",
@@ -5966,22 +6085,6 @@
       ],
       "file": "autorizacao-edicao-modelos-protegidos.md",
       "status": "published"
-    },
-    {
-      "id": "REV-01",
-      "title": "Transformar seleção em placeholder (Ctrl+1).",
-      "category": "editor-23",
-      "keywords": [],
-      "file": null,
-      "status": "review"
-    },
-    {
-      "id": "REV-02",
-      "title": "Transformar seleção em trecho opcional (Ctrl+2).",
-      "category": "editor-23",
-      "keywords": [],
-      "file": null,
-      "status": "review"
     },
     {
       "id": "TBL-01",

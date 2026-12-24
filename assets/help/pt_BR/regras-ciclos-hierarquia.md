@@ -29,5 +29,5 @@ Antes de transferir um ramo, verifique se o novo superior já está dentro daque
 ## Veja também
 
 - [Arrastar blocos na árvore para alterar o superior](help:HIE-05).
-- [Conectar a elemento pelo menu Blocos ou pelo painel da estrutura](help:HIE-08).
+- [Conectar a elemento pelo menu Quadro ou pelo painel da estrutura](help:HIE-08).
 - [Alterar a hierarquia sem reposicionar automaticamente os blocos](help:HIE-16).

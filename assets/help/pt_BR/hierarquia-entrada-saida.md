@@ -29,4 +29,4 @@ Permitir mais de um lado oferece alternativas ao roteamento sem mudar quem é su
 
 - [Entrada por baixo e saída por cima como padrão](help:CON-09).
 - [Permitir vários lados e manter ao menos um lado permitido](help:CON-10).
-- [Conectar a elemento pelo menu Blocos ou pelo painel da estrutura](help:HIE-08).
+- [Conectar a elemento pelo menu Quadro ou pelo painel da estrutura](help:HIE-08).

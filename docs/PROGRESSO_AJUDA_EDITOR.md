@@ -3,7 +3,7 @@
 ## Etapa atual
 
 Padrão de conteúdo aprovado pelo usuário. Execução contínua concluída:
-os **429 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
+os **437 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
 Cada recurso é conferido na implementação antes da redação. Controles
 complementares podem compartilhar um artigo, conforme previsto no inventário.
 O trabalho completou o conteúdo da ajuda, seu acompanhamento e as verificações
@@ -861,3 +861,12 @@ fino); TXT-23 cita o recuo com uma casa decimal e a linha de três campos.
 Adicionado **UI-20** (controle por IA: opção do menu Configurações, desligada
 por padrão, com a planilha sempre só em memória). O catálogo possui **429
 tópicos públicos em 235 artigos**.
+
+## Versão 1.4.3 — 24/12/2026
+
+Adicionados **INI-14** (tipos de modelo), **TXT-31** a **TXT-33** (textos longos e
+fundo das folhas), **VAR-15** e **VAR-16** (Ctrl+1 e Ctrl+2, antes REV-01 e REV-02),
+**UI-21** (tutorial interativo) e **UI-22** (suporte e sugestões). Corrigidos os
+artigos que ainda descreviam a escolha do modelo sem os tipos e o antigo menu
+Blocos, hoje Quadro. Todo o conteúdo passou a existir em português, inglês e
+espanhol. O catálogo possui **437 tópicos públicos em 241 artigos**.

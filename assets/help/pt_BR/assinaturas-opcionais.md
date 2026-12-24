@@ -25,7 +25,7 @@ Nomeie as assinaturas com o nome ou função do signatário; isso torna as colun
 
 - O controle utiliza a identidade da assinatura, não um placeholder digitado na caixa de texto.
 - Em duas páginas, cada assinatura conserva sua identificação e o documento usa os mesmos dados do registro.
-- Na aba Organograma, a ferramenta é substituída por Blocos; as assinaturas do cartão pertencem à Página 1.
+- Na aba Organograma, a ferramenta é substituída por Quadro; as assinaturas do cartão pertencem à Página 1.
 - Assinatura opcional é uma imagem: não equivale a assinatura digital ou certificação do PDF.
 
 ## Veja também
