@@ -99,7 +99,7 @@ def read_catalog(path: Path) -> HelpCatalog:
 
 @lru_cache(maxsize=4)
 def help_catalog(locale="pt_BR") -> HelpCatalog:
-    # O conteúdo inicial está em português; a interface usa o idioma do aplicativo.
+    # Cada idioma tem sua pasta, com os mesmos artigos; o português é o original.
     safe_locale = locale if re.fullmatch(r"[a-z]{2}(?:_[A-Z]{2})?", locale) else "pt_BR"
     path = HELP_DIR / safe_locale / "catalog.json"
     if not path.is_file():

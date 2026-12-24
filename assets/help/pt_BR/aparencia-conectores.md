@@ -32,4 +32,4 @@ Transparência é o inverso de opacidade: 0% conserva o traço e 100% o deixa in
 
 - [Raio de curva em milímetros](help:CON-21).
 - [Configurações independentes para cartão, conjunto e conectores](help:BOR-05).
-- [Conectar a elemento pelo menu Blocos ou pelo painel da estrutura](help:HIE-08).
+- [Conectar a elemento pelo menu Quadro ou pelo painel da estrutura](help:HIE-08).

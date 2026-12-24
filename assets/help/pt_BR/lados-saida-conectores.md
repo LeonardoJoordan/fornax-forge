@@ -29,5 +29,5 @@ Configure Saída no subordinado e Entrada no superior: são os dois extremos da 
 ## Veja também
 
 - [Entrada: permitir pelo lado de cima](help:CON-01).
-- [Conectar a elemento pelo menu Blocos ou pelo painel da estrutura](help:HIE-08).
+- [Conectar a elemento pelo menu Quadro ou pelo painel da estrutura](help:HIE-08).
 - [Permitir vários lados e manter ao menos um lado permitido](help:CON-10).

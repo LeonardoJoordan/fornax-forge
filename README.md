@@ -8,6 +8,7 @@ em lote, com editor visual, tabela de dados, prévia, PNG e PDF.
 
 Suporta frente/verso, imposição, biblioteca `.fornax`, importação/exportação
 individual ou ZIP e proteção opcional de modelos e assinaturas.
+Interface, ajuda e modelos prontos em português, inglês e espanhol.
 
 ## Executar pelo código
 

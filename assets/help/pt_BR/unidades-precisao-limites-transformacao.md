@@ -32,7 +32,7 @@ Use as medidas físicas para projetar o material no tamanho desejado.
 - X/Y mostram duas casas decimais e aceitam de -5000 a 20000 mm nesses controles.
 - L/A mostram duas casas decimais e normalmente aceitam de 1 a 5000 mm.
   A altura de uma linha pode ter mínimo de 0,01 mm.
-- A rotação mostra uma casa decimal, entre 0 e 359,9 graus.
+- A rotação mostra duas casas decimais, entre 0 e 359,99 graus.
 - A opacidade geral usa percentuais inteiros de 0 a 100.
 - Os limites do campo não garantem que qualquer combinação seja aceita pelo
   formato do modelo ou pela geração; documento e objetos têm validações próprias.

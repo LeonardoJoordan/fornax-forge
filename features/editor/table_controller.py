@@ -216,7 +216,7 @@ class TableController:
                             and (cell['row_span'] > 1 or cell['column_span'] > 1)):
                         table = split_cell(table,cell['row'],cell['column'])
                 return table
-            raise TableValidationError('Operação de estrutura inválida.')
+            raise TableValidationError(tr('Operação de estrutura inválida.'))
         selection_cells = (lambda table: {cell['id'] for cell in table['cells']
                            if (cell['row'], cell['column']) in split_positions}) if (
                                operation == 'split' and item._selected_cell_ids is not None) else None
@@ -356,7 +356,7 @@ class TableController:
             internal = mime.hasFormat(TABLE_RANGE_MIME)
             if internal:
                 raw = mime.data(TABLE_RANGE_MIME)
-                if raw.size() > MAX_CLIPBOARD_BYTES:raise TableValidationError('Área de transferência excessiva.')
+                if raw.size() > MAX_CLIPBOARD_BYTES:raise TableValidationError(tr('Área de transferência excessiva.'))
                 source = decode_range(bytes(raw))
             else:
                 source = table_from_tsv(mime.text())

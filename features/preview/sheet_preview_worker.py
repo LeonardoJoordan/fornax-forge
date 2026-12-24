@@ -8,6 +8,8 @@ from PySide6.QtGui import QPageLayout
 from features.generator.production_plan import build_imposition_plan
 from features.generator.renderer import NativeRenderer, flow_page_items, renderers_for_document
 
+from core.i18n import tr
+
 
 class SheetPreviewWorker(QThread):
     # O terceiro argumento pode ser um caminho público ou uma QImage mantida
@@ -124,7 +126,7 @@ class SheetPreviewWorker(QThread):
                 else:
                     path = self.output_dir / f"sheet_{page_index:05d}_face_{face_index}.png"
                     if not image.save(str(path), "PNG"):
-                        raise OSError(f"Não foi possível gravar {path.name}")
+                        raise OSError(tr("Não foi possível gravar {arquivo}").format(arquivo=path.name))
                     self.pageReady.emit(page_index, face_index, str(path), self.generation)
         except Exception as exc:
             self.pageFailed.emit(self.first_page, self.first_face, str(exc), self.generation)

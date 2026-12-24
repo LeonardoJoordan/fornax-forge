@@ -9,12 +9,9 @@ recolher seus tópicos. Essa navegação mantém o artigo aberto no painel de le
 
 ## Conteúdo do editor
 
-O catálogo inicial vem de [INVENTARIO_AJUDA_EDITOR.md](INVENTARIO_AJUDA_EDITOR.md).
-São 429 tópicos públicos. **429 tópicos já têm conteúdo**, distribuídos em
-**235 artigos**. Controles complementares podem compartilhar a explicação
-quando fazem parte do mesmo fluxo. Todos os tópicos públicos estão documentados.
-As duas entradas REV-01 e REV-02 permanecem no catálogo com estado `review`, fora da busca pública,
-até a revisão do acesso desses atalhos pela interface.
+Os tópicos vêm de [INVENTARIO_AJUDA_EDITOR.md](INVENTARIO_AJUDA_EDITOR.md).
+São **437 tópicos em 241 artigos**, todos escritos, nos três idiomas. Controles
+complementares podem compartilhar a explicação quando fazem parte do mesmo fluxo.
 
 A pesquisa ignora acentos e maiúsculas e consulta títulos, palavras relacionadas,
 categorias e o texto dos artigos disponíveis. Os termos devem ocorrer no mesmo
@@ -22,14 +19,15 @@ tópico, ainda que em campos diferentes. Títulos recebem prioridade sobre palav
 relacionadas, categoria e conteúdo. A busca está vazia ao abrir a central e
 apresenta as categorias; uma pesquisa expande os grupos com resultados.
 
-O conteúdo inicial está em português. Se não existir um catálogo para o idioma
-ativo, o aplicativo usa `pt_BR`. Os controles da janela seguem o sistema de
-tradução da interface.
+A ajuda abre no idioma do programa: português, inglês ou espanhol, desde a 1.4.3.
+Se faltar o catálogo de um idioma, o aplicativo usa `pt_BR`.
 
 ## Organização dos arquivos
 
-- `assets/help/pt_BR/catalog.json`: categorias e metadados dos tópicos.
-- `assets/help/pt_BR/*.md`: artigos em Markdown.
+- `assets/help/pt_BR/`, `en_US/` e `es_ES/`: uma pasta por idioma, com os mesmos
+  nomes de arquivos.
+- `catalog.json`, em cada pasta: categorias e metadados dos tópicos.
+- `*.md`: artigos em Markdown.
 - `core/help_catalog.py`: leitura, cache e classificação dos resultados.
 - `features/help/help_dialog.py`: janela e entrada pelo menu.
 
@@ -57,6 +55,11 @@ palavras relacionadas, arquivo opcional e estado. Por exemplo:
   "status": "published"
 }
 ```
+
+O português é o original. **Artigo novo ou mudado precisa ser atualizado nos três
+idiomas**, com os mesmos identificadores, arquivos, categorias e links. Os nomes de
+botões e menus são os que aparecem na tela naquele idioma. `tests/test_help.py`
+barra artigo que falte em um deles.
 
 Criar o arquivo Markdown dentro da pasta do catálogo e preencher `file`.
 Usar `file: null` enquanto o artigo não estiver escrito. Categorias e

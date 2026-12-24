@@ -6,11 +6,13 @@ from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.annotations import Link
 from pypdf.generic import RectangleObject
 
+from core.i18n import tr
+
 
 def _pdf_link_rect(page, rect, canvas_width, canvas_height):
     """Converte um QRectF do canvas (origem superior) para coordenadas PDF."""
     if canvas_width <= 0 or canvas_height <= 0:
-        raise ValueError("As dimensões do canvas devem ser maiores que zero.")
+        raise ValueError(tr("As dimensões do canvas devem ser maiores que zero."))
 
     page_box = page.mediabox
     page_left = float(page_box.left)

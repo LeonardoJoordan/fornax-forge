@@ -1,7 +1,7 @@
 ## O que é
 
 Os **controles de zoom** ficam na barra inferior, à direita do canvas:
-**Diminuir zoom**, o valor atual em porcentagem, **Aumentar zoom** e
+**Reduzir**, o valor atual em porcentagem, **Ampliar** e
 **Ajustar à janela**.
 
 ## Para que serve
@@ -11,7 +11,7 @@ exato, sem depender da roda do mouse.
 
 ## Como usar
 
-1. Clique em **Diminuir zoom** ou **Aumentar zoom** para passar ao valor
+1. Clique em **Reduzir** ou **Ampliar** para passar ao valor
    anterior ou seguinte da escala (de 10% a 800%).
 2. Clique no valor em porcentagem para escolher 50%, 75%, 100%, 150%, 200%
    ou 400%, ou para ajustar à janela.

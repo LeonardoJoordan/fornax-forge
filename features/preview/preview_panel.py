@@ -170,7 +170,12 @@ class PreviewPanel(QWidget):
 
         self.lbl_navigation_kind = QLabel(tr("Item"))
         self.lbl_navigation_kind.setObjectName("previewNavigationLabel")
-        self.lbl_navigation_kind.setFixedWidth(48)
+        # Largura do maior nome no idioma escolhido, para as setas não mudarem de
+        # lugar ao trocar de modo. "Elemento", em espanhol, não cabia em 48 px.
+        self.lbl_navigation_kind.ensurePolished()
+        metrics = self.lbl_navigation_kind.fontMetrics()
+        widest = max(metrics.horizontalAdvance(tr(kind)) for kind in ("Item", "Folha", "Quadro"))
+        self.lbl_navigation_kind.setFixedWidth(max(48, widest + 12))
         self.lbl_navigation_kind.setAlignment(Qt.AlignmentFlag.AlignCenter)
         page_navigation.addWidget(self.lbl_navigation_kind)
 

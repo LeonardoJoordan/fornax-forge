@@ -1089,8 +1089,9 @@ def install_frontend(w):
         button.setFixedSize(30, 30)
         tools.addWidget(button)
     toolbar_separator()
-    for name, control in [('X', w.spin_pos_x), ('Y', w.spin_pos_y), ('L', p.spin_w), ('A', p.spin_h)]:
-        if name == 'L':
+    # Iniciais de largura e altura.
+    for name, control in [('X', w.spin_pos_x), ('Y', w.spin_pos_y), (tr('L'), p.spin_w), (tr('A'), p.spin_h)]:
+        if control is p.spin_w:
             toolbar_separator()
         tools.addWidget(compact(name, control, 'mm', centered=True))
     p.chk_proporcao.setText('')
@@ -1913,7 +1914,6 @@ def install_frontend(w):
     align_separator = QFrame()
     align_separator.setObjectName('textAlignmentSeparator')
     align_separator.setFixedSize(1, 22)
-    t.alignment_widget = align_separator  # o tutorial usa a altura do bloco
     themed_style(align_separator, 'QFrame#textAlignmentSeparator { background: @border_strong@; border: none; }')
     alignment_layout.addSpacing(10)
     alignment_layout.addWidget(align_separator)
@@ -1994,8 +1994,8 @@ def install_frontend(w):
     w.chk_doc_proporcao.setToolTip(tr('Manter a proporção do documento'))
     w.chk_doc_proporcao.setFixedSize(30, 30)
     w._refresh_doc_proportion_button()
-    dimensions = row(dl, compact('L', w.spin_phys_w, 'mm', None),
-                     compact('A', w.spin_phys_h, 'mm', None), w.chk_doc_proporcao)
+    dimensions = row(dl, compact(tr('L'), w.spin_phys_w, 'mm', None),
+                     compact(tr('A'), w.spin_phys_h, 'mm', None), w.chk_doc_proporcao)
     dimensions.setStretch(0, 1)
     dimensions.setStretch(1, 1)
     table_fields_heading = property_heading(dl, tr('CAMPOS DA TABELA'), separated=True)

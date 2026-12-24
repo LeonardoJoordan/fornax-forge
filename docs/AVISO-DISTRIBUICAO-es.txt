@@ -1,0 +1,11 @@
+﻿FORNAX Forge es software libre, con licencia GNU General Public License versión 3 exclusivamente (GPL-3.0-only). El texto de la licencia está en el archivo LICENSE, y los avisos de los componentes externos están en la carpeta «docs/licenses».
+
+Copyright © 2026 Leonardo Joordan Belisário Lima da Silva.
+
+El nombre FORNAX Forge y el logotipo identifican el proyecto oficial. La licencia del programa no autoriza a presentar versiones modificadas como oficiales ni a sugerir el respaldo del autor. Consulte TRADEMARKS.md.
+
+Antes de redistribuir este instalador, el distribuidor debe revisar el inventario del paquete final y volver a ejecutar la compilación con script_nuitka.py. El uso de PySide6/Qt obtenido de PyPI supone cumplir las condiciones comunitarias LGPL/GPL; una licencia comercial de Qt exige archivos obtenidos por los canales comerciales correspondientes.
+
+Al distribuir el programa, conserve la licencia, los avisos de autoría y los derechos concedidos por la GPL. Ponga a disposición el código fuente de la versión distribuida por el medio que exige la licencia.
+
+Este texto es una orientación técnica de cumplimiento y no sustituye el asesoramiento jurídico para un caso concreto.

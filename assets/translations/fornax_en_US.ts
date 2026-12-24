@@ -154,16 +154,6 @@
       <translation>1 template exported successfully!</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/main_window.py" line="735" />
-      <source>&lt;b&gt;AVISO:&lt;/b&gt; {mensagem}</source>
-      <translation>&lt;b&gt;WARNING:&lt;/b&gt; {mensagem}</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="30" />
-      <source>&lt;b&gt;Ação para todos os conflitos:&lt;/b&gt;</source>
-      <translation>&lt;b&gt;Action for all conflicts:&lt;/b&gt;</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="461" />
       <source>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Geração de material personalizado em lote.&lt;br&gt;&lt;br&gt;Desenvolvido por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado sob a GNU GPL v3 exclusivamente.&lt;br&gt;&lt;br&gt;Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source>
       <translation>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Personalized batch material generation.&lt;br&gt;&lt;br&gt;Developed by Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licensed under GNU GPL v3 only.&lt;br&gt;&lt;br&gt;Interface built with &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation>
@@ -184,19 +174,9 @@
       <translation>&lt;b&gt;Preset:&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../../features/editor/editor_window.py" line="1113" />
-      <source>&lt;b&gt;Seu modelo foi salvo com sucesso!&lt;/b&gt;&lt;br&gt;&lt;br&gt;Deseja sair do editor?</source>
-      <translation>&lt;b&gt;Your template was saved successfully!&lt;/b&gt;&lt;br&gt;&lt;br&gt;Do you want to close the editor?</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/editor_window.py" line="707" />
       <source>&lt;b&gt;Você tem alterações não salvas neste modelo.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Gostaria de salvá-las antes de sair?</source>
       <translation>&lt;b&gt;This template has unsaved changes.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Would you like to save them before closing?</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="1105" />
-      <source>&lt;b&gt;{aviso}&lt;/b&gt;&lt;br&gt;&lt;br&gt;Se você prosseguir para a edição, a fonte será substituída pela fonte padrão do sistema e o modelo sofrerá uma mudança visual.</source>
-      <translation>&lt;b&gt;{aviso}&lt;/b&gt;&lt;br&gt;&lt;br&gt;If you continue editing, the font will be replaced with the system default and the template appearance will change.</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="91" />
@@ -219,11 +199,6 @@
       <translation>The preset '{nome}' already exists. Do you want to overwrite it?</translation>
     </message>
     <message>
-      <location filename="../../features/editor/properties.py" line="907" />
-      <source>A variável só pode conter letras (sem acentos), números e subtraços (_). Remova espaços ou símbolos.</source>
-      <translation>A variable can contain only unaccented letters, numbers, and underscores (_). Remove spaces or symbols.</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="446" />
       <source>ADICIONAR AO MODELO</source>
       <translation>ADD TO TEMPLATE</translation>
@@ -242,16 +217,6 @@
       <location filename="../../features/workspace/main_window.py" line="1387" />
       <source>AVISO: a tabela está vazia. Nada a gerar.</source>
       <translation>WARNING: the table is empty. Nothing to generate.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="1109" />
-      <source>Abrir mesmo assim</source>
-      <translation>Open anyway</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="438" />
-      <source>Abrir pasta de modelos</source>
-      <translation>Open templates folder</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="835" />
@@ -364,16 +329,6 @@
       <translation>Drag to create a vertical guide</translation>
     </message>
     <message>
-      <location filename="../../features/editor/frontend.py" line="701" />
-      <source>Arredonda as extremidades da linha, limitado à metade da espessura.</source>
-      <translation>Rounds the line ends, limited to half its thickness.</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="649" />
-      <source>Arredondados</source>
-      <translation>Rounded</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="700" />
       <source>Arredondamento</source>
       <translation>Rounding</translation>
@@ -407,16 +362,6 @@
       <translation>Missing variable</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/main_window.py" line="1403" />
-      <source>Aviso: links desativados em PNG</source>
-      <translation>Warning: links disabled in PNG</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="772" />
-      <source>Aviso: template_v3.json não encontrado.</source>
-      <translation>Warning: template_v3.json was not found.</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/properties.py" line="689" />
       <source>Base</source>
       <translation>Bottom</translation>
@@ -445,11 +390,6 @@
       <location filename="../../features/editor/frontend.py" line="1030" />
       <source>CAMPOS DA TABELA</source>
       <translation>TABLE FIELDS</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="223" />
-      <source>Calculando capacidade…</source>
-      <translation>Calculating capacity…</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="483" />
@@ -505,16 +445,6 @@
       <translation>Paste from Excel or Google Sheets with Ctrl+V</translation>
     </message>
     <message>
-      <location filename="../../features/editor/frontend.py" line="769" />
-      <source>Comprimento</source>
-      <translation>Length</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="403" />
-      <source>Configuração de exportação…</source>
-      <translation>Export settings…</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="1202" />
       <source>Configuração salva: sequência automática{estado}</source>
       <translation>Settings saved: automatic sequence{estado}</translation>
@@ -523,11 +453,6 @@
       <location filename="../../features/workspace/main_window.py" line="1200" />
       <source>Configuração salva: {nome}{estado}</source>
       <translation>Settings saved: {nome}{estado}</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="18" />
-      <source>Configurações de exportação</source>
-      <translation>Export settings</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="355" />
@@ -605,11 +530,6 @@
       <translation>Undo</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="196" />
-      <source>Dimensões do modelo na folha (largura × altura):</source>
-      <translation>Template dimensions on sheet (width × height):</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/properties.py" line="679" />
       <source>Direita</source>
       <translation>Right</translation>
@@ -660,11 +580,6 @@
       <location filename="../../features/workspace/frontend.py" line="161" />
       <source>Editar modelo</source>
       <translation>Edit template</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/editor_window.py" line="104" />
-      <source>Editor de modelos — FORNAX Forge</source>
-      <translation>Template Editor — FORNAX Forge</translation>
     </message>
     <message>
       <location filename="../../features/editor/editor_window.py" line="1011" />
@@ -764,11 +679,6 @@
       <translation>Choose a profile for the application appearance.</translation>
     </message>
     <message>
-      <location filename="../../features/editor/frontend.py" line="450" />
-      <source>Escolha uma forma e arraste no canvas. Shift restringe proporções ou ângulo; Esc cancela.</source>
-      <translation>Choose a shape and drag on the canvas. Shift constrains proportions or angle; Esc cancels.</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/settings_dialogs.py" line="84" />
       <source>Escolher cor</source>
       <translation>Choose color</translation>
@@ -789,38 +699,9 @@
       <translation>This ZIP file does not contain templates compatible with FORNAX Forge.</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/main_window.py" line="1404" />
-      <source>Este modelo possui links ativos, mas o formato de saída atual é PNG.
-
-Os links funcionam somente em PDF. Deseja continuar e gerar as imagens sem links?</source>
-      <translation>This template has active links, but the current output format is PNG.
-
-Links work only in PDF. Do you want to continue and generate images without links?</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="734" />
-      <source>Este modelo usa fontes não encontradas no sistema: {fontes}</source>
-      <translation>This template uses fonts that are not installed: {fontes}</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="732" />
-      <source>Este modelo usa uma fonte não encontrada no sistema: {fontes}</source>
-      <translation>This template uses a font that is not installed: {fontes}</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="466" />
       <source>Este programa utiliza Qt for Python (PySide6), disponibilizado sob opções de licença LGPLv3/GPLv3 ou comercial. Os componentes de terceiros permanecem sob suas próprias licenças. Consulte os avisos incluídos no pacote de distribuição.</source>
       <translation>This application uses Qt for Python (PySide6), available under LGPLv3/GPLv3 or commercial license options. Third-party components remain under their own licenses. See the notices included in the distribution package.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="1097" />
-      <source>Está faltando a fonte {fontes}.</source>
-      <translation>The font {fontes} is missing.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="1099" />
-      <source>Estão faltando as fontes {fontes}.</source>
-      <translation>The fonts {fontes} are missing.</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="73" />
@@ -881,11 +762,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Expand data table</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="163" />
-      <source>Exportar</source>
-      <translation>Export</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/export_models_dialog.py" line="9" />
       <location filename="../../features/workspace/main_window.py" line="635" />
       <source>Exportar modelos</source>
@@ -907,19 +783,9 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>FORNAX Carbon</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/main_window.py" line="53" />
-      <source>FORNAX Forge — Geração de material personalizado em lote</source>
-      <translation>FORNAX Forge — Personalized Batch Material Generation</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/settings_dialogs.py" line="159" />
       <source>FORNAX Grafite</source>
       <translation>FORNAX Graphite</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/settings_dialogs.py" line="158" />
-      <source>FORNAX Marinho</source>
-      <translation>FORNAX Navy</translation>
     </message>
     <message>
       <location filename="../../features/workspace/settings_dialogs.py" line="159" />
@@ -932,11 +798,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>FORNAX Rose</translation>
     </message>
     <message>
-      <location filename="../../features/generator/workers.py" line="99" />
-      <source>Falha ao adicionar links ao PDF {arquivo}: {erro}</source>
-      <translation>Unable to add links to PDF {arquivo}: {erro}</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="431" />
       <source>Falha ao duplicar modelo:
 {erro}</source>
@@ -947,13 +808,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/workspace/main_window.py" line="500" />
       <source>Falha ao excluir: {erro}</source>
       <translation>Unable to delete: {erro}</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="666" />
-      <source>Falha ao gerar o arquivo ZIP:
-{erro}</source>
-      <translation>Unable to create the ZIP file:
-{erro}</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="617" />
@@ -988,25 +842,9 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Print sheet</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="169" />
-      <source>Folha de saída (largura × altura):</source>
-      <translation>Output sheet (width × height):</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="856" />
       <source>Fonte</source>
       <translation>Font</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="101" />
-      <location filename="../../features/workspace/main_window.py" line="1102" />
-      <source>Fonte ausente</source>
-      <translation>Missing font</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="101" />
-      <source>Fontes ausentes</source>
-      <translation>Missing fonts</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="447" />
@@ -1018,11 +856,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/editor/frontend.py" line="485" />
       <source>Foto, logo ou QR</source>
       <translation>Photo, logo, or QR code</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="390" />
-      <source>GUIAS</source>
-      <translation>GUIDES</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="749" />
@@ -1067,16 +900,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Enable crop marks</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="231" />
-      <source>Habilitar margem de sangria</source>
-      <translation>Enable bleed margin</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="151" />
-      <source>Habilitar múltiplos itens por página</source>
-      <translation>Enable multiple items per page</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="405" />
       <source>Idioma</source>
       <translation>Language</translation>
@@ -1103,12 +926,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Images (*.png)</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="162" />
-      <location filename="../../features/workspace/import_models_dialog.py" line="45" />
-      <source>Importar</source>
-      <translation>Import</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="507" />
       <source>Importar modelos</source>
       <translation>Import templates</translation>
@@ -1122,21 +939,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/workspace/main_window.py" line="612" />
       <source>Importação concluída</source>
       <translation>Import complete</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="11" />
-      <source>Importação de modelos</source>
-      <translation>Import templates</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="321" />
-      <source>Imposição desativada (1 item por arquivo)</source>
-      <translation>Imposition disabled (1 item per file)</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="240" />
-      <source>Impressão</source>
-      <translation>Printing</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="677" />
@@ -1223,11 +1025,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Row {row}  /  {column}    ·    Double-click to edit</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="442" />
-      <source>Log de processamento</source>
-      <translation>Processing log</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="208" />
       <source>MODELO</source>
       <translation>TEMPLATE</translation>
@@ -1273,11 +1070,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Template deleted: {nome}</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="45" />
-      <source>Modelo no ZIP</source>
-      <translation>Template in ZIP</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="479" />
       <source>Modelo renomeado: '{anterior}' → '{novo}'</source>
       <translation>Template renamed: '{anterior}' → '{novo}'</translation>
@@ -1311,12 +1103,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/preview/preview_panel.py" line="83" />
       <source>Nenhum modelo selecionado</source>
       <translation>No template selected</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="344" />
-      <location filename="../../features/editor/frontend.py" line="1209" />
-      <source>Nenhum objeto</source>
-      <translation>No object</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="788" />
@@ -1366,11 +1152,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/workspace/frontend.py" line="433" />
       <source>Novo modelo</source>
       <translation>New template</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="122" />
-      <source>Novo nome</source>
-      <translation>New name</translation>
     </message>
     <message>
       <location filename="../../features/editor/editor_window.py" line="1799" />
@@ -1425,11 +1206,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Selected object</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="45" />
-      <source>Observação</source>
-      <translation>Notes</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main.py" line="40" />
       <source>Ocorreu um erro inesperado e o sistema precisa ser encerrado.</source>
       <translation>An unexpected error occurred and the application must close.</translation>
@@ -1472,24 +1248,9 @@ Links work only in PDF. Do you want to continue and generate images without link
 {arquivo}</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/main_window.py" line="182" />
-      <source>PDF agrupado</source>
-      <translation>Combined PDF</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="181" />
-      <source>PDF por item</source>
-      <translation>PDF per item</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="587" />
       <source>PREENCHIMENTO</source>
       <translation>FILL</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="507" />
-      <source>Pacotes de modelos ZIP (*.zip)</source>
-      <translation>Template ZIP packages (*.zip)</translation>
     </message>
     <message>
       <location filename="../../features/workspace/settings_dialogs.py" line="55" />
@@ -1517,16 +1278,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Position</translation>
     </message>
     <message>
-      <location filename="../../features/editor/frontend.py" line="484" />
-      <source>Preenchimento e borda</source>
-      <translation>Fill and outline</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="402" />
-      <source>Programa</source>
-      <translation>Application</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="837" />
       <source>Propriedades</source>
       <translation>Properties</translation>
@@ -1542,11 +1293,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/preview/preview_panel.py" line="127" />
       <source>Próximo item</source>
       <translation>Next item</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="1067" />
-      <source>Página 1 de 1</source>
-      <translation>Page 1 of 1</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="475" />
@@ -1624,30 +1370,9 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Rename preset</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="32" />
-      <source>Renomear todos</source>
-      <translation>Rename all</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="45" />
-      <source>Resolução de conflito</source>
-      <translation>Conflict resolution</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="831" />
       <source>Restaurar original</source>
       <translation>Restore original</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="648" />
-      <source>Retos</source>
-      <translation>Straight</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="344" />
-      <location filename="../../features/editor/frontend.py" line="1209" />
-      <source>SELEÇÃO</source>
-      <translation>SELECTION</translation>
     </message>
     <message>
       <location filename="../../features/editor/editor_window.py" line="710" />
@@ -1706,17 +1431,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Select output folder</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/export_models_dialog.py" line="14" />
-      <location filename="../../features/workspace/import_models_dialog.py" line="23" />
-      <source>Selecionar/desmarcar todos</source>
-      <translation>Select/deselect all</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="73" />
-      <source>Selecione o modelo</source>
-      <translation>Select a template</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="1068" />
       <source>Selecione um modelo na lista antes de configurar.</source>
       <translation>Select a template from the list before opening settings.</translation>
@@ -1739,7 +1453,7 @@ Links work only in PDF. Do you want to continue and generate images without link
     <message>
       <location filename="../../features/editor/properties.py" line="920" />
       <source>Selecione um trecho de texto para transformá-lo em opcional.</source>
-      <translation>Select a text segment first to make it optional.</translation>
+      <translation>Select a piece of text to make it optional.</translation>
     </message>
     <message>
       <location filename="../../features/spreadsheet/frontend.py" line="154" />
@@ -1782,11 +1496,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Synchronize all four corner radii</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="458" />
-      <source>Sobre</source>
-      <translation>About</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="459" />
       <location filename="../../features/workspace/frontend.py" line="460" />
       <source>Sobre o FORNAX Forge</source>
@@ -1796,11 +1505,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/generator/export_dialog.py" line="484" />
       <source>Sobrescrever</source>
       <translation>Overwrite</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="45" />
-      <source>Status</source>
-      <translation>Status</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="844" />
@@ -1816,11 +1520,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/workspace/import_models_dialog.py" line="121" />
       <source>Substituir</source>
       <translation>Replace</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="31" />
-      <source>Substituir todos</source>
-      <translation>Replace all</translation>
     </message>
     <message>
       <location filename="../../features/editor/editor_window.py" line="1111" />
@@ -1844,11 +1543,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>TYPOGRAPHY</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="445" />
-      <source>Tabela de dados fixa</source>
-      <translation>Pin data table</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="856" />
       <source>Tamanho</source>
       <translation>Size</translation>
@@ -1870,11 +1564,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <translation>Theme unavailable</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="404" />
-      <source>Temas…</source>
-      <translation>Themes…</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="483" />
       <location filename="../../features/editor/frontend.py" line="1013" />
       <location filename="../../features/workspace/settings_dialogs.py" line="55" />
@@ -1894,7 +1583,7 @@ Links work only in PDF. Do you want to continue and generate images without link
     <message>
       <location filename="../../features/editor/properties.py" line="925" />
       <source>Um trecho opcional precisa conter pelo menos uma variável válida (ex.: {Nome}) para funcionar.</source>
-      <translation>An optional segment must contain at least one valid variable (for example, {Nome}).</translation>
+      <translation>An optional section must contain at least one valid variable (for example, {Nome}) to work.</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="84" />
@@ -1905,13 +1594,6 @@ Links work only in PDF. Do you want to continue and generate images without link
       <location filename="../../features/preview/preview_panel.py" line="190" />
       <source>Visualize um item ou a folha final conforme a predefinição de impressão.</source>
       <translation>Preview an item or the final sheet using the selected print preset.</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="356" />
-      <source>Você alterou as configurações padrão.
-Dê um nome para salvar esta predefinição:</source>
-      <translation>You changed the default settings.
-Enter a name to save this preset:</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1479" />
@@ -1956,8 +1638,8 @@ Enter a name to save this preset:</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1492" />
-      <source>{tempo:.1f} segundos</source>
-      <translation>{tempo:.1f} seconds</translation>
+      <source>{tempo} segundos</source>
+      <translation>{tempo} seconds</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="770" />
@@ -1965,24 +1647,9 @@ Enter a name to save this preset:</translation>
       <translation>Angle</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="529" />
-      <source>ℹ️ O arquivo gerado terá as dimensões exatas do modelo original (1 item por arquivo).</source>
-      <translation>ℹ️ The generated file will use the exact dimensions of the original template (1 item per file).</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="1499" />
       <source>⏱️ Tempo total: {tempo}</source>
       <translation>⏱️ Total time: {tempo}</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="526" />
-      <source>⚙️ Configure a folha e as dimensões do modelo para um resultado preciso.</source>
-      <translation>⚙️ Set the sheet and template dimensions for an accurate result.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="112" />
-      <source>⚠️ Já existe</source>
-      <translation>⚠️ Already exists</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="110" />
@@ -2006,30 +1673,10 @@ Enter a name to save this preset:</translation>
       <translation>⚡ Hybrid mode: generating cache with {threads} threads…</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="339" />
-      <source>✅ Capacidade: {capacidade} itens por página ({colunas}×{linhas})</source>
-      <translation>✅ Capacity: {capacidade} items per page ({colunas}×{linhas})</translation>
-    </message>
-    <message>
       <location filename="../../features/generator/manager.py" line="193" />
       <location filename="../../features/generator/manager.py" line="217" />
       <source>✅ Processo finalizado com sucesso!</source>
       <translation>✅ Process completed successfully!</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/import_models_dialog.py" line="138" />
-      <source>✨ Novo</source>
-      <translation>✨ New</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="345" />
-      <source>❌ Modelo muito grande para a página!</source>
-      <translation>❌ Template is too large for the page!</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/main_window.py" line="300" />
-      <source>🌱 Primeiro uso detectado. Preparando modelo de exemplo…</source>
-      <translation>🌱 First launch detected. Preparing sample template…</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1447" />
@@ -2040,11 +1687,6 @@ Enter a name to save this preset:</translation>
       <location filename="../../features/generator/manager.py" line="51" />
       <source>📋 Planejando produção…</source>
       <translation>📋 Planning production…</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/manager.py" line="104" />
-      <source>📚 Imposição: {itens} itens em {folhas} folhas (capacidade: {capacidade} por folha).</source>
-      <translation>📚 Imposition: {itens} items on {folhas} sheets (capacity: {capacidade} per sheet).</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="656" />
@@ -2077,11 +1719,6 @@ Enter a name to save this preset:</translation>
       <translation>🚀 Distributing work across {threads} threads…</translation>
     </message>
     <message>
-      <location filename="../../features/generator/manager.py" line="137" />
-      <source>🚀 Processando {arquivos} arquivos em {threads} threads…</source>
-      <translation>🚀 Processing {arquivos} files with {threads} threads…</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/main_window.py" line="1409" />
       <source>🛑 Geração cancelada para alteração de formato.</source>
       <translation>🛑 Generation canceled to change the format.</translation>
@@ -2102,19 +1739,9 @@ Enter a name to save this preset:</translation>
       <translation>Open the selected template in the editor</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="229" />
-      <source>Adicionar marcas para orientar o corte dos itens</source>
-      <translation>Add marks to guide item cutting</translation>
-    </message>
-    <message>
       <location filename="../../features/generator/export_dialog.py" line="86" />
       <source>Clique em um campo para inseri-lo no padrão de nomenclatura.</source>
       <translation>Click a field to insert it into the naming pattern.</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="157" />
-      <source>Criar um modelo em branco</source>
-      <translation>Create a blank template</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="68" />
@@ -2122,34 +1749,9 @@ Enter a name to save this preset:</translation>
       <translation>Defines file names using fields such as {Nome}.</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="171" />
-      <source>Definir o tamanho físico da folha de saída</source>
-      <translation>Set the physical size of the output sheet</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="198" />
-      <source>Definir o tamanho físico de cada item impresso</source>
-      <translation>Set the physical size of each printed item</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="158" />
-      <source>Duplicar o modelo selecionado</source>
-      <translation>Duplicate the selected template</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="263" />
       <source>Escolher a pasta de destino</source>
       <translation>Choose the destination folder</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="159" />
-      <source>Excluir o modelo selecionado</source>
-      <translation>Delete the selected template</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="163" />
-      <source>Exportar modelos para um pacote ZIP</source>
-      <translation>Export templates to a ZIP package</translation>
     </message>
     <message>
       <location filename="../../features/workspace/frontend.py" line="283" />
@@ -2157,39 +1759,14 @@ Enter a name to save this preset:</translation>
       <translation>Generate files using the table data</translation>
     </message>
     <message>
-      <location filename="../../features/workspace/frontend.py" line="162" />
-      <source>Importar modelos de um pacote ZIP</source>
-      <translation>Import templates from a ZIP package</translation>
-    </message>
-    <message>
       <location filename="../../features/generator/export_dialog.py" line="97" />
       <source>Inserir este campo no padrão de nomenclatura</source>
       <translation>Insert this field into the naming pattern</translation>
     </message>
     <message>
-      <location filename="../../features/generator/export_dialog.py" line="153" />
-      <source>Organizar vários itens em cada folha de saída</source>
-      <translation>Arrange multiple items on each output sheet</translation>
-    </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="160" />
-      <source>Renomear o modelo selecionado</source>
-      <translation>Rename the selected template</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="233" />
-      <source>Reservar uma margem adicional ao redor dos itens</source>
-      <translation>Reserve an additional margin around items</translation>
-    </message>
-    <message>
       <location filename="../../features/workspace/frontend.py" line="275" />
       <source>Selecionar o formato dos arquivos gerados</source>
       <translation>Select the generated file format</translation>
-    </message>
-    <message>
-      <location filename="../../features/generator/export_dialog.py" line="127" />
-      <source>Selecionar ou gerenciar configurações de impressão salvas</source>
-      <translation>Select or manage saved print settings</translation>
     </message>
     <message>
       <location filename="../../features/generator/export_dialog.py" line="129" />
@@ -2226,10 +1803,6 @@ Enter a name to save this preset:</translation>
       <translation>Page actions</translation>
     </message>
     <message>
-      <source>+ Página</source>
-      <translation>+ Page</translation>
-    </message>
-    <message>
       <source>Limpar página</source>
       <translation>Clear page</translation>
     </message>
@@ -2246,16 +1819,8 @@ Enter a name to save this preset:</translation>
       <translation>Remove this page from the template? This action can be undone.</translation>
     </message>
     <message>
-      <source>A exportação de modelos com frente e verso ainda está em implementação.</source>
-      <translation>Exporting two-page templates is still being implemented.</translation>
-    </message>
-    <message>
       <source>A variável só pode conter letras, números e subtraços (_). Remova espaços ou símbolos.</source>
       <translation>The variable may contain only letters, numbers, and underscores (_). Remove spaces or symbols.</translation>
-    </message>
-    <message>
-      <source>A imposição de modelos com frente e verso ainda está em implementação. Selecione a definição do modelo para exportar as duas páginas diretamente.</source>
-      <translation>Imposition for two-page templates is still being implemented. Select the template definition to export both pages directly.</translation>
     </message>
     <message>
       <source>🚀 Processando {itens} itens em {threads} threads…</source>
@@ -2268,10 +1833,6 @@ Enter a name to save this preset:</translation>
     <message>
       <source>📚 Imposição: {itens} itens em {folhas} folhas físicas (capacidade: {capacidade} por folha).</source>
       <translation>📚 Imposition: {itens} items on {folhas} physical sheets (capacity: {capacidade} per sheet).</translation>
-    </message>
-    <message>
-      <source>↔️ Frente e verso alinhados para folha vertical com virada lateral.</source>
-      <translation>↔️ Front and back aligned for portrait sheets with side-edge flipping.</translation>
     </message>
     <message>
       <source>📄 PDF por folha: cada arquivo terá frente e verso.</source>
@@ -2314,23 +1875,9 @@ Enter a name to save this preset:</translation>
       <translation>Page {numero} actions</translation>
     </message>
     <message>
-      <source>Adicionar o verso ao modelo</source>
-      <translation>Add a back page to the template</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" />
       <source>MÁSCARA</source>
       <translation>MASK</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" />
-      <source>Cancelar mascaramento</source>
-      <translation>Cancel masking</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" />
-      <source>Concluir mascaramento</source>
-      <translation>Finish masking</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" />
@@ -2361,11 +1908,6 @@ Enter a name to save this preset:</translation>
       <location filename="../../features/editor/frontend.py" />
       <source>Crie uma forma fechada para utilizá-la como máscara.</source>
       <translation>Create a closed shape to use it as a mask.</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" />
-      <source>Mascarar com</source>
-      <translation>Mask with</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" />
@@ -2558,7 +2100,7 @@ Enter a name to save this preset:</translation>
     </message>
     <message>
       <source>Cantos retos</source>
-      <translation>Straight corners</translation>
+      <translation>Square corners</translation>
     </message>
     <message>
       <source>Cantos arredondados</source>
@@ -2585,52 +2127,16 @@ Enter a name to save this preset:</translation>
       <translation>+ Image</translation>
     </message>
     <message>
-      <source>Usar como moldura…</source>
-      <translation>Use as a frame…</translation>
-    </message>
-    <message>
-      <source>Colocar em uma moldura…</source>
-      <translation>Place in a frame…</translation>
-    </message>
-    <message>
-      <source>Moldura ativa</source>
-      <translation>Frame active</translation>
-    </message>
-    <message>
       <source>Ajustar imagem</source>
       <translation>Adjust image</translation>
-    </message>
-    <message>
-      <source>Remover da moldura</source>
-      <translation>Remove from frame</translation>
-    </message>
-    <message>
-      <source>Colocar na moldura</source>
-      <translation>Place in frame</translation>
     </message>
     <message>
       <source>Inserir imagem</source>
       <translation>Insert image</translation>
     </message>
     <message>
-      <source>Crie uma forma fechada para utilizá-la como moldura.</source>
-      <translation>Create a closed shape to use it as a frame.</translation>
-    </message>
-    <message>
-      <source>Não há imagens disponíveis para usar na moldura.</source>
-      <translation>There are no images available to use in the frame.</translation>
-    </message>
-    <message>
       <source>IMAGEM VARIÁVEL</source>
       <translation>VARIABLE IMAGE</translation>
-    </message>
-    <message>
-      <source>Usar máscara</source>
-      <translation>Use mask</translation>
-    </message>
-    <message>
-      <source>Usar imagem indicada na tabela</source>
-      <translation>Use image specified in the table</translation>
     </message>
     <message>
       <source>Ex.: Foto</source>
@@ -2650,7 +2156,7 @@ Enter a name to save this preset:</translation>
     </message>
     <message>
       <source>Enquadramento</source>
-      <translation>Fitting</translation>
+      <translation>Fit</translation>
     </message>
     <message>
       <source>A pasta das imagens é escolhida na tela principal.</source>
@@ -2679,28 +2185,12 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>Interactive tutorial</translation>
     </message>
     <message>
-      <source>Tutorial completo</source>
-      <translation>Complete tutorial</translation>
-    </message>
-    <message>
-      <source>Primeiros passos</source>
-      <translation>Getting started</translation>
-    </message>
-    <message>
       <source>Personalização</source>
       <translation>Personalization</translation>
     </message>
     <message>
       <source>Editor</source>
       <translation>Editor</translation>
-    </message>
-    <message>
-      <source>Recursos avançados</source>
-      <translation>Advanced features</translation>
-    </message>
-    <message>
-      <source>Exportação</source>
-      <translation>Export</translation>
     </message>
     <message>
       <source>Assinatura {numero}</source>
@@ -2772,10 +2262,6 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>Clear Formatting</translation>
     </message>
     <message>
-      <source>Pular tutorial</source>
-      <translation>Skip tutorial</translation>
-    </message>
-    <message>
       <source>Voltar</source>
       <translation>Back</translation>
     </message>
@@ -2784,184 +2270,16 @@ Click the icon to check or uncheck the entire column.</translation>
       <translation>Continue</translation>
     </message>
     <message>
-      <source>ETAPA {atual} DE {total}</source>
-      <translation>STEP {atual} OF {total}</translation>
-    </message>
-    <message>
       <source>Começar</source>
       <translation>Start</translation>
-    </message>
-    <message>
-      <source>Vamos criar a estrutura básica de um modelo. O tutorial abrirá um editor vazio, mas só salvará algo se você escolher salvar ao final.</source>
-      <translation>Let’s create the basic structure of a template. The tutorial will open an empty editor, but it will only save something if you choose to save at the end.</translation>
-    </message>
-    <message>
-      <source>Adicione um campo de texto</source>
-      <translation>Add a text field</translation>
-    </message>
-    <message>
-      <source>Clique em Texto. O programa criará uma caixa no documento e abrirá suas propriedades.</source>
-      <translation>Click Text. The program will create a box in the document and open its properties.</translation>
-    </message>
-    <message>
-      <source>Conteúdo personalizado</source>
-      <translation>Personalized content</translation>
-    </message>
-    <message>
-      <source>A caixa começa com {campo}. Um nome entre chaves é um placeholder: cada linha da tabela poderá substituir esse trecho por um conteúdo diferente.</source>
-      <translation>The box starts with {campo}. A name in braces is a placeholder: each table row can replace this section with different content.</translation>
     </message>
     <message>
       <source>Campos da tabela</source>
       <translation>Table fields</translation>
     </message>
     <message>
-      <source>Todo placeholder usado no modelo aparece aqui. Ao salvar, ele se transforma em uma coluna da tabela da tela principal.</source>
-      <translation>Every placeholder used in the template appears here. When you save, it becomes a column in the table on the main screen.</translation>
-    </message>
-    <message>
       <source>Salve o modelo</source>
       <translation>Save the template</translation>
-    </message>
-    <message>
-      <source>Quando o modelo estiver pronto, use Salvar modelo. Você poderá escolher o nome e voltar à tela principal para preencher os dados.</source>
-      <translation>When the template is ready, use Save template. You can choose its name and return to the main screen to fill in the data.</translation>
-    </message>
-    <message>
-      <source>Primeiros passos concluídos</source>
-      <translation>Getting started completed</translation>
-    </message>
-    <message>
-      <source>Você já conhece o fluxo básico: adicionar conteúdo, criar placeholders e salvar. O editor permanecerá aberto para você continuar praticando.</source>
-      <translation>You now know the basic workflow: add content, create placeholders, and save. The editor will remain open so you can keep practicing.</translation>
-    </message>
-    <message>
-      <source>Você criará um modelo, preencherá dez itens e gerará o primeiro trabalho. O tutorial acompanhará suas ações diretamente nos controles do programa.</source>
-      <translation>You will create a template, fill ten items, and generate your first job. The tutorial will follow your actions directly in the program controls.</translation>
-    </message>
-    <message>
-      <source>Área do documento</source>
-      <translation>Document area</translation>
-    </message>
-    <message>
-      <source>Tudo que permanecer dentro da página fará parte do material gerado. A área externa pode ser usada para organizar objetos.</source>
-      <translation>Everything inside the page will be part of the generated material. The outside area can be used to organize objects.</translation>
-    </message>
-    <message>
-      <source>Digite um nome para reconhecer este modelo. Você pode usar “Meu primeiro modelo”.</source>
-      <translation>Enter a name to identify this template. You can use “My first template”.</translation>
-    </message>
-    <message>
-      <source>Abra o menu Modelo</source>
-      <translation>Open the Template menu</translation>
-    </message>
-    <message>
-      <source>Os modelos definem o visual e os campos personalizados. Clique em Modelo.</source>
-      <translation>Templates define the appearance and custom fields. Click Template.</translation>
-    </message>
-    <message>
-      <source>Adicione texto</source>
-      <translation>Add text</translation>
-    </message>
-    <message>
-      <source>Clique em Texto para adicionar o primeiro conteúdo personalizado.</source>
-      <translation>Click Text to add the first personalized content.</translation>
-    </message>
-    <message>
-      <source>Meu primeiro modelo</source>
-      <translation>My first template</translation>
-    </message>
-    <message>
-      <source>Escolha Encerrar edição para continuar o tutorial na tela principal.</source>
-      <translation>Choose End editing to continue the tutorial on the main screen.</translation>
-    </message>
-    <message>
-      <source>Crie um modelo</source>
-      <translation>Create a template</translation>
-    </message>
-    <message>
-      <source>Clique em Novo modelo para abrir um documento vazio no editor.</source>
-      <translation>Click New template to open an empty document in the editor.</translation>
-    </message>
-    <message>
-      <source>Texto adicionado</source>
-      <translation>Text added</translation>
-    </message>
-    <message>
-      <source>A caixa está selecionada. Os marcadores ao redor dela permitem mudar seu tamanho.</source>
-      <translation>The box is selected. The handles around it let you change its size.</translation>
-    </message>
-    <message>
-      <source>Modelo salvo</source>
-      <translation>Template saved</translation>
-    </message>
-    <message>
-      <source>O novo modelo está selecionado. Os placeholders criaram as colunas nome e programa.</source>
-      <translation>The new template is selected. The placeholders created the name and program columns.</translation>
-    </message>
-    <message>
-      <source>Redimensione a caixa</source>
-      <translation>Resize the box</translation>
-    </message>
-    <message>
-      <source>Arraste um marcador para deixar a caixa mais larga. O texto se adapta ao novo espaço.</source>
-      <translation>Drag a handle to make the box wider. The text adapts to the new space.</translation>
-    </message>
-    <message>
-      <source>Cole dez nomes</source>
-      <translation>Paste ten names</translation>
-    </message>
-    <message>
-      <source>Dez nomes foram copiados. Clique na primeira célula de nome e pressione Ctrl+V.</source>
-      <translation>Ten names were copied. Click the first cell in the name column and press Ctrl+V.</translation>
-    </message>
-    <message>
-      <source>Novo tamanho</source>
-      <translation>New size</translation>
-    </message>
-    <message>
-      <source>A caixa agora possui mais espaço. Textos e outros objetos podem ser redimensionados dessa forma.</source>
-      <translation>The box now has more space. Text and other objects can be resized this way.</translation>
-    </message>
-    <message>
-      <source>Dez linhas de uma vez</source>
-      <translation>Ten rows at once</translation>
-    </message>
-    <message>
-      <source>Uma única colagem preencheu dez linhas. O FORNAX preserva a estrutura copiada de uma planilha.</source>
-      <translation>A single paste filled ten rows. FORNAX preserves the structure copied from a spreadsheet.</translation>
-    </message>
-    <message>
-      <source>Propriedades do texto</source>
-      <translation>Text properties</translation>
-    </message>
-    <message>
-      <source>Aqui você ajusta fonte, tamanho, cor, estilo, alinhamento, entrelinha e recuo.</source>
-      <translation>Here you can adjust font, size, color, style, alignment, line spacing, and indentation.</translation>
-    </message>
-    <message>
-      <source>Complete a segunda coluna</source>
-      <translation>Complete the second column</translation>
-    </message>
-    <message>
-      <source>FORNAX Forge foi copiado dez vezes. Clique na primeira célula de programa e pressione Ctrl+V.</source>
-      <translation>FORNAX Forge was copied ten times. Click the first cell in the program column and press Ctrl+V.</translation>
-    </message>
-    <message>
-      <source>Centralize horizontalmente</source>
-      <translation>Center horizontally</translation>
-    </message>
-    <message>
-      <source>Clique em Centralizar para alinhar as linhas no centro da caixa.</source>
-      <translation>Click Center to align the lines in the center of the box.</translation>
-    </message>
-    <message>
-      <source>Confira o preview</source>
-      <translation>Check the preview</translation>
-    </message>
-    <message>
-      <source>As duas colunas estão preenchidas. Selecione uma linha diferente para ver o preview acompanhar o item.</source>
-      <translation>Both columns are filled. Select a different row to see the preview follow the item.</translation>
     </message>
     <message>
       <source>Alinhamento horizontal</source>
@@ -2972,678 +2290,26 @@ Click the icon to check or uncheck the entire column.</translation>
     <message><source>Recolher barra da tabela</source><translation>Collapse table toolbar</translation></message>
     <message><source>Expandir barra da tabela</source><translation>Expand table toolbar</translation></message>
     <message>
-      <source>O conteúdo agora está centralizado entre as laterais da caixa.</source>
-      <translation>The content is now centered between the sides of the box.</translation>
-    </message>
-    <message>
-      <source>Exclua as linhas</source>
-      <translation>Delete the rows</translation>
-    </message>
-    <message>
-      <source>Clique no cabeçalho da primeira linha e, com Shift, clique no da última. Depois clique em Excluir.</source>
-      <translation>Click the first row header, then Shift-click the last one. Then click Delete.</translation>
-    </message>
-    <message>
-      <source>Centralize verticalmente</source>
-      <translation>Center vertically</translation>
-    </message>
-    <message>
-      <source>Clique em Meio para posicionar o texto no centro vertical da caixa.</source>
-      <translation>Click Middle to place the text in the vertical center of the box.</translation>
-    </message>
-    <message>
-      <source>Cole duas colunas</source>
-      <translation>Paste two columns</translation>
-    </message>
-    <message>
-      <source>Os nomes e o programa foram copiados juntos. Clique na primeira célula de nome e pressione Ctrl+V.</source>
-      <translation>The names and program were copied together. Click the first cell in the name column and press Ctrl+V.</translation>
-    </message>
-    <message>
-      <source>Centralizado nos dois sentidos</source>
-      <translation>Centered both ways</translation>
-    </message>
-    <message>
-      <source>Os alinhamentos horizontal e vertical são independentes e agora estão centralizados.</source>
-      <translation>Horizontal and vertical alignment are independent and are now both centered.</translation>
-    </message>
-    <message>
-      <source>Use seus dados existentes</source>
-      <translation>Use your existing data</translation>
-    </message>
-    <message>
-      <source>Você pode copiar várias linhas e colunas do Excel, Google Sheets ou LibreOffice. Selecione dois itens diferentes para conferir o preview.</source>
-      <translation>You can copy multiple rows and columns from Excel, Google Sheets, or LibreOffice. Select two different items to check the preview.</translation>
-    </message>
-    <message>
-      <source>Cole o conteúdo do exercício</source>
-      <translation>Paste the exercise content</translation>
-    </message>
-    <message>
-      <source>O texto foi copiado. Dê dois cliques na caixa, pressione Ctrl+A e depois Ctrl+V.</source>
-      <translation>The text was copied. Double-click the box, press Ctrl+A, and then Ctrl+V.</translation>
-    </message>
-    <message>
-      <source>Escolha o destino</source>
-      <translation>Choose the destination</translation>
-    </message>
-    <message>
-      <source>Clique nos três pontos e escolha a pasta onde os trabalhos serão armazenados.</source>
-      <translation>Click the three dots and choose the folder where jobs will be stored.</translation>
-    </message>
-    <message>
-      <source>Placeholders e trecho opcional</source>
-      <translation>Placeholders and optional section</translation>
-    </message>
-    <message>
-      <source>nome e programa viraram campos da tabela. O trecho entre barras verticais só aparece quando programa possui conteúdo; um placeholder obrigatório vazio oculta a caixa inteira.</source>
-      <translation>name and program became table fields. The section between vertical bars appears only when program has content; an empty required placeholder hides the entire box.</translation>
-    </message>
-    <message>
-      <source>Pasta principal</source>
-      <translation>Main folder</translation>
-    </message>
-    <message>
-      <source>Cada geração será guardada dentro desta pasta em uma pasta exclusiva.</source>
-      <translation>Each generation will be stored inside this folder in its own folder.</translation>
-    </message>
-    <message>
-      <source>Clique em Salvar modelo para adicioná-lo à biblioteca.</source>
-      <translation>Click Save template to add it to the library.</translation>
-    </message>
-    <message>
-      <source>Abra o menu Exibir</source>
-      <translation>Open the View menu</translation>
-    </message>
-    <message>
-      <source>Antes de gerar, vamos abrir o log. Clique em Exibir.</source>
-      <translation>Before generating, let’s open the log. Click View.</translation>
-    </message>
-    <message>
-      <source>Mostre o log</source>
-      <translation>Show the log</translation>
-    </message>
-    <message>
-      <source>O log já está visível. Continue para conhecê-lo.</source>
-      <translation>The log is already visible. Continue to learn about it.</translation>
-    </message>
-    <message>
-      <source>Clique em Log de processamento para exibi-lo.</source>
-      <translation>Click Processing log to display it.</translation>
-    </message>
-    <message>
-      <source>O log mostra andamento, avisos e resultados. Ele ajuda a acompanhar trabalhos maiores e identificar dados que precisam de atenção.</source>
-      <translation>The log shows progress, warnings, and results. It helps monitor larger jobs and identify data that needs attention.</translation>
-    </message>
-    <message>
-      <source>Gere o material</source>
-      <translation>Generate the material</translation>
-    </message>
-    <message>
-      <source>Clique em Gerar material. As dez linhas produzirão dez cartões personalizados.</source>
-      <translation>Click Generate material. The ten rows will produce ten personalized cards.</translation>
-    </message>
-    <message>
-      <source>Acompanhe a velocidade</source>
-      <translation>Watch the speed</translation>
-    </message>
-    <message>
-      <source>Acompanhe o tempo real no log. Um trabalho que exigiria editar dez cartões individualmente é concluído automaticamente em poucos segundos.</source>
-      <translation>Watch the actual time in the log. A job that would require editing ten cards individually is completed automatically in seconds.</translation>
-    </message>
-    <message>
-      <source>Geração concluída</source>
-      <translation>Generation complete</translation>
-    </message>
-    <message>
-      <source>Os dez itens foram gerados. O log é opcional: mantenha-o visível para acompanhar detalhes ou oculte-o para ampliar a área de trabalho.</source>
-      <translation>The ten items were generated. The log is optional: keep it visible to follow details or hide it to enlarge the workspace.</translation>
-    </message>
-    <message>
-      <source>a nova pasta da Forja</source>
-      <translation>the new Forge folder</translation>
-    </message>
-    <message>
-      <source>Trabalho organizado</source>
-      <translation>Job organized</translation>
-    </message>
-    <message>
-      <source>Os arquivos foram reunidos em {pasta}. Cada geração cria uma nova Forja numerada, evitando misturar arquivos de trabalhos diferentes.</source>
-      <translation>The files were collected in {pasta}. Each generation creates a new numbered Forge, preventing files from different jobs from being mixed.</translation>
-    </message>
-    <message>
-      <source>As dez linhas agora possuem nome e programa.</source>
-      <translation>The ten rows now contain name and program.</translation>
-    </message>
-    <message>
-      <source>Campos criados</source>
-      <translation>Fields created</translation>
-    </message>
-    <message>
-      <source>Dados conferidos</source>
-      <translation>Data checked</translation>
-    </message>
-    <message>
-      <source>Duas colunas preenchidas</source>
-      <translation>Two columns filled</translation>
-    </message>
-    <message>
-      <source>Navegue pelos itens</source>
-      <translation>Browse the items</translation>
-    </message>
-    <message>
-      <source>O novo modelo está selecionado na biblioteca.</source>
-      <translation>The new template is selected in the library.</translation>
-    </message>
-    <message>
-      <source>O preview acompanhou os itens escolhidos. Agora o trabalho está pronto para ser gerado.</source>
-      <translation>The preview followed the selected items. The job is now ready to be generated.</translation>
-    </message>
-    <message>
-      <source>O preview mostra o conteúdo da linha selecionada antes da geração.</source>
-      <translation>The preview shows the content of the selected row before generation.</translation>
-    </message>
-    <message>
-      <source>Os dois campos aparecem aqui. O trecho entre barras verticais só aparece quando programa possui conteúdo; um placeholder obrigatório vazio oculta a caixa inteira.</source>
-      <translation>Both fields appear here. The section between vertical bars appears only when program has content; an empty required placeholder hides the entire box.</translation>
-    </message>
-    <message>
-      <source>Os placeholders criaram as colunas nome e programa. Um placeholder obrigatório vazio oculta a caixa; um trecho opcional pode desaparecer sem ocultar o restante.</source>
-      <translation>The placeholders created the name and program columns. An empty required placeholder hides the box; an optional section can disappear without hiding the rest.</translation>
-    </message>
-    <message>
       <source>Placeholders</source>
       <translation>Placeholders</translation>
-    </message>
-    <message>
-      <source>Preview atualizado</source>
-      <translation>Preview updated</translation>
-    </message>
-    <message>
-      <source>Selecione dois itens diferentes para conferir a atualização do preview.</source>
-      <translation>Select two different items to check the preview update.</translation>
-    </message>
-    <message>
-      <source>Selecione uma linha diferente para ver o preview acompanhar o item.</source>
-      <translation>Select a different row to see the preview follow the item.</translation>
     </message>
     <message>
       <source>Trecho opcional</source>
       <translation>Optional section</translation>
     </message>
     <message>
-      <source>Você pode copiar várias linhas e colunas do Excel, Google Sheets ou LibreOffice, evitando redigitação.</source>
-      <translation>You can copy multiple rows and columns from Excel, Google Sheets, or LibreOffice, avoiding retyping.</translation>
-    </message>
-    <message>
-      <source>nome e programa são placeholders. Cada linha da tabela poderá fornecer conteúdos diferentes para eles.</source>
-      <translation>name and program are placeholders. Each table row can provide different content for them.</translation>
-    </message>
-    <message>
-      <source>Trecho opcional em ação</source>
-      <translation>Optional section in action</translation>
-    </message>
-    <message>
-      <source>O preview já mostra os nomes porque programa está dentro de um trecho opcional. Esse trecho permanece oculto até a segunda coluna ser preenchida.</source>
-      <translation>The preview already shows the names because program is inside an optional section. That section remains hidden until the second column is filled.</translation>
-    </message>
-    <message>
-      <source>Menu Texto</source>
-      <translation>Text menu</translation>
-    </message>
-    <message>
-      <source>Este é o menu Texto da barra lateral direita. Nele você ajusta fonte, tamanho, cor, estilo, alinhamento, entrelinha e recuo.</source>
-      <translation>This is the Text menu in the right sidebar. Here you adjust font, size, color, style, alignment, line spacing, and indentation.</translation>
-    </message>
-    <message>
-      <source>Altere o tamanho para 14 para criar um cartão fácil de ler.</source>
-      <translation>Set the size to 14 to create an easy-to-read card.</translation>
-    </message>
-    <message>
-      <source>Arraste um marcador novamente até que o conteúdo fique bem distribuído e legível.</source>
-      <translation>Drag a handle again until the content is well distributed and readable.</translation>
-    </message>
-    <message>
-      <source>Aumente a legibilidade</source>
-      <translation>Improve readability</translation>
-    </message>
-    <message>
-      <source>Clique em Centralizar</source>
-      <translation>Click Center</translation>
-    </message>
-    <message>
-      <source>Clique em Exibir</source>
-      <translation>Click View</translation>
-    </message>
-    <message>
-      <source>Clique em Gerar material</source>
-      <translation>Click Generate material</translation>
-    </message>
-    <message>
-      <source>Clique em Log de processamento</source>
-      <translation>Click Processing log</translation>
-    </message>
-    <message>
-      <source>Clique em Meio</source>
-      <translation>Click Middle</translation>
-    </message>
-    <message>
-      <source>Clique em Modelo</source>
-      <translation>Click Template</translation>
-    </message>
-    <message>
-      <source>Clique em Novo modelo</source>
-      <translation>Click New template</translation>
-    </message>
-    <message>
-      <source>Clique em Salvar modelo</source>
-      <translation>Click Save template</translation>
-    </message>
-    <message>
       <source>Clique em Texto</source>
       <translation>Click Text</translation>
-    </message>
-    <message>
-      <source>Clique em dois itens diferentes</source>
-      <translation>Click two different items</translation>
-    </message>
-    <message>
-      <source>Clique em linhas diferentes da tabela</source>
-      <translation>Click different table rows</translation>
-    </message>
-    <message>
-      <source>Clique em um nó da borda ou do canto e arraste</source>
-      <translation>Click a handle on an edge or corner and drag</translation>
-    </message>
-    <message>
-      <source>Clique em uma célula, pressione Ctrl+A e clique em Excluir</source>
-      <translation>Click a cell, press Ctrl+A, and click Delete</translation>
-    </message>
-    <message>
-      <source>Clique na primeira célula e pressione Ctrl+V</source>
-      <translation>Click the first cell and press Ctrl+V</translation>
-    </message>
-    <message>
-      <source>Clique nos três pontos</source>
-      <translation>Click the three dots</translation>
-    </message>
-    <message>
-      <source>Continuar editando mantém o modelo aberto para novos ajustes. Encerrar edição salva e volta à tela principal. Para seguir o tutorial, escolha Encerrar edição.</source>
-      <translation>Continue editing keeps the template open for further changes. Finish editing saves it and returns to the main screen. To continue the tutorial, choose Finish editing.</translation>
-    </message>
-    <message>
-      <source>Ctrl+A seleciona todas as linhas. O botão Excluir remove as linhas selecionadas e também pode ser usado com uma ou várias linhas.</source>
-      <translation>Ctrl+A selects all rows. The Delete button removes the selected rows and can also be used with one or several rows.</translation>
-    </message>
-    <message>
-      <source>Defina o tamanho da fonte como 14</source>
-      <translation>Set the font size to 14</translation>
-    </message>
-    <message>
-      <source>Dê dois cliques, pressione Ctrl+A e depois Ctrl+V</source>
-      <translation>Double-click, press Ctrl+A, and then Ctrl+V</translation>
-    </message>
-    <message>
-      <source>Os dez itens foram gerados em {tempo}. O log é opcional: mantenha-o visível para acompanhar detalhes ou oculte-o para ampliar a área de trabalho.</source>
-      <translation>The ten items were generated in {tempo}. The log is optional: keep it visible to follow details or hide it to enlarge the workspace.</translation>
-    </message>
-    <message>
-      <source>Os placeholders criaram automaticamente as colunas nome e programa, prontas para receber os dados.</source>
-      <translation>The placeholders automatically created the name and program columns, ready to receive data.</translation>
-    </message>
-    <message>
-      <source>PDF agrupado reúne todos os itens e páginas em um único arquivo, facilitando a impressão completa em um só comando. Escolha qualquer formato para continuar.</source>
-      <translation>Grouped PDF gathers all items and pages into one file, making it easy to print everything with a single command. Choose any format to continue.</translation>
-    </message>
-    <message>
-      <source>PDF por item preserva as dimensões de impressão e os links do documento, criando um PDF separado para cada item.</source>
-      <translation>PDF per item preserves print dimensions and document links, creating a separate PDF for each item.</translation>
-    </message>
-    <message>
-      <source>PNG</source>
-      <translation>PNG</translation>
-    </message>
-    <message>
-      <source>PNG é indicado para compartilhamento digital e gera uma imagem separada para cada item.</source>
-      <translation>PNG is suited to digital sharing and generates a separate image for each item.</translation>
-    </message>
-    <message>
-      <source>Reajuste a caixa</source>
-      <translation>Readjust the box</translation>
-    </message>
-    <message>
-      <source>Redimensione a caixa para acomodar o texto</source>
-      <translation>Resize the box to fit the text</translation>
-    </message>
-    <message>
-      <source>Selecione linhas diferentes e observe o preview mudar em tempo real.</source>
-      <translation>Select different rows and watch the preview update in real time.</translation>
-    </message>
-    <message>
-      <source>Trabalho concluído: dez cartões foram reunidos na pasta {pasta}, criada em {destino}. Cada geração cria uma nova Forja numerada para não misturar arquivos de trabalhos diferentes.</source>
-      <translation>Job complete: ten cards were collected in the {pasta} folder, created in {destino}. Each generation creates a new numbered Forge so files from different jobs are not mixed.</translation>
-    </message>
-    <message>
-      <source>Use um dos marcadores nas bordas ou nos cantos para deixar a caixa mais larga. O texto se adapta ao novo espaço.</source>
-      <translation>Use one of the handles on the edges or corners to make the box wider. The text adapts to the new space.</translation>
-    </message>
-    <message>
-      <source>nome e programa são placeholders: cada linha da tabela fornece um conteúdo diferente.
-
-Se um placeholder obrigatório estiver vazio, a caixa de texto inteira não será exibida.
-
-Já um trecho entre barras verticais é opcional e desaparece sozinho quando seu campo está vazio.
-
-Isso permite, por exemplo, mostrar um complemento de cargo somente para as pessoas que o possuem.</source>
-      <translation>name and program are placeholders: each table row provides different content.
-
-If a required placeholder is empty, the entire text box is hidden.
-
-A section between vertical bars is optional and disappears by itself when its field is empty.
-
-This lets you, for example, show an additional job title only for people who have one.</translation>
-    </message>
-    <message>
-      <source>PDF por item preserva as dimensões de impressão e os links clicáveis do documento, como localizações e formulários, criando um PDF separado para cada item.</source>
-      <translation>PDF per item preserves print dimensions and clickable document links, such as locations and forms, creating a separate PDF for each item.</translation>
-    </message>
-    <message>
-      <source>Abrir pasta: {destino}</source>
-      <translation>Open folder: {destino}</translation>
-    </message>
-    <message>
-      <source>Campos específicos quando necessário</source>
-      <translation>Specific fields when needed</translation>
-    </message>
-    <message>
-      <source>Clique em Salvar modelo para adicioná-lo à biblioteca. Depois, você poderá continuar editando sem perder o progresso ou encerrar a edição e voltar à tela principal. Para seguir o tutorial, escolha Encerrar edição.</source>
-      <translation>Click Save template to add it to the library. You can then continue editing without losing your progress or finish editing and return to the main screen. To continue the tutorial, choose Finish editing.</translation>
-    </message>
-    <message>
-      <source>Como funcionam os placeholders</source>
-      <translation>How placeholders work</translation>
-    </message>
-    <message>
-      <source>Dentro de barras verticais, somente o trecho opcional desaparece quando seu placeholder está vazio.
-
-Exemplo: “{nome}| - {funcao} da Cidade de Ponta Grossa|, é com grande satisfação...” pode gerar “Maria - Prefeita da Cidade de Ponta Grossa, é com grande satisfação...” ou simplesmente “Eliezer, é com grande satisfação...”.
-
-Juntos, esses recursos funcionam como uma mala direta mais simples e flexível. Sua criatividade é o limite.</source>
-      <translation>Between vertical bars, only the optional section disappears when its placeholder is empty.
-
-Example: “{nome}| - {funcao} of the City of Ponta Grossa|, it is our great pleasure...” can generate “Maria - Mayor of the City of Ponta Grossa, it is our great pleasure...” or simply “Eliezer, it is our great pleasure...”.
-
-Together, these features work like a simpler and more flexible mail merge. Your creativity is the limit.</translation>
-    </message>
-    <message>
-      <source>O segredo da personalização</source>
-      <translation>The secret of personalization</translation>
-    </message>
-    <message>
-      <source>Placeholders e trechos opcionais são o centro da automação do FORNAX Forge.
-
-Eles permitem produzir muitos materiais personalizados usando um único modelo e os dados de uma tabela.</source>
-      <translation>Placeholders and optional sections are at the heart of FORNAX Forge automation.
-
-They let you produce many personalized materials using a single template and data from a table.</translation>
-    </message>
-    <message>
-      <source>Placeholders são termos entre chaves, como {nome} e {programa}. Cada novo placeholder cria automaticamente uma coluna na tabela.
-
-Se uma linha contiver João e LINUX, o FORNAX substituirá {nome} por João e {programa} por LINUX. Assim você muda nomes e textos sem editar o modelo.</source>
-      <translation>Placeholders are terms in braces, such as {nome} and {programa}. Each new placeholder automatically creates a column in the table.
-
-If a row contains João and LINUX, FORNAX replaces {nome} with João and {programa} with LINUX. This lets you change names and text without editing the template.</translation>
-    </message>
-    <message>
-      <source>Trabalho concluído: dez cartões foram reunidos na pasta {pasta}. Cada geração cria uma nova Forja numerada para não misturar arquivos de trabalhos diferentes.</source>
-      <translation>Job complete: ten cards were collected in the {pasta} folder. Each generation creates a new numbered Forge so files from different jobs are not mixed.</translation>
-    </message>
-    <message>
-      <source>Trechos opcionais</source>
-      <translation>Optional sections</translation>
-    </message>
-    <message>
-      <source>Uma caixa com placeholders obrigatórios só aparece quando todos eles estão preenchidos. Isso permite criar informações usadas apenas por algumas pessoas.
-
-Em um convite, uma segunda caixa com “{funcao} da Cidade de Ponta Grossa” pode mostrar “Prefeita da Cidade de Ponta Grossa” para Maria e desaparecer completamente para Eliezer quando função estiver vazia.</source>
-      <translation>A box with required placeholders appears only when all of them are filled. This lets you create information used only for certain people.
-
-In an invitation, a second box with “{funcao} of the City of Ponta Grossa” can show “Mayor of the City of Ponta Grossa” for Maria and disappear completely for Eliezer when the role is empty.</translation>
     </message>
     <message>
       <source>Deseja sair do editor?</source>
       <translation>Do you want to leave the editor?</translation>
     </message>
-    <message>
-      <source>Ao final desta explicação, você saberá:</source>
-      <translation>By the end of this explanation, you will know:</translation>
-    </message>
-    <message>
-      <source>Cada linha da tabela representa um item final. Ao gerar o material, o FORNAX lê aquela linha e substitui cada placeholder pelo conteúdo da célula correspondente.</source>
-      <translation>Each table row represents one final item. When generating the material, FORNAX reads that row and replaces each placeholder with the content of its corresponding cell.</translation>
-    </message>
-    <message>
-      <source>Caixa 1: {nome}</source>
-      <translation>Box 1: {nome}</translation>
-    </message>
-    <message>
-      <source>Caixa 2: {funcao} da Cidade de Ponta Grossa - Paraná, Brasil</source>
-      <translation>Box 2: {funcao} of the City of Ponta Grossa - Paraná, Brazil</translation>
-    </message>
-    <message>
-      <source>Caixas condicionais</source>
-      <translation>Conditional boxes</translation>
-    </message>
-    <message>
-      <source>Clique fora da caixa para encerrar a edição do texto. Depois, selecione a caixa novamente com um clique simples e arraste seus marcadores até que o conteúdo fique bem distribuído. Quando estiver satisfeito, clique em Continuar.</source>
-      <translation>Click outside the box to finish editing the text. Then select the box again with a single click and drag its handles until the content is well distributed. When you are satisfied, click Continue.</translation>
-    </message>
-    <message>
-      <source>Com eles, você cria o visual uma única vez e usa a tabela para produzir dezenas, centenas ou milhares de itens diferentes. O modelo permanece intacto; somente os dados personalizados mudam.</source>
-      <translation>With them, you create the design once and use the table to produce tens, hundreds, or thousands of different items. The template remains intact; only the personalized data changes.</translation>
-    </message>
-    <message>
-      <source>Com essa combinação, o mesmo modelo atende pessoas, cargos e situações diferentes. É uma mala direta visual, simplificada e flexível: você organiza os dados na tabela e deixa o FORNAX montar cada resultado.</source>
-      <translation>With this combination, the same template serves different people, roles, and situations. It is a simple and flexible visual mail merge: you organize the data in the table and let FORNAX assemble each result.</translation>
-    </message>
-    <message>
-      <source>Com função preenchida</source>
-      <translation>With the role filled in</translation>
-    </message>
-    <message>
-      <source>Com função vazia</source>
-      <translation>With the role empty</translation>
-    </message>
-    <message>
-      <source>Dois recursos, muitas possibilidades</source>
-      <translation>Two features, many possibilities</translation>
-    </message>
-    <message>
-      <source>Eliezer Belisário
-
-[texto do convite]</source>
-      <translation>Eliezer Belisário
-
-[invitation text]</translation>
-    </message>
-    <message>
-      <source>Eliezer Belisário, é com grande satisfação que lhe convidamos para a solenidade [...]</source>
-      <translation>Eliezer Belisário, it is our great pleasure to invite you to the ceremony [...]</translation>
-    </message>
-    <message>
-      <source>Este cartão foi criado para João com a ajuda de LINUX!</source>
-      <translation>This card was created for João with the help of LINUX!</translation>
-    </message>
-    <message>
-      <source>Exemplo de uma linha da tabela</source>
-      <translation>Example of a table row</translation>
-    </message>
-    <message>
-      <source>Isso é útil para informações que existem somente para algumas pessoas. Imagine um convite com duas caixas independentes:</source>
-      <translation>This is useful for information that applies only to certain people. Imagine an invitation with two independent boxes:</translation>
-    </message>
-    <message>
-      <source>Maria Helena da Silva
-Prefeita da Cidade de Ponta Grossa - Paraná, Brasil
-
-[texto do convite]</source>
-      <translation>Maria Helena da Silva
-Mayor of the City of Ponta Grossa - Paraná, Brazil
-
-[invitation text]</translation>
-    </message>
-    <message>
-      <source>Maria Helena da Silva - Prefeita da Cidade de Ponta Grossa - Paraná, Brasil, é com grande satisfação que lhe convidamos para a solenidade [...]</source>
-      <translation>Maria Helena da Silva - Mayor of the City of Ponta Grossa - Paraná, Brazil, it is our great pleasure to invite you to the ceremony [...]</translation>
-    </message>
-    <message>
-      <source>O segredo da automação eficiente do FORNAX Forge está em dois recursos: placeholders e trechos opcionais.</source>
-      <translation>The secret to efficient FORNAX Forge automation lies in two features: placeholders and optional sections.</translation>
-    </message>
-    <message>
-      <source>Placeholder obrigatório vazio: oculta toda a caixa de texto.</source>
-      <translation>Empty required placeholder: hides the entire text box.</translation>
-    </message>
-    <message>
-      <source>Placeholder vazio dentro de | barras |: oculta somente o trecho opcional.</source>
-      <translation>Empty placeholder inside | vertical bars |: hides only the optional section.</translation>
-    </message>
-    <message>
-      <source>Placeholders são nomes escritos entre chaves, como {nome} e {programa}. Cada placeholder diferente cria automaticamente uma coluna correspondente na tabela de dados.</source>
-      <translation>Placeholders are names written in braces, such as {nome} and {programa}. Each different placeholder automatically creates a corresponding column in the data table.</translation>
-    </message>
-    <message>
-      <source>Quando uma caixa de texto possui placeholders obrigatórios, ela só é exibida se todos eles estiverem preenchidos naquela linha. Se faltar um valor, a caixa inteira desaparece do resultado.</source>
-      <translation>When a text box has required placeholders, it is displayed only if all of them are filled in that row. If a value is missing, the entire box disappears from the result.</translation>
-    </message>
-    <message>
-      <source>Resultado no material</source>
-      <translation>Result in the material</translation>
-    </message>
-    <message>
-      <source>Saia da edição e reajuste a caixa</source>
-      <translation>Exit text editing and readjust the box</translation>
-    </message>
-    <message>
-      <source>Sua criatividade é o limite.</source>
-      <translation>Your creativity is the limit.</translation>
-    </message>
-    <message>
-      <source>Texto escrito no modelo</source>
-      <translation>Text written in the template</translation>
-    </message>
-    <message>
-      <source>Trechos opcionais são delimitados por barras verticais: | trecho |. Um placeholder vazio dentro desse trecho não oculta a caixa inteira; somente o conteúdo entre as barras desaparece.</source>
-      <translation>Optional sections are delimited by vertical bars: | section |. An empty placeholder inside that section does not hide the entire box; only the content between the bars disappears.</translation>
-    </message>
-    <message>
-      <source>Use uma caixa condicional quando toda a informação deve existir ou desaparecer em conjunto. Use um trecho opcional quando apenas uma parte da frase deve desaparecer.</source>
-      <translation>Use a conditional box when all the information should appear or disappear together. Use an optional section when only part of the sentence should disappear.</translation>
-    </message>
-    <message>
-      <source>Você pode trocar os dados de cada linha sem abrir nem modificar o modelo.</source>
-      <translation>You can change the data in each row without opening or modifying the template.</translation>
-    </message>
-    <message>
-      <source>como mostrar uma caixa somente quando os dados necessários existirem;</source>
-      <translation>how to show a box only when the required data exists;</translation>
-    </message>
-    <message>
-      <source>como tornar apenas uma parte da frase opcional.</source>
-      <translation>how to make only part of a sentence optional.</translation>
-    </message>
-    <message>
-      <source>como transformar partes do texto em colunas da tabela;</source>
-      <translation>how to turn parts of the text into table columns;</translation>
-    </message>
-    <message>
-      <source>nome: João
-programa: LINUX</source>
-      <translation>name: João
-program: LINUX</translation>
-    </message>
-    <message>
-      <source>{nome}| - {funcao} da Cidade de Ponta Grossa - Paraná, Brasil|, é com grande satisfação que lhe convidamos para a solenidade [...]</source>
-      <translation>{nome}| - {funcao} of the City of Ponta Grossa - Paraná, Brazil|, it is our great pleasure to invite you to the ceremony [...]</translation>
-    </message>
-    <message>
-      <source>A mesma estrutura do modelo produz resultados diferentes conforme os dados daquela linha da tabela.</source>
-      <translation>The same template structure produces different results according to the data in that table row.</translation>
-    </message>
-    <message>
-      <source>Caixa 1: {nome}
-Caixa 2: {funcao} da Cidade de Ponta Grossa - Paraná, Brasil</source>
-      <translation>Box 1: {nome}
-Box 2: {funcao} of the City of Ponta Grossa - Paraná, Brazil</translation>
-    </message>
-    <message>
-      <source>Como {funcao} ficou vazio para Eliezer, toda a segunda caixa foi ocultada; a caixa com o nome permaneceu visível.</source>
-      <translation>Because {funcao} was empty for Eliezer, the entire second box was hidden; the box containing the name remained visible.</translation>
-    </message>
-    <message>
-      <source>Este cartão foi criado para {nome} com a ajuda de {programa}!</source>
-      <translation>This card was created for {nome} with the help of {programa}!</translation>
-    </message>
-    <message>
-      <source>Primeiro exemplo na tabela</source>
-      <translation>First example in the table</translation>
-    </message>
-    <message>
-      <source>Resultado com a função preenchida</source>
-      <translation>Result with the role filled in</translation>
-    </message>
-    <message>
-      <source>Resultado com a função vazia</source>
-      <translation>Result with the role empty</translation>
-    </message>
-    <message>
-      <source>Resultado final no cartão gerado</source>
-      <translation>Final result on the generated card</translation>
-    </message>
-    <message>
-      <source>Resultados das caixas condicionais</source>
-      <translation>Conditional box results</translation>
-    </message>
-    <message>
-      <source>Segundo exemplo na tabela</source>
-      <translation>Second example in the table</translation>
-    </message>
-    <message>
-      <source>nome: Eliezer Belisário
-funcao: [célula vazia]</source>
-      <translation>name: Eliezer Belisário
-role: [empty cell]</translation>
-    </message>
-    <message>
-      <source>nome: Maria Helena da Silva
-funcao: Prefeita</source>
-      <translation>name: Maria Helena da Silva
-role: Mayor</translation>
-    </message>
-    <message>
-      <source>Clique em Salvar modelo e depois em Encerrar edição</source>
-      <translation>Click Save template and then Finish editing</translation>
-    </message>
-    <message>
-      <source>Salve e encerre a edição</source>
-      <translation>Save and finish editing</translation>
-    </message>
-    <message>
-      <source>O modelo será adicionado à biblioteca. Quando a confirmação aparecer, clique em Encerrar edição para voltar à tela principal e continuar o tutorial.</source>
-      <translation>The template will be added to the library. When the confirmation appears, click Finish editing to return to the main screen and continue the tutorial.</translation>
-    </message>
-    <message><source>Abrir sem assinaturas</source><translation>Open without signatures</translation></message>
-    <message><source>Desbloquear</source><translation>Unlock</translation></message>
     <message><source>Desbloquear modelo</source><translation>Unlock template</translation></message>
     <message><source>Desbloqueie o modelo antes de consultar suas informações.
 {erro}</source><translation>Unlock the template before viewing its information.
 {erro}</translation></message>
     <message><source>Duplicar modelo protegido</source><translation>Duplicate protected template</translation></message>
-    <message><source>Edição do modelo</source><translation>Template editing</translation></message>
-    <message><source>Este modelo está integralmente protegido. Deseja desbloqueá-lo?</source><translation>This template is fully protected. Do you want to unlock it?</translation></message>
-    <message><source>Este modelo não está disponível para edição nesta sessão.</source><translation>This template is not available for editing in this session.</translation></message>
-    <message><source>Este modelo possui assinaturas protegidas.</source><translation>This template contains protected signatures.</translation></message>
     <message><source>Foi identificada uma possível alteração no conteúdo deste modelo desde o último salvamento protegido. Confira os textos, imagens e configurações antes de gerar materiais.</source><translation>A possible change to this template was detected since its last protected save. Check its text, images, and settings before generating materials.</translation></message>
     <message><source>Já existe um modelo com esse nome.</source><translation>A template with this name already exists.</translation></message>
     <message><source>Modelo protegido</source><translation>Protected template</translation></message>
@@ -3676,10 +2342,10 @@ role: Mayor</translation>
     <message><source>Recarregar arquivo</source><translation>Reload file</translation></message>
     <message><source>Salvar como nova cópia</source><translation>Save as new copy</translation></message>
     <message><source>ERRO: não foi possível autorizar a geração: {erro}</source><translation>ERROR: generation could not be authorized: {erro}</translation></message>
-    <message><source>Salvo no PDF agrupado: {arquivo}</source><translation>Saved to grouped PDF: {arquivo}</translation></message>
+    <message><source>Salvo no PDF agrupado: {arquivo}</source><translation>Saved to combined PDF: {arquivo}</translation></message>
     <message><source>🔒 Gerando PDF protegido sem cache intermediário…</source><translation>🔒 Generating protected PDF without intermediate cache…</translation></message>
     <message><source>Conversão concluída com pendência</source><translation>Conversion completed with pending cleanup</translation></message>
-    <message><source>Conversão do modelo cancelada</source><translation>Template conversion cancelled</translation></message>
+    <message><source>Conversão do modelo cancelada</source><translation>Template conversion canceled</translation></message>
     <message><source>Falha na conversão</source><translation>Conversion failed</translation></message>
     <message><source>Modelo convertido para .fornax: {nome}</source><translation>Template converted to .fornax: {nome}</translation></message>
     <message><source>Cópia do modelo antigo guardada em: {arquivo}</source><translation>Copy of the old template saved in: {arquivo}</translation></message>
@@ -3696,7 +2362,6 @@ role: Mayor</translation>
     <message><source>Desbloquear modelos para exportação</source><translation>Unlock templates for export</translation></message>
     <message><source>Enviar com assinaturas</source><translation>Send with signatures</translation></message>
     <message><source>Enviar sem assinaturas</source><translation>Send without signatures</translation></message>
-    <message><source>Exportar modelos protegidos</source><translation>Export protected templates</translation></message>
     <message><source>Falha ao exportar os modelos:
 {erro}</source><translation>Could not export the templates:
 {erro}</translation></message>
@@ -3722,7 +2387,6 @@ role: Mayor</translation>
     <message><source>Ignorados: {quantidade}</source><translation>Skipped: {quantidade}</translation></message>
     <message><source>Importados: {quantidade}</source><translation>Imported: {quantidade}</translation></message>
     <message><source>Importar com assinaturas</source><translation>Import with signatures</translation></message>
-    <message><source>Importar modelos protegidos</source><translation>Import protected templates</translation></message>
     <message><source>Importar sem assinaturas</source><translation>Import without signatures</translation></message>
     <message><source>Modelo integralmente protegido</source><translation>Fully protected template</translation></message>
     <message><source>Modelos FORNAX (*.fornax *.zip)</source><translation>FORNAX templates (*.fornax *.zip)</translation></message>
@@ -3776,7 +2440,6 @@ role: Mayor</translation>
     <message><source>Manter sem senha</source><translation>Keep without password</translation></message>
     <message><source>Há uma recuperação pendente deste modelo. Abra o editor e salve ou descarte a recuperação antes de ativar a proteção.</source><translation>This template has a pending recovery. Open the editor and save or discard the recovery before enabling protection.</translation></message>
     <message><source>Digite a senha para acessar o modelo completo</source><translation>Enter the password to access the complete template</translation></message>
-    <message><source>O modelo já está desbloqueado</source><translation>The template is already unlocked</translation></message>
     <message><source>Bloquear modelo</source><translation>Lock template</translation></message>
     <message><source>Remover imediatamente o acesso ao conteúdo protegido</source><translation>Immediately remove access to protected content</translation></message>
     <message><source>Modelo bloqueado: {nome}</source><translation>Template locked: {nome}</translation></message>
@@ -3785,18 +2448,11 @@ role: Mayor</translation>
     <message><source>Arquivo</source><translation>File</translation></message>
     <message><source>Ajuda</source><translation>Help</translation></message>
     <message><source>Configurações</source><translation>Settings</translation></message>
-    <message><source>Abrir modelo…</source><translation>Open template…</translation></message>
-    <message><source>Abrir modelo</source><translation>Open template</translation></message>
-    <message><source>Modelos FORNAX (*.fornax)</source><translation>FORNAX templates (*.fornax)</translation></message>
-    <message><source>Configurações de geração…</source><translation>Generation settings…</translation></message>
     <message><source>Fixar tabela de dados</source><translation>Pin data table</translation></message>
     <message><source>Mostrar log de processamento</source><translation>Show processing log</translation></message>
     <message><source>Tema da interface…</source><translation>Interface theme…</translation></message>
     <message><source>Sair</source><translation>Exit</translation></message>
     <message><source>Tutorial interativo…</source><translation>Interactive tutorial…</translation></message>
-    <message><source>Clique em Arquivo</source><translation>Click File</translation></message>
-    <message><source>Abra o menu Arquivo</source><translation>Open the File menu</translation></message>
-    <message><source>Os modelos definem o visual e os campos personalizados. Clique em Arquivo.</source><translation>Templates define the appearance and custom fields. Click File.</translation></message>
     <message><source>Abrir biblioteca de modelos</source><translation>Open template library</translation></message>
     <message><source>Fixar modelo no topo</source><translation>Pin template to top</translation></message>
     <message><source>Remover modelo do topo</source><translation>Unpin template from top</translation></message>
@@ -3817,16 +2473,6 @@ role: Mayor</translation>
       <location filename="../../features/editor/table_panel.py" line="40" />
       <source>Selecione uma tabela ou suas células.</source>
       <translation>Select a table or its cells.</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="43" />
-      <source>ESTRUTURA</source>
-      <translation>STRUCTURE</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="47" />
-      <source>Quantidade a adicionar</source>
-      <translation>Number to add</translation>
     </message>
     <message>
       <location filename="../../features/editor/table_panel.py" line="52" />
@@ -3874,16 +2520,6 @@ role: Mayor</translation>
       <translation>DIMENSIONS</translation>
     </message>
     <message>
-      <location filename="../../features/editor/table_panel.py" line="65" />
-      <source>Largura (mm)</source>
-      <translation>Width (mm)</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="65" />
-      <source>Altura (mm)</source>
-      <translation>Height (mm)</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/table_panel.py" line="68" />
       <source>Altura das linhas selecionadas, em milímetros</source>
       <translation>Height of selected rows, in millimeters</translation>
@@ -3894,24 +2530,9 @@ role: Mayor</translation>
       <translation>Width of selected columns, in millimeters</translation>
     </message>
     <message>
-      <location filename="../../features/editor/table_panel.py" line="70" />
-      <source>Linhas (mm)</source>
-      <translation>Rows (mm)</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="71" />
-      <source>Colunas (mm)</source>
-      <translation>Columns (mm)</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/table_panel.py" line="76" />
       <source>CÉLULAS</source>
       <translation>CELLS</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="79" />
-      <source>Espaçamento interno (mm)</source>
-      <translation>Cell padding (mm)</translation>
     </message>
     <message>
       <location filename="../../features/editor/table_panel.py" line="80" />
@@ -3922,51 +2543,6 @@ role: Mayor</translation>
       <location filename="../../features/editor/table_panel.py" line="90" />
       <source>Cor do preenchimento das células</source>
       <translation>Cell fill color</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="98" />
-      <source>CONTORNOS</source>
-      <translation>OUTLINES</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="100" />
-      <source>Todos</source>
-      <translation>All</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="100" />
-      <source>Externos</source>
-      <translation>Outer</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="100" />
-      <source>Internos</source>
-      <translation>Inner</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="104" />
-      <source>Aplicar aos contornos</source>
-      <translation>Apply to outlines</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="110" />
-      <source>Cor dos contornos selecionados</source>
-      <translation>Selected outline color</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="118" />
-      <source>Espessura (mm)</source>
-      <translation>Thickness (mm)</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="118" />
-      <source>Opacidade (%)</source>
-      <translation>Opacity (%)</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/table_panel.py" line="119" />
-      <source>Exibir contornos</source>
-      <translation>Show outlines</translation>
     </message>
     <message>
       <location filename="../../features/editor/table_panel.py" line="174" />
@@ -4027,11 +2603,6 @@ role: Mayor</translation>
       <translation>Add shapes or a table. For shapes, drag on the canvas; Shift constrains proportions or angle and Esc cancels.</translation>
     </message>
     <message>
-      <location filename="../../features/editor/frontend.py" line="740" />
-      <source>Elementos (formas e tabela)</source>
-      <translation>Elements (shapes and table)</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="757" />
       <source>Formas e tabela</source>
       <translation>Shapes and table</translation>
@@ -4065,12 +2636,6 @@ role: Mayor</translation>
       <location filename="../../features/editor/frontend.py" line="1687" />
       <source>Organograma</source>
       <translation>Organization chart</translation>
-    </message>
-    <message>
-      <location filename="../../features/editor/frontend.py" line="1712" />
-      <location filename="../../features/editor/frontend.py" line="1713" />
-      <source>Adicionar página ou organograma</source>
-      <translation>Add page or organization chart</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="1715" />
@@ -4141,10 +2706,6 @@ role: Mayor</translation>
     <message>
       <source>Linhas e colunas devem estar entre 1 e 100.</source>
       <translation>Rows and columns must be between 1 and 100.</translation>
-    </message>
-    <message>
-      <source>A tabela admite até 1000 posições.</source>
-      <translation>The table supports up to 1000 positions.</translation>
     </message>
     <message>
       <source>Medidas de linhas/colunas inválidas.</source>
@@ -4693,8 +3254,8 @@ role: Mayor</translation>
       <translation>Board blocks and connections</translation>
     </message>
     <message>
-      <source>Tamanho sugerido: {largura:.1f} × {altura:.1f} mm</source>
-      <translation>Suggested size: {largura:.1f} × {altura:.1f} mm</translation>
+      <source>Tamanho sugerido: {largura} × {altura} mm</source>
+      <translation>Suggested size: {largura} × {altura} mm</translation>
     </message>
     <message>
       <source>Mantenha pelo menos um lado permitido em cada entrada e saída.</source>
@@ -4899,10 +3460,6 @@ role: Mayor</translation>
       <translation>The image could not be saved.</translation>
     </message>
     <message>
-      <source>Não foi possível reservar memória para a folha.</source>
-      <translation>Memory could not be allocated for the sheet.</translation>
-    </message>
-    <message>
       <source>Para quadros maiores que 5 m, divida o PDF em ladrilhos.</source>
       <translation>For boards larger than 5 m, split the PDF into tiles.</translation>
     </message>
@@ -5053,8 +3610,8 @@ role: Mayor</translation>
       <translation>Arrange items on the sheet without changing their aspect ratio. Crop marks can be used with or without a bleed margin.</translation>
     </message>
     <message>
-      <source>Original: {largura:.1f} × {altura:.1f} mm</source>
-      <translation>Original: {largura:.1f} × {altura:.1f} mm</translation>
+      <source>Original: {largura} × {altura} mm</source>
+      <translation>Original: {largura} × {altura} mm</translation>
     </message>
     <message>
       <source>Um item por página, no tamanho original do modelo.</source>
@@ -5355,14 +3912,6 @@ Available blocks: {nomes}</translation>
       <translation>&lt;b&gt;ENABLE LINK (URL)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Creates a clickable area in the exported PDF.</translation>
     </message>
     <message>
-      <source>Esta disposição exige muita memória. Reduza os itens por folha ou divida o documento em ladrilhos.</source>
-      <translation>This layout requires too much memory. Reduce the items per sheet or tile the document.</translation>
-    </message>
-    <message>
-      <source>Primeiro uso: cartão de identificação adicionado à biblioteca.</source>
-      <translation>First use: an identification card was added to the library.</translation>
-    </message>
-    <message>
       <source>Não foi possível preparar o modelo inicial. Você pode criar ou importar um modelo.</source>
       <translation>The initial template could not be prepared. You can create or import a template.</translation>
     </message>
@@ -5399,48 +3948,8 @@ Available blocks: {nomes}</translation>
       <translation>Landscape orientation</translation>
     </message>
     <message>
-      <source>Este formato ultrapassa o limite de pixels do modelo. Use Configurar saída para ampliar e dividir em ladrilhos.</source>
-      <translation>This format exceeds the template pixel limit. Use Configure output to enlarge and split into tiles.</translation>
-    </message>
-    <message>
       <source>Tamanho acima do limite</source>
       <translation>Size exceeds the limit</translation>
-    </message>
-    <message>
-      <source>Desempenho e qualidade</source>
-      <translation>Performance and quality</translation>
-    </message>
-    <message>
-      <source>Desempenho e qualidade…</source>
-      <translation>Performance and quality…</translation>
-    </message>
-    <message>
-      <source>Perfil</source>
-      <translation>Profile</translation>
-    </message>
-    <message>
-      <source>Limite de pixels por imagem</source>
-      <translation>Pixel limit per image</translation>
-    </message>
-    <message>
-      <source>Resolução de saída</source>
-      <translation>Output resolution</translation>
-    </message>
-    <message>
-      <source>Econômico — 12 MP / 150 DPI</source>
-      <translation>Economy — 12 MP / 150 DPI</translation>
-    </message>
-    <message>
-      <source>Equilibrado — 36 MP / 300 DPI</source>
-      <translation>Balanced — 36 MP / 300 DPI</translation>
-    </message>
-    <message>
-      <source>Ampliado — 72 MP / 300 DPI</source>
-      <translation>Expanded — 72 MP / 300 DPI</translation>
-    </message>
-    <message>
-      <source>Grande formato — 150 MP / 300 DPI</source>
-      <translation>Large format — 150 MP / 300 DPI</translation>
     </message>
     <message>
       <source>As dimensões físicas devem ser positivas.</source>
@@ -5451,109 +3960,14 @@ Available blocks: {nomes}</translation>
       <translation>Image dimensions must be positive integers.</translation>
     </message>
     <message>
-      <source>A saída excede o orçamento de memória do perfil. Reduza o DPI ou use Ladrilhos.</source>
-      <translation>The output exceeds the profile memory budget. Lower the DPI or use Tiles.</translation>
-    </message>
-    <message>
-      <source>A saída prevista tem {mp:.1f} MP ({w} × {h} pixels) e ultrapassa o perfil de {limit} MP ou o limite de {side} pixels por lado. Reduza o DPI em Configurações → Desempenho e qualidade, escolha outro perfil ou use Ladrilhos.</source>
-      <translation>The expected output has {mp:.1f} MP ({w} × {h} pixels) and exceeds the {limit} MP profile or the limit of {side} pixels per side. Lower the DPI in Settings → Performance and quality, choose another profile, or use Tiles.</translation>
-    </message>
-    <message>
-      <source>Cada dimensão do documento deve ser de até 10.000 mm. A resolução e os limites de exportação são definidos em Desempenho e qualidade.</source>
-      <translation>Each document dimension must be at most 10,000 mm. Export resolution and limits are set in Performance and quality.</translation>
-    </message>
-    <message>
-      <source>Escolha a resolução e o limite de pixels da exportação. As medidas em milímetros, a edição e a abertura dos modelos permanecem independentes do perfil.</source>
-      <translation>Choose the export resolution and pixel limit. Dimensions in millimeters, editing, and opening templates remain independent of the profile.</translation>
-    </message>
-    <message>
-      <source>Combine DPI e limite conforme o trabalho. O programa não reduz automaticamente a qualidade para caber no perfil.</source>
-      <translation>Combine DPI and pixel limit to suit the job. The program does not automatically lower quality to fit the profile.</translation>
-    </message>
-    <message>
-      <source>Recomendado para computadores com pouca memória, como os de 4 GB. A memória disponível e os demais programas abertos também influenciam.</source>
-      <translation>Recommended for computers with little memory, such as those with 4 GB. Available memory and other running programs also affect performance.</translation>
-    </message>
-    <message>
-      <source>Para cartões, certificados e documentos comuns, preservando a resolução de 300 DPI.</source>
-      <translation>For cards, certificates, and common documents, preserving 300 DPI resolution.</translation>
-    </message>
-    <message>
-      <source>Para documentos maiores, incluindo A1 a 300 DPI. Requer mais memória disponível.</source>
-      <translation>For larger documents, including A1 at 300 DPI. Requires more available memory.</translation>
-    </message>
-    <message>
-      <source>Para quadros grandes. Um documento de 1 × 1 m a 300 DPI ocupa cerca de 139,5 MP; 3 × 3 m a 96 DPI ocupa cerca de 128,6 MP.</source>
-      <translation>For large boards. A 1 × 1 m document at 300 DPI uses about 139.5 MP; 3 × 3 m at 96 DPI uses about 128.6 MP.</translation>
-    </message>
-    <message>
-      <source>O limite vale para cada imagem ou folha gerada, não para o tamanho do arquivo em MB. Um buffer de 150 MP ocupa cerca de 600 MB; a geração pode usar mais de um buffer. DPI menor reduz a definição de textos pequenos e linhas finas. Para preservar as medidas ao imprimir, use tamanho real/100%; PNG e JPEG dependem de o leitor respeitar os metadados de resolução.</source>
-      <translation>The limit applies to each generated image or sheet, not the file size in MB. A 150 MP buffer uses about 600 MB; generation may use multiple buffers. Lower DPI reduces the definition of small text and thin lines. To preserve print dimensions, use actual size/100%; PNG and JPEG depend on the viewer respecting resolution metadata.</translation>
-    </message>
-    <message>
-      <source>Abra um modelo para consultar a estimativa de saída.</source>
-      <translation>Open a template to view the output estimate.</translation>
-    </message>
-    <message>
-      <source>Não foi possível calcular a estimativa deste modelo.</source>
-      <translation>Could not calculate the estimate for this template.</translation>
-    </message>
-    <message>
-      <source>O documento inteiro excede este perfil. Reduza o DPI, aumente o limite ou use Ladrilhos.</source>
-      <translation>The entire document exceeds this profile. Lower the DPI, increase the limit, or use Tiles.</translation>
-    </message>
-    <message>
-      <source>Documento inteiro: {mmw:g} × {mmh:g} mm → {w} × {h} pixels ({mp:.1f} MP), cerca de {mb:.0f} MB por buffer. Em Ladrilhos ou Itens por folha, o limite é verificado por folha.</source>
-      <translation>Entire document: {mmw:g} × {mmh:g} mm → {w} × {h} pixels ({mp:.1f} MP), about {mb:.0f} MB per buffer. For Tiles or Items per sheet, the limit is checked per sheet.</translation>
-    </message>
-    <message>
       <source>Imagem prevista: {mmw:g} × {mmh:g} mm; {w} × {h} pixels ({mp:.1f} MP), {mb:.0f} MB por buffer.</source>
       <translation>Expected image: {mmw:g} × {mmh:g} mm; {w} × {h} pixels ({mp:.1f} MP), {mb:.0f} MB per buffer.</translation>
-    </message>
-    <message>
-      <source>Saída: {dpi} DPI; limite de {mp} MP por imagem.</source>
-      <translation>Output: {dpi} DPI; limit of {mp} MP per image.</translation>
     </message>
     <message>
       <source>Uma página PDF deve ter até 5 metros por lado. Para documentos maiores, use Ladrilhos.</source>
       <translation>A PDF page must be at most 5 meters per side. For larger documents, use Tiles.</translation>
     </message>
-    <message><source>300 DPI (fixo)</source><translation>300 DPI (fixed)</translation></message>
-    <message><source>Econômico — 12 MP</source><translation>Economy — 12 MP</translation></message>
-    <message><source>Equilibrado — 36 MP</source><translation>Balanced — 36 MP</translation></message>
-    <message><source>Ampliado — 72 MP</source><translation>Expanded — 72 MP</translation></message>
-    <message><source>Grande formato — 150 MP</source><translation>Large format — 150 MP</translation></message>
-    <message><source>A saída excede o orçamento de memória do perfil. Escolha outro perfil ou use Ladrilhos.</source><translation>The output exceeds the profile memory budget. Choose another profile or use Tiles.</translation></message>
-    <message><source>A saída prevista tem {mp:.1f} MP ({w} × {h} pixels) e ultrapassa o perfil de {limit} MP ou o limite de {side} pixels por lado. Escolha outro perfil em Configurações → Desempenho e qualidade ou use Ladrilhos.</source><translation>The planned output has {mp:.1f} MP ({w} × {h} pixels) and exceeds the {limit} MP profile or the limit of {side} pixels per side. Choose another profile in Settings → Performance and quality or use Tiles.</translation></message>
-    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação permanece em 300 DPI; os limites de pixels são definidos em Desempenho e qualidade.</source><translation>Each document dimension must be at most 10,000 mm. Export remains at 300 DPI; pixel limits are set in Performance and quality.</translation></message>
-    <message><source>Escolha o limite de pixels conforme o trabalho e a memória disponível. A saída permanece em 300 DPI.</source><translation>Choose the pixel limit according to the task and available memory. Output remains at 300 DPI.</translation></message>
-    <message><source>Escolha o limite de pixels da exportação. A resolução permanece fixa em 300 DPI em todos os perfis. As medidas em milímetros, a edição e a abertura dos modelos permanecem independentes do perfil.</source><translation>Choose the export pixel limit. Resolution stays fixed at 300 DPI in all profiles. Measurements in millimeters, editing and opening templates remain independent of the profile.</translation></message>
-    <message><source>O documento inteiro excede este perfil. Aumente o limite ou use Ladrilhos.</source><translation>The entire document exceeds this profile. Increase the limit or use Tiles.</translation></message>
-    <message><source>O limite vale para cada imagem ou folha gerada, não para o tamanho do arquivo em MB. Um buffer de 150 MP ocupa cerca de 600 MB; a geração pode usar mais de um buffer. O perfil não reduz a resolução nem redimensiona a saída automaticamente. Para preservar as medidas ao imprimir, use tamanho real/100%; PNG e JPEG dependem de o leitor respeitar os metadados de resolução.</source><translation>The limit applies to each generated image or sheet, not to the file size in MB. A 150 MP buffer uses about 600 MB; generation may use more than one buffer. The profile does not automatically lower the resolution or resize the output. To preserve measurements when printing, use actual size/100%; PNG and JPEG require the viewer to respect resolution metadata.</translation></message>
-    <message><source>Para quadros grandes. Um documento de 1 × 1 m a 300 DPI ocupa cerca de 139,5 MP. Documentos maiores podem ser divididos em Ladrilhos.</source><translation>For large boards. A 1 × 1 m document at 300 DPI uses about 139.5 MP. Larger documents can be split into Tiles.</translation></message>
-    <message><source>Econômico — 20 MP</source><translation>Economy — 20 MP</translation></message>
-    <message><source>Equilibrado — 40 MP</source><translation>Balanced — 40 MP</translation></message>
-    <message><source>Ampliado — 80 MP</source><translation>Expanded — 80 MP</translation></message>
-    <message><source>Alta capacidade — 300 MP</source><translation>High capacity — 300 MP</translation></message>
-    <message><source>Máximo — 600 MP</source><translation>Maximum — 600 MP</translation></message>
     <message><source>Não foi possível gerar o material</source><translation>Could not generate the material</translation></message>
-    <message><source>Não foi possível reservar memória para a geração. A memória disponível pode ter mudado durante o processo.</source><translation>Could not allocate memory for generation. Available memory may have changed during the process.</translation></message>
-    <message><source>Não há capacidade de memória suficiente para esta geração: são necessários cerca de {required:.0f} MB para os buffers, mas o orçamento atual permite {budget:.0f} MB.</source><translation>There is insufficient memory capacity for this generation: the buffers require about {required:.0f} MB, but the current budget allows {budget:.0f} MB.</translation></message>
-    <message><source>O programa está configurado para até {limit} MP por imagem. Esta saída exige {mp:.1f} MP ({w} × {h} pixels).</source><translation>The program is configured for up to {limit} MP per image. This output requires {mp:.1f} MP ({w} × {h} pixels).</translation></message>
-    <message><source>A saída prevista tem {w} × {h} pixels e excede o limite técnico de {side} pixels por lado. Aumentar o perfil de desempenho não remove esse limite. Use Ladrilhos.</source><translation>The planned output has {w} × {h} pixels and exceeds the technical limit of {side} pixels per side. Increasing the performance profile does not remove this limit. Use Tiles.</translation></message>
-    <message><source>Verifique a quantidade de memória disponível. Se houver memória suficiente, acesse Configurações → Desempenho e qualidade para escolher um perfil de maior capacidade, até 600 MP. Aumentar o perfil não aumenta a memória livre do computador. Você também pode dividir a saída em Ladrilhos.</source><translation>Check the amount of available memory. If there is enough memory, go to Settings → Performance and quality to choose a higher-capacity profile, up to 600 MP. Increasing the profile does not increase the computer's free memory. You can also split the output into Tiles.</translation></message>
-    <message><source>O limite vale para cada imagem ou folha gerada, não para o tamanho do arquivo em MB. Um buffer de 600 MP ocupa cerca de 2,4 GB; dois buffers ocupam 4,8 GB, além dos recursos do modelo. A memória disponível continua sendo verificada. O perfil não reduz a resolução nem redimensiona a saída automaticamente. Para imprimir nas medidas planejadas, use tamanho real/100%.</source><translation>The limit applies to each generated image or sheet, not to the file size in MB. A 600 MP buffer uses about 2.4 GB; two buffers use 4.8 GB, in addition to template resources. Available memory is still checked. The profile does not automatically lower the resolution or resize the output. To print at the planned dimensions, use actual size/100%.</translation></message>
-    <message><source>Para quadros de até aproximadamente 1,46 × 1,46 m a 300 DPI. Dois buffers de 300 MP ocupam cerca de 2,4 GB. Exige memória disponível suficiente.</source><translation>For boards up to approximately 1.46 × 1.46 m at 300 DPI. Two 300 MP buffers use about 2.4 GB. Requires enough available memory.</translation></message>
-    <message><source>Para quadros de até aproximadamente 2,07 × 2,07 m a 300 DPI. Dois buffers de 600 MP ocupam cerca de 4,8 GB. Pela proteção de 70%, são necessários aproximadamente 6,9 GB disponíveis só para esse orçamento.</source><translation>For boards up to approximately 2.07 × 2.07 m at 300 DPI. Two 600 MP buffers use about 4.8 GB. With the 70% safeguard, approximately 6.9 GB must be available for this budget alone.</translation></message>
-    <message><source>Limite de exportação</source><translation>Export limit</translation></message>
-    <message><source>Limite de exportação…</source><translation>Export limit…</translation></message>
-    <message><source>Limite por imagem</source><translation>Limit per image</translation></message>
-    <message><source>Limita o tamanho das imagens geradas para controlar o consumo de memória.</source><translation>Limits the size of generated images to control memory usage.</translation></message>
-    <message><source>{value} MP (padrão)</source><translation>{value} MP (default)</translation></message>
-    <message><source>Este documento exige aproximadamente {mp:.1f} MP.</source><translation>This document requires approximately {mp:.1f} MP.</translation></message>
-    <message><source>Verifique a memória disponível. Se houver memória suficiente, aumente o limite em Configurações → Limite de exportação, até 600 MP, ou divida a saída em Ladrilhos. Aumentar o limite não aumenta a memória livre do computador.</source><translation>Check the available memory. If there is enough memory, increase the limit in Settings → Export limit, up to 600 MP, or split the output into Tiles. Increasing the limit does not increase the computer’s free memory.</translation></message>
-    <message><source>A saída prevista tem {w} × {h} pixels e excede o limite técnico de {side} pixels por lado. Aumentar o limite de exportação não remove esse limite técnico. Use Ladrilhos.</source><translation>The planned output is {w} × {h} pixels and exceeds the technical limit of {side} pixels per side. Increasing the export limit does not remove this technical limit. Use Tiles.</translation></message>
-    <message><source>Cada dimensão do documento deve ser de até 10.000 mm. A exportação permanece em 300 DPI; os limites de pixels são definidos em Limite de exportação.</source><translation>Each document dimension must be at most 10,000 mm. Export remains at 300 DPI; pixel limits are set in Export limit.</translation></message>
     <message><source>Primeiro uso: modelo inicial adicionado à biblioteca.</source><translation>First use: initial template added to the library.</translation></message>
     <message><source>Formato quadrado (1:1)</source><translation>Square format (1:1)</translation></message>
     <message><source>SOMBRA EXTERNA</source><translation>DROP SHADOW</translation></message>
@@ -5561,14 +3975,11 @@ Available blocks: {nomes}</translation>
     <message><source>Desabilitar sombra</source><translation>Disable shadow</translation></message>
     <message><source>Cor da sombra</source><translation>Shadow color</translation></message>
     <message><source>Opacidade da sombra</source><translation>Shadow opacity</translation></message>
-    <message><source>Direção da sombra</source><translation>Shadow direction</translation></message>
-    <message><source>0°: direita; 90°: abaixo; 180°: esquerda; 270°: acima.</source><translation>0°: right; 90°: down; 180°: left; 270°: up.</translation></message>
     <message><source>Distância da sombra</source><translation>Shadow distance</translation></message>
     <message><source>Desfoque da sombra</source><translation>Shadow blur</translation></message>
     <message><source>Direção</source><translation>Direction</translation></message>
     <message><source>Distância</source><translation>Distance</translation></message>
     <message><source>Desfoque</source><translation>Blur</translation></message>
-    <message><source>Não foi possível reservar memória para a sombra do texto.</source><translation>Could not allocate memory for the text shadow.</translation></message>
     <message><source>Posição da luz</source><translation>Light position</translation></message>
     <message><source>Posicione a luz no círculo. A sombra aparece no lado oposto. Use as setas para ajustar o ângulo.</source><translation>Position the light on the circle. The shadow appears on the opposite side. Use the arrow keys to adjust the angle.</translation></message>
     <message><source>Ângulo da luz</source><translation>Light angle</translation></message>
@@ -5582,7 +3993,7 @@ Available blocks: {nomes}</translation>
     <message><source>AVISO: linha {linha} pedia {valor} cópias; o máximo por linha é {limite}. O valor foi ajustado.</source><translation>WARNING: row {linha} asked for {valor} copies; the maximum per row is {limite}. The value was adjusted.</translation></message>
     <message><source>Confirmar lote grande</source><translation>Confirm large batch</translation></message>
     <message><source>Esta geração vai produzir {itens} itens e pode levar bastante tempo e ocupar muito espaço em disco. Deseja continuar?</source><translation>This generation will produce {itens} items and may take a long time and use a lot of disk space. Do you want to continue?</translation></message>
-    <message><source>🛑 Geração cancelada pelo usuário.</source><translation>🛑 Generation cancelled by the user.</translation></message>
+    <message><source>🛑 Geração cancelada pelo usuário.</source><translation>🛑 Generation canceled by the user.</translation></message>
     <message><source>Lote grande demais</source><translation>Batch too large</translation></message>
     <message><source>Os dados produzem {itens} itens; o limite por geração é {limite}. Revise a coluna Cópias ou divida os dados em mais de uma geração.</source><translation>The data produces {itens} items; the limit per generation is {limite}. Review the Copies column or split the data into more than one generation.</translation></message>
     <message><source>Ajustar à janela (Ctrl 0)</source><translation>Fit to window (Ctrl 0)</translation></message>
@@ -5625,14 +4036,11 @@ Available blocks: {nomes}</translation>
     <message><source>TEXTO CORRIDO</source><translation>FLOWING TEXT</translation></message>
     <message><source>Margem de cima das folhas seguintes</source><translation>Top margin of the following sheets</translation></message>
     <message><source>Margem de baixo de todas as folhas</source><translation>Bottom margin of every sheet</translation></message>
-    <message><source>Texto corrido: cada registro sai em folhas próprias, sem imposição.</source><translation>Flowing text: each record comes out on its own sheets, without imposition.</translation></message>
     <message><source>Espaçamento entre letras</source><translation>Letter spacing</translation></message>
     <message><source>Este texto não cabe no espaço reservado no modelo e pode ficar cortado ou sobrepor outros elementos na arte final.</source><translation>This text does not fit the space reserved in the template and may be cut off or overlap other elements in the final artwork.</translation></message>
     <message><source>Formas e linhas</source><translation>Shapes and lines</translation></message>
     <message><source>Imagens e assinaturas</source><translation>Images and signatures</translation></message>
     <message><source>Magnetismo</source><translation>Snapping</translation></message>
-    <message><source>Magnetismo ativado</source><translation>Snapping on</translation></message>
-    <message><source>Magnetismo ativado: clique para escolher onde os objetos encaixam</source><translation>Snapping on: click to choose where objects snap</translation></message>
     <message><source>Magnetismo desativado: clique para ativá-lo</source><translation>Snapping off: click to turn it on</translation></message>
     <message><source>Pontos de encaixe</source><translation>Snap points</translation></message>
     <message><source>⚠ {quantidade} linha(s) com texto maior que o espaço do modelo. Isso pode afetar a arte final; os campos em vermelho indicam onde.</source><translation>⚠ {quantidade} row(s) with text larger than the space in the template. This may affect the final artwork; the fields in red show where.</translation></message>
@@ -5723,6 +4131,871 @@ Available blocks: {nomes}</translation>
     <message><source>Área de trabalho</source><translation>Workspace</translation></message>
     <message><source>Ícones</source><translation>Icons</translation></message>
     <message><source>Ícones das ferramentas e títulos das colunas.</source><translation>Tool icons and column titles.</translation></message>
+    <message><source>A caixa de texto inteira sumiu</source><translation>The whole text box is gone</translation></message>
+    <message><source>A prévia mostra o cartão de cada pessoa antes de gerar.</source><translation>The preview shows each person’s card before you generate.</translation></message>
+    <message><source>Abrir a pasta</source><translation>Open the folder</translation></message>
+    <message><source>Agora digite {campo}</source><translation>Now type {campo}</translation></message>
+    <message><source>Agora não</source><translation>Not now</translation></message>
+    <message><source>Apagar a função</source><translation>Clear the role</translation></message>
+    <message><source>Apague a função de Ana na tabela e veja o cartão.</source><translation>Clear Ana’s role in the table and watch the card.</translation></message>
+    <message><source>As chaves {abre} {fecha} ficam ao lado do Enter, com Shift.</source><translation>The braces {abre} {fecha} are next to Enter, with Shift.</translation></message>
+    <message><source>Atenção: os dados que estão na tabela agora serão apagados.</source><translation>Note: the data now in the table will be cleared.</translation></message>
+    <message><source>Cada linha da tabela vira um cartão</source><translation>Each table row becomes a card</translation></message>
+    <message><source>Cada linha que você preencher faz um cartão. Use quantos campos quiser.</source><translation>Each row you fill in makes one card. Use as many fields as you like.</translation></message>
+    <message><source>Clique em Arquivo e depois em Novo modelo.</source><translation>Click File and then New template.</translation></message>
+    <message><source>Clique em Gerar material e pronto.</source><translation>Click Generate material and you’re done.</translation></message>
+    <message><source>Clique em Salvar modelo e confirme o nome.</source><translation>Click Save template and confirm the name.</translation></message>
+    <message><source>Clique em outra linha</source><translation>Click another row</translation></message>
+    <message><source>Cole uma lista de nomes</source><translation>Paste a list of names</translation></message>
+    <message><source>Colocar as barras</source><translation>Add the bars</translation></message>
+    <message><source>Com um campo vazio, a caixa não sai: nada de frase pela metade. Para manter o resto, ponha o trecho entre barras.</source><translation>With an empty field, the box is left out: no half sentences. To keep the rest, put the section between bars.</translation></message>
+    <message><source>Com {campo} vazio, a caixa não sai. Escreva um nome para continuar.</source><translation>With {campo} empty, the box is left out. Type a name to continue.</translation></message>
+    <message><source>Comece em branco</source><translation>Start blank</translation></message>
+    <message><source>Convidamos {nome}, {funcao}, para a festa.</source><translation>We invite {nome}, {funcao}, to the party.</translation></message>
+    <message><source>Convidamos {nome}|, {funcao},| para a festa.</source><translation>We invite {nome}|, {funcao},| to the party.</translation></message>
+    <message><source>Crie um modelo novo</source><translation>Create a new template</translation></message>
+    <message><source>Do Excel é igual: copie lá e cole aqui.</source><translation>Excel works the same way: copy there, paste here.</translation></message>
+    <message><source>Dê dois cliques no texto para voltar a escrever.</source><translation>Double-click the text to keep typing.</translation></message>
+    <message><source>E se faltar um dado?</source><translation>What if something is missing?</translation></message>
+    <message><source>Escolha Cartões</source><translation>Choose Cards</translation></message>
+    <message><source>Escolha onde salvar</source><translation>Choose where to save</translation></message>
+    <message><source>Fazer por mim</source><translation>Do it for me</translation></message>
+    <message><source>Gere os cartões</source><translation>Generate the cards</translation></message>
+    <message><source>Isso!</source><translation>That’s it!</translation></message>
+    <message><source>Já está marcado: é só clicar em Usar modelo.</source><translation>It’s already selected: just click Use template.</translation></message>
+    <message><source>Meu primeiro cartão</source><translation>My first card</translation></message>
+    <message><source>Mexa à vontade e continue quando gostar.</source><translation>Play with it and continue when you like it.</translation></message>
+    <message><source>Mude o tamanho ou a cor</source><translation>Change the size or the color</translation></message>
+    <message><source>NA TABELA</source><translation>IN THE TABLE</translation></message>
+    <message><source>NO CARTÃO</source><translation>ON THE CARD</translation></message>
+    <message><source>NO MODELO</source><translation>IN THE TEMPLATE</translation></message>
+    <message><source>No editor: selecione o trecho e aperte Ctrl+2.</source><translation>In the editor: select the section and press Ctrl+2.</translation></message>
+    <message><source>O modelo já está salvo. Salve de novo e escolha Encerrar edição.</source><translation>The template is already saved. Save again and choose Close editor.</translation></message>
+    <message><source>Passo {atual} de {total}</source><translation>Step {atual} of {total}</translation></message>
+    <message><source>Sair do tutorial</source><translation>Leave the tutorial</translation></message>
+    <message><source>Sem o dado, some só ele, e o resto do texto continua.</source><translation>Without the data, only that part goes away; the rest of the text stays.</translation></message>
+    <message><source>Só o trecho entre barras é opcional</source><translation>Only the section between bars is optional</translation></message>
+    <message><source>Tudo o que muda de um cartão para outro começa por aqui.</source><translation>Everything that changes from card to card starts here.</translation></message>
+    <message><source>Um cartão para cada linha!</source><translation>One card for each row!</translation></message>
+    <message><source>Use a barra junto do texto, que é um atalho, ou o painel da direita. Os dois fazem o mesmo: trabalhe onde preferir.</source><translation>Use the bar next to the text, which is a shortcut, or the panel on the right. Both do the same: work wherever you prefer.</translation></message>
+    <message><source>Use uma palavra só dentro das chaves, sem espaços.</source><translation>Use a single word inside the braces, without spaces.</translation></message>
+    <message><source>Vamos fazer o seu primeiro cartão?</source><translation>Shall we make your first card?</translation></message>
+    <message><source>a caixa de texto sumiu</source><translation>the text box is gone</translation></message>
+    <message><source>função</source><translation>role</translation></message>
+    <message><source>nome</source><translation>name</translation></message>
+    <message><source>professora</source><translation>teacher</translation></message>
+    <message><source>{campo} virou uma coluna da tabela</source><translation>{campo} is now a table column</translation></message>
+    <message><source>É o tipo mais usado: convites, crachás, certificados…</source><translation>The most used type: invitations, badges, certificates…</translation></message>
+    <message><source>Use o painel da direita. Com a janela maior, os mesmos comandos aparecem em uma barra junto do texto.</source><translation>Use the panel on the right. In a larger window, the same tools appear in a bar next to the text.</translation></message>
+    <message><source>São dez convites de aniversário, cada um com um nome. Eu mostro onde clicar, e você faz.</source><translation>Ten birthday invitations, each with its own name. I show you where to click, and you do it.</translation></message>
+    <message><source>Coloque a arte do convite</source><translation>Add the invitation artwork</translation></message>
+    <message><source>Clique em Imagens. Nos seus cartões, ele abre as suas pastas; aqui, já deixei uma arte pronta.</source><translation>Click Images. In your own cards, it opens your folders; here, the artwork is ready for you.</translation></message>
+    <message><source>Arte do convite</source><translation>Invitation artwork</translation></message>
+    <message><source>Já tem cara de convite!</source><translation>It already looks like an invitation!</translation></message>
+    <message><source>Tranque a arte no cadeado</source><translation>Lock the artwork with the padlock</translation></message>
+    <message><source>Tudo no cartão fica em camadas, e a de cima cobre a de baixo. Trancada, a arte não sai do lugar sem querer.</source><translation>Everything on the card sits in layers, and the upper one covers the lower one. Once locked, the artwork won’t move by accident.</translation></message>
+    <message><source>As camadas são folhas empilhadas</source><translation>Layers are stacked sheets</translation></message>
+    <message><source>Olá, {nome}!</source><translation>Hi, {nome}!</translation></message>
+    <message><source>Espero você na minha festa, sábado, às 16h.</source><translation>Join my birthday party this Saturday at 4 pm!</translation></message>
+    <message><source>Já copiei dez nomes para você. Clique na célula marcada e aperte Ctrl+V.</source><translation>I already copied ten names for you. Click the marked cell and press Ctrl+V.</translation></message>
+    <message><source>Já escolhi JPEG, que sai mais rápido. Clique em Gerar material.</source><translation>I already chose JPEG, which is faster. Click Generate material.</translation></message>
+    <message><source>Pronto! {numero} cartões em {tempo} s</source><translation>Done! {numero} cards in {tempo} s</translation></message>
+    <message><source>Os cartões prontos</source><translation>The finished cards</translation></message>
+    <message><source>Crachá</source><translation>Badge</translation></message>
+    <message><source>cargo</source><translation>position</translation></message>
+    <message><source>Fase 4: crachá com foto</source><translation>Level 4: photo badge</translation></message>
+    <message><source>Dez crachás, cada um com a sua foto. Ninguém vai recortar nem colar foto por foto.</source><translation>Ten badges, each with its own photo. Nobody has to crop or paste photo by photo.</translation></message>
+    <message><source>O programa encaixou cada foto no círculo. Na próxima fase: o verso e vários crachás em cada folha, prontos para cortar.</source><translation>The program fitted each photo into the circle. In the next level: the back side and several badges on each sheet, ready to cut.</translation></message>
+    <message><source>Clique na pasta e confirme: já abro no lugar das fotos.</source><translation>Click the folder and confirm: I open it right where the photos are.</translation></message>
+    <message><source>Crie um novo modelo</source><translation>Create a new template</translation></message>
+    <message><source>Comece em branco, em Cartões.</source><translation>Start blank, in Cards.</translation></message>
+    <message><source>Defina o tamanho</source><translation>Set the size</translation></message>
+    <message><source>Um crachá comum tem 54 mm de largura e 86 mm de altura.</source><translation>A common badge is 54 mm wide and 86 mm tall.</translation></message>
+    <message><source>Monte o fundo</source><translation>Set up the background</translation></message>
+    <message><source>Desenhe o lugar da foto</source><translation>Draw the place for the photo</translation></message>
+    <message><source>Um círculo, no meio da parte de cima.</source><translation>A circle, in the middle of the upper part.</translation></message>
+    <message><source>Uma foto para cada pessoa</source><translation>One photo for each person</translation></message>
+    <message><source>Escreva os campos</source><translation>Write the fields</translation></message>
+    <message><source>Mostre onde estão as fotos</source><translation>Show where the photos are</translation></message>
+    <message><source>Cole a lista</source><translation>Paste the list</translation></message>
+    <message><source>Copiei três colunas: nome, cargo e o arquivo da foto. Cole na primeira célula.</source><translation>I copied three columns: name, position and the photo file. Paste them into the first cell.</translation></message>
+    <message><source>Confira antes de gerar</source><translation>Check before generating</translation></message>
+    <message><source>Clique em outra pessoa da tabela: foto, nome e cargo mudam juntos.</source><translation>Click another person in the table: photo, name and position change together.</translation></message>
+    <message><source>Gere os crachás</source><translation>Generate the badges</translation></message>
+    <message><source>Você já sabe onde fica.</source><translation>You already know where it is.</translation></message>
+    <message><source>As fotos do tutorial não estão nessa pasta. Escolha a pasta chamada fotos.</source><translation>The tutorial photos are not in this folder. Choose the folder called fotos.</translation></message>
+    <message><source>O círculo agora espera uma foto!</source><translation>The circle is now waiting for a photo!</translation></message>
+    <message><source>A tabela ganhou a coluna Imagem. Nela vai só o nome do arquivo da foto, como ana.jpg.</source><translation>The table got an Image column. It takes just the name of the photo file, such as ana.jpg.</translation></message>
+    <message><source>Fotos encontradas!</source><translation>Photos found!</translation></message>
+    <message><source>As fotos ficam todas em uma pasta. O programa busca cada uma pelo nome.</source><translation>All the photos stay in one folder. The program finds each one by name.</translation></message>
+    <message><source>Pronto! {numero} crachás em {tempo} s</source><translation>Done! {numero} badges in {tempo} s</translation></message>
+    <message><source>São dois textos: {texto}</source><translation>There are two texts: {texto}</translation></message>
+    <message><source>Arraste onde a foto vai ficar. Com Shift apertado, ele sai redondinho.</source><translation>Drag where the photo will go. Hold Shift for a perfect circle.</translation></message>
+    <message><source>Cargo</source><translation>Position</translation></message>
+    <message><source>e</source><translation>and</translation></message>
+    <message><source>Mostrar onde</source><translation>Show me where</translation></message>
+    <message><source>Clique na pasta e diga onde os arquivos prontos vão ficar.</source><translation>Click the folder and choose where the finished files will go.</translation></message>
+    <message><source>Ver as fases</source><translation>See the levels</translation></message>
+    <message><source>Escolha Textos longos</source><translation>Choose Long texts</translation></message>
+    <message><source>O texto continua sozinho em quantas folhas precisar.</source><translation>The text runs on by itself, over as many sheets as it needs.</translation></message>
+    <message><source>Escolha Organogramas</source><translation>Choose Organization charts</translation></message>
+    <message><source>Um cartão só, repetido para todas as pessoas do quadro.</source><translation>A single card, repeated for everyone on the board.</translation></message>
+    <message><source>Fase 9: organograma</source><translation>Level 9: organization chart</translation></message>
+    <message><source>Um quadro com a foto de cada pessoa e quem responde a quem. Você desenha um cartão só, e o programa monta o resto.</source><translation>A board with everyone’s photo and who reports to whom. You design a single card, and the program builds the rest.</translation></message>
+    <message><source>Pronto! Seu quadro está montado</source><translation>Done! Your board is ready</translation></message>
+    <message><source>Imprima em tamanho real (100%) e cole as folhas lado a lado. Quando a equipe mudar, basta trocar a lista.</source><translation>Print at actual size (100%) and glue the sheets side by side. When the team changes, just replace the list.</translation></message>
+    <message><source>Abrir o PDF</source><translation>Open the PDF</translation></message>
+    <message><source>Diretoria</source><translation>Management</translation></message>
+    <message><source>Equipe</source><translation>Team</translation></message>
+    <message><source>O tipo agora é Organogramas.</source><translation>The type is now Organization charts.</translation></message>
+    <message><source>Monte o fundo do cartão</source><translation>Set up the card background</translation></message>
+    <message><source>Reserve o lugar da foto</source><translation>Save a place for the photo</translation></message>
+    <message><source>Um círculo no alto, com uma foto para cada pessoa.</source><translation>A circle at the top, with a photo for each person.</translation></message>
+    <message><source>O cartão está pronto</source><translation>The card is ready</translation></message>
+    <message><source>Agora vamos ao quadro: clique em Organograma.</source><translation>Now for the board: click Organization chart.</translation></message>
+    <message><source>O bloco de quem coordena</source><translation>The block for whoever is in charge</translation></message>
+    <message><source>O bloco da equipe</source><translation>The team block</translation></message>
+    <message><source>Ligue os dois blocos</source><translation>Connect the two blocks</translation></message>
+    <message><source>Copiei dez pessoas. A coluna Bloco diz em que bloco cada uma entra.</source><translation>I copied ten people. The Block column says which block each one goes into.</translation></message>
+    <message><source>Veja o quadro inteiro</source><translation>See the whole board</translation></message>
+    <message><source>Embaixo da prévia, troque Item por Organograma.</source><translation>Below the preview, change Item to Organization chart.</translation></message>
+    <message><source>O quadro é maior que a folha</source><translation>The board is bigger than the sheet</translation></message>
+    <message><source>Abra Configurar saída para dividi-lo.</source><translation>Open Configure output to split it.</translation></message>
+    <message><source>Divida em folhas</source><translation>Split it into sheets</translation></message>
+    <message><source>Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho.</source><translation>Tiles cuts the board into A4 sheets without changing its size.</translation></message>
+    <message><source>Gere o quadro</source><translation>Generate the board</translation></message>
+    <message><source>O PDF Agrupado deixa todas as folhas em um arquivo.</source><translation>The Combined PDF keeps all the sheets in one file.</translation></message>
+    <message><source>Você concluiu todas as fases! Volte a qualquer uma quando quiser relembrar.</source><translation>You have completed every level! Come back to any of them whenever you want a refresher.</translation></message>
+    <message><source>Ficou ao contrário. Clique em Fazer por mim para inverter.</source><translation>It is the wrong way round. Click Do it for me to swap it.</translation></message>
+    <message><source>Em Quadro, escolha Conectar a elemento.</source><translation>In Board, choose Connect to element.</translation></message>
+    <message><source>Já deixei no lugar!</source><translation>I have already put it in place!</translation></message>
+    <message><source>Ligados!</source><translation>Connected!</translation></message>
+    <message><source>A pasta das fotos já está escolhida.</source><translation>The photos folder is already chosen.</translation></message>
+    <message><source>Todo mundo no lugar!</source><translation>Everyone is in place!</translation></message>
+    <message><source>Para mudar o lugar do corte, arraste o quadro no mapa.</source><translation>To change where the cut falls, drag the board on the map.</translation></message>
+    <message><source>Escolher PDF Agrupado</source><translation>Choose Combined PDF</translation></message>
+    <message><source>Clique no bloco {nome} para selecioná-lo.</source><translation>Click the {nome} block to select it.</translation></message>
+    <message><source>Em Quadro, escolha Adicionar bloco. Já preenchi: {nome}, com um cartão só.</source><translation>In Board, choose Add block. I already filled it in: {nome}, with a single card.</translation></message>
+    <message><source>Adicione outro bloco: {nome}, com 3 colunas e 3 linhas.</source><translation>Add another block: {nome}, with 3 columns and 3 rows.</translation></message>
+    <message><source>Quadro em folhas A4</source><translation>Board on A4 sheets</translation></message>
+    <message><source>Agora clique no bloco {nome}, que fica acima.</source><translation>Now click the {nome} block, which goes above.</translation></message>
+    <message><source>Desenhar o círculo</source><translation>Draw the circle</translation></message>
+    <message><source>Arraste onde a foto vai ficar.</source><translation>Drag where the photo will go.</translation></message>
+    <message><source>Clicar em Ladrilhos</source><translation>Click Tiles</translation></message>
+    <message><source>Convite de aniversário</source><translation>Birthday invitation</translation></message>
+    <message><source>O caminho inteiro: arte de fundo, texto com o nome, lista e geração.</source><translation>The whole path: background art, text with a name, list and generation.</translation></message>
+    <message><source>Cartão de Natal</source><translation>Christmas card</translation></message>
+    <message><source>Tamanho do documento, formas, transparência, alinhamento e sombra.</source><translation>Document size, shapes, transparency, alignment and shadow.</translation></message>
+    <message><source>Convite digital</source><translation>Digital invitation</translation></message>
+    <message><source>Foto recortada em um círculo e imagem que abre um link.</source><translation>A photo cropped to a circle and an image that opens a link.</translation></message>
+    <message><source>Crachá com foto</source><translation>Photo badge</translation></message>
+    <message><source>Uma foto diferente para cada pessoa, sem recortar uma por uma.</source><translation>A different photo for each person, without cropping them one by one.</translation></message>
+    <message><source>Impressão dos crachás</source><translation>Printing the badges</translation></message>
+    <message><source>Verso, vários por folha, marcas de corte e predefinição.</source><translation>Back side, several per sheet, crop marks and presets.</translation></message>
+    <message><source>Certificado</source><translation>Certificate</translation></message>
+    <message><source>Assinatura com senha, trecho opcional e nome dos arquivos.</source><translation>Password-protected signature, optional section and file names.</translation></message>
+    <message><source>Boletim escolar</source><translation>School report card</translation></message>
+    <message><source>Tabela dentro do documento e as notas da turma coladas de uma vez.</source><translation>A table inside the document and the whole class’s grades pasted at once.</translation></message>
+    <message><source>Documento longo</source><translation>Long document</translation></message>
+    <message><source>Texto que continua em outras folhas, com papel timbrado e assinatura.</source><translation>Text that continues on other sheets, with letterhead and sign-off.</translation></message>
+    <message><source>Quadro de pessoal em blocos, ligados e divididos em folhas.</source><translation>A staff board in blocks, connected and split into sheets.</translation></message>
+    <message><source>Certificado de curso</source><translation>Course certificate</translation></message>
+    <message><source>CERTIFICADO</source><translation>CERTIFICATE</translation></message>
+    <message><source>nota</source><translation>grade</translation></message>
+    <message><source>Fase 6: certificado</source><translation>Level 6: certificate</translation></message>
+    <message><source>Um certificado assinado, em que só quem tem nota mostra a nota. E a assinatura fica trancada com senha.</source><translation>A signed certificate where only those with a grade show the grade. And the signature is locked with a password.</translation></message>
+    <message><source>, com nota {nota}</source><translation>, with a grade of {nota}</translation></message>
+    <message><source>Em outro dia, o programa pede a senha para usar a assinatura. Guarde bem: não há como recuperá-la.</source><translation>On another day, the program asks for the password to use the signature. Keep it safe: there is no way to recover it.</translation></message>
+    <message><source>Certificado vai em uma folha A4 deitada.</source><translation>A certificate goes on a landscape A4 sheet.</translation></message>
+    <message><source>Escreva o título</source><translation>Write the title</translation></message>
+    <message><source>Cole o texto do certificado</source><translation>Paste the certificate text</translation></message>
+    <message><source>Já copiei um texto pronto. Clique em Texto e aperte Ctrl+V.</source><translation>I already copied a text for you. Click Text and press Ctrl+V.</translation></message>
+    <message><source>Um trecho que pode sumir</source><translation>A section that can disappear</translation></message>
+    <message><source>Coloque a assinatura</source><translation>Add the signature</translation></message>
+    <message><source>Salve com senha</source><translation>Save with a password</translation></message>
+    <message><source>Escolha Proteger assinaturas e crie uma senha. Sem ela, ninguém reaproveita a assinatura.</source><translation>Choose Protect signatures and create a password. Without it, nobody can reuse the signature.</translation></message>
+    <message><source>Cole nomes e notas</source><translation>Paste names and grades</translation></message>
+    <message><source>Duas pessoas ainda estão sem nota. Cole na primeira célula.</source><translation>Two people still have no grade. Paste into the first cell.</translation></message>
+    <message><source>Veja o trecho sumir</source><translation>Watch the section disappear</translation></message>
+    <message><source>Clique em uma pessoa sem nota e olhe o certificado dela.</source><translation>Click someone without a grade and look at their certificate.</translation></message>
+    <message><source>Escolha quem leva a assinatura</source><translation>Choose who gets the signature</translation></message>
+    <message><source>Desmarque a assinatura de uma pessoa: o certificado dela sai sem assinar.</source><translation>Clear one person’s signature: their certificate comes out unsigned.</translation></message>
+    <message><source>Dê nome aos arquivos</source><translation>Name the files</translation></message>
+    <message><source>Fica na janela Configurar saída, que você já conhece.</source><translation>It is in the Configure output window, which you already know.</translation></message>
+    <message><source>O nome da pessoa em cada arquivo</source><translation>The person’s name on each file</translation></message>
+    <message><source>Assim, você acha qualquer certificado na hora.</source><translation>That way, you can find any certificate right away.</translation></message>
+    <message><source>Gere os certificados</source><translation>Generate the certificates</translation></message>
+    <message><source>Em PDF, um arquivo por pessoa.</source><translation>As PDF, one file per person.</translation></message>
+    <message><source>Escolher o arquivo</source><translation>Choose the file</translation></message>
+    <message><source>Levar até a linha</source><translation>Take it to the line</translation></message>
+    <message><source>Abrir Nomes dos arquivos</source><translation>Open File names</translation></message>
+    <message><source>Certificamos que {nome} concluiu o curso de Informática Básica{trecho}.</source><translation>We certify that {nome} completed the Basic Computing course{trecho}.</translation></message>
+    <message><source>As barras marcam o trecho!</source><translation>The bars mark the section!</translation></message>
+    <message><source>Quem estiver sem nota na tabela recebe o certificado sem esse trecho, com a vírgula e tudo.</source><translation>Anyone without a grade in the table gets the certificate without this section, comma and all.</translation></message>
+    <message><source>Neste treino, use uma senha fácil de lembrar, como 12345678.</source><translation>For this practice, use an easy password, such as 12345678.</translation></message>
+    <message><source>Sumiu direitinho!</source><translation>It’s gone, just like that!</translation></message>
+    <message><source>A frase continua certa, sem buraco no meio.</source><translation>The sentence is still right, with no gap in the middle.</translation></message>
+    <message><source>Escolher PDF</source><translation>Choose PDF</translation></message>
+    <message><source>Pronto! {numero} certificados em {tempo} s</source><translation>Done! {numero} certificates in {tempo} s</translation></message>
+    <message><source>Os arquivos saíram como {exemplo}. Na próxima fase: um boletim com tabela de notas.</source><translation>The files came out as {exemplo}. In the next level: a report card with a table of grades.</translation></message>
+    <message><source>Selecione “{trecho}” e aperte Ctrl+2.</source><translation>Select “{trecho}” and press Ctrl+2.</translation></message>
+    <message><source>Arraste a assinatura até a linha.</source><translation>Drag the signature to the line.</translation></message>
+    <message><source>Adicione um texto: {texto}</source><translation>Add a text: {texto}</translation></message>
+    <message><source>Clique em Assinatura e escolha o arquivo {arquivo}.</source><translation>Click Signature and choose the file {arquivo}.</translation></message>
+    <message><source>Clicar em {campo}</source><translation>Click {campo}</translation></message>
+    <message><source>Agora aperte Ctrl+V.</source><translation>Now press Ctrl+V.</translation></message>
+    <message><source>Feliz Natal, {nome}!</source><translation>Merry Christmas, {nome}!</translation></message>
+    <message><source>Fase 2: cartão de Natal</source><translation>Level 2: Christmas card</translation></message>
+    <message><source>Dez cartões com uma faixa transparente atrás da mensagem. O que você já aprendeu agora fica por sua conta.</source><translation>Ten cards with a see-through band behind the message. What you have already learned is now up to you.</translation></message>
+    <message><source>Tamanho, formas e transparência servem para qualquer material. Na próxima fase: foto recortada e imagem com link.</source><translation>Size, shapes and transparency work for any material. In the next level: a cropped photo and an image with a link.</translation></message>
+    <message><source>Escolha o tamanho do cartão</source><translation>Choose the card size</translation></message>
+    <message><source>Esta é a medida real: é assim que ele vai sair no papel. Escolha A5 na lista.</source><translation>This is the real size: it is how it will come out on paper. Choose A5 from the list.</translation></message>
+    <message><source>Coloque a arte</source><translation>Add the artwork</translation></message>
+    <message><source>Estique até cobrir a folha</source><translation>Stretch it to cover the sheet</translation></message>
+    <message><source>Arraste a imagem para um canto da folha e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source><translation>Drag the image to a corner of the sheet and pull the handle on the opposite corner. Near the edge, it snaps into place.</translation></message>
+    <message><source>Tranque a arte</source><translation>Lock the artwork</translation></message>
+    <message><source>Você já fez isso: o cadeado fica em Camadas.</source><translation>You have done this before: the padlock is in Layers.</translation></message>
+    <message><source>Desenhe uma faixa</source><translation>Draw a band</translation></message>
+    <message><source>Em Elementos, escolha Quadrado.</source><translation>In Elements, choose Rectangle.</translation></message>
+    <message><source>Centralize a faixa</source><translation>Center the band</translation></message>
+    <message><source>Em Alinhar, escolha Centralizar na horizontal. O programa mede por você.</source><translation>In Align, choose Center horizontally. The program does the measuring for you.</translation></message>
+    <message><source>Pinte a faixa</source><translation>Color the band</translation></message>
+    <message><source>Clique no quadradinho da cor e escolha um vermelho.</source><translation>Click the little color square and choose a red.</translation></message>
+    <message><source>Escreva a mensagem</source><translation>Write the message</translation></message>
+    <message><source>Dê destaque ao texto</source><translation>Make the text stand out</translation></message>
+    <message><source>Clique em Habilitar sombra.</source><translation>Click Enable shadow.</translation></message>
+    <message><source>Cole os nomes</source><translation>Paste the names</translation></message>
+    <message><source>Já copiei dez nomes. Clique na primeira célula e aperte Ctrl+V.</source><translation>I already copied ten names. Click the first cell and press Ctrl+V.</translation></message>
+    <message><source>Falta só clicar em Gerar material.</source><translation>All that is left is to click Generate material.</translation></message>
+    <message><source>Escolher a cor</source><translation>Choose the color</translation></message>
+    <message><source>Deixar transparente</source><translation>Make it see-through</translation></message>
+    <message><source>A4 é a folha comum da impressora. A5 é a metade dela.</source><translation>A4 is the usual printer sheet. A5 is half of it.</translation></message>
+    <message><source>Ficou bonito!</source><translation>That looks great!</translation></message>
+    <message><source>A arte continua aparecendo por trás da faixa. Mude a cor e a transparência à vontade.</source><translation>The artwork still shows through the band. Change the color and the transparency as much as you like.</translation></message>
+    <message><source>Agora arraste as setinhas embaixo do 100% para a esquerda, até uns 70%.</source><translation>Now drag the little arrows below 100% to the left, to about 70%.</translation></message>
+    <message><source>Clique em Imagens e escolha o arquivo {arquivo}.</source><translation>Click Images and choose the file {arquivo}.</translation></message>
+    <message><source>Clique na faixa para selecioná-la.</source><translation>Click the band to select it.</translation></message>
+    <message><source>Agora arraste sobre a folha, de um canto ao outro da faixa.</source><translation>Now drag over the sheet, from one corner of the band to the other.</translation></message>
+    <message><source>{nome}, venha à nossa formatura!</source><translation>{nome}, come to our graduation!</translation></message>
+    <message><source>Fase 3: convite digital</source><translation>Level 3: digital invitation</translation></message>
+    <message><source>Um convite para mandar pelo celular, com a foto da turma em um círculo e um mapa que abre o caminho da festa.</source><translation>An invitation to send by phone, with the class photo in a circle and a map that opens the way to the party.</translation></message>
+    <message><source>Abra um deles e clique no mapa. Na próxima fase: uma foto diferente para cada pessoa.</source><translation>Open one of them and click the map. In the next level: a different photo for each person.</translation></message>
+    <message><source>Abrir um convite</source><translation>Open an invitation</translation></message>
+    <message><source>Com a foto selecionada, clique em Aplicar máscara.</source><translation>With the photo selected, click Apply mask.</translation></message>
+    <message><source>Digite o tamanho</source><translation>Type the size</translation></message>
+    <message><source>Tela de celular não tem tamanho de papel. Digite 90 de largura (L) e 160 de altura (A).</source><translation>A phone screen has no paper size. Type 90 for the width (W) and 160 for the height (H).</translation></message>
+    <message><source>Coloque a foto da turma</source><translation>Add the class photo</translation></message>
+    <message><source>Desenhe um círculo sobre a foto</source><translation>Draw a circle over the photo</translation></message>
+    <message><source>Está em Elementos, junto do Quadrado.</source><translation>It is in Elements, next to Rectangle.</translation></message>
+    <message><source>Recorte a foto no círculo</source><translation>Crop the photo to the circle</translation></message>
+    <message><source>Enquadre a turma</source><translation>Frame the class</translation></message>
+    <message><source>Arraste a foto dentro do círculo e puxe os cantos dela. Depois clique em Concluir.</source><translation>Drag the photo inside the circle and pull its corners. Then click Finish.</translation></message>
+    <message><source>Escreva o convite</source><translation>Write the invitation</translation></message>
+    <message><source>Coloque o mapa</source><translation>Add the map</translation></message>
+    <message><source>Faça o mapa abrir um link</source><translation>Make the map open a link</translation></message>
+    <message><source>Clique em Habilitar link.</source><translation>Click Enable link.</translation></message>
+    <message><source>Cole nomes e links</source><translation>Paste names and links</translation></message>
+    <message><source>Copiei duas colunas de uma vez. Cole na primeira célula, como sempre.</source><translation>I copied two columns at once. Paste them into the first cell, as always.</translation></message>
+    <message><source>Gere em PDF</source><translation>Generate as PDF</translation></message>
+    <message><source>O link só funciona em PDF: imagem não tem onde clicar.</source><translation>The link only works in a PDF: an image has nowhere to click.</translation></message>
+    <message><source>Clique na foto para selecioná-la.</source><translation>Click the photo to select it.</translation></message>
+    <message><source>Agora clique em Aplicar: a foto entra no círculo.</source><translation>Now click Apply: the photo goes into the circle.</translation></message>
+    <message><source>Diminuir e levar para baixo</source><translation>Make it smaller and move it down</translation></message>
+    <message><source>Que foto!</source><translation>What a photo!</translation></message>
+    <message><source>Agora é um botão!</source><translation>Now it is a button!</translation></message>
+    <message><source>A tabela ganhou a coluna Link, e cada pessoa pode ter o seu. Serve para mapa, vídeo, lista de presentes…</source><translation>The table got a Link column, and each person can have their own. Use it for a map, a video, a gift list…</translation></message>
+    <message><source>Pronto! {numero} convites em {tempo} s</source><translation>Done! {numero} invitations in {tempo} s</translation></message>
+    <message><source>Puxe um canto para diminuir e arraste para baixo do texto.</source><translation>Pull a corner to make it smaller and drag it below the text.</translation></message>
+    <message><source>O arquivo se chama {arquivo}.</source><translation>The file is called {arquivo}.</translation></message>
+    <message><source>Clique no mapa para selecioná-lo.</source><translation>Click the map to select it.</translation></message>
+    <message><source>Colocar a imagem</source><translation>Add the image</translation></message>
+    <message><source>Arraste em volta dos rostos. Com Shift apertado, ele sai redondinho.</source><translation>Drag around the faces. Hold Shift for a perfect circle.</translation></message>
+    <message><source>Com cem nomes seria igual. Na próxima fase, mais coisas ficam por sua conta.</source><translation>A hundred names would be just the same. In the next level, more is up to you.</translation></message>
+    <message><source>Para ver as fases de novo, abra o menu Ajuda.</source><translation>To see the levels again, open the Help menu.</translation></message>
+    <message><source>Elogio</source><translation>Commendation</translation></message>
+    <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura. O cuidado com cada visitante e a calma diante dos imprevistos foram notados por todas as equipes.</source><translation>We wish to recognize Ana Silva for the work done during Reading Week. The care shown to every visitor and the calm in the face of the unexpected were noticed by all the teams.</translation></message>
+    <message><source>data</source><translation>date</translation></message>
+    <message><source>Fase 8: documento longo</source><translation>Level 8: long document</translation></message>
+    <message><source>Um elogio em papel timbrado. O texto pode ter qualquer tamanho: quando não cabe, o programa cria outra folha.</source><translation>A commendation on letterhead. The text can be any length: when it does not fit, the program creates another sheet.</translation></message>
+    <message><source>O texto fica na tela até você limpar, mas nunca é gravado no computador. Na próxima fase, a última: um organograma com fotos.</source><translation>The text stays on screen until you clear it, but it is never saved to the computer. In the next level, the last one: an organization chart with photos.</translation></message>
+    <message><source>Preencha o nome e a data</source><translation>Fill in the name and the date</translation></message>
+    <message><source>Copiei os dois. Cole na primeira célula da tabela.</source><translation>I copied both. Paste them into the first cell of the table.</translation></message>
+    <message><source>Desta vez, o tipo é Textos longos.</source><translation>This time, the type is Long texts.</translation></message>
+    <message><source>Coloque o papel timbrado</source><translation>Add the letterhead</translation></message>
+    <message><source>Em todas as folhas</source><translation>On every sheet</translation></message>
+    <message><source>Um campo para o texto inteiro</source><translation>One field for the whole text</translation></message>
+    <message><source>Escreva o fim do documento</source><translation>Write the end of the document</translation></message>
+    <message><source>Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele.</source><translation>Add one more text. Whatever is below the long text moves down along with it.</translation></message>
+    <message><source>Cole o texto do elogio</source><translation>Paste the commendation text</translation></message>
+    <message><source>Copiei um texto curto. Clique no quadro grande e cole.</source><translation>I copied a short text. Click the large box and paste it.</translation></message>
+    <message><source>Agora, um texto bem maior</source><translation>Now, a much longer text</translation></message>
+    <message><source>Já copiei outro. Aperte Ctrl+A para selecionar tudo e cole por cima.</source><translation>I already copied another one. Press Ctrl+A to select everything and paste over it.</translation></message>
+    <message><source>Gere o documento</source><translation>Generate the document</translation></message>
+    <message><source>Escolha PDF: as folhas saem juntas, na ordem.</source><translation>Choose PDF: the sheets come out together, in order.</translation></message>
+    <message><source>A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.</source><translation>The text box was deleted. Press Ctrl+Z to bring it back.</translation></message>
+    <message><source>Dê dois cliques na frase do meio da folha.</source><translation>Double-click the sentence in the middle of the sheet.</translation></message>
+    <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura, que neste ano reuniu mais de quatrocentas pessoas em cinco dias. O resultado começou a ser construído meses antes, com reuniões curtas, listas bem feitas e muita conversa com cada equipe.</source><translation>We wish to recognize Ana Silva for the work done during Reading Week, which this year brought together more than four hundred people over five days. The result began to take shape months earlier, with short meetings, careful lists and plenty of conversation with each team.</translation></message>
+    <message><source>Na preparação, foram organizados os convites, a escala de voluntários e a arrumação das salas. Cada escola visitante recebeu um horário próprio e um roteiro, o que evitou filas e deixou as crianças aproveitarem o espaço com tranquilidade. Nenhum grupo voltou para casa sem participar.</source><translation>During the preparation, the invitations, the volunteer schedule and the layout of the rooms were organized. Each visiting school was given its own time slot and itinerary, which avoided queues and let the children enjoy the space in peace. No group went home without taking part.</translation></message>
+    <message><source>No segundo dia, uma chuva forte alagou a entrada principal pouco antes da abertura. Em menos de uma hora, as atividades foram para o salão dos fundos, os visitantes foram avisados e a programação seguiu sem cancelamentos. Muita gente só soube do problema quando a semana já havia terminado.</source><translation>On the second day, heavy rain flooded the main entrance shortly before opening time. In less than an hour, the activities were moved to the back hall, visitors were informed and the program went ahead without cancellations. Many people only heard about the problem once the week was over.</translation></message>
+    <message><source>O atendimento ao público também merece destaque. Pessoas idosas e pessoas com deficiência tiveram acompanhamento desde a chegada, e as dúvidas foram respondidas com paciência, mesmo nos horários de maior movimento. Nas fichas de avaliação, a palavra mais repetida foi acolhimento.</source><translation>The service to the public also deserves special mention. Older people and people with disabilities were accompanied from the moment they arrived, and questions were answered patiently, even at the busiest times. On the evaluation forms, the word that came up most often was welcome.</translation></message>
+    <message><source>Vale lembrar ainda o cuidado com os recursos. O material que sobrou foi separado, identificado e doado a três bibliotecas comunitárias, e a prestação de contas foi entregue na semana seguinte, completa e fácil de conferir. É um cuidado que faz diferença para toda a instituição.</source><translation>The careful use of resources is also worth remembering. The leftover material was sorted, labeled and donated to three community libraries, and the accounts were delivered the following week, complete and easy to check. That kind of care makes a difference to the whole institution.</translation></message>
+    <message><source>A programação também abriu espaço para quem mora na região. Houve oficina de encadernação, roda de histórias e uma mostra de livros antigos, montada com peças emprestadas por famílias do bairro. Tudo foi devolvido em perfeito estado, com um bilhete de agradecimento em cada caixa.</source><translation>The program also made room for people who live in the area. There was a bookbinding workshop, a storytelling circle and an exhibition of old books, put together with pieces lent by local families. Everything was returned in perfect condition, with a thank-you note in every box.</translation></message>
+    <message><source>As equipes pediram que este registro também falasse da convivência. Houve escuta nas decisões difíceis, bom humor nas horas de cansaço e disposição para ensinar quem estava ali pela primeira vez. Vários voluntários já se inscreveram para a próxima edição.</source><translation>The teams asked for this record to mention the working atmosphere too. There was listening in the difficult decisions, good humor in the tiring hours and a willingness to teach those who were there for the first time. Several volunteers have already signed up for the next edition.</translation></message>
+    <message><source>Por tudo isso, agradecemos a dedicação, a responsabilidade e o respeito demonstrados em cada etapa. Que este exemplo continue inspirando as equipes e que o reconhecimento de hoje sirva de incentivo para os próximos desafios.</source><translation>For all this, we are grateful for the dedication, responsibility and respect shown at every stage. May this example continue to inspire the teams, and may today’s recognition be an encouragement for the challenges ahead.</translation></message>
+    <message><source>O texto apareceu por cima!</source><translation>The text shows on top!</translation></message>
+    <message><source>O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.</source><translation>Whatever is below the line is repeated on every sheet, always in the same place.</translation></message>
+    <message><source>A margem das outras folhas fica no painel da direita, em Texto corrido.</source><translation>The margin of the other sheets is in the right-hand panel, under Flowing text.</translation></message>
+    <message><source>Este campo aceita páginas e páginas!</source><translation>This field takes pages and pages!</translation></message>
+    <message><source>Coube em uma folha!</source><translation>It fits on one sheet!</translation></message>
+    <message><source>Nasceu outra folha!</source><translation>Another sheet was born!</translation></message>
+    <message><source>O papel timbrado se repetiu, e a data foi sozinha para depois do fim do texto.</source><translation>The letterhead was repeated, and the date moved by itself to the end of the text.</translation></message>
+    <message><source>Pronto! {numero} folhas em {tempo} s</source><translation>Done! {numero} sheets in {tempo} s</translation></message>
+    <message><source>Em Camadas, arraste o papel para baixo da linha Fundo das folhas.</source><translation>In Layers, drag the letterhead below the Sheet background line.</translation></message>
+    <message><source>Aperte Ctrl+A e escreva: {texto}</source><translation>Press Ctrl+A and type: {texto}</translation></message>
+    <message><source>Elogio a {nome}</source><translation>Commendation for {nome}</translation></message>
+    <message><source>{data}
+A Coordenação</source><translation>{data}
+The Coordination Team</translation></message>
+    <message><source>Aprenda fazendo</source><translation>Learn by doing</translation></message>
+    <message><source>Cada fase cria um material de verdade, em poucos minutos. Siga a ordem ou vá direto ao que precisa.</source><translation>Each level creates a real piece of work in a few minutes. Follow the order or go straight to what you need.</translation></message>
+    <message><source>FASE {numero}</source><translation>LEVEL {numero}</translation></message>
+    <message><source>A PRÓXIMA</source><translation>NEXT</translation></message>
+    <message><source>{feitas} de {total} fases concluídas</source><translation>{feitas} of {total} levels completed</translation></message>
+    <message><source>Gerente</source><translation>Manager</translation></message>
+    <message><source>Motorista</source><translation>Driver</translation></message>
+    <message><source>Recepcionista</source><translation>Receptionist</translation></message>
+    <message><source>Eletricista</source><translation>Electrician</translation></message>
+    <message><source>Analista</source><translation>Analyst</translation></message>
+    <message><source>Almoxarife</source><translation>Stock keeper</translation></message>
+    <message><source>Jornalista</source><translation>Journalist</translation></message>
+    <message><source>Assistente</source><translation>Assistant</translation></message>
+    <message><source>Contabilista</source><translation>Accountant</translation></message>
+    <message><source>Docente</source><translation>Teacher</translation></message>
+    <message><source>Clique no círculo para selecioná-lo.</source><translation>Click the circle to select it.</translation></message>
+    <message><source>Este passo é em outra página: volte para ela nos botões embaixo da folha.</source><translation>This step is on another page: go back to it with the buttons below the sheet.</translation></message>
+    <message><source>Ela já está trancada: abra o cadeado para poder esticar.</source><translation>It is already locked: open the padlock so you can stretch it.</translation></message>
+    <message><source>Com o círculo selecionado, clique em Usar imagem variável.</source><translation>With the circle selected, click Use variable image.</translation></message>
+    <message><source>Escolha o tipo e comece em branco, como antes.</source><translation>Choose the type and start blank, as before.</translation></message>
+    <message><source>Confirme o nome e depois encerre a edição.</source><translation>Confirm the name and then close the editor.</translation></message>
+    <message><source>Gerar o material</source><translation>Generate the material</translation></message>
+    <message><source>Clicar em OK</source><translation>Click OK</translation></message>
+    <message><source>Falta virar a folha: clique no botão da folha deitada.</source><translation>Now turn the sheet: click the landscape button.</translation></message>
+    <message><source>Falta virar a folha: clique no botão da folha em pé.</source><translation>Now turn the sheet: click the portrait button.</translation></message>
+    <message><source>Cobrir a folha inteira</source><translation>Cover the whole sheet</translation></message>
+    <message><source>Trancar no cadeado</source><translation>Lock it with the padlock</translation></message>
+    <message><source>Escreva: {texto}</source><translation>Type: {texto}</translation></message>
+    <message><source>Crachá para imprimir</source><translation>Badge to print</translation></message>
+    <message><source>Matrícula {matricula}</source><translation>Staff No. {matricula}</translation></message>
+    <message><source>matricula</source><translation>staff_number</translation></message>
+    <message><source>Fase 5: impressão dos crachás</source><translation>Level 5: printing the badges</translation></message>
+    <message><source>Vamos dar um verso ao crachá e montar as folhas, com vários em cada uma e marcas para cortar.</source><translation>Let’s give the badge a back side and lay out the sheets, with several on each one and marks for cutting.</translation></message>
+    <message><source>Pronto para imprimir!</source><translation>Ready to print!</translation></message>
+    <message><source>Na impressora, escolha tamanho real (100%) e frente e verso. Na próxima fase: um certificado com assinatura protegida por senha.</source><translation>On the printer, choose actual size (100%) and two-sided. In the next level: a certificate with a password-protected signature.</translation></message>
+    <message><source>Abra um modelo pronto</source><translation>Open a ready-made template</translation></message>
+    <message><source>Deixei um crachá na sua lista de modelos. Clique em Editar modelo.</source><translation>I left a badge in your list of templates. Click Edit template.</translation></message>
+    <message><source>Crie o verso</source><translation>Create the back side</translation></message>
+    <message><source>Clique no + ao lado de Página 1.</source><translation>Click the + next to Page 1.</translation></message>
+    <message><source>Monte o fundo do verso</source><translation>Set up the background of the back side</translation></message>
+    <message><source>Escreva a matrícula</source><translation>Write the staff number</translation></message>
+    <message><source>Depois, encerre a edição.</source><translation>Then close the editor.</translation></message>
+    <message><source>Copiei tudo, até as matrículas. Cole na primeira célula.</source><translation>I copied everything, even the staff numbers. Paste it into the first cell.</translation></message>
+    <message><source>Monte a folha de impressão</source><translation>Lay out the printing sheet</translation></message>
+    <message><source>No menu Arquivo, clique em Configurar saída.</source><translation>In the File menu, click Configure output.</translation></message>
+    <message><source>Vários por folha</source><translation>Several per sheet</translation></message>
+    <message><source>Clique em Itens por folha. O programa calcula quantos cabem no A4.</source><translation>Click Items per sheet. The program works out how many fit on an A4 sheet.</translation></message>
+    <message><source>Ligue as marcas de corte</source><translation>Turn on the crop marks</translation></message>
+    <message><source>São os risquinhos que mostram onde passar a tesoura.</source><translation>They are the little lines that show where to cut.</translation></message>
+    <message><source>Guarde para a próxima vez</source><translation>Keep it for next time</translation></message>
+    <message><source>Clique em Criar nova predefinição e confirme o nome. Depois, clique em OK.</source><translation>Click Create preset and confirm the name. Then click OK.</translation></message>
+    <message><source>Gere um PDF só</source><translation>Generate a single PDF</translation></message>
+    <message><source>O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>The Combined PDF puts all the sheets, front and back, in one file.</translation></message>
+    <message><source>Este é o editor dele!</source><translation>This is its editor!</translation></message>
+    <message><source>Esta é a página de trás!</source><translation>This is the back page!</translation></message>
+    <message><source>Coube tudo!</source><translation>It all fits!</translation></message>
+    <message><source>Crachás na folha A4</source><translation>Badges on A4 sheet</translation></message>
+    <message><source>Criar a predefinição</source><translation>Create the preset</translation></message>
+    <message><source>Português</source><translation>Language</translation></message>
+    <message><source>Matemática</source><translation>Mathematics</translation></message>
+    <message><source>Ciências</source><translation>Science</translation></message>
+    <message><source>História</source><translation>History</translation></message>
+    <message><source>Geografia</source><translation>Geography</translation></message>
+    <message><source>Fase 7: boletim escolar</source><translation>Level 7: school report card</translation></message>
+    <message><source>Uma tabela com as notas de cada estudante. No fim, você cola a turma inteira de uma vez.</source><translation>A table with each student’s grades. At the end, you paste the whole class at once.</translation></message>
+    <message><source>Os dados da turma não ficam guardados no programa. Na próxima fase: um texto que continua em várias folhas.</source><translation>The class data is not kept in the program. In the next level: a text that continues over several sheets.</translation></message>
+    <message><source>Arraste da primeira à última célula de cima, para selecionar as três.</source><translation>Drag from the first to the last cell at the top to select all three.</translation></message>
+    <message><source>Meia folha A4 em pé: escolha A5 e vire a folha.</source><translation>Half an A4 sheet, upright: choose A5 and turn the sheet.</translation></message>
+    <message><source>Coloque uma tabela</source><translation>Add a table</translation></message>
+    <message><source>Em Elementos, escolha Tabela e confirme: 7 linhas e 3 colunas.</source><translation>In Elements, choose Table and confirm: 7 rows and 3 columns.</translation></message>
+    <message><source>Junte a linha de cima</source><translation>Merge the top row</translation></message>
+    <message><source>Escreva dentro da tabela</source><translation>Write inside the table</translation></message>
+    <message><source>Pinte a linha do título</source><translation>Color the title row</translation></message>
+    <message><source>Clique na cor, na barra da tabela, e escolha um verde claro.</source><translation>Click the color on the table bar and choose a light green.</translation></message>
+    <message><source>Uma célula, um campo</source><translation>One cell, one field</translation></message>
+    <message><source>Cole a turma inteira</source><translation>Paste the whole class</translation></message>
+    <message><source>Copiei 10 estudantes com todas as notas. Cole na primeira célula.</source><translation>I copied 10 students with all their grades. Paste them into the first cell.</translation></message>
+    <message><source>Confira as notas</source><translation>Check the grades</translation></message>
+    <message><source>Clique em outro nome da tabela e veja o boletim.</source><translation>Click another name in the table and see the report card.</translation></message>
+    <message><source>Gere os boletins</source><translation>Generate the report cards</translation></message>
+    <message><source>Para imprimir todos de uma vez, o melhor é o PDF Agrupado.</source><translation>To print them all at once, the best choice is Combined PDF.</translation></message>
+    <message><source>Esta ficou com outro tamanho. Apague e faça uma com 7 linhas e 3 colunas.</source><translation>This one has a different size. Delete it and make one with 7 rows and 3 columns.</translation></message>
+    <message><source>Matéria</source><translation>Subject</translation></message>
+    <message><source>Nota</source><translation>Grade</translation></message>
+    <message><source>Faltas</source><translation>Absences</translation></message>
+    <message><source>Agora clique em Mesclar células, na barra da tabela.</source><translation>Now click Merge cells on the table bar.</translation></message>
+    <message><source>Já escrevi as matérias!</source><translation>I have already written the subjects!</translation></message>
+    <message><source>É só isso!</source><translation>That’s all there is to it!</translation></message>
+    <message><source>Eu completo as outras: cada matéria tem a nota e as faltas. São 11 campos ao todo.</source><translation>I will fill in the others: each subject has a grade and absences. That makes 11 fields in all.</translation></message>
+    <message><source>As colunas do Excel precisam estar na mesma ordem das colunas daqui.</source><translation>The Excel columns must be in the same order as the columns here.</translation></message>
+    <message><source>Pronto! {numero} boletins em {tempo} s</source><translation>Done! {numero} report cards in {tempo} s</translation></message>
+    <message><source>Dê dois cliques na célula marcada e escreva: {texto}</source><translation>Double-click the marked cell and type: {texto}</translation></message>
+    <message><source>faltas</source><translation>absences</translation></message>
+    <message><source>Boletim de {nome}</source><translation>Report card for {nome}</translation></message>
+    <message><source>Defeito</source><translation>Defect</translation></message>
+    <message><source>Sugestão</source><translation>Suggestion</translation></message>
+    <message><source>Contato</source><translation>Contact</translation></message>
+    <message><source>(Não esqueça de anexar o relatório do erro.)</source><translation>(Don't forget to attach the error report.)</translation></message>
+    <message><source>O que eu estava fazendo:</source><translation>What I was doing:</translation></message>
+    <message><source>O que aconteceu:</source><translation>What happened:</translation></message>
+    <message><source>Foi só uma vez ou sempre acontece:</source><translation>Did it happen once, or does it always happen:</translation></message>
+    <message><source>Em que tela ou botão:</source><translation>On which screen or button:</translation></message>
+    <message><source>O que acontece:</source><translation>What happens:</translation></message>
+    <message><source>O que eu esperava:</source><translation>What I expected:</translation></message>
+    <message><source>Minha ideia:</source><translation>My idea:</translation></message>
+    <message><source>Em que parte do programa:</source><translation>In which part of the program:</translation></message>
+    <message><source>Como ela ajudaria:</source><translation>How it would help:</translation></message>
+    <message><source>Volte à tela que quer mostrar, aperte esta tecla e arraste em volta da parte.</source><translation>Go back to the screen you want to show, press this key and drag around that part.</translation></message>
+    <message><source>Deu erro, travou ou fechou sozinho</source><translation>It showed an error, froze or closed by itself</translation></message>
+    <message><source>Mostramos onde fica o relatório do erro, para você anexar.</source><translation>We show you where the error report is, so you can attach it.</translation></message>
+    <message><source>Algo aparece ou funciona errado</source><translation>Something looks or works wrong</translation></message>
+    <message><source>Um print da parte com defeito já ajuda muito.</source><translation>A screenshot of the faulty part already helps a lot.</translation></message>
+    <message><source>Tenho uma sugestão</source><translation>I have a suggestion</translation></message>
+    <message><source>Conte sua ideia e mostre a parte que pode melhorar.</source><translation>Tell us your idea and show the part that could be better.</translation></message>
+    <message><source>Outro assunto</source><translation>Something else</translation></message>
+    <message><source>Dúvidas, elogios ou qualquer outra conversa.</source><translation>Questions, compliments or anything else.</translation></message>
+    <message><source>Suporte e sugestões</source><translation>Support and suggestions</translation></message>
+    <message><source>Tire um print da parte com defeito</source><translation>Take a screenshot of the faulty part</translation></message>
+    <message><source>Tire um print da parte que pode melhorar</source><translation>Take a screenshot of the part that could be better</translation></message>
+    <message><source>Salvar relatório</source><translation>Save report</translation></message>
+    <message><source>Mostrar o arquivo</source><translation>Show the file</translation></message>
+    <message><source>Salvo na pasta {pasta}: {arquivo}</source><translation>Saved in the folder {pasta}: {arquivo}</translation></message>
+    <message><source>Abrir meu e-mail</source><translation>Open my email</translation></message>
+    <message><source>Abrir no Gmail</source><translation>Open in Gmail</translation></message>
+    <message><source>Uso outro e-mail</source><translation>I use another email</translation></message>
+    <message><source>Copiado</source><translation>Copied</translation></message>
+    <message><source>Volte à tela que quer mostrar, aperte estas teclas juntas e arraste em volta da parte.</source><translation>Go back to the screen you want to show, press these keys together and drag around that part.</translation></message>
+    <message><source>Sobre o que você quer falar?</source><translation>What would you like to talk about?</translation></message>
+    <message><source>O programa prepara o e-mail e mostra o que mandar. Nada é enviado sem você ver.</source><translation>The program prepares the email and shows what to send. You check it first.</translation></message>
+    <message><source>Se a ideia não for sobre a tela, pule este passo.</source><translation>If your idea isn't about the screen, skip this step.</translation></message>
+    <message><source>Abra o e-mail pronto</source><translation>Open the ready-made email</translation></message>
+    <message><source>O endereço, o assunto e as perguntas já vêm preenchidos.</source><translation>The address, the subject and the questions are already filled in.</translation></message>
+    <message><source>Cole no e-mail e envie</source><translation>Paste it into the email and send</translation></message>
+    <message><source>Clique no texto do e-mail e aperte Ctrl+V. Antes de enviar, confira se não aparecem nomes, notas ou fotos de ninguém.</source><translation>Click the email text and press Ctrl+V. Before sending, check that nobody's name, grades or photo is showing.</translation></message>
+    <message><source>Salvo na Mesa: {arquivo}</source><translation>Saved to the Desktop: {arquivo}</translation></message>
+    <message><source>Salvo na Área de Trabalho: {arquivo}</source><translation>Saved to the Desktop: {arquivo}</translation></message>
+    <message><source>tela {largura} × {altura}, {escala}%</source><translation>screen {largura} × {altura}, {escala}%</translation></message>
+    <message><source>Salve o relatório do erro</source><translation>Save the error report</translation></message>
+    <message><source>É um arquivo com a versão, o sistema e as falhas do programa. Não leva nada do que você digitou.</source><translation>It is a file with the version, the system and the program's failures. It contains nothing you typed.</translation></message>
+    <message><source>Anexe o relatório e envie</source><translation>Attach the report and send</translation></message>
+    <message><source>Arraste o arquivo para dentro do e-mail e responda às perguntas.</source><translation>Drag the file into the email and answer the questions.</translation></message>
+    <message><source>O endereço e o assunto já vêm preenchidos.</source><translation>The address and the subject are already filled in.</translation></message>
+    <message><source>Escreva e envie</source><translation>Write and send</translation></message>
+    <message><source>Conte o que precisar, com as suas palavras.</source><translation>Tell us what you need, in your own words.</translation></message>
+    <message><source>Se nada abrir, use o Gmail ou o botão {botao}.</source><translation>If nothing opens, use Gmail or the {botao} button.</translation></message>
+    <message><source>Para</source><translation>To</translation></message>
+    <message><source>Assunto</source><translation>Subject</translation></message>
+    <message><source>Mensagem</source><translation>Message</translation></message>
+    <message><source>O começo do texto, já pronto</source><translation>The beginning of the text, ready to use</translation></message>
+    <message><source>Não foi possível salvar o relatório: {erro}</source><translation>The report could not be saved: {erro}</translation></message>
+    <message><source>Suporte e sugestões…</source><translation>Support and suggestions…</translation></message>
+    <message><source>Relatar este problema</source><translation>Report this problem</translation></message>
+    <message><source>A aparência da borda deve ser um objeto.</source><translation>The border appearance must be an object.</translation></message>
+    <message><source>Aplicação do contorno inválida.</source><translation>Invalid outline application.</translation></message>
+    <message><source>Folga do contorno inválida.</source><translation>Invalid outline gap.</translation></message>
+    <message><source>Cantos do contorno inválidos.</source><translation>Invalid outline corners.</translation></message>
+    <message><source>Vínculo dos cantos inválido.</source><translation>Invalid corner link.</translation></message>
+    <message><source>Raios dos cantos inválidos.</source><translation>Invalid corner radii.</translation></message>
+    <message><source>Cor de borda inválida.</source><translation>Invalid border color.</translation></message>
+    <message><source>A aparência individual do contorno é inválida.</source><translation>The individual outline appearance is invalid.</translation></message>
+    <message><source>Opção de borda inválida.</source><translation>Invalid border option.</translation></message>
+    <message><source>Posição da borda inválida.</source><translation>Invalid border position.</translation></message>
+    <message><source>Raio do canto inválido.</source><translation>Invalid corner radius.</translation></message>
+    <message><source>Espessura, transparência, raio ou folga de borda inválidos.</source><translation>Invalid border thickness, transparency, radius or gap.</translation></message>
+    <message><source>A aparência do conector deve ser um objeto.</source><translation>The connector appearance must be an object.</translation></message>
+    <message><source>Cor de conector inválida.</source><translation>Invalid connector color.</translation></message>
+    <message><source>Formato de conector inválido.</source><translation>Invalid connector shape.</translation></message>
+    <message><source>Espessura, transparência ou raio de conector inválido.</source><translation>Invalid connector thickness, transparency or radius.</translation></message>
+    <message><source>Apenas números são permitidos</source><translation>Only numbers are allowed</translation></message>
+    <message><source>Expressão inválida: {expressao}</source><translation>Invalid expression: {expressao}</translation></message>
+    <message><source>Operador não suportado: {operacao}</source><translation>Unsupported operator: {operacao}</translation></message>
+    <message><source>Operador unário não suportado: {operacao}</source><translation>Unsupported unary operator: {operacao}</translation></message>
+    <message><source>Tipo de nó não suportado: {operacao}</source><translation>Unsupported node type: {operacao}</translation></message>
+    <message><source>Fundo</source><translation>Background</translation></message>
+    <message><source>Outra operação está usando este arquivo: {arquivo}.</source><translation>Another operation is using this file: {arquivo}.</translation></message>
+    <message><source>Manifesto deve conter 'header'.</source><translation>The manifest must contain 'header'.</translation></message>
+    <message><source>Cabeçalho possui campos obrigatórios ausentes.</source><translation>The header is missing required fields.</translation></message>
+    <message><source>O arquivo não declara o formato FORNAX.</source><translation>The file does not declare the FORNAX format.</translation></message>
+    <message><source>A versão do contêiner deve ser inteira.</source><translation>The container version must be an integer.</translation></message>
+    <message><source>A versão 2 do contêiner é exclusiva para modelos públicos com assinaturas.</source><translation>Container version 2 is only for public templates with signatures.</translation></message>
+    <message><source>Manifesto protegido possui campos ausentes ou desconhecidos.</source><translation>The protected manifest has missing or unknown fields.</translation></message>
+    <message><source>Perfil criptográfico .fornax não suportado.</source><translation>Unsupported .fornax encryption profile.</translation></message>
+    <message><source>O pacote possui entradas demais.</source><translation>The package has too many entries.</translation></message>
+    <message><source>O arquivo .fornax excede 512 MiB.</source><translation>The .fornax file exceeds 512 MiB.</translation></message>
+    <message><source>ID do asset</source><translation>Asset ID</translation></message>
+    <message><source>O destino deve usar a extensão .fornax.</source><translation>The destination must use the .fornax extension.</translation></message>
+    <message><source>O destino .fornax não é um arquivo regular.</source><translation>The .fornax destination is not a regular file.</translation></message>
+    <message><source>Salvar assinaturas sem proteção exige aceite explícito do usuário.</source><translation>Saving signatures without protection requires the user’s explicit consent.</translation></message>
+    <message><source>Metadados do modelo excedem o limite do formato.</source><translation>The template metadata exceeds the format limit.</translation></message>
+    <message><source>Conteúdo do modelo excede 512 MiB.</source><translation>The template content exceeds 512 MiB.</translation></message>
+    <message><source>A senha deve ser texto.</source><translation>The password must be text.</translation></message>
+    <message><source>A senha deve possuir entre 8 e 64 caracteres.</source><translation>The password must be between 8 and 64 characters long.</translation></message>
+    <message><source>O conteúdo protegido excede 256 MiB.</source><translation>The protected content exceeds 256 MiB.</translation></message>
+    <message><source>O destino não pode ser um link simbólico.</source><translation>The destination cannot be a symbolic link.</translation></message>
+    <message><source>O destino não é um arquivo regular.</source><translation>The destination is not a regular file.</translation></message>
+    <message><source>O modo protegido deve ser 'signatures' ou 'full'.</source><translation>The protected mode must be 'signatures' or 'full'.</translation></message>
+    <message><source>Proteção de assinaturas exige ao menos uma assinatura.</source><translation>Signature protection requires at least one signature.</translation></message>
+    <message><source>O pacote protegido excede 512 MiB.</source><translation>The protected package exceeds 512 MiB.</translation></message>
+    <message><source>ID do asset protegido</source><translation>Protected asset ID</translation></message>
+    <message><source>Material de sessão protegido inválido.</source><translation>Invalid protected session material.</translation></message>
+    <message><source>document.json protegido deve ser um objeto.</source><translation>The protected document.json must be an object.</translation></message>
+    <message><source>Os assets protegidos não correspondem ao documento.</source><translation>The protected assets do not match the document.</translation></message>
+    <message><source>public_reference inválido.</source><translation>Invalid public_reference.</translation></message>
+    <message><source>public_reference deve possuir paths únicos e ordenados.</source><translation>public_reference must have unique, sorted paths.</translation></message>
+    <message><source>signatures.json possui estrutura inválida.</source><translation>signatures.json has an invalid structure.</translation></message>
+    <message><source>signatures.json não descreve todas as páginas.</source><translation>signatures.json does not describe every page.</translation></message>
+    <message><source>Os assets recombinados não correspondem ao documento.</source><translation>The recombined assets do not match the document.</translation></message>
+    <message><source>Um modelo público não possui senha para trocar.</source><translation>A public template has no password to change.</translation></message>
+    <message><source>A recriptografia exige modo protegido.</source><translation>Re-encryption requires protected mode.</translation></message>
+    <message><source>A cópia sem assinaturas não pode sobrescrever o original.</source><translation>The copy without signatures cannot overwrite the original.</translation></message>
+    <message><source>Manifesto público possui campos desconhecidos.</source><translation>The public manifest has unknown fields.</translation></message>
+    <message><source>Criptografia ZIP tradicional não é aceita.</source><translation>Traditional ZIP encryption is not accepted.</translation></message>
+    <message><source>Tamanho negativo no diretório ZIP.</source><translation>Negative size in the ZIP directory.</translation></message>
+    <message><source>Conteúdo descompactado excede o limite do modelo.</source><translation>The unpacked content exceeds the template limit.</translation></message>
+    <message><source>O pacote não contém manifest.json.</source><translation>The package does not contain manifest.json.</translation></message>
+    <message><source>O pacote mudou depois de ser inspecionado.</source><translation>The package changed after it was inspected.</translation></message>
+    <message><source>O modelo integralmente protegido exige senha.</source><translation>The fully protected template requires a password.</translation></message>
+    <message><source>O pacote público não contém public/document.json.</source><translation>The public package does not contain public/document.json.</translation></message>
+    <message><source>O documento público deve ser um objeto JSON.</source><translation>The public document must be a JSON object.</translation></message>
+    <message><source>A parte pública v1 não pode conter assinaturas.</source><translation>The v1 public part cannot contain signatures.</translation></message>
+    <message><source>A verificação lógica do pacote recém-gravado falhou.</source><translation>The logical check of the newly saved package failed.</translation></message>
+    <message><source>A verificação dos assets recém-gravados falhou.</source><translation>The check of the newly saved assets failed.</translation></message>
+    <message><source>A senha contém Unicode inválido.</source><translation>The password contains invalid Unicode.</translation></message>
+    <message><source>Desbloqueio cancelado antes da derivação da chave.</source><translation>Unlocking was canceled before the key was derived.</translation></message>
+    <message><source>A senha do modelo protegido está ausente.</source><translation>The protected template’s password is missing.</translation></message>
+    <message><source>O destino mudou durante o salvamento; nada foi substituído.</source><translation>The destination changed while saving; nothing was replaced.</translation></message>
+    <message><source>O destino mudou durante a gravação; nada foi substituído.</source><translation>The destination changed while writing; nothing was replaced.</translation></message>
+    <message><source>O destino mudou antes da publicação; nada foi substituído.</source><translation>The destination changed before publishing; nothing was replaced.</translation></message>
+    <message><source>A verificação lógica do pacote protegido falhou.</source><translation>The logical check of the protected package failed.</translation></message>
+    <message><source>O conteúdo protegido interno não é um ZIP válido.</source><translation>The inner protected content is not a valid ZIP.</translation></message>
+    <message><source>Senha incorreta ou conteúdo protegido danificado/alterado.</source><translation>Incorrect password, or damaged/altered protected content.</translation></message>
+    <message><source>A autorização da sessão não corresponde ao modelo.</source><translation>The session authorization does not match the template.</translation></message>
+    <message><source>Entrada de public_reference inválida.</source><translation>Invalid public_reference entry.</translation></message>
+    <message><source>Página protegida possui estrutura inválida.</source><translation>The protected page has an invalid structure.</translation></message>
+    <message><source>Página protegida ausente, repetida ou incompatível.</source><translation>The protected page is missing, repeated or incompatible.</translation></message>
+    <message><source>Lista de assinaturas protegidas inválida.</source><translation>Invalid list of protected signatures.</translation></message>
+    <message><source>Ordem protegida inválida.</source><translation>Invalid protected order.</translation></message>
+    <message><source>O modelo integral exige senha antes de criar a cópia.</source><translation>The fully protected template requires its password before the copy is created.</translation></message>
+    <message><source>{campo} deve ser UUIDv4 textual.</source><translation>{campo} must be a textual UUIDv4.</translation></message>
+    <message><source>{campo} deve ser UUIDv4 canônico em minúsculas.</source><translation>{campo} must be a canonical lowercase UUIDv4.</translation></message>
+    <message><source>{campo} deve conter {tamanho} bytes em hexadecimal minúsculo.</source><translation>{campo} must contain {tamanho} bytes in lowercase hexadecimal.</translation></message>
+    <message><source>{campo} possui tamanho inválido.</source><translation>{campo} has an invalid size.</translation></message>
+    <message><source>Versão .fornax não suportada: {versao!r}.</source><translation>Unsupported .fornax version: {versao!r}.</translation></message>
+    <message><source>Modo .fornax não suportado: {modo!r}.</source><translation>Unsupported .fornax mode: {modo!r}.</translation></message>
+    <message><source>Nome de entrada ZIP inválido: {nome!r}.</source><translation>Invalid ZIP entry name: {nome!r}.</translation></message>
+    <message><source>Caminho inseguro no ZIP: {nome!r}.</source><translation>Unsafe path in the ZIP: {nome!r}.</translation></message>
+    <message><source>Referência de asset fora do escopo público: {arquivo!r}.</source><translation>Asset reference outside the public scope: {arquivo!r}.</translation></message>
+    <message><source>Referência de asset público inválida: {arquivo!r}.</source><translation>Invalid public asset reference: {arquivo!r}.</translation></message>
+    <message><source>Extensão de asset público inválida: {arquivo!r}.</source><translation>Invalid public asset extension: {arquivo!r}.</translation></message>
+    <message><source>SVG contém conteúdo externo ou executável: {arquivo!r}.</source><translation>The SVG contains external or executable content: {arquivo!r}.</translation></message>
+    <message><source>Asset com extensão SVG não contém um SVG: {arquivo!r}.</source><translation>The asset with the SVG extension does not contain an SVG: {arquivo!r}.</translation></message>
+    <message><source>Asset gráfico inválido: {arquivo!r}.</source><translation>Invalid graphic asset: {arquivo!r}.</translation></message>
+    <message><source>Dimensões do asset excedem o limite: {arquivo!r}.</source><translation>The asset dimensions exceed the limit: {arquivo!r}.</translation></message>
+    <message><source>Um pacote público v2 deve conter assinaturas.</source><translation>A v2 public package must contain signatures.</translation></message>
+    <message><source>Um pacote público com assinaturas exige aceite explícito.</source><translation>A public package with signatures requires explicit consent.</translation></message>
+    <message><source>Asset não é um arquivo regular: {arquivo!r}.</source><translation>The asset is not a regular file: {arquivo!r}.</translation></message>
+    <message><source>Asset excede 128 MiB: {arquivo!r}.</source><translation>The asset exceeds 128 MiB: {arquivo!r}.</translation></message>
+    <message><source>Referência interna inválida: {arquivo!r}.</source><translation>Invalid internal reference: {arquivo!r}.</translation></message>
+    <message><source>Extensão interna inválida: {arquivo!r}.</source><translation>Invalid internal extension: {arquivo!r}.</translation></message>
+    <message><source>Assinatura protegida sem object_id.</source><translation>Protected signature without object_id.</translation></message>
+    <message><source>Chave JSON repetida: {chave!r}.</source><translation>Repeated JSON key: {chave!r}.</translation></message>
+    <message><source>JSON inválido em {parte}: {erro}.</source><translation>Invalid JSON in {parte}: {erro}.</translation></message>
+    <message><source>{parte} excede o limite de elementos JSON.</source><translation>{parte} exceeds the JSON element limit.</translation></message>
+    <message><source>{parte} excede a profundidade JSON permitida.</source><translation>{parte} exceeds the allowed JSON depth.</translation></message>
+    <message><source>Conteúdo não serializável como JSON: {erro}.</source><translation>The content cannot be written as JSON: {erro}.</translation></message>
+    <message><source>{campo} inválido.</source><translation>Invalid {campo}.</translation></message>
+    <message><source>{campo} possui hexadecimal inválido.</source><translation>{campo} has invalid hexadecimal.</translation></message>
+    <message><source>Entrada ZIP duplicada ou ambígua: {arquivo!r}.</source><translation>Duplicate or ambiguous ZIP entry: {arquivo!r}.</translation></message>
+    <message><source>Compressão ZIP não suportada em {arquivo!r}.</source><translation>Unsupported ZIP compression in {arquivo!r}.</translation></message>
+    <message><source>Link simbólico não é permitido: {arquivo!r}.</source><translation>Symbolic links are not allowed: {arquivo!r}.</translation></message>
+    <message><source>Entrada excede o limite: {arquivo!r}.</source><translation>The entry exceeds the limit: {arquivo!r}.</translation></message>
+    <message><source>Não foi possível validar {arquivo!r}: {erro}.</source><translation>Could not validate {arquivo!r}: {erro}.</translation></message>
+    <message><source>Não foi possível acessar o pacote: {erro}.</source><translation>Could not access the package: {erro}.</translation></message>
+    <message><source>Contêiner ZIP inválido: {erro}.</source><translation>Invalid ZIP container: {erro}.</translation></message>
+    <message><source>Entrada obrigatória ausente: {entrada!r}.</source><translation>Missing required entry: {entrada!r}.</translation></message>
+    <message><source>Entrada não permitida no modo {modo}: {entrada!r}.</source><translation>Entry not allowed in {modo} mode: {entrada!r}.</translation></message>
+    <message><source>SVG inválido em {arquivo!r}: {erro}.</source><translation>Invalid SVG in {arquivo!r}: {erro}.</translation></message>
+    <message><source>SVG contém conteúdo executável: {arquivo!r}.</source><translation>The SVG contains executable content: {arquivo!r}.</translation></message>
+    <message><source>Tipo de asset gráfico não permitido: {arquivo!r}.</source><translation>Graphic asset type not allowed: {arquivo!r}.</translation></message>
+    <message><source>Entrada não permitida: {entrada!r}.</source><translation>Entry not allowed: {entrada!r}.</translation></message>
+    <message><source>Asset não referenciado no pacote: {entrada!r}.</source><translation>Unreferenced asset in the package: {entrada!r}.</translation></message>
+    <message><source>É necessário informar source_dir para o asset relativo {arquivo!r}.</source><translation>source_dir is required for the relative asset {arquivo!r}.</translation></message>
+    <message><source>Asset não encontrado: {arquivo!r}.</source><translation>Asset not found: {arquivo!r}.</translation></message>
+    <message><source>Não foi possível ler o asset {arquivo!r}: {erro}.</source><translation>Could not read the asset {arquivo!r}: {erro}.</translation></message>
+    <message><source>Conteúdo protegido sem {entrada!r}.</source><translation>The protected content is missing {entrada!r}.</translation></message>
+    <message><source>Entrada interna não permitida: {entrada!r}.</source><translation>Internal entry not allowed: {entrada!r}.</translation></message>
+    <message><source>Documento protegido inválido: {erro}.</source><translation>Invalid protected document: {erro}.</translation></message>
+    <message><source>Não foi possível recombinar as assinaturas: {erro}.</source><translation>Could not recombine the signatures: {erro}.</translation></message>
+    <message><source>Asset inexistente no pacote: {arquivo!r}.</source><translation>The asset does not exist in the package: {arquivo!r}.</translation></message>
+    <message><source>{parte} possui chave JSON inválida.</source><translation>{parte} has an invalid JSON key.</translation></message>
+    <message><source>SVG possui CSS externo ou escapado: {arquivo!r}.</source><translation>The SVG has external or escaped CSS: {arquivo!r}.</translation></message>
+    <message><source>SVG possui evento executável: {arquivo!r}.</source><translation>The SVG has an executable event: {arquivo!r}.</translation></message>
+    <message><source>Documento gráfico inválido: {erro}.</source><translation>Invalid graphic document: {erro}.</translation></message>
+    <message><source>Asset referenciado está ausente: {entrada!r}.</source><translation>The referenced asset is missing: {entrada!r}.</translation></message>
+    <message><source>Não foi possível obter o asset {arquivo!r}.</source><translation>Could not get the asset {arquivo!r}.</translation></message>
+    <message><source>{parte} possui número não finito.</source><translation>{parte} has a non-finite number.</translation></message>
+    <message><source>Entrada excede o limite durante leitura: {arquivo!r}.</source><translation>The entry exceeded the limit while being read: {arquivo!r}.</translation></message>
+    <message><source>SVG possui referência externa: {arquivo!r}.</source><translation>The SVG has an external reference: {arquivo!r}.</translation></message>
+    <message><source>Tipo de assinatura não permitido: {arquivo!r}.</source><translation>Signature type not allowed: {arquivo!r}.</translation></message>
+    <message><source>O modelo mudou após a autorização para exportar.</source><translation>The template changed after the export was authorized.</translation></message>
+    <message><source>A exportação com assinaturas exige uma senha de transporte.</source><translation>Exporting with signatures requires a transport password.</translation></message>
+    <message><source>O acesso autorizado pertence a outro modelo ou revisão.</source><translation>The authorized access belongs to another template or revision.</translation></message>
+    <message><source>Nenhum modelo foi informado para exportação.</source><translation>No template was given to export.</translation></message>
+    <message><source>O lote excede o limite de 1000 modelos.</source><translation>The batch exceeds the limit of 1000 templates.</translation></message>
+    <message><source>A exportação não pode sobrescrever o original.</source><translation>The export cannot overwrite the original.</translation></message>
+    <message><source>O modelo protegido {modelo!r} exige a senha local.</source><translation>The protected template {modelo!r} requires its local password.</translation></message>
+    <message><source>A saída deve usar a extensão {extensao}.</source><translation>The output must use the {extensao} extension.</translation></message>
+    <message><source>Um modelo original mudou durante a exportação.</source><translation>An original template changed during the export.</translation></message>
+    <message><source>O lote exportado ficou incompleto.</source><translation>The exported batch is incomplete.</translation></message>
+    <message><source>O lote exportado excede os limites.</source><translation>The exported batch exceeds the limits.</translation></message>
+    <message><source>O lote excede o limite de 2 GiB.</source><translation>The batch exceeds the 2 GiB limit.</translation></message>
+    <message><source>ZIPs protegidos pelo mecanismo tradicional não são aceitos.</source><translation>ZIP files protected by the traditional method are not accepted.</translation></message>
+    <message><source>O arquivo recebido excede o limite de tamanho.</source><translation>The received file exceeds the size limit.</translation></message>
+    <message><source>O arquivo recebido mudou durante a importação.</source><translation>The received file changed during the import.</translation></message>
+    <message><source>O modelo recebido mudou após a autorização para importar.</source><translation>The received template changed after the import was authorized.</translation></message>
+    <message><source>O destino já existe. Escolha outro nome ou autorize a substituição.</source><translation>The destination already exists. Choose another name or allow it to be replaced.</translation></message>
+    <message><source>Modo de destino inválido para importação.</source><translation>Invalid destination mode for the import.</translation></message>
+    <message><source>A importação não pode substituir o arquivo recebido.</source><translation>The import cannot replace the received file.</translation></message>
+    <message><source>A substituição legada exige um destino novo e autorização explícita.</source><translation>Replacing an older template requires a new destination and explicit authorization.</translation></message>
+    <message><source>Importar assinaturas sem proteção exige aceite local explícito.</source><translation>Importing signatures without protection requires explicit local consent.</translation></message>
+    <message><source>O modelo recebido referencia um asset fora da pasta importada.</source><translation>The received template refers to an asset outside the imported folder.</translation></message>
+    <message><source>Entrada de lote inválida: {nome!r}.</source><translation>Invalid batch entry: {nome!r}.</translation></message>
+    <message><source>Entrada repetida ou ambígua no lote: {nome!r}.</source><translation>Repeated or ambiguous entry in the batch: {nome!r}.</translation></message>
+    <message><source>Compressão não permitida em {nome!r}.</source><translation>Compression not allowed in {nome!r}.</translation></message>
+    <message><source>Link simbólico não permitido em {nome!r}.</source><translation>Symbolic link not allowed in {nome!r}.</translation></message>
+    <message><source>O modelo protegido exige a senha de exportação.</source><translation>The protected template requires the export password.</translation></message>
+    <message><source>O acesso autorizado pertence a outro modelo.</source><translation>The authorized access belongs to another template.</translation></message>
+    <message><source>Defina uma nova senha local para o modelo protegido.</source><translation>Set a new local password for the protected template.</translation></message>
+    <message><source>O destino mudou durante a importação; nada foi substituído.</source><translation>The destination changed during the import; nothing was replaced.</translation></message>
+    <message><source>O lote excede o limite físico de 2 GiB.</source><translation>The batch exceeds the 2 GiB file size limit.</translation></message>
+    <message><source>O lote deve conter entre 1 e 1000 modelos.</source><translation>The batch must contain between 1 and 1000 templates.</translation></message>
+    <message><source>Um modelo do lote excede 512 MiB.</source><translation>A template in the batch exceeds 512 MiB.</translation></message>
+    <message><source>O lote excede o limite descompactado de 4 GiB.</source><translation>The batch exceeds the unpacked limit of 4 GiB.</translation></message>
+    <message><source>Tamanho de entrada inconsistente no lote.</source><translation>Inconsistent entry size in the batch.</translation></message>
+    <message><source>O snapshot autorizado já foi encerrado.</source><translation>The authorized copy has already been closed.</translation></message>
+    <message><source>Recuperação cancelada.</source><translation>Recovery canceled.</translation></message>
+    <message><source>O arquivo original mudou durante a recuperação.</source><translation>The original file changed during the recovery.</translation></message>
+    <message><source>O arquivo original mudou antes da publicação.</source><translation>The original file changed before publishing.</translation></message>
+    <message><source>A recuperação protegida exige autorização ativa.</source><translation>Protected recovery requires an active authorization.</translation></message>
+    <message><source>grace_seconds deve ser positivo.</source><translation>grace_seconds must be positive.</translation></message>
+    <message><source>O arquivo mudou; recarregue antes de desbloquear.</source><translation>The file changed; reload it before unlocking.</translation></message>
+    <message><source>O arquivo mudou; recarregue antes de abrir a cópia.</source><translation>The file changed; reload it before opening the copy.</translation></message>
+    <message><source>Este modelo não possui assinaturas protegidas.</source><translation>This template has no protected signatures.</translation></message>
+    <message><source>O arquivo foi alterado externamente durante a edição.</source><translation>The file was changed by another program while being edited.</translation></message>
+    <message><source>A cópia deve ser salva com uma nova identidade.</source><translation>The copy must be saved with a new identity.</translation></message>
+    <message><source>O modelo protegido não possui autorização ativa para recuperar.</source><translation>The protected template has no active authorization for recovery.</translation></message>
+    <message><source>O arquivo de recuperação não pertence a este modelo.</source><translation>The recovery file does not belong to this template.</translation></message>
+    <message><source>A recuperação protegida exige uma sessão autorizada.</source><translation>Protected recovery requires an authorized session.</translation></message>
+    <message><source>O modelo não possui acesso ativo autorizado.</source><translation>The template has no active authorized access.</translation></message>
+    <message><source>O modelo ainda não possui sessão.</source><translation>The template does not have a session yet.</translation></message>
+    <message><source>O gerenciador de sessões já foi encerrado.</source><translation>The session manager has already been closed.</translation></message>
+    <message><source>O modelo integral não pode ser aberto sem senha.</source><translation>The fully protected template cannot be opened without a password.</translation></message>
+    <message><source>O modelo protegido não possui autorização ativa para salvar.</source><translation>The protected template has no active authorization for saving.</translation></message>
+    <message><source>Nenhum modelo está ativo.</source><translation>No template is active.</translation></message>
+    <message><source>Não foi possível verificar a revisão do modelo: {erro}.</source><translation>Could not check the template revision: {erro}.</translation></message>
+    <message><source>Asset inexistente no snapshot: {arquivo!r}.</source><translation>The asset does not exist in the saved copy: {arquivo!r}.</translation></message>
+    <message><source>Modelo inicial ausente do catálogo de exemplos.</source><translation>An initial template is missing from the examples catalog.</translation></message>
+    <message><source>O documento excede o orçamento de elementos/profundidade JSON.</source><translation>The document exceeds the JSON element/depth limit.</translation></message>
+    <message><source>O documento excede o orçamento de bytes JSON.</source><translation>The document exceeds the JSON byte limit.</translation></message>
+    <message><source>Chave JSON inválida.</source><translation>Invalid JSON key.</translation></message>
+    <message><source>O documento excede o orçamento de elementos JSON.</source><translation>The document exceeds the JSON element limit.</translation></message>
+    <message><source>Número JSON não finito.</source><translation>Non-finite JSON number.</translation></message>
+    <message><source>Valor não serializável como JSON.</source><translation>The value cannot be written as JSON.</translation></message>
+    <message><source>A cópia da pasta antiga não confere com os arquivos originais.</source><translation>The copy of the old folder does not match the original files.</translation></message>
+    <message><source>O diário de migração contém um caminho inválido.</source><translation>The migration journal contains an invalid path.</translation></message>
+    <message><source>A origem legada deve ser um diretório real.</source><translation>The source of the older template must be a real folder.</translation></message>
+    <message><source>O pacote publicado mudou durante a migração.</source><translation>The published package changed during the migration.</translation></message>
+    <message><source>A origem legada contém link simbólico.</source><translation>The source of the older template contains a symbolic link.</translation></message>
+    <message><source>Somente modelos na raiz da biblioteca podem ser convertidos.</source><translation>Only templates at the root of the library can be converted.</translation></message>
+    <message><source>A conversão pública de assinaturas exige aceite explícito.</source><translation>Converting signatures without protection requires explicit consent.</translation></message>
+    <message><source>Modo de proteção inválido para assinaturas.</source><translation>Invalid protection mode for signatures.</translation></message>
+    <message><source>A migração pública esperava um modelo sem assinatura.</source><translation>The public migration expected a template without signatures.</translation></message>
+    <message><source>Identidade do diário inválida.</source><translation>Invalid journal identity.</translation></message>
+    <message><source>Caminhos do diário inconsistentes.</source><translation>Inconsistent journal paths.</translation></message>
+    <message><source>Hash do pacote ausente ou inválido.</source><translation>Missing or invalid package hash.</translation></message>
+    <message><source>Inventário inválido.</source><translation>Invalid inventory.</translation></message>
+    <message><source>Origem legada inválida para substituição.</source><translation>Invalid source of the older template for replacement.</translation></message>
+    <message><source>A origem não pertence à biblioteca de modelos.</source><translation>The source does not belong to the template library.</translation></message>
+    <message><source>O modelo legado mudou durante a conversão.</source><translation>The older template changed during the conversion.</translation></message>
+    <message><source>O destino da migração passou a existir durante a conversão.</source><translation>The migration destination was created by something else during the conversion.</translation></message>
+    <message><source>O diário aponta para fora da raiz da biblioteca.</source><translation>The journal points outside the library root.</translation></message>
+    <message><source>Entrada do inventário inválida.</source><translation>Invalid inventory entry.</translation></message>
+    <message><source>Hash de asset inválido.</source><translation>Invalid asset hash.</translation></message>
+    <message><source>O modelo legado mudou durante a importação.</source><translation>The older template changed during the import.</translation></message>
+    <message><source>O destino da importação já existe.</source><translation>The import destination already exists.</translation></message>
+    <message><source>O modelo legado contém link simbólico.</source><translation>The older template contains a symbolic link.</translation></message>
+    <message><source>O modelo legado contém entrada não regular.</source><translation>The older template contains an entry that is not a regular file.</translation></message>
+    <message><source>Há uma migração pendente para este modelo.</source><translation>There is a pending migration for this template.</translation></message>
+    <message><source>A senha é obrigatória para proteger assinaturas.</source><translation>A password is required to protect signatures.</translation></message>
+    <message><source>Diário de migração inválido: {arquivo}.</source><translation>Invalid migration journal: {arquivo}.</translation></message>
+    <message><source>Diário de migração incompatível: {arquivo}.</source><translation>Incompatible migration journal: {arquivo}.</translation></message>
+    <message><source>A origem mudou antes da publicação retomada.</source><translation>The source changed before the resumed publishing.</translation></message>
+    <message><source>pages deve ser uma lista.</source><translation>pages must be a list.</translation></message>
+    <message><source>organogram deve ser um objeto.</source><translation>organogram must be an object.</translation></message>
+    <message><source>Este modelo contém tabelas. A edição de tabelas ainda está em implementação.</source><translation>This template contains tables. Table editing is still being implemented.</translation></message>
+    <message><source>As dimensões do documento excedem o limite de 10 metros por lado ou são inválidas.</source><translation>The document dimensions exceed the limit of 10 meters per side or are invalid.</translation></message>
+    <message><source>canvas_size deve conter largura e altura positivas.</source><translation>canvas_size must contain a positive width and height.</translation></message>
+    <message><source>As dimensões físicas devem possuir largura e altura juntas.</source><translation>The physical dimensions must have both width and height.</translation></message>
+    <message><source>As dimensões físicas excedem o limite seguro do programa.</source><translation>The physical dimensions exceed the program’s safe limit.</translation></message>
+    <message><source>Cada página deve ser um objeto.</source><translation>Each page must be an object.</translation></message>
+    <message><source>Dimensões e estado global das guias pertencem ao documento, não às páginas.</source><translation>Dimensions and the global state of the guides belong to the document, not to the pages.</translation></message>
+    <message><source>O modelo deve ser um objeto JSON.</source><translation>The template must be a JSON object.</translation></message>
+    <message><source>As tabelas pertencem às páginas, não à raiz do documento.</source><translation>Tables belong to the pages, not to the root of the document.</translation></message>
+    <message><source>placeholders deve ser uma lista de identificadores.</source><translation>placeholders must be a list of identifiers.</translation></message>
+    <message><source>placeholders contém identificadores repetidos.</source><translation>placeholders contains repeated identifiers.</translation></message>
+    <message><source>O modelo deve possuir uma ou duas páginas.</source><translation>The template must have one or two pages.</translation></message>
+    <message><source>Tabelas exigem a versão 6 do documento.</source><translation>Tables require version 6 of the document.</translation></message>
+    <message><source>Há signature_id repetido no documento.</source><translation>There is a repeated signature_id in the document.</translation></message>
+    <message><source>Remova o organograma antes de adicionar outra página.</source><translation>Remove the organization chart before adding another page.</translation></message>
+    <message><source>O documento já possui duas páginas.</source><translation>The document already has two pages.</translation></message>
+    <message><source>A única página do documento não pode ser removida.</source><translation>The only page of the document cannot be removed.</translation></message>
+    <message><source>tables deve ser uma lista.</source><translation>tables must be a list.</translation></message>
+    <message><source>protection_preferences deve ser um objeto.</source><translation>protection_preferences must be an object.</translation></message>
+    <message><source>protection_preferences possui campos inválidos.</source><translation>protection_preferences has invalid fields.</translation></message>
+    <message><source>public_signatures_acknowledged deve ser um valor booleano.</source><translation>public_signatures_acknowledged must be a boolean value.</translation></message>
+    <message><source>O organograma exige a versão 5 ou 6 e apenas a página 1.</source><translation>The organization chart requires version 5 or 6 and page 1 only.</translation></message>
+    <message><source>Tabelas exigem a versão 6 do modelo.</source><translation>Tables require version 6 of the template.</translation></message>
+    <message><source>Organograma inexistente.</source><translation>The organization chart does not exist.</translation></message>
+    <message><source>Nenhum {atual} ou {antigo} encontrado em {pasta}.</source><translation>No {atual} or {antigo} found in {pasta}.</translation></message>
+    <message><source>As dimensões de {parte} devem ser positivas.</source><translation>The {parte} dimensions must be positive.</translation></message>
+    <message><source>As dimensões de {parte} devem ser números inteiros de pixels.</source><translation>The {parte} dimensions must be whole numbers of pixels.</translation></message>
+    <message><source>As dimensões de {parte} excedem o limite seguro do programa.</source><translation>The {parte} dimensions exceed the program’s safe limit.</translation></message>
+    <message><source>A página {pagina} está ausente ou fora de ordem.</source><translation>Page {pagina} is missing or out of order.</translation></message>
+    <message><source>field_ids inválido na página {pagina}.</source><translation>Invalid field_ids on page {pagina}.</translation></message>
+    <message><source>field_ids contém identificadores repetidos na página {pagina}.</source><translation>field_ids contains repeated identifiers on page {pagina}.</translation></message>
+    <message><source>guidelines inválido na página {pagina}.</source><translation>Invalid guidelines on page {pagina}.</translation></message>
+    <message><source>background_path inválido na página {pagina}.</source><translation>Invalid background_path on page {pagina}.</translation></message>
+    <message><source>Há object_id repetido na página {pagina}.</source><translation>There is a repeated object_id on page {pagina}.</translation></message>
+    <message><source>layer_order inválido na página {pagina}.</source><translation>Invalid layer_order on page {pagina}.</translation></message>
+    <message><source>layer_order contém identidades repetidas na página {pagina}.</source><translation>layer_order contains repeated identities on page {pagina}.</translation></message>
+    <message><source>layer_order não corresponde aos objetos da página {pagina}.</source><translation>layer_order does not match the objects on page {pagina}.</translation></message>
+    <message><source>Versão de modelo não suportada: {versao!r}.</source><translation>Unsupported template version: {versao!r}.</translation></message>
+    <message><source>Página inexistente: {pagina!r}.</source><translation>Page does not exist: {pagina!r}.</translation></message>
+    <message><source>Geometria inválida em objeto da página {pagina}.</source><translation>Invalid geometry in an object on page {pagina}.</translation></message>
+    <message><source>Geometria de objeto excede o limite na página {pagina}.</source><translation>An object’s geometry exceeds the limit on page {pagina}.</translation></message>
+    <message><source>Dimensão de objeto inválida na página {pagina}.</source><translation>Invalid object dimension on page {pagina}.</translation></message>
+    <message><source>{lista} deve ser uma lista na página {pagina}.</source><translation>{lista} must be a list on page {pagina}.</translation></message>
+    <message><source>HTML de texto inválido na página {pagina}.</source><translation>Invalid text HTML on page {pagina}.</translation></message>
+    <message><source>Caixa de texto contém recurso externo ou gráfico não permitido na página {pagina}.</source><translation>A text box contains an external or graphic resource that is not allowed on page {pagina}.</translation></message>
+    <message><source>Campo de imagem dinâmica inválido na página {pagina}.</source><translation>Invalid dynamic image field on page {pagina}.</translation></message>
+    <message><source>Imagem vinculada a uma máscara inexistente ou incompatível na página {pagina}.</source><translation>An image is linked to a missing or incompatible mask on page {pagina}.</translation></message>
+    <message><source>Uma forma dinâmica não pode conter imagens fixas na página {pagina}.</source><translation>A dynamic shape cannot contain fixed images on page {pagina}.</translation></message>
+    <message><source>Ordem interna de máscara inválida na página {pagina}.</source><translation>Invalid internal mask order on page {pagina}.</translation></message>
+    <message><source>Ordem interna de máscara repetida na página {pagina}.</source><translation>Repeated internal mask order on page {pagina}.</translation></message>
+    <message><source>Não foi possível ler {arquivo}: {erro}</source><translation>Could not read {arquivo}: {erro}</translation></message>
+    <message><source>Objeto sem identidade na página {pagina}.</source><translation>Object without an identity on page {pagina}.</translation></message>
+    <message><source>Imagem dinâmica exige uma forma fechada na página {pagina}.</source><translation>A dynamic image requires a closed shape on page {pagina}.</translation></message>
+    <message><source>O plano de fundo não pode ser uma imagem dinâmica na página {pagina}.</source><translation>The background cannot be a dynamic image on page {pagina}.</translation></message>
+    <message><source>Enquadramento de imagem dinâmica inválido na página {pagina}.</source><translation>Invalid dynamic image fit on page {pagina}.</translation></message>
+    <message><source>Assinatura sem identidade persistente na página {pagina}.</source><translation>Signature without a persistent identity on page {pagina}.</translation></message>
+    <message><source>Tabela inválida na página {pagina}: {erro}</source><translation>Invalid table on page {pagina}: {erro}</translation></message>
+    <message><source>Só modelos do tipo organograma têm organograma.</source><translation>Only organization chart templates have an organization chart.</translation></message>
+    <message><source>A caixa adaptativa (texto corrido) é só dos modelos de textos longos.</source><translation>The adaptive box (flowing text) is only for long text templates.</translation></message>
+    <message><source>Só cartões, certificados e diplomas têm verso.</source><translation>Only cards, certificates and diplomas have a back.</translation></message>
+    <message><source>Tipo de modelo desconhecido: {tipo!r}.</source><translation>Unknown template type: {tipo!r}.</translation></message>
+    <message><source>arquivo</source><translation>file</translation></message>
+    <message><source>Nome de arquivo de saída inválido.</source><translation>Invalid output file name.</translation></message>
+    <message><source>O arquivo de saída está fora da pasta autorizada.</source><translation>The output file is outside the authorized folder.</translation></message>
+    <message><source>Escolha uma segunda página ou um organograma.</source><translation>Choose a second page or an organization chart.</translation></message>
+    <message><source>O organograma não possui assinatura ou fundo de documento.</source><translation>The organization chart has no signature or document background.</translation></message>
+    <message><source>Blocos e conexões devem ser listas.</source><translation>Blocks and connections must be lists.</translation></message>
+    <message><source>Bloco sem identidade.</source><translation>Block without an identity.</translation></message>
+    <message><source>Identidade de bloco repetida.</source><translation>Repeated block identity.</translation></message>
+    <message><source>Linha inicial inválida.</source><translation>Invalid starting row.</translation></message>
+    <message><source>Tamanho ou espaçamento de cartão inválido.</source><translation>Invalid card size or spacing.</translation></message>
+    <message><source>O bloco excede a área segura de edição.</source><translation>The block exceeds the safe editing area.</translation></message>
+    <message><source>Conexão aponta para um bloco inexistente.</source><translation>A connection points to a block that does not exist.</translation></message>
+    <message><source>Cada bloco pode possuir apenas um superior.</source><translation>Each block can have only one superior.</translation></message>
+    <message><source>Posição do elemento no organograma inválida.</source><translation>Invalid position of an element in the organization chart.</translation></message>
+    <message><source>Escolha pelo menos um lado válido para entrada e saída dos conectores.</source><translation>Choose at least one valid side for connector entry and exit.</translation></message>
+    <message><source>Nome ou filtro de bloco inválido.</source><translation>Invalid block name or filter.</translation></message>
+    <message><source>Geometria de bloco inválida.</source><translation>Invalid block geometry.</translation></message>
+    <message><source>O protótipo aceita até {limite} posições por quadro.</source><translation>Each board accepts up to {limite} positions.</translation></message>
+    <message><source>A hierarquia não pode conter ciclos.</source><translation>The hierarchy cannot contain loops.</translation></message>
+    <message><source>Valor inválido de {chave} no organograma.</source><translation>Invalid {chave} value in the organization chart.</translation></message>
+    <message><source>Resolução de saída inválida.</source><translation>Invalid output resolution.</translation></message>
+    <message><source>Versão de estrutura de exemplo não reconhecida.</source><translation>Unrecognized example structure version.</translation></message>
+    <message><source>Título do quadro</source><translation>Board title</translation></message>
+    <message><source>Entrada inválida no catálogo de exemplos.</source><translation>Invalid entry in the examples catalog.</translation></message>
+    <message><source>Use um exemplo .fornax salvo sem proteção.</source><translation>Use an example .fornax saved without protection.</translation></message>
+    <message><source>Posição de grupo inválida no exemplo.</source><translation>Invalid group position in the example.</translation></message>
+    <message><source>Erros do programa</source><translation>Program errors</translation></message>
+    <message><source>Falhas do sistema e do Qt</source><translation>System and Qt crashes</translation></message>
+    <message><source>Aberturas e fechamentos</source><translation>Program starts and exits</translation></message>
+    <message><source>Relatório de erro do {programa}</source><translation>{programa} error report</translation></message>
+    <message><source>relatorio-fornax</source><translation>fornax-report</translation></message>
+    <message><source>Nenhuma pasta disponível para o relatório.</source><translation>No folder is available for the report.</translation></message>
+    <message><source>Texto tabular inválido: {erro}</source><translation>Invalid tabular text: {erro}</translation></message>
+    <message><source>Tabela 1</source><translation>Table 1</translation></message>
+    <message><source>Sombra inválida.</source><translation>Invalid shadow.</translation></message>
+    <message><source>Ativação da sombra inválida.</source><translation>Invalid shadow activation.</translation></message>
+    <message><source>Cor da sombra inválida.</source><translation>Invalid shadow color.</translation></message>
+    <message><source>Propriedade de sombra inválida: {chave}.</source><translation>Invalid shadow property: {chave}.</translation></message>
+    <message><source>Formato de tema inválido</source><translation>Invalid theme format</translation></message>
+    <message><source>Identificador de tema inválido</source><translation>Invalid theme identifier</translation></message>
+    <message><source>Cor desconhecida: {chave}</source><translation>Unknown color: {chave}</translation></message>
+    <message><source>Cor inválida: {chave}</source><translation>Invalid color: {chave}</translation></message>
+    <message><source>A posição deve possuir linha e coluna inteiras não negativas.</source><translation>The position must have a non-negative whole row and column.</translation></message>
+    <message><source>Não foi possível gravar a miniatura.</source><translation>Could not save the thumbnail.</translation></message>
+    <message><source>campo</source><translation>field</translation></message>
+    <message><source>Não foi possível reconciliar a ordem das camadas.</source><translation>Could not reconcile the layer order.</translation></message>
+    <message><source>Asset não encontrado: {arquivo}</source><translation>Asset not found: {arquivo}</translation></message>
+    <message><source>&lt;b&gt;MANTER PROPORÇÃO&lt;/b&gt;&lt;br&gt;&lt;br&gt;Preserva a relação entre largura e altura durante o redimensionamento.</source><translation>&lt;b&gt;KEEP PROPORTIONS&lt;/b&gt;&lt;br&gt;&lt;br&gt;Keeps the ratio between width and height while resizing.</translation></message>
+    <message><source>&lt;b&gt;RESTAURAR ORIGINAL&lt;/b&gt;&lt;br&gt;&lt;br&gt;Restaura tamanho e rotação nativos do arquivo.</source><translation>&lt;b&gt;RESTORE ORIGINAL&lt;/b&gt;&lt;br&gt;&lt;br&gt;Restores the file’s original size and rotation.</translation></message>
+    <message><source>Gira o objeto 90° anti-horário.</source><translation>Rotates the object 90° counterclockwise.</translation></message>
+    <message><source>Gira o objeto 90° horário.</source><translation>Rotates the object 90° clockwise.</translation></message>
+    <message><source>O asset mudou durante a preparação.</source><translation>The asset changed while being prepared.</translation></message>
+    <message><source>Publicação não autorizada.</source><translation>Publishing not authorized.</translation></message>
+    <message><source>Asset não é um arquivo regular: {arquivo}</source><translation>The asset is not a regular file: {arquivo}</translation></message>
+    <message><source>O asset mudou antes da captura de arquivo.</source><translation>The asset changed before the file was captured.</translation></message>
+    <message><source>O asset mudou durante a captura de arquivo.</source><translation>The asset changed while the file was being captured.</translation></message>
+    <message><source>A recuperação mudou antes da confirmação.</source><translation>The recovery changed before it was confirmed.</translation></message>
+    <message><source>A autorização do modelo não está mais disponível.</source><translation>The template authorization is no longer available.</translation></message>
+    <message><source>Formato de imagem desconhecido: {formato}</source><translation>Unknown image format: {formato}</translation></message>
+    <message><source>largura do item</source><translation>item width</translation></message>
+    <message><source>altura do item</source><translation>item height</translation></message>
+    <message><source>largura da folha</source><translation>sheet width</translation></message>
+    <message><source>altura da folha</source><translation>sheet height</translation></message>
+    <message><source>A posição deve conter duas medidas positivas ou zero.</source><translation>The position must contain two measurements that are positive or zero.</translation></message>
+    <message><source>folha de impressão</source><translation>print sheet</translation></message>
+    <message><source>A margem deve ser um número positivo ou zero.</source><translation>The margin must be a positive number or zero.</translation></message>
+    <message><source>A {parte} deve ser um número positivo.</source><translation>The {parte} must be a positive number.</translation></message>
+    <message><source>Ao menos uma página deve ser fornecida para renderização.</source><translation>At least one page must be provided for rendering.</translation></message>
+    <message><source>quadro raster</source><translation>board image</translation></message>
+    <message><source>O quadro não cabe em uma folha. Reduza o tamanho ou selecione Ladrilhos.</source><translation>The board does not fit on one sheet. Reduce its size or select Tiles.</translation></message>
+    <message><source>O item não cabe na folha escolhida. Reduza o tamanho do item, aumente a folha ou selecione Ladrilhos.</source><translation>The item does not fit on the chosen sheet. Reduce the item size, use a larger sheet or select Tiles.</translation></message>
+    <message><source>As dimensões do canvas devem ser maiores que zero.</source><translation>The canvas dimensions must be greater than zero.</translation></message>
+    <message><source>pag</source><translation>page</translation></message>
+    <message><source>A folha não possui cartões para identificar.</source><translation>The sheet has no cards to identify.</translation></message>
+    <message><source>uma proporção diferente</source><translation>a different aspect ratio</translation></message>
+    <message><source>&lt;b&gt;⚠️ Predefinição possivelmente desatualizada: {nome}&lt;/b&gt;&lt;br&gt;&lt;br&gt;Ela foi salva quando o modelo tinha {antes}.&lt;br&gt;O modelo atual está em {agora}.&lt;br&gt;&lt;br&gt;Revise as dimensões de impressão para evitar escala ou distorção indesejada.</source><translation>&lt;b&gt;⚠️ Preset possibly out of date: {nome}&lt;/b&gt;&lt;br&gt;&lt;br&gt;It was saved when the template measured {antes}.&lt;br&gt;The current template measures {agora}.&lt;br&gt;&lt;br&gt;Review the print dimensions to avoid unwanted scaling or distortion.</translation></message>
+    <message><source>NativeRenderer recebe uma única página. Use renderers_for_document().</source><translation>NativeRenderer takes a single page. Use renderers_for_document().</translation></message>
+    <message><source>prévia</source><translation>preview</translation></message>
+    <message><source>Imagem ausente ou inválida na montagem: {arquivo}</source><translation>Missing or invalid image in the assembly: {arquivo}</translation></message>
+    <message><source>Erro ao injetar links no PDF Híbrido: {erro}</source><translation>Error adding links to the hybrid PDF: {erro}</translation></message>
+    <message><source>Não foi possível gravar {arquivo}</source><translation>Could not write {arquivo}</translation></message>
+    <message><source>Cópia</source><translation>Copy</translation></message>
+    <message><source>L</source><translation>W</translation></message>
+    <message><source>A</source><translation>H</translation></message>
+    <message><source>Log</source><translation>Log</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

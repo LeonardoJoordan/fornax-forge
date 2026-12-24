@@ -19,6 +19,7 @@ import zipfile
 from uuid import uuid4
 
 from core.file_transactions import sync_directory
+from core.i18n import tr
 
 _MIDDLE = ".pasta-antiga"
 _ENDING_RE = re.compile(r"(?:-\d+)?\.zip", re.IGNORECASE)
@@ -90,7 +91,7 @@ def keep_legacy_copy(source, inventory: list[dict], package) -> Path | None:
         with pending.open("r+b") as stream:
             os.fsync(stream.fileno())
         if not _holds(pending, files):
-            raise OSError("A cópia da pasta antiga não confere com os arquivos originais.")
+            raise OSError(tr("A cópia da pasta antiga não confere com os arquivos originais."))
         destination = _free_path(package)
         os.replace(pending, destination)
         sync_directory(destination.parent)

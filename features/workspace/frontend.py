@@ -21,8 +21,9 @@ from core.i18n import SUPPORTED_LANGUAGES, current_locale, set_preferred_locale,
 from core.data_privacy import SETTING_KEY as HIDE_TABLE_KEY, set_table_hidden
 from core.dialog_buttons import style_message_box
 from core.macos import IS_MACOS
-from features.tutorial.first_steps import start_first_steps_tutorial
+from features.tutorial.menu import show_tutorial_menu
 from features.help.help_dialog import add_help_action
+from features.support.support_dialog import show_support
 
 
 def _restart_application(window):
@@ -681,11 +682,11 @@ def install_frontend(window):
         window.settings.setValue('workspaceDataPanelFixed', bool(fixed))
     fixed_data.toggled.connect(set_data_panel_fixed)
     ajuda = menu.addMenu(tr('Ajuda'))
-    first_steps_tutorial_action = ajuda.addAction(_action_icon('tutorial'), tr('Tutorial interativo…'))
-    first_steps_tutorial_action.triggered.connect(
-        lambda: start_first_steps_tutorial(window)
-    )
+    tutorial_action = ajuda.addAction(_action_icon('tutorial'), tr('Tutorial interativo…'))
+    tutorial_action.triggered.connect(lambda: show_tutorial_menu(window))
     add_help_action(ajuda, window).setIcon(_action_icon('help'))
+    support_action = ajuda.addAction(_action_icon('support'), tr('Suporte e sugestões…'))
+    support_action.triggered.connect(lambda: show_support(window))
     ajuda.addSeparator()
     about_action = ajuda.addAction(_action_icon('info'), tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
         window, tr('Sobre o FORNAX Forge'),
@@ -716,8 +717,8 @@ def install_frontend(window):
         model_actions,
     )
     window._tutorial_menu = ajuda
-    window._tutorial_actions = (first_steps_tutorial_action,)
-    window._first_steps_tutorial_action = first_steps_tutorial_action
+    window._tutorial_action = tutorial_action
+    window._support_action = support_action
     window._model_menu = arquivo
     window._new_model_action = new_model_action
     window._view_menu = exibir

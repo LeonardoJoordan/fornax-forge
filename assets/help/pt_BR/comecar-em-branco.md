@@ -10,7 +10,7 @@ oferecer uma disposição próxima daquilo que você precisa.
 
 ## Como usar
 
-1. Na tela principal, abra **Arquivo → Novo modelo**.
+1. Na tela principal, abra **Arquivo → Novo modelo** e escolha o tipo.
 2. Selecione **Começar em branco** e clique em **Usar modelo**. Um duplo clique
    na miniatura também confirma a escolha.
 3. No editor, confira as dimensões em **Documento → Dimensões**. Os campos

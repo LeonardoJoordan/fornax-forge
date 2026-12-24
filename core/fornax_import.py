@@ -32,6 +32,7 @@ from core.legacy_copy import discard_legacy_copies
 from core.model_info import build_model_snapshot
 from core.model_document import document_signatures, without_signatures
 from core.file_transactions import file_lock, publish_new, sync_directory, file_sha256
+from core.i18n import tr
 from core.paths import get_temp_dir
 
 
@@ -75,18 +76,18 @@ def _validate_batch_member(info: zipfile.ZipInfo, seen: set[str]) -> None:
         or any(ord(c) < 32 for c in name) or path.is_absolute() or len(path.parts) != 1
         or path.name in {".", ".."} or path.suffix.lower() != ".fornax"
     ):
-        raise FornaxFormatError(f"Entrada de lote inválida: {name!r}.")
+        raise FornaxFormatError(tr("Entrada de lote inválida: {nome!r}.").format(nome=name))
     folded = name.casefold()
     if folded in seen:
-        raise FornaxFormatError(f"Entrada repetida ou ambígua no lote: {name!r}.")
+        raise FornaxFormatError(tr("Entrada repetida ou ambígua no lote: {nome!r}.").format(nome=name))
     seen.add(folded)
     if info.flag_bits & 0x1:
-        raise FornaxFormatError("ZIPs protegidos pelo mecanismo tradicional não são aceitos.")
+        raise FornaxFormatError(tr("ZIPs protegidos pelo mecanismo tradicional não são aceitos."))
     if info.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
-        raise FornaxFormatError(f"Compressão não permitida em {name!r}.")
+        raise FornaxFormatError(tr("Compressão não permitida em {nome!r}.").format(nome=name))
     unix_mode = (info.external_attr >> 16) & 0o170000
     if unix_mode == 0o120000:
-        raise FornaxFormatError(f"Link simbólico não permitido em {name!r}.")
+        raise FornaxFormatError(tr("Link simbólico não permitido em {nome!r}.").format(nome=name))
 
 
 @contextmanager
@@ -95,7 +96,7 @@ def open_import_package(source: str | Path):
     source = Path(source).resolve()
     limit = MAX_PACKAGE_BYTES if source.suffix.lower() == ".fornax" else MAX_BATCH_BYTES
     if source.stat().st_size > limit:
-        raise FornaxFormatError("O arquivo recebido excede o limite de tamanho.")
+        raise FornaxFormatError(tr("O arquivo recebido excede o limite de tamanho."))
     before = _file_sha256(source)
     with tempfile.TemporaryDirectory(prefix="import-", dir=get_temp_dir()) as temporary_dir:
         temporary_root = Path(temporary_dir)
@@ -106,21 +107,21 @@ def open_import_package(source: str | Path):
             candidates = (_candidate(candidate_path, source.name),)
         elif source.suffix.lower() == ".zip":
             if source.stat().st_size > MAX_BATCH_BYTES:
-                raise FornaxFormatError("O lote excede o limite físico de 2 GiB.")
+                raise FornaxFormatError(tr("O lote excede o limite físico de 2 GiB."))
             candidates_list = []
             seen = set()
             with zipfile.ZipFile(source, "r") as archive:
                 infos = archive.infolist()
                 if not infos or len(infos) > MAX_BATCH_MODELS:
-                    raise FornaxFormatError("O lote deve conter entre 1 e 1000 modelos.")
+                    raise FornaxFormatError(tr("O lote deve conter entre 1 e 1000 modelos."))
                 total = 0
                 for info in infos:
                     _validate_batch_member(info, seen)
                     if info.file_size > MAX_PACKAGE_BYTES:
-                        raise FornaxFormatError("Um modelo do lote excede 512 MiB.")
+                        raise FornaxFormatError(tr("Um modelo do lote excede 512 MiB."))
                     total += info.file_size
                     if total > MAX_BATCH_UNCOMPRESSED:
-                        raise FornaxFormatError("O lote excede o limite descompactado de 4 GiB.")
+                        raise FornaxFormatError(tr("O lote excede o limite descompactado de 4 GiB."))
                 for info in infos:
                     target = temporary_root / info.filename
                     with archive.open(info, "r") as incoming, target.open("xb") as outgoing:
@@ -131,7 +132,7 @@ def open_import_package(source: str | Path):
                                 break
                             copied += len(chunk)
                             if copied > info.file_size:
-                                raise FornaxFormatError("Tamanho de entrada inconsistente no lote.")
+                                raise FornaxFormatError(tr("Tamanho de entrada inconsistente no lote."))
                             outgoing.write(chunk)
                         outgoing.flush()
                         os.fsync(outgoing.fileno())
@@ -139,10 +140,10 @@ def open_import_package(source: str | Path):
                     candidates_list.append(_candidate(target, info.filename))
             candidates = tuple(candidates_list)
         else:
-            raise FornaxFormatError("Selecione um arquivo .fornax ou um lote .zip.")
+            raise FornaxFormatError(tr("Selecione um arquivo .fornax ou um lote .zip."))
         yield tuple(replace(candidate, source_path=source) for candidate in candidates)
     if _file_sha256(source) != before:
-        raise FornaxFormatError("O arquivo recebido mudou durante a importação.")
+        raise FornaxFormatError(tr("O arquivo recebido mudou durante a importação."))
 
 
 def import_candidate(
@@ -163,7 +164,7 @@ def import_candidate(
     """Publica uma cópia local com identidade e credenciais novas."""
     destination = Path(destination)
     if approved_sha256 is not None and file_sha256(candidate.path) != approved_sha256:
-        raise FornaxFormatError("O modelo recebido mudou após a autorização para importar.")
+        raise FornaxFormatError(tr("O modelo recebido mudou após a autorização para importar."))
     from core.fornax_container import _file_stamp
     expected_stamp = _file_stamp(destination)
     for origin in (candidate.path, candidate.source_path):
@@ -171,15 +172,15 @@ def import_candidate(
             destination.resolve() == origin.resolve()
             or (destination.exists() and origin.exists() and os.path.samefile(destination, origin))
         ):
-            raise FornaxFormatError("A importação não pode substituir o arquivo recebido.")
+            raise FornaxFormatError(tr("A importação não pode substituir o arquivo recebido."))
     if expected_stamp is not None and not replace_existing:
-        raise FornaxFormatError("O destino já existe. Escolha outro nome ou autorize a substituição.")
+        raise FornaxFormatError(tr("O destino já existe. Escolha outro nome ou autorize a substituição."))
     legacy_inventory = None
     if legacy_source is not None:
         from core.legacy_migration import _inventory
         legacy_source = Path(legacy_source).absolute()
         if not replace_existing or expected_stamp is not None or legacy_source.parent != destination.parent.resolve():
-            raise FornaxFormatError("A substituição legada exige um destino novo e autorização explícita.")
+            raise FornaxFormatError(tr("A substituição legada exige um destino novo e autorização explícita."))
         legacy_inventory = _inventory(legacy_source)
     descriptor = candidate.descriptor
     if descriptor.mode == PUBLIC_MODE:
@@ -187,13 +188,13 @@ def import_candidate(
         document = opened.document()
     elif descriptor.mode == FULL_MODE or include_signatures:
         if opened is None and transport_password is None:
-            raise FornaxFormatError("O modelo protegido exige a senha de exportação.")
+            raise FornaxFormatError(tr("O modelo protegido exige a senha de exportação."))
         opened = opened or unlock_fornax(descriptor, transport_password)
         if (
             opened.descriptor.model_id != descriptor.model_id
             or opened.descriptor.revision_id != descriptor.revision_id
         ):
-            raise FornaxFormatError("O acesso autorizado pertence a outro modelo.")
+            raise FornaxFormatError(tr("O acesso autorizado pertence a outro modelo."))
         document = opened.document()
     else:
         opened = open_public_fornax(descriptor)
@@ -214,13 +215,13 @@ def import_candidate(
             else PUBLIC_MODE
         )
     if target_mode not in {PUBLIC_MODE, *PROTECTED_MODES}:
-        raise FornaxFormatError("Modo de destino inválido para importação.")
+        raise FornaxFormatError(tr("Modo de destino inválido para importação."))
     if target_mode == SIGNATURES_MODE and not has_signatures:
-        raise FornaxFormatError("Proteção de assinaturas exige ao menos uma assinatura.")
+        raise FornaxFormatError(tr("Proteção de assinaturas exige ao menos uma assinatura."))
     if target_mode == PUBLIC_MODE and has_signatures:
         if not public_signatures_acknowledged:
             raise FornaxFormatError(
-                "Importar assinaturas sem proteção exige aceite local explícito."
+                tr("Importar assinaturas sem proteção exige aceite local explícito.")
             )
         document["protection_preferences"] = {
             "public_signatures_acknowledged": True,
@@ -232,7 +233,7 @@ def import_candidate(
     try:
         if target_mode in PROTECTED_MODES:
             if local_password is None:
-                raise FornaxFormatError("Defina uma nova senha local para o modelo protegido.")
+                raise FornaxFormatError(tr("Defina uma nova senha local para o modelo protegido."))
             saved = save_protected_fornax(
                 document, staged, local_password, mode=target_mode,
                 asset_provider=opened.asset,
@@ -241,7 +242,7 @@ def import_candidate(
             saved = save_public_fornax(document, staged, asset_provider=opened.asset)
         with file_lock(destination.with_name(f".{destination.name}.write.lock")):
             if _file_stamp(destination) != expected_stamp:
-                raise FornaxFormatError("O destino mudou durante a importação; nada foi substituído.")
+                raise FornaxFormatError(tr("O destino mudou durante a importação; nada foi substituído."))
             if legacy_source is not None:
                 from core.legacy_migration import publish_legacy_replacement
                 publish_legacy_replacement(legacy_source, destination, staged, legacy_inventory)
@@ -293,7 +294,7 @@ def import_legacy_document(
         path = Path(reference)
         resolved = (path if path.is_absolute() else root / path).resolve()
         if not resolved.is_relative_to(root):
-            raise FornaxFormatError("O modelo recebido referencia um asset fora da pasta importada.")
+            raise FornaxFormatError(tr("O modelo recebido referencia um asset fora da pasta importada."))
     with tempfile.TemporaryDirectory(prefix="legacy-import-", dir=get_temp_dir()) as temporary:
         converted = Path(temporary) / "converted.fornax"
         source_document = document if include_signatures else without_signatures(document)
@@ -304,7 +305,7 @@ def import_legacy_document(
             if document_signatures(source_document):
                 if not public_signatures_acknowledged:
                     raise FornaxFormatError(
-                        "Importar assinaturas sem proteção exige aceite local explícito."
+                        tr("Importar assinaturas sem proteção exige aceite local explícito.")
                     )
                 source_document = dict(source_document)
                 source_document["protection_preferences"] = {

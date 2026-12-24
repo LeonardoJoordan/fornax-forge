@@ -31,7 +31,7 @@ def reserved_margin_mm(settings):
 
 def spreadsheet_position(column, row):
     if type(column) is not int or type(row) is not int or column < 0 or row < 0:
-        raise ValueError("A posição deve possuir linha e coluna inteiras não negativas.")
+        raise ValueError(tr("A posição deve possuir linha e coluna inteiras não negativas."))
     letters, number = '', column + 1
     while number:
         number, remainder = divmod(number - 1, 26)

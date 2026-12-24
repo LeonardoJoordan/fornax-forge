@@ -3,6 +3,7 @@ from datetime import datetime
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLabel, QTextEdit
 from PySide6.QtCore import Qt, QTimer
 from core.diagnostic_logs import append_diagnostic_entries, clear_diagnostic_log
+from core.i18n import tr
 
 # Intervalo dos lotes gravados em app.log. Na geração chega uma linha por
 # cartão; gravar cada uma na hora fazia a interface disputar o GIL com as
@@ -15,7 +16,7 @@ class LogPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        title = QLabel("Log")
+        title = QLabel(tr("Log"))
         title.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         title.setContentsMargins(14, 8, 14, 0)
         title.setStyleSheet("font-size: 14px; font-weight: 600;")

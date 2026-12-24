@@ -15,7 +15,7 @@ from core.naming_engine import build_output_filename, confined_output_path
 from core.tiling import build_tile_plan, UNITS_PER_MM, reserved_margin_mm
 from .organogram import OrganogramRenderer
 from .renderer import NativeRenderer
-from .pdf_naming import grouped_pdf_name
+from .pdf_naming import grouped_pdf_name, page_suffix
 from .image_output import raster_format, image_extension
 
 
@@ -147,7 +147,7 @@ class TiledDocumentWorker(QThread):
                         # Páginas do modelo ou folhas do texto corrido (que
                         # tem uma página só): o mesmo sufixo da saída comum.
                         many = len(pages) > 1 or len(sheets) > 1
-                        base = f'{name}_pag{max(index, number) + 1}' if many else name
+                        base = f'{name}{page_suffix(max(index, number))}' if many else name
                         jobs.append((base, sheet, plan, plain, rich))
             if not jobs:
                 raise ValueError(tr('Não há registros válidos para gerar.'))

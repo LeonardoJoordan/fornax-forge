@@ -58,6 +58,146 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Versão 1.4.3 — branch `interface/tutorial-novo` — 2026-12-24
+
+- Pedido do usuário (2026-12-23): lançar como **1.4.3** o tutorial novo, o suporte, a
+  revisão das traduções e o que está abaixo. Se tudo der certo, é a **versão final
+  estável**: as próximas devem ser só correções de segurança. "Não quero deixar mais
+  dívida técnica para frente." Pendência encontrada agora se resolve ou se leva a ele.
+- Em 2026-12-24 ele pediu para juntar tudo na `main` e lançar. Só Windows por enquanto;
+  Linux e macOS seguem na 1.4.1.
+- **Idioma na primeira abertura:** o do computador; fora de português, inglês e
+  espanhol, inglês (`preferred_locale`, `core/i18n.py`). A escolha feita no programa
+  vale sempre mais. A linha de comando e as respostas à IA continuam em português.
+- **Instalador do Windows** nos três idiomas: pergunta qual, já com o do computador
+  marcado. O FORNAX abre no idioma escolhido ali (`instalacao.ini`, ao lado do
+  programa), enquanto a pessoa não escolher outro. Continua só o **`.exe`**, sem
+  MSI (decisão do usuário).
+- **Central de Ajuda traduzida:** 437 tópicos em 241 artigos, nos três idiomas. O
+  português é o original. Artigo novo ou mudado precisa ser atualizado nos três
+  ([docs/AJUDA_LOCAL.md](docs/AJUDA_LOCAL.md)); os testes barram o que faltar.
+- **Modelos prontos traduzidos:** os textos ficam em `assets/templates/texts/` e entram
+  na criação do modelo (`core/starter_texts.py`). O `.fornax` continua um só.
+- **Arte do convite da fase 1** em três versões, geradas pelo usuário no Gemini
+  ([docs/ASSET_PROVENANCE.md](docs/ASSET_PROVENANCE.md)).
+
+## Tutorial interativo novo — branch `interface/tutorial-novo` — 2026-12-22
+
+- Pedido do usuário: o tutorial antigo (37 etapas, 6 páginas só de texto) era
+  "muito fraco e pouco intuitivo, muito conteúdo, ninguém vai ler". Refeito do
+  zero em `features/tutorial/`. O usuário aprovou o resultado e, no mesmo dia,
+  pediu para refazer o conteúdo: a folha branca com um nome no meio "não tem cara
+  de cartão". A fase 1 tem 11 passos: novo modelo, arte de fundo, cadeado, texto,
+  campo, tamanho e cor, salvar, colar nomes, prévia, dado faltando e gerar.
+- **O convite de aniversário** (decisões do usuário): a pessoa parte da folha em
+  branco e clica em Imagens, e o tutorial coloca a arte já no tamanho certo
+  (`assets/templates/tutorial/convite-aniversario.jpg`, 148 × 105 mm a 300 DPI). A
+  arte vem pronta e só falta a mensagem. O passo do cadeado apresenta as camadas.
+  São **10 nomes** e a saída é **JPEG**, para gerar rápido nos computadores
+  antigos (com 2 núcleos, 31 cartões por segundo contra 10 em PNG). No fim, os cartões
+  surgem um a um, com o tempo real.
+- Durante esses passos, o botão Imagens entrega a arte em vez de abrir a janela de
+  arquivos (`ready_image`, no editor).
+- **Regras para não voltar a crescer:** uma ação por passo e no máximo duas
+  frases por balão; o tutorial percebe sozinho que a ação foi feita; toda ação
+  tem "Fazer por mim". Explicação só no estritamente necessário (campos, caixas
+  que somem e trechos opcionais), e mostrada com um resultado que muda na hora
+  (`demos.py`, com a mesma função da geração).
+- Pedido do usuário: o passo do tamanho e da cor apresenta a **barra flutuante
+  como atalho** e o painel da direita como o outro caminho, e a pessoa trabalha
+  onde preferir. Recurso novo que mude um destes passos precisa ser refletido
+  no tutorial, que tinha ficado para trás.
+- O tutorial confere a tela por um relógio de 100 ms. Não usar filtro de eventos
+  no `QApplication`: em Python, ele passa por todos os eventos do programa e
+  pesa nos computadores antigos.
+- **Um filho nunca guarda a janela em um atributo** (`self._host = janela`).
+  Diálogos e editores pertencem ao Python: ao soltá-los, o Qt destruía a janela
+  no meio da destruição do próprio filho, e o programa caía sem aviso. Usar
+  `parentWidget()`.
+- **Nove fases, como em um jogo** (ideia do usuário; em 2026-12-22 ele mandou
+  fazer todas, com liberdade para ajustar a lista): 1 convite de aniversário,
+  2 cartão de Natal, 3 convite digital com link, 4 crachá com foto, 5 impressão
+  dos crachás, 6 certificado, 7 boletim, 8 documento longo e 9 organograma.
+  Ajuda > Tutorial interativo abre a janela das fases (`menu.py`), com as
+  concluídas marcadas. Nenhuma fica trancada, para a pessoa voltar só ao que
+  precisa. O programa guarda apenas os códigos das fases concluídas.
+- **O que o usuário pediu para as fases:** cada nível dá **mais autonomia** (na
+  2, a pessoa já escolhe o arquivo e estica a arte); o que importa mais **se
+  repete em todas** (tamanho, imagem, texto, salvar, colar e gerar), porque
+  quase ninguém vê tudo no mesmo dia; o tamanho do documento é apresentado como a
+  medida real em que ele sai; e o link nas imagens aparece.
+- Como isso funciona no código (`features/tutorial/phase.py`): cada fase é uma
+  lista de `Step`. O passo `known`, já ensinado antes, só diz o objetivo; a ajuda é
+  "Mostrar onde" e, depois, "Fazer por mim". Os passos repetidos vêm prontos
+  (`background_step`, `save_step`, `paste_step`, `generate_step`). Fase nova entra
+  em `catalog.py`. Os testes barram balão com mais de duas frases.
+- Ao procurar um objeto pelo número da camada, conferir também o tipo: o número de
+  um objeto apagado é reaproveitado, até pelas alças da seleção.
+- Os arquivos que a pessoa escolhe são copiados para a pasta de dados do programa
+  (`materials.py`): no AppImage e no Flatpak, a janela de arquivos não enxerga a
+  pasta de instalação. As artes das fases 2 a 9 e as fotos, de pessoas que não
+  existem, saem de `tools/generate_tutorial_art.py` e não têm texto.
+- **Defeitos antigos corrigidos no caminho:** Ctrl+1 e Ctrl+2 não faziam nada ao
+  escrever na folha e nas células (`wrap_selection`); a prévia "Folha de impressão"
+  não mostrava as fotos variáveis (o PDF saía certo); e as alças da foto recortada
+  continuavam na tela depois de desmarcá-la.
+- Em aberto: chamar "Imagem variável" de "Imagem dinâmica".
+- **Nome repetido ao salvar:** o editor avisava que o nome já existia e não voltava
+  a perguntar, e a pessoa não conseguia salvar. Agora pergunta de novo
+  (`_ask_new_model_name`).
+- O usuário aprovou a fase 1 ("ficou um ritmo muito bom"). As fases 2 a 9 aguardam a
+  conferência dele.
+
+## Suporte e sugestões — branch `interface/tutorial-novo` — 2026-12-23
+
+- Pedido do usuário: um canal de suporte em Ajuda, com o e-mail já configurado.
+  O endereço, `contact@leobelisario.com`, recebe também bugs e sugestões de
+  **outros projetos dele**. Por isso o assunto sempre começa com
+  `[FORNAX Forge]`, igual em todos os idiomas: serve de filtro. Não traduzir nem
+  mudar esse começo.
+- Ajuda > Suporte e sugestões… (`features/support/support_dialog.py`; textos do
+  e-mail e relatório em `core/support.py`) tem quatro assuntos: erro, defeito,
+  sugestão e outro. Pedido do usuário: cada um mostra um **guia curto** para a
+  pessoa ajudar melhor. No erro, onde está o relatório para anexar; no defeito e
+  na sugestão, como tirar um print da parte da tela.
+- **O programa não envia nada sozinho:** isso exigiria um servidor ou uma senha
+  dentro dele. Ele abre o e-mail pronto no programa da pessoa ou no Gmail. Muitos
+  computadores não têm e-mail configurado e o sistema nem sempre avisa; por isso
+  "Uso outro e-mail" mostra cada parte para copiar.
+- O relatório junta os registros de falhas num arquivo na Área de Trabalho (no
+  Flatpak, na pasta de saída), sem a pasta da pessoa, que traz o nome dela. O
+  `app.log` fica de fora. **Nem o e-mail nem o relatório levam nada da tabela, de
+  textos ou de nomes de modelos.** O guia do print lembra de conferir se não
+  aparecem nomes, notas ou fotos.
+- O aviso de erro fatal tem o botão "Relatar este problema", que vai direto ao
+  guia do erro. A janela do menu não trava o programa, porque a pessoa precisa
+  voltar às telas, inclusive ao editor, para tirar o print.
+
+## Revisão das traduções — branch `interface/tutorial-novo` — 2026-12-23
+
+- Pedido do usuário: conferir todo o código de tradução. O e-mail de suporte sai
+  no idioma escolhido no programa, com o relatório junto; só o começo do assunto,
+  `[FORNAX Forge]`, é igual nos três.
+- **Todo texto que a pessoa vê passa por `tr()`**, inclusive mensagens de erro
+  (`raise`), nomes automáticos de camadas e o final dos nomes de arquivos gerados
+  (`_frente`, `_front`, `_anverso`, em `features/generator/pdf_naming.py`). Mais de
+  400 mensagens de erro saíam sempre em português. `tests/test_i18n_catalog.py`
+  barra texto sem `tr()` ou sem tradução.
+- O texto dentro de `tr()` é fixo, e os valores entram depois, com `.format(...)`.
+  Datas e números seguem o idioma: `decimal_text` (`core/i18n.py`).
+- Módulos que não podem carregar o Qt usam `core/lazy_i18n.py`.
+- **Botões do próprio Qt** (Cancelar, Fechar, janela de cores): o programa
+  compilado não levava essas traduções. `copy_qt_translations`
+  (`scripts/release_tools.py`) as inclui no pacote. Vale a partir do próximo
+  instalador; conferir nele.
+- Vocabulário. Espanhol: tratar por *usted*; modelo é *plantilla*, caixa de texto é
+  *caja de texto*, quadro do organograma é *cuadro*, linha da tabela é *fila*. Inglês:
+  *template*, *canceled*, *combined PDF*.
+- Depois de mudar um `.ts` em `assets/translations/`, gerar o `.qm` com
+  `pyside6-lrelease`.
+- Continuam em português a linha de comando e as respostas à IA. Ajuda, instalador e
+  modelos prontos foram traduzidos na 1.4.3 (ver acima).
+
 ## Versão 1.4.2 final — branch `ia/conferir-e-criar` — 2026-12-22
 
 - **A 1.4.2 saiu duas vezes no mesmo dia, e vale a segunda** (decisão do

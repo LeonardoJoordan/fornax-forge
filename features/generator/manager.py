@@ -1,7 +1,6 @@
 from PySide6.QtCore import Signal, QObject
 import os
 import math
-import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -11,7 +10,8 @@ from core.naming_engine import build_output_filename, sanitize_filename, unique_
 from .production_plan import build_imposition_plan
 from .renderer import flow_page_items
 from .imposition import SheetAssembler
-from .pdf_naming import grouped_pdf_name, face_labels, sheet_page_labels
+from .pdf_naming import (face_labels, grouped_pdf_name, page_suffix, sheet_name, sheet_page_labels,
+                         side_suffix, without_suffix)
 from .image_output import JPEG_QUALITY
 from .workers import (
     PageRenderWorker, DirectRenderWorker, HybridAssemblerWorker,
@@ -92,7 +92,7 @@ class RenderManager(QObject):
         if not isinstance(renderers, (list, tuple)):
             renderers = [renderers]
         if not renderers:
-            raise ValueError("Ao menos uma página deve ser fornecida para renderização.")
+            raise ValueError(tr("Ao menos uma página deve ser fornecida para renderização."))
         self.page_renderers = list(renderers)
         self.renderer = self.page_renderers[0]
         self.rows_plain = rows_plain
@@ -205,9 +205,7 @@ class RenderManager(QObject):
             for path in self.work_dir.iterdir():
                 if not path.is_file():
                     continue
-                stem = path.stem
-                stem = re.sub(r"_(?:pag\d+|frente|verso)$", "", stem, flags=re.IGNORECASE)
-                used_names.add(stem)
+                used_names.add(without_suffix(path.stem))
         
         copy_counts = {}
         for i in range(len(self.rows_plain)):
@@ -223,7 +221,7 @@ class RenderManager(QObject):
             if self.is_hybrid and not self.is_imposition:
                 fname = f"{i:05d}_{fname}"
                 for page_index, label in enumerate(labels):
-                    suffix = f"_pag{page_index + 1}" if len(labels) > 1 else ""
+                    suffix = page_suffix(page_index) if len(labels) > 1 else ""
                     self._pdf_page_labels[f"{fname}{suffix}.png"] = label
                 
             all_tasks_data.append(
@@ -367,14 +365,14 @@ class RenderManager(QObject):
         used_sheet_names = set()
         if self.work_dir.exists():
             used_sheet_names.update(
-                re.sub(r"_(?:frente|verso)$", "", path.stem, flags=re.IGNORECASE)
+                without_suffix(path.stem)
                 for path in self.work_dir.iterdir() if path.is_file()
             )
 
         for sheet in plan.sheets:
             page_num = sheet.number
             output_base = unique_filename(
-                sanitize_filename(f"{safe_pattern}_Folha_{page_num:02d}"),
+                sanitize_filename(sheet_name(safe_pattern, page_num)),
                 used_sheet_names,
             )
             job = {
@@ -386,7 +384,7 @@ class RenderManager(QObject):
             if self.is_hybrid:
                 labels = sheet_page_labels(sheet.front, len(self.page_renderers))
                 for face_index, label in enumerate(labels):
-                    suffix = ("_frente", "_verso")[face_index] if plan.duplex else ""
+                    suffix = side_suffix(face_index) if plan.duplex else ""
                     self._pdf_page_labels[f"{output_base}{suffix}.png"] = label
             pages_jobs.append(job)
 

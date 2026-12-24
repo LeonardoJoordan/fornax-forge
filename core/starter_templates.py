@@ -6,12 +6,14 @@ import math
 from html import escape
 from pathlib import Path
 
+from core.i18n import tr
 from core.resources import PROJECT_ROOT
 from core.model_document import (normalize_model_document, ModelValidationError, iter_page_asset_paths,
                                  _blank_page, CURRENT_SCHEMA_VERSION, DEFAULT_NEW_MODEL_SIZE_MM)
 from core.model_types import CARDS, LONG_TEXT, ORGANOGRAM, MODEL_TYPES, with_model_type
 from core.organogram import add_organogram, new_group, group_rect, UNITS_PER_MM
 from core.board_borders import bordered_group_bounds
+from core.starter_texts import localize_starter
 from core.text_units import DEFAULT_FONT_SIZE, LEGACY_POINT_SCALE, clean_size
 
 TEMPLATES_DIR = PROJECT_ROOT / "assets" / "templates"
@@ -38,11 +40,11 @@ def starter_catalog(kind, *, directory=None, model_type=None):
             continue
         path = (directory / entry["file"]).resolve()
         if not path.is_relative_to(directory) or entry["id"] in ids:
-            raise ModelValidationError("Entrada inválida no catálogo de exemplos.")
+            raise ModelValidationError(tr("Entrada inválida no catálogo de exemplos."))
         ids.add(entry["id"])
         entry_type = entry.get("model_type", CARDS) if kind == "model" else None
         if entry_type is not None and entry_type not in MODEL_TYPES:
-            raise ModelValidationError("Entrada inválida no catálogo de exemplos.")
+            raise ModelValidationError(tr("Entrada inválida no catálogo de exemplos."))
         if model_type is not None and entry_type != model_type:
             continue
         result.append(StarterTemplate(entry["id"], kind, entry["title"], entry["description"], path,
@@ -63,7 +65,6 @@ def _px(mm):
 def _blank_long_text_box():
     """Caixa adaptativa de exemplo: texto fixo, sem campos (quem cria os campos é a pessoa)."""
     from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor, QTextDocument
-    from core.i18n import tr
     from core.ui_font import DOCUMENT_FONT_FAMILY
     text = QTextDocument()
     style = QTextCharFormat()
@@ -87,7 +88,7 @@ def _blank_long_text_box():
 def blank_model_document(kind, *, name=""):
     """Documento em branco do tipo escolhido, já marcado com o tipo."""
     if kind not in MODEL_TYPES:
-        raise ValueError(f"Tipo de modelo desconhecido: {kind!r}.")
+        raise ValueError(tr("Tipo de modelo desconhecido: {tipo!r}.").format(tipo=kind))
     width, height = {LONG_TEXT: LONG_TEXT_PAGE_MM, ORGANOGRAM: ORGANOGRAM_CARD_MM}.get(
         kind, DEFAULT_NEW_MODEL_SIZE_MM)
     document = {
@@ -113,7 +114,7 @@ def _read_document(path):
         from core.fornax_container import inspect_fornax, open_public_fornax, PUBLIC_MODE
         descriptor = inspect_fornax(path)
         if descriptor.mode != PUBLIC_MODE:
-            raise ModelValidationError("Use um exemplo .fornax salvo sem proteção.")
+            raise ModelValidationError(tr("Use um exemplo .fornax salvo sem proteção."))
         opened = open_public_fornax(descriptor)
         return opened.document(), opened.asset
     source = json.loads(path.read_text(encoding="utf-8"))
@@ -124,8 +125,15 @@ def _read_document(path):
     return document, assets.__getitem__ if assets else None
 
 
+def _ours(template):
+    """Só os exemplos do programa são traduzidos; os da pessoa ficam como ela fez."""
+    return template.path.is_relative_to(TEMPLATES_DIR)
+
+
 def model_from_starter(template):
     document, provider = _read_document(template.path)
+    if _ours(template):
+        document = normalize_model_document(localize_starter(document))
     document["name"] = ""
     # Preferências, origem e credenciais pertencem ao modelo que será criado.
     for key in ("origin_info", "protection_preferences", "imposition_settings", "tiling_settings",
@@ -143,6 +151,8 @@ def organogram_from_starter(document, template, *, columns=None, rows=None):
         source, _provider = _read_document(template.path)
     else:
         source = json.loads(template.path.read_text(encoding="utf-8"))
+    if _ours(template):
+        source = localize_starter(source)
     if "organogram" in source:
         # Um organograma desenhado no editor pode virar um exemplo. A estrutura
         # reaproveita os grupos/conexões, sem importar o cartão ou seus assets.
@@ -162,7 +172,7 @@ def organogram_from_starter(document, template, *, columns=None, rows=None):
             board[key] = original[key]
         return normalize_model_document(result)
     if source.get("preset_version") not in (1, 2):
-        raise ModelValidationError("Versão de estrutura de exemplo não reconhecida.")
+        raise ModelValidationError(tr("Versão de estrutura de exemplo não reconhecida."))
     board = result["organogram"]
     decorated = source["preset_version"] == 2
     if decorated:
@@ -182,7 +192,7 @@ def organogram_from_starter(document, template, *, columns=None, rows=None):
                     group[key] = deepcopy(settings[key])
         level, column = settings["level"], settings["column"]
         if type(level) is not int or not 0 <= level <= 10 or not isinstance(column, (int, float)) or not math.isfinite(column) or abs(column) > 100:
-            raise ModelValidationError("Posição de grupo inválida no exemplo.")
+            raise ModelValidationError(tr("Posição de grupo inválida no exemplo."))
         bounds = bordered_group_bounds(group) if decorated else group_rect(group)
         levels[level] = max(levels.get(level, 0), bounds.height())
         positions[group["id"]] = (level, column)
@@ -231,7 +241,7 @@ def _add_preset_title(board, title):
     gap = title.get("gap_mm", 12) * UNITS_PER_MM
     board["boxes"].append({
         "object_id": "text:1", "layer_id": 1,
-        "custom_name": "Título do quadro", "id": text,
+        "custom_name": tr("Título do quadro"), "id": text,
         "html": f'<p align="center"><b>{escape(text)}</b></p>',
         "font_family": DOCUMENT_FONT_FAMILY, "font_size": size,
         "font_color": "#333333", "align": "center", "vertical_align": "center",
@@ -239,7 +249,7 @@ def _add_preset_title(board, title):
         "x": round(bounds.left(), 2), "y": round(bounds.top() - gap - height, 2),
         "w": round(bounds.width(), 2), "h": round(height, 2), "rotation": 0.0,
         "visible": True, "locked": False, "opacity": 1.0,
-        "keep_proportion": False, "has_link": False, "link_key": "Link - Título do quadro",
+        "keep_proportion": False, "has_link": False, "link_key": f"Link - {tr('Título do quadro')}",
         "board_behind": False, "z_value": 0.0,
     })
     board["layer_order"].append("text:1")

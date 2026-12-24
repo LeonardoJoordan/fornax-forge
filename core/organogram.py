@@ -93,7 +93,7 @@ def add_organogram(document):
     # Nunca rebaixar o número: um formato anterior seria convertido de novo.
     result = persistent_model_document(document)
     if len(result["pages"]) != 1 or result.get("organogram") is not None:
-        raise ModelValidationError("Escolha uma segunda página ou um organograma.")
+        raise ModelValidationError(tr("Escolha uma segunda página ou um organograma."))
     result["organogram"] = blank_organogram()
     return normalize_model_document(result)
 
@@ -134,41 +134,41 @@ def validate_organogram(board):
     for collection in ("boxes", "images", "shapes", "tables"):
         for entry in board.get(collection, []):
             if type(entry.get("board_behind", False)) is not bool:
-                raise ModelValidationError("Posição do elemento no organograma inválida.")
+                raise ModelValidationError(tr("Posição do elemento no organograma inválida."))
     if board.get("signatures") or board.get("background_path"):
-        raise ModelValidationError("O organograma não possui assinatura ou fundo de documento.")
+        raise ModelValidationError(tr("O organograma não possui assinatura ou fundo de documento."))
     for key, minimum in (("grid_mm", 0.1), ("margin_mm", 0)):
         value = board.get(key)
         if (isinstance(value, bool) or not isinstance(value, (int, float))
                 or not math.isfinite(value) or not minimum <= value <= 1000):
-            raise ModelValidationError(f"Valor inválido de {key} no organograma.")
+            raise ModelValidationError(tr("Valor inválido de {chave} no organograma.").format(chave=key))
     groups, connections = board.get("groups"), board.get("connections")
     if not isinstance(groups, list) or not isinstance(connections, list):
-        raise ModelValidationError("Blocos e conexões devem ser listas.")
+        raise ModelValidationError(tr("Blocos e conexões devem ser listas."))
     ids = set()
     names = set()
     count = 0
     for group in groups:
         if not isinstance(group, dict) or not isinstance(group.get("id"), str) or not group["id"]:
-            raise ModelValidationError("Bloco sem identidade.")
+            raise ModelValidationError(tr("Bloco sem identidade."))
         if group["id"] in ids:
-            raise ModelValidationError("Identidade de bloco repetida.")
+            raise ModelValidationError(tr("Identidade de bloco repetida."))
         ids.add(group["id"])
         validate_border_style(group.get("border", {}))
         for key, default in (("entry_sides", ["bottom"]), ("exit_sides", ["top"])):
             sides = group.get(key, default)
             if (not isinstance(sides, list) or not sides or not all(isinstance(side, str) for side in sides)
                     or len(set(sides)) != len(sides) or not set(sides) <= {"top", "right", "bottom", "left"}):
-                raise ModelValidationError("Escolha pelo menos um lado válido para entrada e saída dos conectores.")
+                raise ModelValidationError(tr("Escolha pelo menos um lado válido para entrada e saída dos conectores."))
         for key in ("columns", "rows"):
             if type(group.get(key)) is not int or not 1 <= group[key] <= 100:
-                raise ModelValidationError("Linhas e colunas devem estar entre 1 e 100.")
+                raise ModelValidationError(tr("Linhas e colunas devem estar entre 1 e 100."))
         count += group["columns"] * group["rows"]
         if type(group.get("start_row")) is not int or not 0 <= group["start_row"] <= 1_000_000:
-            raise ModelValidationError("Linha inicial inválida.")
+            raise ModelValidationError(tr("Linha inicial inválida."))
         for key in ("name", "filter_field", "filter_value"):
             if not isinstance(group.get(key, ""), str):
-                raise ModelValidationError("Nome ou filtro de bloco inválido.")
+                raise ModelValidationError(tr("Nome ou filtro de bloco inválido."))
         name = group.get("name", "")
         if not name.strip():
             raise ModelValidationError(tr("Informe um nome para o bloco."))
@@ -179,29 +179,30 @@ def validate_organogram(board):
             value = group.get(key)
             if (isinstance(value, bool) or not isinstance(value, (int, float))
                     or not math.isfinite(value) or abs(value) > MAX_OBJECT_COORDINATE):
-                raise ModelValidationError("Geometria de bloco inválida.")
+                raise ModelValidationError(tr("Geometria de bloco inválida."))
         if min(group["card_w"], group["card_h"]) <= 0 or min(group["gap_x"], group["gap_y"]) < 0:
-            raise ModelValidationError("Tamanho ou espaçamento de cartão inválido.")
+            raise ModelValidationError(tr("Tamanho ou espaçamento de cartão inválido."))
         bounds = bordered_group_bounds(group)
         if max(abs(bounds.left()), abs(bounds.right()), abs(bounds.top()), abs(bounds.bottom())) > MAX_OBJECT_COORDINATE:
-            raise ModelValidationError("O bloco excede a área segura de edição.")
+            raise ModelValidationError(tr("O bloco excede a área segura de edição."))
     if count > MAX_SLOTS:
-        raise ModelValidationError(f"O protótipo aceita até {MAX_SLOTS} posições por quadro.")
+        raise ModelValidationError(tr(
+            "O protótipo aceita até {limite} posições por quadro.").format(limite=MAX_SLOTS))
     parents = {}
     for edge in connections:
         if (not isinstance(edge, dict) or not isinstance(edge.get("source"), str) or not isinstance(edge.get("target"), str)
                 or edge["source"] not in ids or edge["target"] not in ids):
-            raise ModelValidationError("Conexão aponta para um bloco inexistente.")
+            raise ModelValidationError(tr("Conexão aponta para um bloco inexistente."))
         source, target = edge["source"], edge["target"]
         validate_connector_style(edge.get("style", {}))
         if source == target or target in parents:
-            raise ModelValidationError("Cada bloco pode possuir apenas um superior.")
+            raise ModelValidationError(tr("Cada bloco pode possuir apenas um superior."))
         parents[target] = source
     for node in parents:
         visited = set()
         while node in parents:
             if node in visited:
-                raise ModelValidationError("A hierarquia não pode conter ciclos.")
+                raise ModelValidationError(tr("A hierarquia não pode conter ciclos."))
             visited.add(node)
             node = parents[node]
 

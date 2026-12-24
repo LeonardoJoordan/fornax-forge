@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
 
 from core.backlight import install_backlight
 from core.custom_widgets import MathDoubleSpinBox
-from core.i18n import current_locale, tr
+from core.i18n import current_locale, decimal_text, tr
 from core.resources import action_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, sheet_color, paint_paper_shadow
@@ -431,8 +431,8 @@ class TilingPanel(QWidget):
         scroll.setWidget(controls)
         body.addWidget(scroll, 2)
         size = renderer.bounds
-        size_label = QLabel(tr("Original: {largura:.1f} × {altura:.1f} mm").format(
-            largura=size.width() / UNITS_PER_MM, altura=size.height() / UNITS_PER_MM,
+        size_label = QLabel(tr("Original: {largura} × {altura} mm").format(
+            largura=decimal_text(size.width() / UNITS_PER_MM), altura=decimal_text(size.height() / UNITS_PER_MM),
             quantidade=len(renderer.slots)), objectName='originalSize')
         size_label.setWordWrap(True)
         settings_layout.addWidget(size_label)

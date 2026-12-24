@@ -16,6 +16,7 @@ from core.fornax_container import (
     _file_stamp, _stat_stamp, _load_source_asset, FornaxAssetError, FornaxFormatError,
 )
 from core.fornax_session import RecoveryCancelled
+from core.i18n import tr
 from core.model_document import iter_page_asset_paths
 
 
@@ -42,7 +43,7 @@ def _asset_stamp(path):
     # Follow the target and detect replacement/content changes by its stat.
     info = path.stat()
     if not stat.S_ISREG(info.st_mode):
-        raise FornaxAssetError(f"Asset não é um arquivo regular: {path}")
+        raise FornaxAssetError(tr("Asset não é um arquivo regular: {arquivo}").format(arquivo=path))
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
@@ -69,7 +70,7 @@ class RecoveryTask:
                 path = Path(reference)
                 stamp = _asset_stamp(path)
                 if stamp is None:
-                    raise FornaxAssetError(f"Asset não encontrado: {reference}")
+                    raise FornaxAssetError(tr("Asset não encontrado: {arquivo}").format(arquivo=reference))
                 external[reference] = stamp
         return cls(deepcopy(document), assets, external, authorization, Path(destination), epoch, previous)
 
@@ -78,10 +79,10 @@ class RecoveryTask:
             self.authorization.check()
             path = Path(reference)
             if _asset_stamp(path) != stamp:
-                raise RecoveryCancelled("O asset mudou antes da captura de arquivo.")
+                raise RecoveryCancelled(tr("O asset mudou antes da captura de arquivo."))
             self.assets[reference] = _load_source_asset(path)
             if _asset_stamp(path) != stamp:
-                raise RecoveryCancelled("O asset mudou durante a captura de arquivo.")
+                raise RecoveryCancelled(tr("O asset mudou durante a captura de arquivo."))
 
     def external_is_current(self):
         return all(_asset_stamp(Path(reference)) == stamp for reference, stamp in self.external.items())
@@ -128,7 +129,7 @@ class RecoveryWorker(QThread):
         task = self.task
         task.authorization.check_source()  # Full hash outside the UI.
         if not task.external_is_current():
-            raise RecoveryCancelled("O asset mudou durante a preparação.")
+            raise RecoveryCancelled(tr("O asset mudou durante a preparação."))
         self.commit_action = action
         self.commit_requested.emit(self)
         task.authorization.answer.wait()
@@ -136,7 +137,7 @@ class RecoveryWorker(QThread):
             raise self.commit_error
         task.authorization.check()
         if not self.committed:
-            raise RecoveryCancelled("Publicação não autorizada.")
+            raise RecoveryCancelled(tr("Publicação não autorizada."))
         self.commit_action = None
 
     def run(self):
@@ -152,7 +153,7 @@ class RecoveryWorker(QThread):
                     if validate is not None:
                         validate()
                     if _stat_stamp(task.destination) != stamp[:-1]:
-                        raise FornaxFormatError("A recuperação mudou antes da confirmação.")
+                        raise FornaxFormatError(tr("A recuperação mudou antes da confirmação."))
                 self.dispatch_commit(unchanged)
             else:
                 task.authorization.write(task.document, task.destination,

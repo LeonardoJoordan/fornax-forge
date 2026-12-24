@@ -10,7 +10,7 @@ para personalizar ou com uma página em branco.
 
 ## Como usar
 
-1. Na tela principal, abra **Arquivo → Novo modelo**.
+1. Na tela principal, abra **Arquivo → Novo modelo** e escolha o tipo.
 2. Selecione uma miniatura. Confira o destaque, o nome e a descrição para
    saber qual opção será aberta.
 3. Clique em **Usar modelo**.

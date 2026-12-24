@@ -26,6 +26,7 @@ from core.fornax_container import (
 from core.template_manager import slugify_model_name
 from core.paths import get_temp_dir
 from core.file_transactions import file_sha256
+from core.i18n import tr
 from core.model_document import without_signatures
 
 
@@ -59,7 +60,7 @@ def _export_copy(
     transport_password: str | None,
 ) -> FornaxDescriptor:
     if request.approved_sha256 is not None and file_sha256(request.source) != request.approved_sha256:
-        raise FornaxFormatError("O modelo mudou após a autorização para exportar.")
+        raise FornaxFormatError(tr("O modelo mudou após a autorização para exportar."))
     descriptor = inspect_fornax(request.source)
     effective_include = (
         include_signatures if request.include_signatures is None
@@ -80,13 +81,13 @@ def _export_copy(
         )
     if request.local_password is None:
         raise FornaxFormatError(
-            f"O modelo protegido {request.display_name!r} exige a senha local."
+            tr("O modelo protegido {modelo!r} exige a senha local.").format(modelo=request.display_name)
         )
     if transport_password is None:
-        raise FornaxFormatError("A exportação com assinaturas exige uma senha de transporte.")
+        raise FornaxFormatError(tr("A exportação com assinaturas exige uma senha de transporte."))
     opened = request.opened or unlock_fornax(descriptor, request.local_password)
     if opened.descriptor != descriptor:
-        raise FornaxFormatError("O acesso autorizado pertence a outro modelo ou revisão.")
+        raise FornaxFormatError(tr("O acesso autorizado pertence a outro modelo ou revisão."))
     return save_protected_fornax(
         opened.document(), destination, transport_password,
         mode=descriptor.mode, asset_provider=opened.asset,
@@ -114,19 +115,19 @@ def export_models(
     """Exporta uma cópia `.fornax` ou um ZIP de cópias independentes."""
     requests = tuple(requests)
     if not requests:
-        raise FornaxFormatError("Nenhum modelo foi informado para exportação.")
+        raise FornaxFormatError(tr("Nenhum modelo foi informado para exportação."))
     if len(requests) > MAX_BATCH_MODELS:
-        raise FornaxFormatError("O lote excede o limite de 1000 modelos.")
+        raise FornaxFormatError(tr("O lote excede o limite de 1000 modelos."))
     destination = Path(destination)
     single = len(requests) == 1
     expected_suffix = ".fornax" if single else ".zip"
     if destination.suffix.lower() != expected_suffix:
-        raise FornaxFormatError(f"A saída deve usar a extensão {expected_suffix}.")
+        raise FornaxFormatError(tr("A saída deve usar a extensão {extensao}.").format(extensao=expected_suffix))
     for request in requests:
         source = Path(request.source)
         if (destination.resolve() == source.resolve()
                 or (destination.exists() and destination.samefile(source))):
-            raise FornaxFormatError("A exportação não pode sobrescrever o original.")
+            raise FornaxFormatError(tr("A exportação não pode sobrescrever o original."))
     destination.parent.mkdir(parents=True, exist_ok=True)
 
     def digest(path):
@@ -140,7 +141,7 @@ def export_models(
     def assert_origins_unchanged():
         for source, before in original_bytes.items():
             if digest(source) != before:
-                raise FornaxFormatError("Um modelo original mudou durante a exportação.")
+                raise FornaxFormatError(tr("Um modelo original mudou durante a exportação."))
 
     exported = []
     with tempfile.TemporaryDirectory(prefix="export-", dir=get_temp_dir()) as temporary_dir:
@@ -181,16 +182,16 @@ def export_models(
                         size = staged.stat().st_size
                         total += size
                         if total > MAX_BATCH_BYTES:
-                            raise FornaxFormatError("O lote excede o limite de 2 GiB.")
+                            raise FornaxFormatError(tr("O lote excede o limite de 2 GiB."))
                         archive.write(staged, item.exported_name)
                 with pending.open("r+b") as stream:
                     os.fsync(stream.fileno())
                 with zipfile.ZipFile(pending, "r") as archive:
                     infos = archive.infolist()
                     if len(infos) != len(exported):
-                        raise FornaxFormatError("O lote exportado ficou incompleto.")
+                        raise FornaxFormatError(tr("O lote exportado ficou incompleto."))
                     if any(info.file_size > MAX_BATCH_BYTES for info in infos):
-                        raise FornaxFormatError("O lote exportado excede os limites.")
+                        raise FornaxFormatError(tr("O lote exportado excede os limites."))
                 os.replace(pending, destination)
             finally:
                 pending.unlink(missing_ok=True)

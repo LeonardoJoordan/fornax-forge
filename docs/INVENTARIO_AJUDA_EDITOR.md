@@ -40,6 +40,7 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] INI-11 — Prisma de identificação.
 - [x] INI-12 — Convite institucional.
 - [x] INI-13 — Organograma institucional.
+- [x] INI-14 — Tipos de modelo: cartões, textos longos e organogramas.
 
 ## 02. Organização da interface
 
@@ -63,6 +64,8 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] UI-18 — Cores recentes no seletor de cor.
 - [x] UI-19 — Campos numéricos: digitar, arrastar e Shift.
 - [x] UI-20 — Controle por IA no programa aberto.
+- [x] UI-21 — Tutorial interativo em fases.
+- [x] UI-22 — Suporte e sugestões.
 
 ## 03. Navegação e visualização do desenho
 
@@ -208,6 +211,9 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] TXT-28 — Desfazer e refazer durante a edição de texto.
 - [x] TXT-29 — Disponibilidade de fontes e fidelidade entre editor, prévia e arquivo gerado.
 - [x] TXT-30 — Espaçamento entre letras.
+- [x] TXT-31 — Caixa adaptativa: texto que continua em outras folhas.
+- [x] TXT-33 — Preencher os textos longos na tela principal.
+- [x] TXT-32 — Linha “Fundo das folhas” na lista de camadas.
 
 ## 09. Campos variáveis e trechos opcionais
 
@@ -225,6 +231,8 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] VAR-12 — Relação dos campos do modelo com as colunas da tabela de dados.
 - [x] VAR-13 — Placeholders visíveis no desenho sem dados preenchidos.
 - [x] VAR-14 — Destaque de textos que não cabem no modelo.
+- [x] VAR-15 — Transformar a seleção em campo (Ctrl+1).
+- [x] VAR-16 — Transformar a seleção em trecho opcional (Ctrl+2).
 
 ## 10. Formas, preenchimento e contorno
 
@@ -506,15 +514,10 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] SAL-23 — Aviso ao salvar assinaturas sem proteção.
 - [x] SAL-24 — Autorização e disponibilidade da edição em modelos protegidos.
 
-## 23. Atalhos registrados que precisam de revisão de acesso
+## 23. Atalhos registrados
 
-Estes comandos existem no código, mas dependem do editor de texto auxiliar,
-que permanece oculto na interface atual. Verificar o acesso pela edição no
-canvas antes de apresentá-los como atalhos disponíveis na ajuda. A sintaxe
-manual correspondente já está listada em VAR-01 e VAR-06.
-
-- [ ] REV-01 — Transformar seleção em placeholder (Ctrl+1).
-- [ ] REV-02 — Transformar seleção em trecho opcional (Ctrl+2).
+Os atalhos Ctrl+1 e Ctrl+2, antes reservados como REV-01 e REV-02, funcionam na
+folha e nas células desde a 1.4.3 e estão em VAR-15 e VAR-16.
 
 ## 24. Tabelas gráficas e células
 

@@ -78,7 +78,7 @@ from core.fornax_import import import_candidate, import_legacy_document, open_im
 from core.file_transactions import file_sha256
 from core.dynamic_images import dynamic_image_fields, resolve_dynamic_image
 from core.themes import themed_style, theme_color
-from core.i18n import tr
+from core.i18n import decimal_text, tr
 from core.compiled_slots import release_connected_objects
 from core.session_log import note_session
 from core.branding import application_window_title
@@ -303,6 +303,9 @@ class MainWindow(QMainWindow):
         self.table_panel.btn_dynamic_image_dir.clicked.connect(
             self._select_dynamic_image_directory
         )
+
+        # Onde a escolha da pasta de imagens começa, se nenhuma foi escolhida.
+        self.start_image_folder = ""
 
         geometry = self.settings.value("geometry")
         if geometry:
@@ -1010,7 +1013,7 @@ class MainWindow(QMainWindow):
         if library_model is not None and library_model.is_fornax:
             counter = 1
             while True:
-                suffix = " (Cópia)" if counter == 1 else f" (Cópia {counter})"
+                suffix = f" ({tr('Cópia')})" if counter == 1 else f" ({tr('Cópia')} {counter})"
                 new_name = f"{original_name}{suffix}"
                 new_path = get_models_dir() / f"{slugify_model_name(new_name)}.fornax"
                 if not new_path.exists() and not new_path.with_suffix("").exists():
@@ -1069,7 +1072,7 @@ class MainWindow(QMainWindow):
 
         counter = 1
         while True:
-            suffix = " (Cópia)" if counter == 1 else f" (Cópia {counter})"
+            suffix = f" ({tr('Cópia')})" if counter == 1 else f" ({tr('Cópia')} {counter})"
             new_name = f"{original_name}{suffix}"
             new_slug = slugify_model_name(new_name)
             new_dir = get_models_dir() / new_slug
@@ -1675,7 +1678,7 @@ class MainWindow(QMainWindow):
                             # não era conflito, ele mantém o original. Se for conflito, roda a lógica.
                             if (models_dir / target_slug).exists() or (models_dir / f"{target_slug}.fornax").exists():
                                 counter = 1
-                                base_name = f"{model_name} (Nova Importação)"
+                                base_name = tr("{nome} (Nova importação)").format(nome=model_name)
                                 target_name = base_name
                                 target_slug = slugify_model_name(target_name)
                                 
@@ -2812,6 +2815,10 @@ class MainWindow(QMainWindow):
                     tr("Erro na prévia da folha: {erro}").format(erro=error)
                 )
                 return
+        # O documento da biblioteca não sabe da pasta das fotos, que é desta sessão.
+        photos = (self.cached_model_document or {}).get("__dynamic_image_dir")
+        if photos:
+            template["__dynamic_image_dir"] = photos
         output_dir = None if memory_only else tempfile.mkdtemp(prefix="fornax_sheet_preview_")
         self._sheet_preview_dir = output_dir
         generation = self._sheet_preview_revision
@@ -3345,7 +3352,7 @@ class MainWindow(QMainWindow):
     def _select_dynamic_image_directory(self):
         current = self.table_panel.txt_dynamic_image_dir.text().strip()
         directory = QFileDialog.getExistingDirectory(
-            self, tr("Selecionar pasta de imagens"), current
+            self, tr("Selecionar pasta de imagens"), current or self.start_image_folder
         )
         if not directory:
             return
@@ -3737,7 +3744,7 @@ class MainWindow(QMainWindow):
         self._last_generation_duration = duration
         
         if duration < 60:
-            time_str = tr("{tempo:.1f} segundos").format(tempo=duration)
+            time_str = tr("{tempo} segundos").format(tempo=decimal_text(duration))
         else:
             minutes = int(duration // 60)
             seconds = int(duration % 60)

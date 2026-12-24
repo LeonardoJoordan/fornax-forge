@@ -47,19 +47,19 @@ def validate_model_type(document) -> None:
     from core.model_document import ModelValidationError
     kind = document.get(TYPE_KEY)
     if kind not in MODEL_TYPES:
-        raise ModelValidationError(f"Tipo de modelo desconhecido: {kind!r}.")
+        raise ModelValidationError(tr("Tipo de modelo desconhecido: {tipo!r}.").format(tipo=kind))
     if document.get("organogram") is not None and kind != ORGANOGRAM:
-        raise ModelValidationError("Só modelos do tipo organograma têm organograma.")
+        raise ModelValidationError(tr("Só modelos do tipo organograma têm organograma."))
     if _has_flow_box(document) and not allows_text_flow(kind):
-        raise ModelValidationError("A caixa adaptativa (texto corrido) é só dos modelos de textos longos.")
+        raise ModelValidationError(tr("A caixa adaptativa (texto corrido) é só dos modelos de textos longos."))
     if len(document.get("pages", []) or []) > 1 and not allows_back_page(kind):
-        raise ModelValidationError("Só cartões, certificados e diplomas têm verso.")
+        raise ModelValidationError(tr("Só cartões, certificados e diplomas têm verso."))
 
 
 def with_model_type(document, kind) -> dict:
     """Grava o tipo no documento (o próprio dicionário, devolvido por conveniência)."""
     if kind not in MODEL_TYPES:
-        raise ValueError(f"Tipo de modelo desconhecido: {kind!r}.")
+        raise ValueError(tr("Tipo de modelo desconhecido: {tipo!r}.").format(tipo=kind))
     document[TYPE_KEY] = kind
     return document
 

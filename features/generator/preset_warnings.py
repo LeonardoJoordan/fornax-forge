@@ -1,3 +1,5 @@
+from core.i18n import decimal_text, tr
+
 ASPECT_RATIO_TOLERANCE = 0.005
 WARNING_PREFIX = "⚠️ "
 
@@ -57,12 +59,12 @@ def warning_tooltip(name: str, preset: dict, current_w_mm: float, current_h_mm: 
     saved_w = _as_positive_float((preset or {}).get("model_w_at_save"))
     saved_h = _as_positive_float((preset or {}).get("model_h_at_save"))
 
-    saved_text = f"{saved_w:.2f} x {saved_h:.2f} mm" if saved_w and saved_h else "uma proporção diferente"
-    current_text = f"{float(current_w_mm):.2f} x {float(current_h_mm):.2f} mm"
+    saved_text = f"{decimal_text(saved_w, 2)} x {decimal_text(saved_h, 2)} mm" if saved_w and saved_h else tr("uma proporção diferente")
+    current_text = f"{decimal_text(current_w_mm, 2)} x {decimal_text(current_h_mm, 2)} mm"
 
-    return (
-        f"<b>⚠️ Predefinição possivelmente desatualizada: {name}</b><br><br>"
-        f"Ela foi salva quando o modelo tinha {saved_text}.<br>"
-        f"O modelo atual está em {current_text}.<br><br>"
+    return tr(
+        "<b>⚠️ Predefinição possivelmente desatualizada: {nome}</b><br><br>"
+        "Ela foi salva quando o modelo tinha {antes}.<br>"
+        "O modelo atual está em {agora}.<br><br>"
         "Revise as dimensões de impressão para evitar escala ou distorção indesejada."
-    )
+    ).format(nome=name, antes=saved_text, agora=current_text)

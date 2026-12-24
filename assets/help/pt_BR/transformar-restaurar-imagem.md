@@ -26,7 +26,7 @@ Após distorcer uma foto por engano, restaure o original e reduza mantendo a pro
 
 ## Dica de uso
 
-Restaurar pode deixar uma imagem grande no canvas; use Ajustar à tela para localizá-la e informe depois o tamanho de uso.
+Restaurar pode deixar uma imagem grande no canvas; use Ajustar à janela para localizá-la e informe depois o tamanho de uso.
 
 ## Particularidades e limites
 

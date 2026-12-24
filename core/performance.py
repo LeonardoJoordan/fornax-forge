@@ -86,7 +86,7 @@ class ExportPerformance:
 
     def __post_init__(self):
         if type(self.dpi) is not int or self.dpi != EXPORT_DPI:
-            raise ValueError('Resolução de saída inválida.')
+            raise ValueError(tr('Resolução de saída inválida.'))
 
     def dimensions(self, width_mm, height_mm):
         if any(isinstance(v, bool) or not isinstance(v, (int, float))

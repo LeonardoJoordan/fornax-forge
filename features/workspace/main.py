@@ -78,7 +78,13 @@ def _show_fatal_error(information, details):
         message.setText(tr('Ocorreu um erro inesperado e o sistema precisa ser encerrado.'))
         message.setInformativeText(information)
         message.setDetailedText(details)
+        report = message.addButton(tr('Relatar este problema'), QMessageBox.ButtonRole.ActionRole)
+        message.setDefaultButton(message.addButton(QMessageBox.StandardButton.Ok))
         message.exec()
+        if message.clickedButton() is report:
+            # Ainda com o aviso marcado como aberto: outro erro não abre uma janela por cima.
+            from features.support.support_dialog import report_fatal_error
+            report_fatal_error()
     finally:
         _fatal_dialog_open = False
 

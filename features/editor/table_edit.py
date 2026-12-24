@@ -308,6 +308,11 @@ class TableEdit(QObject):
                 if self.document.isEmpty():cursor.mergeBlockCharFormat(change)
                 self.text.setTextCursor(cursor)
                 return True
+            if event.modifiers() & Qt.KeyboardModifier.ControlModifier and event.key() in (Qt.Key.Key_1,Qt.Key.Key_2):
+                cursor = self.text.textCursor()
+                if self.window.editor_texto_panel.wrap_selection(cursor, optional=event.key() == Qt.Key.Key_2):
+                    self.text.setTextCursor(cursor)
+                return True
             return False  # Cursor, seleção, Enter e composição: editor nativo Qt.
         if event.key() == Qt.Key.Key_D and event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             self.window.duplicate_selected()

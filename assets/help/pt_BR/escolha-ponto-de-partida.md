@@ -13,11 +13,12 @@ elementos organizados. Depois da escolha, você personaliza o resultado no edito
 ## Como usar
 
 1. Na tela principal, abra **Arquivo → Novo modelo**.
-2. Clique em **Começar em branco** ou na miniatura de um modelo pronto.
-3. Confira o nome, as dimensões abaixo da miniatura e a descrição da opção
+2. Escolha o tipo de modelo que você vai criar.
+3. Clique em **Começar em branco** ou na miniatura de um modelo pronto.
+4. Confira o nome, as dimensões abaixo da miniatura e a descrição da opção
    selecionada, exibida abaixo da galeria.
-4. Clique em **Usar modelo** para abrir o editor com essa escolha.
-5. Faça os ajustes necessários e use **Salvar modelo** para guardar sua criação.
+5. Clique em **Usar modelo** para abrir o editor com essa escolha.
+6. Faça os ajustes necessários e use **Salvar modelo** para guardar sua criação.
 
 Você também pode abrir a opção desejada com um **duplo clique na miniatura**.
 Se desistir antes de abrir o editor, clique em **Cancelar**.
@@ -45,12 +46,14 @@ formal, por exemplo. Os textos e a composição podem ser personalizados no edit
 - A galeria reúne os exemplos que acompanham o programa. Os modelos salvos
   por você ficam na biblioteca da tela principal e não entram automaticamente
   nessa galeria.
-- Para adicionar uma estrutura de organograma a um cartão já criado, use
+- A galeria mostra só os exemplos do tipo escolhido.
+- Para adicionar uma estrutura de organograma a um modelo de organograma, use
   **Adicionar organograma**, pelo botão **+** do editor. Essa escolha utiliza
   outra galeria, dedicada às estruturas do quadro.
 
 ## Veja também
 
+- [Tipos de modelo](help:INI-14).
 - [Começar em branco](help:INI-02).
 - [Dimensões e formato da folha](help:INI-05).
 - [Salvar modelo](help:SAL-06).

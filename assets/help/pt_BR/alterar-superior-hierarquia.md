@@ -29,6 +29,6 @@ Mudar a posição visual e mudar a hierarquia são ações separadas; organize a
 
 ## Veja também
 
-- [Conectar a elemento pelo menu Blocos ou pelo painel da estrutura](help:HIE-08).
+- [Conectar a elemento pelo menu Quadro ou pelo painel da estrutura](help:HIE-08).
 - [Restrições de conexão ao próprio bloco e de ciclos na hierarquia](help:HIE-15).
 - [Selecionar e mover um ou vários blocos no canvas](help:BLO-16).

@@ -16,7 +16,6 @@ from core.resources import action_icon_path, align_icon_path
 from core.theme_icons import themed_svg_icon
 from core.color_dialog import get_color
 from core.i18n import tr
-from core.macos import native_shortcut_text
 
 INDENT_MAX_MM = 42.33  # 500 px a 300 DPI, o limite anterior
 
@@ -90,7 +89,7 @@ class CaixaDeTextoPanel(QWidget):
 
         self.chk_proporcao = self._make_tool_button(
             "",
-            "<b>MANTER PROPORÇÃO</b><br><br>Preserva a relação entre largura e altura durante o redimensionamento.",
+            tr("<b>MANTER PROPORÇÃO</b><br><br>Preserva a relação entre largura e altura durante o redimensionamento."),
             checkable=True,
         )
         self.chk_proporcao.setChecked(True)
@@ -100,7 +99,7 @@ class CaixaDeTextoPanel(QWidget):
 
         self.btn_restore = self._make_tool_button(
             "🔄",
-            "<b>RESTAURAR ORIGINAL</b><br><br>Restaura tamanho e rotação nativos do arquivo.",
+            tr("<b>RESTAURAR ORIGINAL</b><br><br>Restaura tamanho e rotação nativos do arquivo."),
         )
         # Sem efeito de opacidade próprio: a luz deste botão é desenhada pelo
         # bloco (ver centered_toggle_button), e um efeito dentro do outro some.
@@ -116,8 +115,8 @@ class CaixaDeTextoPanel(QWidget):
         self.spin_rot.setProperty('scrubStep', 0.5)
         self.spin_rot.valueChanged.connect(self.rotationChanged.emit)
 
-        self.btn_rot_minus_90 = self._make_tool_button("", "Gira o objeto 90° anti-horário.")
-        self.btn_rot_plus_90 = self._make_tool_button("", "Gira o objeto 90° horário.")
+        self.btn_rot_minus_90 = self._make_tool_button("", tr("Gira o objeto 90° anti-horário."))
+        self.btn_rot_plus_90 = self._make_tool_button("", tr("Gira o objeto 90° horário."))
         for button, asset_name in (
             (self.btn_rot_minus_90, "rotate-left"),
             (self.btn_rot_plus_90, "rotate-right"),
@@ -412,15 +411,15 @@ class EditorDeTextoPanel(QWidget):
         self.btn_italic = QPushButton(self)
         self.btn_underline = QPushButton(self)
         for button, asset_name, tooltip in (
-            (self.btn_bold, "bold", "Negrito (Ctrl+B)"),
-            (self.btn_italic, "italic", "Itálico (Ctrl+I)"),
-            (self.btn_underline, "underline", "Sublinhado (Ctrl+U)"),
+            (self.btn_bold, "bold", tr("Negrito (Ctrl+B)")),
+            (self.btn_italic, "italic", tr("Itálico (Ctrl+I)")),
+            (self.btn_underline, "underline", tr("Sublinhado (Ctrl+U)")),
         ):
             button.setFixedWidth(30)
             button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
             button.setIconSize(QSize(14, 14))
             button.setCheckable(True)
-            button.setToolTip(native_shortcut_text(tooltip))
+            button.setToolTip(tooltip)
         self.btn_bold.clicked.connect(lambda: self.set_format_attribute("bold"))
         self.btn_italic.clicked.connect(lambda: self.set_format_attribute("italic"))
         self.btn_underline.clicked.connect(lambda: self.set_format_attribute("underline"))
@@ -708,37 +707,42 @@ class EditorDeTextoPanel(QWidget):
         self.htmlChanged.emit(clean_html)
 
     def make_placeholder(self):
-        if not self.isVisible() or not self.isEnabled(): 
-            return
-            
-        cursor = self.txt_content.textCursor()
-        if not cursor.hasSelection():
-            QMessageBox.warning(self, tr("Atenção"), tr("Selecione uma palavra primeiro para transformá-la em variável."))
-            return
-            
-        selected_text = cursor.selectedText()
-        if not re.fullmatch(r"[\w]+", selected_text):
-            QMessageBox.warning(self, tr("Caracteres inválidos"), tr("A variável só pode conter letras, números e subtraços (_). Remova espaços ou símbolos."))
-            return
-            
-        cursor.insertText(f"{{{selected_text}}}")
-        self.snapshotRequested.emit()
-        self.txt_content.setFocus()
+        self._wrap_panel_selection(optional=False)
 
     def make_optional_section(self):
-        if not self.isVisible() or not self.isEnabled(): 
+        self._wrap_panel_selection(optional=True)
+
+    def _wrap_panel_selection(self, *, optional):
+        if not self.isVisible() or not self.isEnabled():
             return
-            
-        cursor = self.txt_content.textCursor()
-        if not cursor.hasSelection():
-            QMessageBox.warning(self, tr("Atenção"), tr("Selecione um trecho de texto para transformá-lo em opcional."))
-            return
-            
+        if self.wrap_selection(self.txt_content.textCursor(), optional=optional):
+            self.snapshotRequested.emit()
+            self.txt_content.setFocus()
+
+    def wrap_selection(self, cursor, *, optional):
+        """Ctrl+1 põe a palavra entre chaves; Ctrl+2 põe o trecho entre barras.
+
+        Vale para o painel, para o texto escrito na folha e para as células.
+        """
         selected_text = cursor.selectedText()
-        if not re.search(PLACEHOLDER_PATTERN, selected_text):
+        if not cursor.hasSelection():
+            QMessageBox.warning(self, tr("Atenção"), tr("Selecione um trecho de texto para transformá-lo em opcional.")
+                                if optional else tr("Selecione uma palavra primeiro para transformá-la em variável."))
+            return False
+        if optional and not re.search(PLACEHOLDER_PATTERN, selected_text):
             QMessageBox.warning(self, tr("Ausência de variável"), tr("Um trecho opcional precisa conter pelo menos uma variável válida (ex.: {Nome}) para funcionar."))
-            return
-            
-        cursor.insertText(f"|{selected_text}|")
-        self.snapshotRequested.emit()
-        self.txt_content.setFocus()
+            return False
+        if not optional and not re.fullmatch(r"[\w]+", selected_text):
+            QMessageBox.warning(self, tr("Caracteres inválidos"), tr("A variável só pode conter letras, números e subtraços (_). Remova espaços ou símbolos."))
+            return False
+        before, after = ("|", "|") if optional else ("{", "}")
+        start, end = cursor.selectionStart(), cursor.selectionEnd()
+        # Só as pontas são escritas: negrito e cores do trecho continuam.
+        cursor.beginEditBlock()
+        cursor.setPosition(end)
+        cursor.insertText(after)
+        cursor.setPosition(start)
+        cursor.insertText(before)
+        cursor.endEditBlock()
+        cursor.setPosition(end + 2)
+        return True

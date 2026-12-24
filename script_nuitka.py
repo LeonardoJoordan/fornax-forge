@@ -5,7 +5,8 @@ import os
 import plistlib
 import tempfile
 from scripts.release_tools import (stage, inventory, collect_notices, remove_unused_pdf_plugin,
-                                   remove_unavailable_input_plugins, qt_plugin_families)
+                                   remove_unavailable_input_plugins, qt_plugin_families,
+                                   copy_qt_translations)
 from pathlib import Path
 from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
@@ -56,6 +57,7 @@ def build_app():
         raise RuntimeError('Use um venv limpo com requirements-build.txt, sem PySide6/Addons.')
     stage_dir = Path(tempfile.mkdtemp(prefix='release-stage-', dir=build_dir))
     stage(stage_dir)
+    copy_qt_translations(stage_dir)
     collect_notices(stage_dir / 'docs' / 'licenses' / 'packages')
     main_file = stage_dir / "main.py"
     exe_name = "FORNAX_Forge"
