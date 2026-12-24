@@ -70,9 +70,10 @@
 
 ## Versão 1.4.4-alpha.1 — texto de exemplo — branch `interface/texto-de-exemplo` — 2026-12-24
 
-- Ajustes pedidos pelo usuário ao conferir o tutorial da 1.4.3. Por decisão dele, entram
-  como **1.4.4-alpha.1**, só no commit, sem instaladores. Ele ainda vai juntar pequenas
-  correções e lançar a **1.4.4** com os pacotes mais adiante. Saiu também o modo que
+- Ajustes pedidos pelo usuário ao conferir o tutorial da 1.4.3. A pedido dele, saíram como
+  **1.4.4-alpha.1**, em pré-release no GitHub feita desta branch, só com o instalador
+  Windows. A `main` e a 1.4.3, a mais recente para o público, não mudaram. Ele ainda vai
+  juntar pequenas correções e lançar a **1.4.4** com todos os pacotes. Saiu também o modo que
   escondia a tabela da IA (ver "Decisões confirmadas").
 - O "-alpha.1" aparece no programa e no nome do instalador. O executável leva só `1.4.4`
   (`NUMERIC_VERSION`, em `core/version.py`), porque o Windows e o macOS só aceitam números.
