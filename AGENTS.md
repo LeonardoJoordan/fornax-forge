@@ -64,8 +64,9 @@
   revisão das traduções e o que está abaixo. Se tudo der certo, é a **versão final
   estável**: as próximas devem ser só correções de segurança. "Não quero deixar mais
   dívida técnica para frente." Pendência encontrada agora se resolve ou se leva a ele.
-- Em 2026-12-24 ele pediu para juntar tudo na `main` e lançar. Só Windows por enquanto;
-  Linux e macOS seguem na 1.4.1.
+- Em 2026-12-24 ele pediu para juntar tudo na `main` e lançar. O Windows saiu primeiro;
+  o AppImage e o Flatpak, da tag `v1.4.3`, foram anexados no mesmo dia. O macOS segue
+  na 1.4.1.
 - **Idioma na primeira abertura:** o do computador; fora de português, inglês e
   espanhol, inglês (`preferred_locale`, `core/i18n.py`). A escolha feita no programa
   vale sempre mais. A linha de comando e as respostas à IA continuam em português.
