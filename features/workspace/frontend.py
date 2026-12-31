@@ -292,7 +292,6 @@ class OutputPanel(QWidget):
 
 
 def install_frontend(window):
-    window.resize(1440, 860)
     central = window.centralWidget()
     central.setObjectName('workspaceRoot')
     layout = central.layout()

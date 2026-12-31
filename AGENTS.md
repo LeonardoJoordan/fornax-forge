@@ -110,6 +110,18 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Versão 1.4.4-alpha.2.1 — janela dentro da tela — branch `interface/texto-de-exemplo` — 2026-12-31
+
+- A janela principal abria sempre com 1440 × 860 e, em 1366 × 768 (comum nos computadores
+  antigos), escondia "Gerar material". Agora a primeira abertura usa esse tamanho ou o que
+  couber na tela, no centro (`open_within_screen`, em `core/window_geometry.py`). Nas
+  aberturas seguintes, o Qt já ajusta o tamanho salvo à tela, e o editor usa o da principal.
+- Em telas menores que 1024 × 680, o tamanho mínimo da janela também diminui.
+- Pré-release no GitHub a pedido do usuário, com o AppImage e o Flatpak. O número
+  `-alpha.2.1` foi escolha dele, por ser só uma correção da alpha.2.
+- **Em aberto:** "Configurar saída" abre com 980 × 740 e, em 1366 × 768, o OK e o Cancelar
+  ficam atrás da barra de tarefas. Levado ao usuário, sem decisão.
+
 ## Versão 1.4.4-alpha.2 — padrão visual — branch `interface/texto-de-exemplo` — 2026-12-31
 
 - Ajustes pedidos pelo usuário depois da alpha.1, quase todos em "Decisões confirmadas":

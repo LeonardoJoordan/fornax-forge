@@ -82,6 +82,7 @@ from core.i18n import decimal_text, tr
 from core.compiled_slots import release_connected_objects
 from core.neon_button import NeonButton
 from core.session_log import note_session
+from core.window_geometry import open_within_screen
 from core.branding import application_window_title
 from core.dialog_buttons import get_text as dialog_get_text, style_message_box
 from core.model_document import (
@@ -189,8 +190,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(application_window_title(tr("Geração de material personalizado em lote")))
-        self.setMinimumSize(1024, 680)
-        self.resize(1440, 860)
+        open_within_screen(self, size=(1440, 860), minimum=(1024, 680))
 
         central = QWidget()
         central.setObjectName("workspaceRoot")
