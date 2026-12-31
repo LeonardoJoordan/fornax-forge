@@ -98,6 +98,11 @@
   forte embaixo e com pontos quentes que se movem devagar. Sem contorno. Acende com o mouse, com o Tab e durante a
   geração, quando pulsa devagar (a propriedade `generating` liga). Se o sistema pedir menos
   animação (`core/motion.py`), fica aceso sem pulsar.
+- **AppImage compilado no Ubuntu 22.04** (2026-12-31), para abrir em mais versões do Linux
+  Mint: do **Mint 21 e do Ubuntu 22.04 em diante**. Compilado no computador do usuário (Mint
+  22.3), ele não abria no Mint 21. Para publicar, usar sempre `script_appimage_ubuntu.sh`;
+  o motivo de não descer até o 20.04 está em [docs/RELEASE.md](docs/RELEASE.md). Quem está
+  no Mint 20.3 usa o Flatpak.
 - **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
   tabela tem dados preenchidos, porque eles se perdem, e nos 3 segundos depois
   de fechar o editor (eram 10; o usuário baixou, porque o prazo só começa quando
@@ -111,8 +116,9 @@
   janela Sobre com o texto dele, tamanhos e cores dos botões, luzes, letras em brasa em
   "Gerar material" e seta de girar que acompanha o canto do objeto.
 - Tutorial, fase 1: um balão explica que a ordem da lista de campos é a das colunas da tabela.
-- O número está em `core/version.py`, `instalador.iss` e `docs/RELEASE.md`. Por enquanto,
-  só o commit: sem tag, pré-release nem instaladores.
+- **Pré-release no GitHub** feita desta branch, a pedido do usuário, com o AppImage e o
+  Flatpak. As notas destacam a compatibilidade com sistemas mais antigos: é o primeiro
+  AppImage compilado no Ubuntu 22.04. O instalador do Windows ainda não foi compilado.
 
 ## Versão 1.4.4-alpha.1 — texto de exemplo — branch `interface/texto-de-exemplo` — 2026-12-24
 

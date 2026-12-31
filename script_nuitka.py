@@ -6,7 +6,8 @@ import plistlib
 import tempfile
 from scripts.release_tools import (stage, inventory, collect_notices, remove_unused_pdf_plugin,
                                    remove_unavailable_input_plugins, qt_plugin_families,
-                                   copy_qt_translations)
+                                   copy_qt_translations, include_xcb_cursor,
+                                   collect_native_notices, check_native_libraries)
 from pathlib import Path
 from core.version import NUMERIC_VERSION
 from core.branding import APP_DISPLAY_NAME
@@ -59,6 +60,8 @@ def build_app():
     stage(stage_dir)
     copy_qt_translations(stage_dir)
     collect_notices(stage_dir / 'docs' / 'licenses' / 'packages')
+    if platform.system() == 'Linux':
+        collect_native_notices(stage_dir / 'docs' / 'licenses' / 'linux-native')
     main_file = stage_dir / "main.py"
     exe_name = "FORNAX_Forge"
 
@@ -135,6 +138,9 @@ def build_app():
         standalone = build_dir / ('main.app' if sistema == 'Darwin' else 'main.dist')
         remove_unused_pdf_plugin(standalone)
         remove_unavailable_input_plugins(standalone)
+        if sistema == 'Linux':
+            include_xcb_cursor(standalone)
+            check_native_libraries(standalone)
         if sistema != 'Darwin':
             inventory(standalone, build_dir / 'release-inventory', build_dir / 'compilation-report.xml')
         print(f"\n✅ Compilação Nuitka concluída! O executável base está na pasta 'build'.")

@@ -188,6 +188,7 @@ faltam.
 - `requirements.txt`: dependências de execução.
 - `requirements-build.txt`, `scripts/`, `tools/`: preparação e integração de pacotes.
 - `script_nuitka.py`, `instalador.iss`: standalone e instalador Windows.
+- `script_appimage_ubuntu.sh`, `script_appimage.sh`: AppImage.
 - `com.leobelisario.FornaxForge.yaml`: receita Flatpak.
 
 Esta árvore não inclui históricos internos, modelos de demonstração,
@@ -200,6 +201,10 @@ código são mantidos para compatibilidade e migração dos dados existentes.
 Veja [RELEASE](docs/RELEASE.md). Para Windows, instale `requirements-build.txt`
 em um venv limpo, execute `python script_nuitka.py` e compile `instalador.iss`
 com Inno Setup. Não instale o metapacote PySide6/Addons no ambiente de build.
+
+Para o AppImage, execute `bash script_appimage_ubuntu.sh`, que compila dentro de
+um Ubuntu 22.04 (precisa do Docker). Ele abre do Linux Mint 21 e do Ubuntu 22.04
+em diante.
 
 Para Flatpak, prepare no Linux os wheels e o lock correspondentes à ABI e
 arquitetura do SDK, conforme a documentação. Os locks Windows não servem como

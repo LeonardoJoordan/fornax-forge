@@ -2,6 +2,7 @@
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -101,6 +102,38 @@ class ReleaseIdentityTest(unittest.TestCase):
                 (plugins / name).write_bytes(b'')
             remove_unavailable_input_plugins(Path(folder))
             self.assertEqual(sorted(path.name for path in plugins.iterdir()), sorted(names[:2]))
+
+    def test_every_linux_system_library_has_its_license_notice(self):
+        from scripts.release_tools import LINUX_NATIVE
+        folder = ROOT / 'docs' / 'licenses' / 'linux-native'
+        records = json.loads((folder / 'packages.json').read_text(encoding='utf-8'))
+        self.assertEqual([record['artifact'] for record in records], list(LINUX_NATIVE))
+        self.assertEqual({record['notice'] for record in records},
+                         {path.name for path in folder.glob('*-copyright.txt')})
+
+    def test_linux_package_without_the_window_library_is_refused(self):
+        # Sem a libxcb-cursor, o AppImage não abria num Ubuntu recém-instalado.
+        from scripts.release_tools import LINUX_NATIVE, check_native_libraries
+        self.assertIn('libxcb-cursor.so.0', LINUX_NATIVE)
+        with TemporaryDirectory() as folder:
+            artifact = Path(folder)
+            for name in (*LINUX_NATIVE, 'libQt6Core.so.6', 'libicuuc.so.73', 'math.so'):
+                (artifact / name).write_bytes(b'')
+            check_native_libraries(artifact)
+            (artifact / 'libxcb-cursor.so.0').unlink()
+            with self.assertRaises(ValueError):
+                check_native_libraries(artifact)
+            (artifact / 'libxcb-cursor.so.0').write_bytes(b'')
+            (artifact / 'libnova.so.1').write_bytes(b'')
+            with self.assertRaises(ValueError):
+                check_native_libraries(artifact)
+
+    def test_appimage_is_built_on_the_older_ubuntu(self):
+        # Compilado num Linux novo, o programa não abre nos mais antigos.
+        recipe = (ROOT / 'scripts' / 'ubuntu-2204.Dockerfile').read_text(encoding='utf-8')
+        self.assertIn('FROM ubuntu:22.04', recipe.splitlines())
+        script = (ROOT / 'script_appimage_ubuntu.sh').read_text(encoding='utf-8')
+        self.assertIn('OLDEST_GLIBC="GLIBC_2.35"', script.splitlines())
 
 
 if __name__ == '__main__':

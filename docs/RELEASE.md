@@ -203,6 +203,37 @@ Quando um sistema ficar numa versão anterior, dizer qual e por quê.
 ## AppImage Linux — preparação local
 
 O AppImage usa o standalone Nuitka; não usa o SDK ou wheelhouse do Flatpak.
+
+### Pacote para publicar: dentro do Ubuntu 22.04
+
+Um programa compilado num Linux só abre nele e nos mais novos: a biblioteca
+básica do sistema (glibc) não tem as funções novas nos antigos. Até a
+1.4.4-alpha.1, o AppImage era compilado no Linux Mint 22 e não abria no Mint 21.
+O pacote publicado sai de um Ubuntu 22.04 (glibc 2.35), num contêiner Docker, e
+abre do **Linux Mint 21 e do Ubuntu 22.04 em diante**:
+
+```bash
+bash script_appimage_ubuntu.sh
+```
+
+O script monta a imagem (`scripts/ubuntu-2204.Dockerfile`, com o Python 3.13.11
+oficial conferido por hash), compila o **último commit** sem rede e recusa o
+pacote se ele exigir uma glibc mais nova que a 2.35. O AppImage sai na raiz, e o
+inventário, em `build/ubuntu-2204/src/build/release-inventory`. Precisa do
+`appimagetool` e do runtime, como descrito abaixo.
+
+Não baixar para o Ubuntu 20.04: os pacotes do Qt 6.11 e do `cryptography` exigem
+glibc 2.34. No Mint 20.3, o caminho é o Flatpak, que leva a própria base. Do Mint
+20.0 ao 20.2, o Flatpak (1.6.5) não lê mais o catálogo do Flathub e não instala.
+
+A `libxcb-cursor` vai dentro do pacote (`include_xcb_cursor`): sem ela o Qt não
+abre janela, e um Ubuntu recém-instalado não a tem. `collect_native_notices`
+registra a versão e a licença de cada biblioteca do sistema incluída, e
+`check_native_libraries` recusa o pacote se alguma ficar fora do registro. Depois
+de atualizar a imagem, copiar esses avisos para `docs/licenses/linux-native`.
+
+### No próprio computador, para testes
+
 Criar um ambiente separado evita incluir PySide6/Addons do ambiente de edição:
 
 ```bash
