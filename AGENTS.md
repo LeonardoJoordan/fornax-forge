@@ -61,6 +61,43 @@
   vista os quatro botões de criação acima de Camadas. A ideia é que até quem
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
+- **De onde vem o nome** (2026-12-30). Os projetos do usuário levam o nome de uma
+  constelação, mais uma palavra que reforça uma característica do projeto: aqui, a
+  constelação Fornax e *Forge*, a forja. O texto do Sobre é do próprio usuário: não
+  resumir nem reescrever. Por ser longo, tem janela própria
+  (`features/workspace/about_dialog.py`), que cabe em telas de 768 px de altura.
+- **Tamanho dos botões e campos** (2026-12-30), igual no programa todo: botão **30**,
+  campo ou lista **34**, controles da prévia **26**, e nada abaixo de **22**, a altura de
+  "Habilitar link" e "Habilitar sombra" ("não aceito dimensões menores que aquelas"). As
+  medidas ficam em `core/control_sizes.py`; não escrever a altura direto na tela.
+  - O editor segue o mesmo padrão **em teste**: o usuário gostava de como estava e pode
+    pedir a volta. Basta mudar `EDITOR_FIELD` (antes, os números tinham 30 e as listas, 32).
+  - Embaixo da prévia, **Item** e **Impressão** são dois botões, como Frente e Verso, e os
+    quatro têm o mesmo tamanho. Usar só "Impressão", nunca "Folha de impressão", também nos
+    organogramas. Sem folha para mostrar, ele fica apagado, com o contorno visível.
+  - Gerar material tem a largura de Editar modelo mais os três pontos, também em teste.
+  - A folha de estilo da janela vence `setFixedSize`: era por isso que os tamanhos
+    variavam. Usar `keep_fixed_size` (`core/themes.py`) ou dar a altura na própria folha.
+    `tests/test_control_sizes.py` confere.
+- **Luz em volta dos controles** (2026-12-30): as listas só acendem **com o mouse em cima**,
+  nunca por estarem selecionadas. Os botões de ligar e desligar têm a luz a **60%** no
+  programa todo, com o editor (`TOGGLE_STRENGTH`, em `core/backlight.py`); a borda não muda.
+  Frente, Verso, Item e Impressão têm um corpo visível, para não parecerem um retângulo
+  vazado ([docs/CONTRALUZ.md](docs/CONTRALUZ.md)).
+- **Botões que ligam e desligam** (2026-12-30): todos com as cores de **"Habilitar link"**, em
+  todos os temas. No Grafite, desligado é cinza e ligado é azul com borda dourada e letra clara.
+  Vale para Frente, Verso, Item, Impressão, Margem de sangria, Marcas de corte, Itens por folha e
+  Ladrilhos. As cores ficam em `TOGGLE_STYLE` (`core/themes.py`); `tests/test_toggle_colors.py`
+  confere. Diferentes de propósito: a barra flutuante (tracinho no lugar da borda) e "Substituir",
+  na importação, que é vermelho por apagar o modelo que já existe.
+- **Letras em brasa em "Gerar material"** (2026-12-30, `core/neon_button.py`), só nesse botão.
+  **Muda apenas a letra**, com um brilho curto rente a ela: fundo, borda e tamanho ficam
+  iguais, também com o mouse em cima. A primeira versão escurecia o fundo e o usuário
+  recusou: "não é fazer festa", "é um detalhe". Atrás do botão há uma **luz de brasa**
+  (`EmberLight`), diferente da dos outros botões: laranja perto, vermelho escuro longe, mais
+  forte embaixo e com pontos quentes que se movem devagar. Sem contorno. Acende com o mouse, com o Tab e durante a
+  geração, quando pulsa devagar (a propriedade `generating` liga). Se o sistema pedir menos
+  animação (`core/motion.py`), fica aceso sem pulsar.
 - **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
   tabela tem dados preenchidos, porque eles se perdem, e nos 3 segundos depois
   de fechar o editor (eram 10; o usuário baixou, porque o prazo só começa quando
@@ -68,11 +105,20 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Versão 1.4.4-alpha.2 — padrão visual — branch `interface/texto-de-exemplo` — 2026-12-31
+
+- Ajustes pedidos pelo usuário depois da alpha.1, quase todos em "Decisões confirmadas":
+  janela Sobre com o texto dele, tamanhos e cores dos botões, luzes, letras em brasa em
+  "Gerar material" e seta de girar que acompanha o canto do objeto.
+- Tutorial, fase 1: um balão explica que a ordem da lista de campos é a das colunas da tabela.
+- O número está em `core/version.py`, `instalador.iss` e `docs/RELEASE.md`. Por enquanto,
+  só o commit: sem tag, pré-release nem instaladores.
+
 ## Versão 1.4.4-alpha.1 — texto de exemplo — branch `interface/texto-de-exemplo` — 2026-12-24
 
 - Ajustes pedidos pelo usuário ao conferir o tutorial da 1.4.3. A pedido dele, saíram como
-  **1.4.4-alpha.1**, em pré-release no GitHub feita desta branch, só com o instalador
-  Windows. A `main` e a 1.4.3, a mais recente para o público, não mudaram. Ele ainda vai
+  **1.4.4-alpha.1**, em pré-release no GitHub feita desta branch. Saiu com o instalador
+  Windows; o AppImage e o Flatpak, da mesma tag, foram anexados em 2026-12-30. A `main` e a 1.4.3, a mais recente para o público, não mudaram. Ele ainda vai
   juntar pequenas correções e lançar a **1.4.4** com todos os pacotes. Saiu também o modo que
   escondia a tabela da IA (ver "Decisões confirmadas").
 - O "-alpha.1" aparece no programa e no nome do instalador. O executável leva só `1.4.4`
@@ -537,7 +583,9 @@
   casas, as do campo); com Magnetismo, gruda em 0/90/180/270° a até 2°; Esc
   desfaz o giro. **Vários objetos giram como conjunto** em volta do centro da
   seleção, também pelo campo e pelos botões de 90° (antes cada um girava no
-  lugar). Ângulo discreto ao lado do cursor durante o giro. A área é filha
+  lugar). Ângulo discreto ao lado do cursor durante o giro. A seta curva segue
+  a diagonal do canto e gira com o objeto (2026-12-30): no superior direito, uma
+  ponta vai para a esquerda e a outra para baixo. A área é filha
   do objeto, mas o editor decide o clique e o cursor antes dos objetos
   (`_rotation_zone_event`), para um vizinho à frente não a cobrir.
 - **Formato das notas de release** (decisão do usuário): o que a X.Y.Z

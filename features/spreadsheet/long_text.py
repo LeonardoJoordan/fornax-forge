@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QTableW
                                QVBoxLayout)
 
 from core.backlight import install_backlight
+from core.control_sizes import BUTTON
 from core.i18n import tr
 from core.long_text_field import field_label
 from core.resources import align_icon_path
@@ -83,7 +84,7 @@ class LongTextArea(QFrame):
                 button = QPushButton()
                 button.setObjectName('sheetSquare')
                 button.setCheckable(True)
-                button.setFixedSize(30, 30)
+                button.setFixedSize(BUTTON, BUTTON)
                 button.setToolTip(tooltip)
                 button.setAccessibleName(tooltip)
                 button.setIcon(themed_svg_icon(align_icon_path(asset_name)))

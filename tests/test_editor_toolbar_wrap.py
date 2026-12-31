@@ -5,6 +5,7 @@ import unittest
 
 from PySide6.QtWidgets import QScrollArea
 
+from core.control_sizes import EDITOR_FIELD
 from features.editor.toolbar_flow import BREAK_PROPERTY
 import test_editor_performance_contracts as contracts
 
@@ -43,7 +44,7 @@ class EditorToolbarWrapTest(unittest.TestCase):
                 row.sort(key=lambda child: child.x())
                 self.assertFalse(row[0].property(BREAK_PROPERTY), width)
                 self.assertFalse(row[-1].property(BREAK_PROPERTY), width)
-        self.assertEqual(heights[1900], 54)  # Uma linha, a altura de antes.
+        self.assertEqual(heights[1900], EDITOR_FIELD + 24)  # Uma linha.
         self.assertEqual(heights[1366], heights[1900])
         self.assertEqual(heights[1280], heights[1900])
         self.assertGreater(heights[1100], heights[1900])

@@ -2,6 +2,30 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
+    <message><source>Impressão</source><translation>Impresión</translation></message>
+    <message><source>Ver o cartão da Página 1</source><translation>Ver la tarjeta de la Página 1</translation></message>
+    <message><source>Ver um item por vez</source><translation>Ver un elemento a la vez</translation></message>
+    <message><source>Ver o organograma completo</source><translation>Ver el organigrama completo</translation></message>
+    <message><source>Ver a folha como ela será impressa</source><translation>Ver la hoja tal como se imprimirá</translation></message>
+    <message><source>Escolha uma predefinição de impressão para ver a folha pronta</source><translation>Elija un preajuste de impresión para ver la hoja terminada</translation></message>
+    <message><source>Embaixo da prévia, clique em Impressão.</source><translation>Debajo de la vista previa, haga clic en Impresión.</translation></message>
+    <message><source>Geração de material personalizado em lote.</source><translation>Generación de material personalizado por lotes.</translation></message>
+    <message><source>Desenvolvido por Leonardo Joordan Belisário Lima da Silva.</source><translation>Desarrollado por Leonardo Joordan Belisário Lima da Silva.</translation></message>
+    <message><source>Licenciado sob a GNU GPL v3 exclusivamente.</source><translation>Licenciado exclusivamente bajo GNU GPL v3.</translation></message>
+    <message><source>Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source><translation>Interfaz desarrollada con &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation></message>
+    <message><source>O nome</source><translation>El nombre</translation></message>
+    <message><source>O nome nasceu no céu.</source><translation>El nombre nació en el cielo.</translation></message>
+    <message><source>Entre as estrelas do hemisfério sul, há uma discreta constelação chamada Fornax, a Fornalha. Seu nome evoca o fogo e sua antiga relação com a capacidade humana de transformar a matéria.</source><translation>Entre las estrellas del hemisferio sur hay una discreta constelación llamada Fornax, el Horno. Su nombre evoca el fuego y su antigua relación con la capacidad humana de transformar la materia.</translation></message>
+    <message><source>A ela se uniu Forge, a forja, onde a matéria bruta ganha forma pelas mãos de quem cria.</source><translation>A ella se unió Forge, la forja, donde la materia bruta toma forma en las manos de quien crea.</translation></message>
+    <message><source>Da união entre as estrelas e o ofício de criar, nasceu o FORNAX Forge.</source><translation>De la unión entre las estrellas y el oficio de crear nació FORNAX Forge.</translation></message>
+    <message><source>A ideia</source><translation>La idea</translation></message>
+    <message><source>Há algo de especial em receber um convite que traz o nosso nome, um cartão escrito para nós ou um diploma que carrega a história de uma conquista.</source><translation>Hay algo especial en recibir una invitación que lleva nuestro nombre, una tarjeta escrita para nosotros o un diploma que guarda la historia de un logro.</translation></message>
+    <message><source>Para quem cria, entretanto, existe uma distância considerável entre fazer algo especial para uma pessoa e fazê-lo para centenas delas.</source><translation>Para quien crea, sin embargo, existe una distancia considerable entre hacer algo especial para una persona y hacerlo para cientos de ellas.</translation></message>
+    <message><source>Foi para encurtar essa distância que o FORNAX nasceu.</source><translation>Para acortar esa distancia nació FORNAX.</translation></message>
+    <message><source>Aqui, a criatividade pertence a você. Cada escolha, cada detalhe e cada traço dão forma à sua ideia. Ao FORNAX cabe o trabalho da repetição, preservando, em cada exemplar, aquilo que o torna único.</source><translation>Aquí, la creatividad le pertenece a usted. Cada elección, cada detalle y cada trazo dan forma a su idea. A FORNAX le corresponde el trabajo de la repetición, preservando, en cada ejemplar, aquello que lo hace único.</translation></message>
+    <message><source>Porque, para quem recebe, pouco importa se aquele foi o primeiro ou o milésimo a ser produzido.</source><translation>Porque, para quien lo recibe, poco importa si fue el primero o el milésimo en producirse.</translation></message>
+    <message><source>O que importa é que foi feito para ele.</source><translation>Lo que importa es que fue hecho para esa persona.</translation></message>
+    <message><source>Crie uma vez. Personalize para muitos. Faça cada um se sentir único.</source><translation>Cree una vez. Personalice para muchos. Haga que cada uno se sienta único.</translation></message>
     <message><source>{linhas} e {ultima}</source><translation>{linhas} y {ultima}</translation></message>
     <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} y {quantidade} más</translation></message>
     <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>El texto “{nome}” está encima de la firma “{outro}”{onde}.</translation></message>
@@ -149,12 +173,7 @@
       <source>1 modelo exportado com sucesso!</source>
       <translation>¡1 plantilla exportada con éxito!</translation>
     </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="461" />
-      <source>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Geração de material personalizado em lote.&lt;br&gt;&lt;br&gt;Desenvolvido por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado sob a GNU GPL v3 exclusivamente.&lt;br&gt;&lt;br&gt;Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source>
-      <translation>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Generación de material personalizado por lotes.&lt;br&gt;&lt;br&gt;Desarrollado por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado exclusivamente bajo GNU GPL v3.&lt;br&gt;&lt;br&gt;Interfaz desarrollada con &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation>
-    </message>
-    <message>
+        <message>
       <location filename="../../features/workspace/main_window.py" line="1127" />
       <source>&lt;b&gt;Modelo '{nome}' salvo com sucesso em:&lt;/b&gt; {arquivo}</source>
       <translation>&lt;b&gt;Plantilla '{nome}' guardada con éxito en:&lt;/b&gt; {arquivo}</translation>
@@ -831,11 +850,6 @@
       <location filename="../../features/preview/preview_panel.py" line="182" />
       <source>Folha</source>
       <translation>Hoja</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="172" />
-      <source>Folha de impressão</source>
-      <translation>Hoja de impresión</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="856" />
@@ -1585,11 +1599,6 @@
       <location filename="../../features/generator/export_dialog.py" line="84" />
       <source>Variáveis disponíveis:</source>
       <translation>Variables disponibles:</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="190" />
-      <source>Visualize um item ou a folha final conforme a predefinição de impressão.</source>
-      <translation>Visualice un elemento o la hoja final según el preajuste de impresión.</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1479" />
@@ -3784,10 +3793,6 @@ Bloques disponibles: {nomes}</translation>
       <translation>Fuentes ausentes en la plantilla; el sistema usará sustitutas: {fontes}</translation>
     </message>
     <message>
-      <source>Visualize o cartão da Página 1 ou o organograma completo.</source>
-      <translation>Visualice la tarjeta de la Página 1 o el organigrama completo.</translation>
-    </message>
-    <message>
       <source>Organograma completo</source>
       <translation>Organigrama completo</translation>
     </message>
@@ -4136,7 +4141,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>As chaves {abre} {fecha} ficam ao lado do Enter, com Shift.</source><translation>Las llaves {abre} {fecha} están junto a la tecla Intro.</translation></message>
     <message><source>Atenção: os dados que estão na tabela agora serão apagados.</source><translation>Atención: se borrarán los datos que hay ahora en la tabla.</translation></message>
     <message><source>Cada linha da tabela vira um cartão</source><translation>Cada fila de la tabla se convierte en una tarjeta</translation></message>
-    <message><source>Cada linha que você preencher faz um cartão. Use quantos campos quiser.</source><translation>Cada fila que complete hace una tarjeta. Use todos los campos que quiera.</translation></message>
+    <message><source>Cada linha preenchida faz um cartão. Com mais campos, a ordem desta lista vira a ordem das colunas na tabela de dados: arraste para organizar.</source><translation>Cada fila que complete hace una tarjeta. Con más campos, el orden de esta lista será el de las columnas en la tabla de datos: arrastre para organizarlas.</translation></message>
     <message><source>Clique em Arquivo e depois em Novo modelo.</source><translation>Haga clic en Archivo y luego en Nueva plantilla.</translation></message>
     <message><source>Clique em Gerar material e pronto.</source><translation>Haga clic en Generar material y listo.</translation></message>
     <message><source>Clique em Salvar modelo e confirme o nome.</source><translation>Haga clic en Guardar plantilla y confirme el nombre.</translation></message>
@@ -4253,7 +4258,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Ligue os dois blocos</source><translation>Conecte los dos bloques</translation></message>
     <message><source>Copiei dez pessoas. A coluna Bloco diz em que bloco cada uma entra.</source><translation>Copié diez personas. La columna Bloque dice en qué bloque entra cada una.</translation></message>
     <message><source>Veja o quadro inteiro</source><translation>Vea el cuadro completo</translation></message>
-    <message><source>Embaixo da prévia, troque Item por Organograma.</source><translation>Debajo de la vista previa, cambie Elemento por Organigrama.</translation></message>
     <message><source>O quadro é maior que a folha</source><translation>El cuadro es mayor que la hoja</translation></message>
     <message><source>Abra Configurar saída para dividi-lo.</source><translation>Abra Configurar salida para dividirlo.</translation></message>
     <message><source>Divida em folhas</source><translation>Divídalo en hojas</translation></message>

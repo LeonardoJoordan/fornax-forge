@@ -3,13 +3,15 @@ import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from shiboken6 import isValid
-from PySide6.QtCore import QEvent, QSettings
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEvent, QRect, QSettings
+from PySide6.QtWidgets import QApplication, QLabel
 
+from features.workspace.about_dialog import AboutDialog
 from features.workspace.main_window import MainWindow
 from core.version import APP_VERSION
 
@@ -53,10 +55,41 @@ class WorkspacePreferencesTest(unittest.TestCase):
 
     def test_about_displays_current_product_version(self):
         window = self.window()
-        with patch('features.workspace.frontend.QMessageBox.about') as about:
+        shown = []
+
+        def show(dialog):
+            shown.append((dialog.parent(), [label.text() for label in dialog.findChildren(QLabel)]))
+            return 1
+
+        with patch('features.workspace.about_dialog.AboutDialog.exec', show):
             window._tutorial_menu.actions()[-2].trigger()
-        about.assert_called_once()
-        self.assertIn(APP_VERSION, about.call_args.args[2])
+        parent, texts = shown[0]
+        content = '\n'.join(texts)
+        self.assertIs(parent, window)
+        for expected in (APP_VERSION, 'Leonardo Joordan', 'GPL v3', 'PySide6', 'constelação'):
+            self.assertIn(expected, content)
+
+    def test_about_shows_the_whole_story_without_scrolling_on_a_768_screen(self):
+        dialog = AboutDialog()
+        self.addCleanup(dialog.deleteLater)
+        available = QRect(0, 0, 1366, 768)
+        with patch.object(dialog, 'screen', lambda: SimpleNamespace(availableGeometry=lambda: available)):
+            dialog._fit()
+        dialog.show()
+        self.app.processEvents()
+        self.assertEqual(dialog.area.verticalScrollBar().maximum(), 0)
+
+    def test_about_never_grows_past_the_screen_and_keeps_the_button_in_sight(self):
+        dialog = AboutDialog()
+        self.addCleanup(dialog.deleteLater)
+        available = QRect(0, 0, 1024, 560)
+        with patch.object(dialog, 'screen', lambda: SimpleNamespace(availableGeometry=lambda: available)):
+            dialog._fit()
+        dialog.show()
+        self.app.processEvents()
+        self.assertLess(dialog.height(), available.height())
+        self.assertGreater(dialog.area.verticalScrollBar().maximum(), 0)
+        self.assertTrue(dialog.rect().contains(dialog.buttons.geometry()))
 
     def test_main_title_has_only_one_application_name_at_the_end(self):
         previous = self.app.applicationDisplayName()

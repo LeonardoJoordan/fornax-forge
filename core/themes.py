@@ -360,6 +360,18 @@ def graphite_sheet(template, details=''):
     return lambda theme_id: graphite if theme_id == 'graphite' else template
 
 
+# Botões que ficam ligados ou desligados: as cores de "Habilitar link", no
+# programa todo e em todos os temas (decisão do usuário, 2026-12-30). As folhas
+# da tela inicial e do editor já trazem estas regras para QPushButton; usar
+# esta nos botões com folha própria.
+TOGGLE_STYLE = """
+QPushButton { background: @button@; color: @text@; border: 1px solid @border@; border-radius: 6px; }
+QPushButton:hover { background: @hover@; border-color: @border_strong@; }
+QPushButton:checked { background: @selection@; border-color: @accent@; }
+QPushButton:disabled { color: @disabled@; background: @surface@; }
+"""
+
+
 def paint_paper_shadow(painter, page, exposed):
     """Contorno em coordenadas da tela, sem imagem intermediária ou item na cena."""
     if page is None or page.contains(exposed) or theme_manager().theme_id != 'graphite':

@@ -7,11 +7,12 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
                               QScrollArea, QButtonGroup, QSizePolicy)
 
 from core.backlight import install_backlight
+from core.control_sizes import BUTTON, FIELD
 from core.custom_widgets import MathDoubleSpinBox
 from core.i18n import current_locale, decimal_text, tr
 from core.resources import action_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
-from core.themes import graphite_sheet, themed_style, sheet_color, paint_paper_shadow
+from core.themes import TOGGLE_STYLE, graphite_sheet, themed_style, sheet_color, paint_paper_shadow
 from core.tiling import (build_tile_plan, tile_sheet_rect, tile_crop_mark_segments, UNITS_PER_MM,
                         BLEED_MARGIN_MM, sheet_margins, reserved_margin_mm)
 from .imposition import DPI
@@ -315,7 +316,7 @@ class _PageDimensions(QWidget):
 
 
 class _ModeButton(QPushButton):
-    """Identifica o modo ativo pela borda e pelo visto."""
+    """As cores dos outros botões de ligar, maior e com um visto no modo ativo."""
 
     def __init__(self, text, mode):
         super().__init__(text)
@@ -324,16 +325,12 @@ class _ModeButton(QPushButton):
         glyph = object_icon_path('table') if mode == 'imposition' else action_icon_path('split-cells')
         self.setIcon(themed_svg_icon(glyph))
         self.setIconSize(QSize(20, 20))
-        self.check = themed_svg_icon(action_icon_path('confirm'), 'success')
-        themed_style(self, graphite_sheet("""
-            QPushButton { background: @button@; color: @text@; font-size: 14px; font-weight: 600;
-                border: 1px solid @border@; border-radius: 7px; padding: 0 30px;
+        self.check = themed_svg_icon(action_icon_path('confirm'), 'text')
+        themed_style(self, graphite_sheet(TOGGLE_STYLE + """
+            QPushButton { font-size: 14px; font-weight: 600; border-radius: 7px; padding: 0 30px;
                 min-height: 42px; max-height: 42px; }
-            QPushButton:hover { background: @hover@; border-color: @border_strong@; }
-            QPushButton:focus { border-color: @accent@; }
-            QPushButton:checked { border-color: @success@; }
         """))
-        install_backlight(self, active='success', radius=7)
+        install_backlight(self, radius=7)
 
     def paintEvent(self, event):
         super().paintEvent(event)
@@ -347,7 +344,7 @@ def _dimension_pair(first, second, first_name, second_name):
     row = QHBoxLayout()
     row.setSpacing(8)
     for label, spin in ((first_name, first), (second_name, second)):
-        row.addWidget(compact(label, spin, width=None), 1)
+        row.addWidget(compact(label, spin, width=None, height=FIELD), 1)
     return row
 
 
@@ -395,7 +392,9 @@ class TilingPanel(QWidget):
         self._preview_timer.timeout.connect(self._render_preview)
         initial, presets = initial or {}, imposition_settings or {}
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(8, 8, 8, 0)
+        # Os 8 da esquerda ficam dentro de cada parte: a coluna rolável corta o
+        # que sai dela, e a luz dos botões precisa desse espaço.
+        outer.setContentsMargins(0, 8, 8, 0)
         outer.setSpacing(10)
         themed_style(self, graphite_sheet(_PANEL_STYLE))
         self.tiling = QCheckBox(tr("Dividir em ladrilhos"))
@@ -403,6 +402,7 @@ class TilingPanel(QWidget):
         if automatic:
             self.mode_buttons = QButtonGroup(self)
             mode_row = QHBoxLayout()
+            mode_row.setContentsMargins(8, 0, 0, 0)
             mode_row.setSpacing(14)
             self.items_button = self._mode_button(tr('Itens por folha'), 'imposition')
             self.tiles_button = self._mode_button(tr('Ladrilhos'), 'tiles')
@@ -412,7 +412,10 @@ class TilingPanel(QWidget):
             self.tiling.hide()
             self._check_mode_button()
         else:
-            outer.addWidget(self.tiling)
+            tiling_row = QHBoxLayout()
+            tiling_row.setContentsMargins(8, 0, 0, 0)
+            tiling_row.addWidget(self.tiling)
+            outer.addLayout(tiling_row)
         self.details = QWidget()
         body = QHBoxLayout(self.details)
         body.setContentsMargins(0, 0, 0, 0)
@@ -420,11 +423,11 @@ class TilingPanel(QWidget):
         outer.addWidget(self.details, 1)
         controls = QWidget(objectName='printControls')
         settings_layout = QVBoxLayout(controls)
-        settings_layout.setContentsMargins(0, 0, 8, 0)
+        settings_layout.setContentsMargins(8, 0, 8, 0)
         settings_layout.setSpacing(9)
         scroll = QScrollArea()
-        scroll.setMinimumWidth(372)
-        scroll.setMaximumWidth(416)
+        scroll.setMinimumWidth(380)
+        scroll.setMaximumWidth(424)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -505,11 +508,17 @@ class TilingPanel(QWidget):
         self.optimize.clicked.connect(self._optimize)
         form.addRow(self.optimize)
         settings_layout.addWidget(self.paper_group)
+        if automatic:
+            # A luz sai no painel, porque o grupo termina rente aos botões.
+            for button in (self.margin_enabled, self.crop_marks):
+                install_backlight(button, radius=6, host=controls)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
+        self.summary.setContentsMargins(8, 0, 0, 0)
         themed_style(self.summary, 'color: @text@; font-size: 14px; font-weight: 600; min-height: 17px;')
         outer.insertWidget(1, self.summary)
         self.original = QWidget()
+        self.original.setContentsMargins(8, 0, 0, 0)
         original = QVBoxLayout(self.original)
         original.setSpacing(10)
         dimensions = _PageDimensions(renderer.bounds)
@@ -585,14 +594,10 @@ class TilingPanel(QWidget):
     def _option_button(text):
         button = QPushButton(text)
         button.setCheckable(True)
-        button.setFixedHeight(33)
+        button.setFixedHeight(BUTTON)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        themed_style(button, graphite_sheet('''QPushButton { background: @button@; color: @muted@;
-            border: 1px solid @border@; border-radius: 4px; padding: 0 10px;
-            min-height: 31px; max-height: 31px; }
-            QPushButton:hover { background: @hover@; }
-            QPushButton:checked { background: @selection@; color: @text@; border-color: @accent@; }'''))
-        install_backlight(button, hover=None, radius=4)
+        themed_style(button, graphite_sheet(TOGGLE_STYLE + '''
+            QPushButton { padding: 0 10px; min-height: 28px; max-height: 28px; }'''))
         return button
 
     def _check_mode_button(self):

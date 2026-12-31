@@ -20,6 +20,7 @@ from shiboken6 import isValid
 
 from core import support
 from core.backlight import install_backlight
+from core.control_sizes import BUTTON
 from core.dialog_buttons import NEUTRAL_STYLE, style_action_pair, style_dialog_button_box
 from core.i18n import tr
 from core.macos import IS_MACOS
@@ -38,6 +39,7 @@ QLabel#stepNumber { background: @selection@; color: @text@; border-radius: 14px;
     font-size: 14px; font-weight: 700; }
 QLabel#stepResult { color: @success@; font-size: 13px; font-weight: 600; }
 QLabel#stepResult[failed="true"] { color: @danger@; }
+QWidget#supportPage QPushButton { min-height: """ + str(BUTTON - 2) + """px; }
 QLabel#key { background: @button@; border: 1px solid @border_strong@; border-bottom-width: 3px;
     border-radius: 6px; padding: 4px 11px; font-size: 13px; font-weight: 600; }
 QFrame#mailFields { background: @panel@; border-radius: 7px; }
@@ -87,7 +89,6 @@ def _button(text, clicked, *, primary=False):
     else:
         themed_style(button, graphite_sheet(NEUTRAL_STYLE))
         install_backlight(button)
-        button.setMinimumHeight(30)
     button.clicked.connect(clicked)
     return button
 

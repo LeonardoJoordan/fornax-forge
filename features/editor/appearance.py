@@ -23,7 +23,8 @@ QFrame#saveButtonGroup QPushButton#saveMain:hover { background: #E0B866; }
 QFrame#saveButtonGroup QPushButton#saveSecurity:hover { background: #E0B866; }
 QPushButton#section:checked { border-left-color: #D3A64F; background: #292E38; }
 QPushButton#section:checked:hover { background: #363B46; }
-QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset { border-color: transparent; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset[keyboardFocus="true"],
 QComboBox#documentSizePreset:on { border-color: #636F83; }
 QMenu#shapeMenu::item:selected { background: transparent; }
 """

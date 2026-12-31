@@ -23,7 +23,7 @@ from .canvas_items import (DesignerBox, Guideline, px_to_mm, mm_to_px, Signature
                            ResizeHandle, _reader_logical_size, _set_resize_handles_visible,
                            _board_item_center, _board_snap_step, _document_rect, image_below_recommended)
 from .properties import CaixaDeTextoPanel
-from .rotation_drag import (RotationAngleLabel, RotationZone, direction_from, resolve_angle, rotation_cursor,
+from .rotation_drag import (RotationAngleLabel, RotationZone, resolve_angle, rotation_cursor,
                             rotation_zone_at, scene_center)
 from . import smart_guides
 from .table_item import TableItem
@@ -2418,13 +2418,14 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             'leader': leader,
             'pivot': QPointF(pivot),
             'start_angle': start_angle,
+            'corner': zone.direction(),
             'initial': float(leader.rotation()),
             'states': {item: (scene_center(item), float(item.rotation())) for item in members},
             'shown': self._show_rotation_value(leader, float(leader.rotation())),
             'changed': False,
         }
         self._rotation_pivot_memory = None
-        self._set_rotation_cursor(start_angle)
+        self._set_rotation_cursor(self._rotation_session['corner'])
         self._update_rotation_label(scene_pos)
         return True
 
@@ -2442,7 +2443,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._rotate_items_about(session['states'], session['pivot'], delta)
         session['changed'] = session['changed'] or abs(delta) > 1e-9
         session['shown'] = self._show_rotation_value(session['leader'], target)
-        self._set_rotation_cursor(current)
+        self._set_rotation_cursor(session['corner'] + delta)  # a seta gira com o canto
         if len(session['members']) >= 2:
             self._refresh_selection_frame()
         self._update_rotation_label(scene_pos)
@@ -2534,7 +2535,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
             return
         scene_pos = self.view.mapToScene(point)
         if not pressing:
-            self._set_rotation_cursor(direction_from(zone.pivot(), scene_pos))
+            self._set_rotation_cursor(zone.direction())
             return
         if self.begin_rotation_drag(zone, scene_pos):
             # O clique segue o caminho normal da view, mas vai para a área de giro.

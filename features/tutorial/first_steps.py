@@ -290,7 +290,8 @@ class FirstStepsTutorial(Tutorial):
         self._say(
             self.editor,
             title=tr("{campo} virou uma coluna da tabela").format(campo="{" + self.field + "}"),
-            body=tr("Cada linha que você preencher faz um cartão. Use quantos campos quiser."),
+            body=tr("Cada linha preenchida faz um cartão. Com mais campos, a ordem desta lista "
+                    "vira a ordem das colunas na tabela de dados: arraste para organizar."),
             extra=FieldsPicture(self.field, NAMES),
             targets=lambda: [visible_rect(self.editor.lst_placeholders, self.editor)],
             on_next=lambda: self._go("style"),

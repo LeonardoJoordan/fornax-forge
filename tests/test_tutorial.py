@@ -273,7 +273,9 @@ class TutorialTest(unittest.TestCase):
         self.window.txt_output_path.setText(str(output))
         self.wait_stage("generate")
         self.window.btn_generate_cards.click()
+        self.assertTrue(self.window.btn_generate_cards.lit())  # aceso só enquanto gera
         self.wait_stage("ready", 20000)
+        self.assertFalse(self.window.btn_generate_cards.generating())
         # O tutorial troca o PNG de um modelo novo pelo JPEG, que é mais rápido.
         self.assertEqual(len(list(output.rglob("*.jpg"))), 10)
         self.assertRegex(self.bubble.title.text(), r"10 cartões em \d+,\d s")

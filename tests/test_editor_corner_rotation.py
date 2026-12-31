@@ -165,6 +165,40 @@ class CornerRotationTest(unittest.TestCase):
         restored = next(item for item in self.boxes(w) if item.layer_id == layer)
         self.assertAlmostEqual(restored.rotation() % 360, 0)
 
+    def test_cursor_follows_the_corner_and_the_rotation_of_the_object(self):
+        w = self.window()
+        box = self.boxes(w)[0]
+        self.select(w, box)
+        self.focus(w, box)
+        self.assertGreater(box.rect().width(), box.rect().height() * 2)  # caixa larga
+        shown = []
+        w._set_rotation_cursor = shown.append
+        corners = {(-1, -1): -135, (1, -1): -45, (1, 1): 45, (-1, 1): 135}
+        for rotation in (0, 45, 200):
+            box.setRotation(rotation)
+            self.settle()
+            for zone in box.rotation_zones:
+                expected = corners[zone.x_dir, zone.y_dir] + rotation
+                self.assertAlmostEqual((zone.direction() - expected + 180) % 360, 180, msg=(rotation, expected))
+        box.setRotation(45)
+        self.settle()
+        start = self.outside_corner(w, box)
+        self.send(w, QEvent.Type.MouseMove, start)
+        self.assertAlmostEqual(shown[-1], 90)
+        # Durante o giro, a seta vira junto com o objeto, também nos passos do Shift.
+        center = scene_center(box)
+        self.drag(w, start, self.arc(center, start, 32), Qt.KeyboardModifier.ShiftModifier)
+        self.assertAlmostEqual(box.rotation(), 75)
+        self.assertAlmostEqual(shown[-1], 120)
+
+    def test_selection_frame_cursor_uses_the_corners_of_the_frame(self):
+        w = self.window()
+        first, second = self.boxes(w)[:2]
+        first.setRotation(30)
+        self.select(w, first, second)
+        self.assertEqual(sorted(round(zone.direction()) for zone in w._selection_frame.rotation_zones),
+                         [-135, -45, 45, 135])
+
     def test_shift_snaps_to_fifteen_degrees_and_magnet_to_right_angles(self):
         w = self.window()
         box = self.boxes(w)[0]

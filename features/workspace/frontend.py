@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 from core.paths import get_models_dir
 from core.version import APP_VERSION
 from core.branding import APP_DISPLAY_NAME
+from core.control_sizes import BUTTON, FIELD
 from core.resources import action_icon_path, app_icon_path, navigation_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
 from core.backlight import HOVER_LIGHT, BacklightDelegate, install_backlight
@@ -23,6 +24,7 @@ from core.macos import IS_MACOS
 from features.tutorial.menu import show_tutorial_menu
 from features.help.help_dialog import add_help_action
 from features.support.support_dialog import show_support
+from features.workspace.about_dialog import show_about
 
 
 def _restart_application(window):
@@ -70,7 +72,7 @@ QWidget#previewPanel { background: @canvas@; }
 QLabel#outputFormatLabel, QLabel#outputDestinationLabel, QLabel#outputPresetLabel,
 QLabel#previewNavigationLabel { color: @muted@; font-weight: 500; }
 QFrame#modelBar QComboBox { font-size: 13px; font-weight: 600; padding-left: 10px; }
-QFrame#modelBar QPushButton { font-weight: 600; padding: 0 9px; }
+QFrame#modelBar QPushButton { font-weight: 600; padding: 4px 9px; }
 QFrame#menuIdentity { background: transparent; border-right: 1px solid @border@; }
 QLabel#forgeName { color: @text@; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
 QWidget#outputPanel {
@@ -91,7 +93,7 @@ QToolButton#dataRailToggle:hover { background: @selection@; color: @text@; borde
 QFrame#modelBar, QFrame#logHeader { background: @surface@; border-bottom: 1px solid @grid@; }
 QWidget#outputControls { background: transparent; }
 QLabel#contextLabel { color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
-QToolButton#moreActions { background: @button@; border: 1px solid @border@; border-radius: 6px; padding: 7px 10px; }
+QToolButton#moreActions { background: @button@; border: 1px solid @border@; border-radius: 6px; padding: 0; }
 QToolButton#moreActions::menu-indicator { image: none; }
 QToolButton#moreActions:hover { background: @hover@; }
 QMenuBar { background: @window@; color: @text@; padding: 6px 10px; border-bottom: 1px solid @border@; }
@@ -103,12 +105,12 @@ QDialog QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px
 QLabel { background: transparent; }
 QPushButton {
     background: @button@; color: @text@; border: 1px solid @border@;
-    border-radius: 6px; padding: 7px 10px; min-height: 20px;
+    border-radius: 6px; padding: 4px 10px; min-height: 20px;
 }
 QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton:pressed, QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton:disabled { color: @disabled@; background: @surface@; }
-QPushButton#primary { padding: 0 8px; background: @accent@; border-color: @accent@; color: @on_accent@; font-weight: 600; }
+QPushButton#primary { padding: 4px 8px; background: @accent@; border-color: @accent@; color: @on_accent@; font-weight: 600; }
 QPushButton#primary:hover { background: @accent_hover@; }
 QPushButton#danger { color: @danger@; }
 QPushButton#outputFolderBrowse {
@@ -120,18 +122,15 @@ QPushButton#previewPrevious, QPushButton#previewNext {
     min-height: 24px; max-height: 24px; padding: 0; border-radius: 5px; font-size: 15px;
 }
 QPushButton#previewPageButton {
-    min-height: 24px; max-height: 24px; padding: 0 8px; border-radius: 5px;
+    min-height: 24px; max-height: 24px; padding: 0 8px;
 }
-QPushButton#previewPageButton:checked {
-    background: @selection@; border-color: @accent@;
-}
-QFrame#modelBar QComboBox:hover, QFrame#modelBar QComboBox:focus, QFrame#modelBar QComboBox:on,
-QWidget#outputControls QComboBox:hover, QWidget#outputControls QComboBox:focus,
-QWidget#outputControls QComboBox:on, QWidget#previewNavigation QComboBox:hover,
-QWidget#previewNavigation QComboBox:focus, QWidget#previewNavigation QComboBox:on {
+/* Selecionada pelo clique, a lista volta ao normal; com o Tab, mostra a linha. */
+QFrame#modelBar QComboBox, QWidget#outputControls QComboBox { border-color: @border@; }
+QFrame#modelBar QComboBox:hover, QFrame#modelBar QComboBox:on,
+QFrame#modelBar QComboBox[keyboardFocus="true"], QWidget#outputControls QComboBox:hover,
+QWidget#outputControls QComboBox:on, QWidget#outputControls QComboBox[keyboardFocus="true"] {
     border-color: @border_strong@;
 }
-QWidget#outputControls QPushButton#primary:enabled:hover { border-color: @border_strong@; }
 QListView#workspaceComboOptions[backlit="true"]::item:selected,
 QListView#workspaceComboOptions[backlit="true"]::item:hover {
     background: transparent; border-color: transparent;
@@ -151,10 +150,10 @@ QWidget#modelLockBalance, QWidget#modelLockActionSlot {
 }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit {
     background: @field@; color: @text@; border: 1px solid @border@;
-    border-radius: 7px; padding: 5px 8px; min-height: 20px;
+    border-radius: 7px; padding: 5px 8px; min-height: 22px;
     selection-background-color: @selection@;
 }
-QSpinBox#previewNavigationIndex, QComboBox#previewMode {
+QSpinBox#previewNavigationIndex {
     min-height: 24px; padding: 0 5px;
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QTextEdit:focus {
@@ -205,27 +204,18 @@ QLabel#forgeName, QLabel#contextLabel { color: #E0B866; }
 QMenuBar::item:pressed { background: #3B3730; color: #E0B866; }
 QFrame#modelBar, QWidget#outputPanel { background: #20232B; }
 QFrame#modelBar QComboBox, QWidget#outputControls QComboBox,
-QWidget#outputControls QLineEdit, QWidget#previewNavigation QComboBox,
+QWidget#outputControls QLineEdit,
 QSpinBox#previewNavigationIndex { border-color: transparent; }
-QWidget#outputControls QComboBox:hover, QWidget#outputControls QComboBox:focus,
-QWidget#outputControls QComboBox:on, QWidget#previewNavigation QComboBox:hover,
-QWidget#previewNavigation QComboBox:focus, QWidget#previewNavigation QComboBox:on {
+QWidget#outputControls QComboBox:hover, QWidget#outputControls QComboBox:on,
+QWidget#outputControls QComboBox[keyboardFocus="true"] {
     border-color: #636F83;
 }
 QWidget#outputControls QLineEdit:focus,
 QSpinBox#previewNavigationIndex:focus { border-color: #78B8FA; }
 QFrame#modelBar QComboBox:hover { background: #252B35; border-color: #636F83; }
-QFrame#modelBar QComboBox:focus, QFrame#modelBar QComboBox:on {
+QFrame#modelBar QComboBox:on, QFrame#modelBar QComboBox[keyboardFocus="true"] {
     background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #24262C,stop:1 #1B1D22);
     border-color: #636F83;
-}
-QPushButton#previewPageButton { border-color: transparent; }
-QPushButton#previewPageButton:hover, QPushButton#previewPageButton:focus {
-    background: #343B47; border-color: #4A5262;
-}
-QPushButton#previewPageButton:checked {
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #26282E,stop:1 #1B1D22);
-    border-color: #C49A45; color: #F1DDA6; font-weight: 600;
 }
 QListView#workspaceComboOptions[backlit="true"]::item:selected,
 QListView#workspaceComboOptions[backlit="true"]::item:hover {
@@ -234,7 +224,6 @@ QListView#workspaceComboOptions[backlit="true"]::item:hover {
 }
 QPushButton#primary:enabled { color: #0E1622; background: #D3A64F; border-color: #D3A64F; }
 QPushButton#primary:enabled:hover { background: #E0B866; }
-QWidget#outputControls QPushButton#primary:enabled:hover { border-color: #96ACCC; }
 QPushButton#primary:enabled:pressed { background: #C49A45; }
 QPushButton#primary:disabled { color: #919AAA; background: #2D323D; border-color: #333944; }
 QProgressBar::chunk { background: #D3A64F; }
@@ -273,8 +262,19 @@ class OutputPanel(QWidget):
         self.setObjectName('outputPanel')
         self.grid = grid
         self.generate = generate
+        self.generate_width = 0
         self.setFixedHeight(100)
         self.compact = False
+
+    def align_generate(self, width):
+        """Largura de "Gerar material" quando ele fica ao lado da predefinição."""
+        self.generate_width = max(width, self.generate.sizeHint().width())
+        self._fit_generate()
+
+    def _fit_generate(self):
+        width = self.generate_width
+        self.generate.setMinimumWidth(0 if self.compact else width)
+        self.generate.setMaximumWidth(16777215 if self.compact else width)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -287,8 +287,7 @@ class OutputPanel(QWidget):
             self.grid.addWidget(self.generate, 2, 0, 1, 5)
         else:
             self.grid.addWidget(self.generate, 1, 4)
-        self.grid.setColumnStretch(4, 0 if compact else 2)
-        self.generate.setMaximumWidth(16777215 if compact else 140)
+        self._fit_generate()
         self.setFixedHeight(142 if compact else 100)
 
 
@@ -302,11 +301,11 @@ def install_frontend(window):
 
     window.preview_panel.setObjectName('previewPanel')
     preview = window.preview_panel
-    # O seletor usa a luz clara do "Editar modelo" e fica aceso com foco;
-    # Frente e Verso seguem em dourado.
-    install_backlight(preview.cbo_models, active=HOVER_LIGHT, radius=7, active_on_focus=True)
-    for button in (preview.btn_front, preview.btn_back):
-        install_backlight(button, active='glow_feature', hover=HOVER_LIGHT, focus=HOVER_LIGHT)
+    # As listas só acendem com o mouse em cima. Frente, Verso, Item e Impressão
+    # têm as cores e a luz de "Habilitar link" (pedidos do usuário).
+    install_backlight(preview.cbo_models, radius=7)
+    for button in preview.view_buttons:
+        install_backlight(button, focus=HOVER_LIGHT, radius=6)
     window.table_panel.setObjectName('dataPanel')
     window.splitter.setHandleWidth(1)
 
@@ -318,7 +317,6 @@ def install_frontend(window):
     # Popups consistentes com o menu de Formas do editor.
     workspace_combos = (
         window.preview_panel.cbo_models,
-        window.preview_panel.cbo_preview_mode,
         window.cbo_export_format,
         window.cbo_presets_main,
     )
@@ -336,7 +334,7 @@ def install_frontend(window):
         combo.view().setUniformItemSizes(False)  # o separador é mais baixo
         combo.setItemDelegate(BacklightDelegate(HOVER_LIGHT, combo, line='border_strong'))
         if combo is not preview.cbo_models:  # o de modelos já foi ligado acima
-            install_backlight(combo, active=HOVER_LIGHT, radius=7, active_on_focus=True)
+            install_backlight(combo, radius=7)
 
     # Barra permanente do modelo.
     model_bar = QFrame()
@@ -361,7 +359,6 @@ def install_frontend(window):
     more.setText('')
     more.setIcon(themed_svg_icon(action_icon_path('more-vertical')))
     more.setIconSize(QSize(18, 18))
-    more.setFixedWidth(38)
     more.setToolTip(tr('Mais ações do modelo'))
     more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
     model_actions = QMenu(more)
@@ -414,8 +411,6 @@ def install_frontend(window):
     more.setMenu(model_actions)
     window._model_actions_button = more
     model_row.addWidget(more)
-    for control in (window.preview_panel.cbo_models, window.btn_config_model, more):
-        control.setFixedHeight(38)
 
     # As ações de saída ficam próximas, mesmo em uma tela ultrawide.
     # Reparentar os controles conserva suas conexões e os valores selecionados.
@@ -436,7 +431,7 @@ def install_frontend(window):
     window.btn_sel_out.setObjectName('outputFolderBrowse')
     window.btn_sel_out.setIcon(_action_icon('library'))
     window.btn_sel_out.setIconSize(QSize(18, 18))
-    window.btn_sel_out.setFixedSize(30, 30)
+    window.btn_sel_out.setFixedSize(BUTTON, BUTTON)
     window.btn_sel_out.setToolTip(tr('Escolher a pasta de destino'))
     destination.addWidget(window.btn_sel_out)
     output_grid.addLayout(destination, 0, 1, 1, 4)
@@ -470,16 +465,12 @@ def install_frontend(window):
     output_grid.addWidget(window.cbo_presets_main, 1, 3)
     output_grid.setColumnStretch(1, 1)
     output_grid.setColumnStretch(3, 2)
-    output_grid.setColumnStretch(4, 2)
-    window.btn_generate_cards.setMinimumWidth(108)
-    window.btn_generate_cards.setMaximumWidth(140)
     window.btn_generate_cards.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-    window.btn_generate_cards.setFixedHeight(30)
     window.btn_generate_cards.setToolTip(tr('Gerar os arquivos usando os dados da tabela'))
     output_grid.addWidget(window.btn_generate_cards, 1, 4, 1, 1, Qt.AlignmentFlag.AlignVCenter)
     for control in (window.txt_output_path, window.cbo_export_format,
                     window.cbo_presets_main):
-        control.setFixedHeight(34)
+        control.setFixedHeight(FIELD)
 
     window.footer_container = OutputPanel(output_grid, window.btn_generate_cards)
     footer_layout = QHBoxLayout(window.footer_container)
@@ -677,14 +668,7 @@ def install_frontend(window):
     support_action = ajuda.addAction(_action_icon('support'), tr('Suporte e sugestões…'))
     support_action.triggered.connect(lambda: show_support(window))
     ajuda.addSeparator()
-    about_action = ajuda.addAction(_action_icon('info'), tr('Sobre o FORNAX Forge'), lambda: QMessageBox.about(
-        window, tr('Sobre o FORNAX Forge'),
-        tr('<b>FORNAX Forge</b><br>Geração de material personalizado em lote.<br><br>'
-           'Desenvolvido por Leonardo Joordan Belisário Lima da Silva.<br>'
-           'Licenciado sob a GNU GPL v3 exclusivamente.<br><br>'
-           'Interface desenvolvida com <a href="https://www.qt.io/qt-for-python">Qt for Python (PySide6)</a>.')
-        + '<br><br>' + tr('Versão {version}').format(version=APP_VERSION)
-    ))
+    about_action = ajuda.addAction(_action_icon('info'), tr('Sobre o FORNAX Forge'), lambda: show_about(window))
     ajuda.addAction(_action_icon('license'), tr('Licenças de terceiros'), lambda: QMessageBox.information(
         window, tr('Licenças de terceiros'),
         tr('Este programa utiliza Qt for Python (PySide6), disponibilizado sob opções de licença LGPLv3/GPLv3 ou comercial. '
@@ -731,13 +715,19 @@ def install_frontend(window):
         install_backlight(button, radius=6)
     install_backlight(preview.btn_create_model, active='glow_primary', hover='glow_primary_hover',
                       focus='glow_primary_focus', radius=6)
-    # "Gerar material" em teste com a borda e a luz claras do "Editar modelo".
-    install_backlight(window.btn_generate_cards, active=HOVER_LIGHT, radius=6)
+    # "Gerar material" não tem a contraluz: só as letras dele esquentam
+    # (core/neon_button.py).
     # Reaplica as dimensões depois do QSS e a cada troca de tema: no Qt,
     # padding e borda alteram as restrições durante o polimento do estilo.
-    # "Gerar material" tem a altura exata dos combos ao lado.
-    for control in (window.txt_output_path, window.cbo_export_format,
+    for control in (preview.cbo_models, window.txt_output_path, window.cbo_export_format,
                     window.cbo_presets_main):
-        keep_fixed_size(control, height=34)
-    keep_fixed_size(window.btn_generate_cards, height=30)  # teste do usuário
-    keep_fixed_size(window.btn_sel_out, 30, 30)
+        keep_fixed_size(control, height=FIELD)
+    for button in (window.btn_config_model, window.btn_generate_cards):
+        keep_fixed_size(button, height=BUTTON)
+    for button in (window.btn_sel_out, more):
+        keep_fixed_size(button, BUTTON, BUTTON)
+    # "Gerar material" fica sob "Editar modelo" e os três pontos, com a mesma largura.
+    window.btn_config_model.ensurePolished()
+    window.btn_generate_cards.ensurePolished()
+    window.footer_container.align_generate(
+        window.btn_config_model.sizeHint().width() + model_row.spacing() + BUTTON)

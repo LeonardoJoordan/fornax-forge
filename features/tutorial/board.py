@@ -77,12 +77,12 @@ class StaffBoard(ConfigSteps, Phase):
             self.paste_step((), tr("Cole a lista"),
                             tr("Copiei dez pessoas. A coluna Bloco diz em que bloco cada uma entra."),
                             tip=tr("A pasta das fotos já está escolhida."), before=self._prepare_people),
-            Step("whole", tr("Veja o quadro inteiro"), tr("Embaixo da prévia, troque Item por Organograma."),
+            Step("whole", tr("Veja o quadro inteiro"), tr("Embaixo da prévia, clique em Impressão."),
                  host="workspace", praise=tr("Todo mundo no lugar!"),
-                 parts=(Part(done=lambda: self._views().currentData() == "sheet",
-                             targets=lambda: [visible_rect(self._views(), self.workspace)],
+                 parts=(Part(done=lambda: self._whole_button().isChecked(),
+                             targets=lambda: [visible_rect(self._whole_button(), self.workspace)],
                              lit=lambda: [visible_rect(self.workspace.preview_panel, self.workspace, 0)],
-                             action=lambda: self._views().setCurrentIndex(self._views().findData("sheet"))),)),
+                             action=lambda: self._whole_button().click()),)),
             self.output_step(tr("O quadro é maior que a folha"),
                              tr("Abra Configurar saída para dividi-lo."), known=True),
             Step("tiles", tr("Divida em folhas"), tr("Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho."),
@@ -241,8 +241,8 @@ class StaffBoard(ConfigSteps, Phase):
 
     # --- a saída -------------------------------------------------------------
 
-    def _views(self):
-        return self.workspace.preview_panel.cbo_preview_mode
+    def _whole_button(self):
+        return self.workspace.preview_panel.btn_print
 
     def _tiled(self):
         if not self._dialog_open():

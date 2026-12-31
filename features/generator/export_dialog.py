@@ -31,16 +31,16 @@ QTabBar::tab:hover { background: @button@; color: @text@; }
 QTabBar::tab:selected { color: @text@; border-bottom-color: @accent@; }
 QWidget#outputPage QPushButton {
     color: @text@; background: @button@; padding: 0 10px; border: 1px solid @border@;
-    border-radius: 6px; min-height: 30px; font-size: 12px; font-weight: 600;
+    border-radius: 6px; min-height: 28px; font-size: 12px; font-weight: 600;
 }
 QWidget#outputPage QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QWidget#outputPage QPushButton:focus, QWidget#outputPage QPushButton:pressed { border-color: @accent@; }
 QWidget#outputPage QPushButton:disabled { color: @disabled@; background: @surface@; }
 QPushButton#removePreset:enabled:hover { color: @danger@; border-color: @danger@; }
-QPushButton#variable { min-height: 36px; font-size: 13px; }
+QPushButton#variable { font-size: 13px; }
 QComboBox, QLineEdit#pattern {
     color: @text@; background: @field@; border: 1px solid @border@;
-    padding: 0 9px; min-height: 30px; border-radius: 6px;
+    padding: 0 9px; min-height: 32px; border-radius: 6px;
     selection-color: @text@; selection-background-color: @selection@;
 }
 QComboBox:hover, QLineEdit#pattern:hover { border-color: @border_strong@; }
@@ -49,7 +49,7 @@ QComboBox::drop-down { width: 24px; border: none; }
 QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
 QComboBox QAbstractItemView { color: @text@; background: @button@; border: 1px solid @border@;
     selection-background-color: @selection@; selection-color: @text@; outline: none; }
-QLineEdit#pattern { font-size: 14px; padding: 0 12px; min-height: 38px; }
+QLineEdit#pattern { font-size: 14px; padding: 0 12px; }
 """
 
 

@@ -14,6 +14,10 @@ Uso::
 As cores repetem as das bordas que o controle já mostra: ``active`` para
 marcado ou pressionado (no QSS, ``border-color: @accent@``), ``hover`` para o
 mouse em cima (``HOVER_LIGHT``) e ``focus`` para o foco vindo do teclado.
+Os botões de ligar e desligar têm a luz a 60% (``TOGGLE_STRENGTH``), sem
+precisar pedir. As listas (``QComboBox``) só acendem com o mouse em cima: nem o foco nem a
+lista aberta contam (pedido do usuário, 2026-12-30). Para quem usa o Tab, a
+propriedade ``keyboardFocus`` deixa o QSS mostrar só a linha da borda.
 Aceitam papel do tema (``'accent'``) ou cor fixa (``'#78B8FA'``) e são lidas a
 cada desenho, então acompanham a troca de tema.
 
@@ -57,6 +61,10 @@ FADE_OUT_MS = 240
 
 # Intensidade por estado (1,0 = marcado em repouso).
 ACTIVE, ACTIVE_HOVER, FOCUS, HOVER = 1.0, 1.2, 0.7, 0.8
+# Força da luz nos botões que ligam e desligam, os de ``TOGGLE_STYLE``, no
+# programa todo e em todos os estados. A borda e o botão não mudam (decisão do
+# usuário, 2026-12-30).
+TOGGLE_STRENGTH = 0.6
 # Com o mouse em cima, uma cor mais clara que a borda (no Grafite, um azul
 # suave): a cor dela (@border_strong@) é escura demais para a luz aparecer.
 HOVER_LIGHT = 'glow_hover'
@@ -67,7 +75,6 @@ LIGHT_THEME_GAIN = 1.6
 # Papéis só da luz, sem entrada no JSON dos temas: no Grafite, as cores
 # aprovadas; nos outros, um papel do próprio tema.
 _GLOWS = {
-    'glow_feature': ('#E2B254', 'accent'),
     'glow_primary': ('#C49A45', 'accent'),
     'glow_primary_hover': ('#E0B866', 'accent_hover'),
     'glow_primary_focus': ('#F1DDA6', 'accent_hover'),
@@ -76,10 +83,10 @@ _GLOWS = {
     'glow_cancel': ('glow_hover', 'danger'),
 }
 
-_KEYBOARD = (Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
-             Qt.FocusReason.ShortcutFocusReason)
+KEYBOARD_REASONS = (Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
+                    Qt.FocusReason.ShortcutFocusReason)
 # Trocar de janela ou abrir a lista do combo não muda quem trouxe o foco.
-_KEEP = (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
+KEEP_REASONS = (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
 _REPAINT = (QEvent.Type.Enter, QEvent.Type.Leave, QEvent.Type.FocusIn,
             QEvent.Type.FocusOut, QEvent.Type.EnabledChange)
 
@@ -126,7 +133,7 @@ class Backlight(QGraphicsEffect):
         # ``_HostedLights``) e o controle fica sem efeito próprio.
         self.host = _HostedLights.of(host) if host is not None else None
         self.active, self.hover, self.focus = 'accent', HOVER_LIGHT, None
-        self.radius, self.active_on_focus, self.themes = 5, False, BACKLIGHT_THEMES
+        self.radius, self.themes = 5, BACKLIGHT_THEMES
         self._keyboard_focus = False
         self._opacity = 1.0  # esmaecimento do próprio controle, não da luz
         # Luz na tela agora, ponto de partida e destino da transição atual.
@@ -170,10 +177,17 @@ class Backlight(QGraphicsEffect):
         if not self._ready:
             return False
         kind = event.type()
-        if kind == QEvent.Type.FocusIn and event.reason() not in _KEEP:
-            self._keyboard_focus = event.reason() in _KEYBOARD
-        elif kind == QEvent.Type.FocusOut and event.reason() not in _KEEP:
+        if kind == QEvent.Type.FocusIn and event.reason() not in KEEP_REASONS:
+            self._keyboard_focus = event.reason() in KEYBOARD_REASONS
+        elif kind == QEvent.Type.FocusOut and event.reason() not in KEEP_REASONS:
             self._keyboard_focus = False
+        if isinstance(watched, QComboBox):
+            if kind == QEvent.Type.MouseButtonPress:
+                self._keyboard_focus = False
+            if bool(watched.property('keyboardFocus')) != self._keyboard_focus:
+                watched.setProperty('keyboardFocus', self._keyboard_focus)
+                watched.style().unpolish(watched)
+                watched.style().polish(watched)
         if kind in _REPAINT:
             # Sem regra de :hover no QSS, o Qt nem repinta ao passar o mouse.
             self.refresh()
@@ -191,21 +205,27 @@ class Backlight(QGraphicsEffect):
         hover = control.underMouse()
         if not control.isEnabled() or (self.host is not None and not control.isVisible()):
             return None, False
+        if isinstance(control, QComboBox):
+            return ('hover' if hover else None), hover
         if control.property('active') is True:  # grupo marcado, como o ímã
             active = True
         elif isinstance(control, QAbstractButton):
             active = control.isDown() or (control.isCheckable() and control.isChecked())
-        elif isinstance(control, QComboBox):
-            active = control.view().isVisible()
         else:
             active = control.hasFocus()
-        if self.active_on_focus and control.hasFocus():
-            active = True
         if active:
             return 'active', hover
         if self._keyboard_focus and control.hasFocus():
             return 'focus', hover
         return ('hover' if hover else None), hover
+
+    def strength(self):
+        control = self.control
+        if not isValid(control):
+            return 1.0
+        toggle = (control.property('active') is not None  # grupo, como o ímã
+                  or isinstance(control, QAbstractButton) and control.isCheckable())
+        return TOGGLE_STRENGTH if toggle else 1.0
 
     def target(self):
         state, hover = self.state()
@@ -275,7 +295,7 @@ class Backlight(QGraphicsEffect):
             gradient.setColorAt(0, top)
             gradient.setColorAt(1, base)
             painter.setBrush(gradient)
-            opacity = painter.opacity() * strength * _gain()
+            opacity = painter.opacity() * strength * self.strength() * _gain()
             for spread, alpha in enumerate(FALLOFF, start=1):
                 painter.setOpacity(alpha * opacity)
                 radius = self.radius + spread
@@ -342,14 +362,13 @@ class _HostedLights(QGraphicsEffect):
 
 
 def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None,
-                      radius=5, active_on_focus=False, themes=BACKLIGHT_THEMES, host=None):
+                      radius=5, themes=BACKLIGHT_THEMES, host=None):
     """Liga a contraluz em ``control`` e devolve o efeito.
 
     ``active``, ``hover`` e ``focus``: papel do tema ou cor ``#RRGGBB``. Sem
     ``focus``, o foco pelo teclado usa a cor de ``active``; ``hover=None``
     não acende com o mouse (para botões cujo hover só muda o fundo). ``radius``: o
-    ``border-radius`` do controle no QSS. ``active_on_focus``: qualquer foco,
-    também o do clique, conta como ativo. Chamar de novo no mesmo controle só
+    ``border-radius`` do controle no QSS. Chamar de novo no mesmo controle só
     troca a configuração. Um controle com outro efeito é recusado.
 
     ``host``: contêiner (ancestral do controle) que desenha a luz, para quando
@@ -371,7 +390,7 @@ def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None
     if effect is None:
         effect = Backlight(control)
     effect.active, effect.hover, effect.focus = active, hover, focus
-    effect.radius, effect.active_on_focus, effect.themes = radius, active_on_focus, themes
+    effect.radius, effect.themes = radius, themes
     effect.sync_theme()
     effect.refresh()
     return effect

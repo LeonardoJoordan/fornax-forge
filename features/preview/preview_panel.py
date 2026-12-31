@@ -1,9 +1,12 @@
+from core.control_sizes import BUTTON, FIELD, PREVIEW
 from core.spinbox_buttons import hide_spin_buttons
 from core.themes import paint_paper_shadow, themed_style, theme_color, theme_manager
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
-                               QComboBox, QPushButton, QSpinBox, QStackedWidget)
+                               QButtonGroup, QComboBox, QPushButton, QSpinBox, QStackedWidget)
 from PySide6.QtCore import Qt, Signal, QSignalBlocker, QSize, QRectF
-from PySide6.QtGui import QPixmap, QResizeEvent, QImageReader, QPainter, QRegion
+from PySide6.QtGui import (
+    QFontMetrics, QImageReader, QPainter, QPixmap, QRegion, QResizeEvent,
+)
 from pathlib import Path
 from core.resources import navigation_icon_path
 from core.theme_icons import themed_svg_icon
@@ -84,7 +87,7 @@ class PreviewPanel(QWidget):
         layout.setSpacing(0)
 
         self.cbo_models = QComboBox()
-        self.cbo_models.setMinimumHeight(34)
+        self.cbo_models.setMinimumHeight(FIELD)
 
         self.page_selector = QWidget()
         self.page_selector.setObjectName("previewFaces")
@@ -97,10 +100,11 @@ class PreviewPanel(QWidget):
         page_selector_layout.addStretch(1)
         self.btn_front = QPushButton(tr("Frente"))
         self.btn_back = QPushButton(tr("Verso"))
+        self.btn_item = QPushButton(tr("Item"))
+        self.btn_print = QPushButton(tr("Impressão"))
+        self.view_buttons = (self.btn_front, self.btn_back, self.btn_item, self.btn_print)
+        self._size_view_buttons()
         for index, button in enumerate((self.btn_front, self.btn_back)):
-            button.setObjectName("previewPageButton")
-            button.setCheckable(True)
-            button.setFixedSize(76, 26)
             button.clicked.connect(lambda checked=False, value=index: self.pageChanged.emit(value))
             page_selector_layout.addWidget(button)
         page_selector_layout.addStretch(1)
@@ -164,7 +168,7 @@ class PreviewPanel(QWidget):
 
         self.btn_previous = QPushButton()
         self.btn_previous.setObjectName("previewPrevious")
-        self.btn_previous.setFixedSize(26, 26)
+        self.btn_previous.setFixedSize(PREVIEW, PREVIEW)
         self.btn_previous.setToolTip(tr("Item anterior"))
         page_navigation.addWidget(self.btn_previous)
 
@@ -183,7 +187,7 @@ class PreviewPanel(QWidget):
         self.spin_navigation.setObjectName("previewNavigationIndex")
         hide_spin_buttons(self.spin_navigation)
         self.spin_navigation.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.spin_navigation.setFixedSize(56, 26)
+        self.spin_navigation.setFixedSize(56, PREVIEW)
         self.spin_navigation.setRange(1, 1)
         self.spin_navigation.valueChanged.connect(lambda value: self.indexRequested.emit(value - 1))
         page_navigation.addWidget(self.spin_navigation)
@@ -196,7 +200,7 @@ class PreviewPanel(QWidget):
 
         self.btn_next = QPushButton()
         self.btn_next.setObjectName("previewNext")
-        self.btn_next.setFixedSize(26, 26)
+        self.btn_next.setFixedSize(PREVIEW, PREVIEW)
         self.btn_next.setToolTip(tr("Próximo item"))
         page_navigation.addWidget(self.btn_next)
         page_navigation.addStretch(1)
@@ -204,13 +208,14 @@ class PreviewPanel(QWidget):
 
         mode_navigation = QHBoxLayout()
         mode_navigation.setContentsMargins(0, 0, 0, 0)
+        mode_navigation.setSpacing(5)
         mode_navigation.addStretch(1)
-        self.cbo_preview_mode = QComboBox()
-        self.cbo_preview_mode.setObjectName("previewMode")
-        self.cbo_preview_mode.addItem(tr("Item"), "item")
-        self.cbo_preview_mode.setFixedSize(166, 26)
-        self.cbo_preview_mode.currentIndexChanged.connect(self._emit_mode)
-        mode_navigation.addWidget(self.cbo_preview_mode)
+        # O grupo mantém sempre um dos dois marcado, também ao clicar no atual.
+        self.mode_group = QButtonGroup(self)
+        for button, mode in ((self.btn_item, "item"), (self.btn_print, "sheet")):
+            self.mode_group.addButton(button)
+            button.clicked.connect(lambda checked=False, value=mode: self.modeChanged.emit(value))
+            mode_navigation.addWidget(button)
         mode_navigation.addStretch(1)
         navigation_stack.addLayout(mode_navigation)
         navigation_bar.addLayout(navigation_stack, 1)
@@ -223,7 +228,7 @@ class PreviewPanel(QWidget):
         unlock_action_layout.setContentsMargins(0, 0, 0, 0)
         self.btn_unlock_model = QPushButton(tr("Desbloquear modelo"))
         self.btn_unlock_model.setObjectName("unlockModel")
-        self.btn_unlock_model.setFixedSize(144, 30)
+        self.btn_unlock_model.setFixedSize(144, BUTTON)
         self.btn_unlock_model.setVisible(False)
         unlock_action_layout.addWidget(self.btn_unlock_model)
         navigation_bar.addWidget(
@@ -266,21 +271,22 @@ class PreviewPanel(QWidget):
             tr("Digite a senha para acessar o modelo completo")
         )
 
-    def _emit_mode(self):
-        self.modeChanged.emit(self.cbo_preview_mode.currentData() or "item")
+    def _size_view_buttons(self):
+        """Frente, Verso, Item e Impressão com o mesmo tamanho em cada idioma."""
+        font = self.btn_item.font()
+        font.setPixelSize(12)
+        metrics = QFontMetrics(font)
+        width = max(84, 24 + max(metrics.horizontalAdvance(button.text()) for button in self.view_buttons))
+        for button in self.view_buttons:
+            button.setObjectName("previewPageButton")
+            button.setCheckable(True)
+            button.setFixedSize(width, PREVIEW)
 
     def set_navigation(self, mode: str, index: int, total: int, *, sheet_available: bool,
                        organogram: bool = False):
-        with QSignalBlocker(self.cbo_preview_mode):
-            self.cbo_preview_mode.clear()
-            self.cbo_preview_mode.addItem(tr("Item"), "item")
-            if sheet_available:
-                self.cbo_preview_mode.addItem(
-                    tr("Organograma") if organogram else tr("Folha de impressão"), "sheet"
-                )
-            wanted = mode if mode == "item" or sheet_available else "item"
-            selected = self.cbo_preview_mode.findData(wanted)
-            self.cbo_preview_mode.setCurrentIndex(max(0, selected))
+        wanted = "sheet" if mode == "sheet" and sheet_available else "item"
+        self.btn_print.setEnabled(sheet_available)
+        (self.btn_print if wanted == "sheet" else self.btn_item).setChecked(True)
 
         total = max(0, total)
         index = min(max(0, index), max(0, total - 1))
@@ -300,9 +306,13 @@ class PreviewPanel(QWidget):
         self.spin_navigation.setEnabled(enabled)
         self.btn_previous.setEnabled(enabled and index > 0)
         self.btn_next.setEnabled(enabled and index + 1 < total)
-        self.cbo_preview_mode.setToolTip(
-            tr("Visualize o cartão da Página 1 ou o organograma completo.") if organogram else
-            tr("Visualize um item ou a folha final conforme a predefinição de impressão.")
+        self.btn_item.setToolTip(
+            tr("Ver o cartão da Página 1") if organogram else tr("Ver um item por vez")
+        )
+        self.btn_print.setToolTip(
+            tr("Ver o organograma completo") if organogram else
+            tr("Ver a folha como ela será impressa") if sheet_available else
+            tr("Escolha uma predefinição de impressão para ver a folha pronta")
         )
 
     def set_page_navigation(self, page_count: int, current_page: int):
@@ -330,7 +340,7 @@ class PreviewPanel(QWidget):
         self.preview_stack.setCurrentWidget(self.empty_library if empty else self.preview)
         self.navigation_widget.setVisible(not empty)
         self.cbo_models.setEnabled(not empty)
-        self.cbo_preview_mode.setEnabled(not empty)
+        self.btn_item.setEnabled(not empty)
         if empty:
             self.preview.set_message('')
             self.set_navigation('item', 0, 0, sheet_available=False)

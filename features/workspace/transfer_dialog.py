@@ -67,7 +67,7 @@ class TransferDialog(QDialog):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setIcon(themed_svg_icon(action_icon_path(glyph)))
             themed_style(button, graphite_sheet(NEUTRAL_STYLE + """
-                QPushButton { min-height: 32px; padding: 0 10px; }
+                QPushButton { min-height: 28px; padding: 0 10px; }
                 QPushButton:focus { border-color: @accent@; }
             """))
             install_backlight(button)

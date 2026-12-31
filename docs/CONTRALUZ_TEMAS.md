@@ -36,8 +36,8 @@ arquivo é o plano como foi seguido.
 
 **O motor** está em `core/backlight.py`:
 
-- `install_backlight(widget, active=, hover=, focus=, radius=,
-  active_on_focus=)`: botões e combos fechados. A luz fica atrás do
+- `install_backlight(widget, active=, hover=, focus=, radius=)`:
+  botões e combos fechados. A luz fica atrás do
   controle, aparece em 400 ms e some em 240 ms. O foco só acende quando vem
   do teclado. Um grupo `QFrame` com a propriedade `active` também acende
   (ímã, botões de página).

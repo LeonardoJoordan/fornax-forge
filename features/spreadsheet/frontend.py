@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QFont, QTextCharFormat, QTextCursor
 from shiboken6 import isValid
 from core.backlight import install_backlight
+from core.control_sizes import BUTTON, FIELD
 from core.resources import action_icon_path, align_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style, theme_color, theme_manager
@@ -118,7 +119,7 @@ class SheetMark(QLabel):
     def __init__(self):
         super().__init__()
         self.setObjectName('sheetMark')
-        self.setFixedSize(34, 34)
+        self.setFixedSize(FIELD, FIELD)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         theme_manager().changed.connect(self.refresh)
         self.refresh()
@@ -162,7 +163,7 @@ def install_frontend(panel):
     heading.setObjectName('sheetHeading')
     heading.setFixedHeight(58)
     head = QHBoxLayout(heading)
-    head.setContentsMargins(14, 10, 14, 10)
+    head.setContentsMargins(14, 11, 14, 10)  # o Qt desconta 1 px da linha de baixo
     head.setSpacing(10)
     head.addWidget(SheetMark())
     title = QLabel(tr('Dados para o modelo'))
@@ -278,7 +279,7 @@ def install_frontend(panel):
         button = QPushButton()
         button.setObjectName('sheetSquare')
         button.setCheckable(True)
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         button.setToolTip(tooltip)
         button.setIcon(themed_svg_icon(align_icon_path(asset_name)))
         button.setIconSize(QSize(14, 14))
@@ -368,7 +369,7 @@ def install_frontend(panel):
     image_path = QLineEdit()
     image_path.setObjectName('dynamicImageDirectory')
     image_path.setReadOnly(True)
-    image_path.setFixedHeight(34)
+    image_path.setFixedHeight(FIELD)
     image_path.setPlaceholderText(tr('Selecione a pasta que contém as imagens'))
     image_path.setToolTip(tr('Pasta usada para localizar os arquivos indicados na tabela'))
     image_button = QPushButton()
@@ -376,7 +377,7 @@ def install_frontend(panel):
     image_button.setObjectName('outputFolderBrowse')
     image_button.setIcon(themed_svg_icon(action_icon_path('library')))
     image_button.setIconSize(QSize(18, 18))
-    image_button.setFixedSize(30, 30)
+    image_button.setFixedSize(BUTTON, BUTTON)
     image_button.setToolTip(tr('Selecionar pasta de imagens'))
     install_backlight(image_button, radius=6)
     image_row.addWidget(image_path, 1)
@@ -481,8 +482,8 @@ def install_frontend(panel):
     cell_editor.textChanged.connect(update_from_formula)
     update_state()
     themed_style(panel, graphite_sheet(SHEET_STYLE, SHEET_GRAPHITE))
-    image_path.setFixedHeight(34)
-    image_button.setFixedSize(30, 30)
+    image_path.setFixedHeight(FIELD)
+    image_button.setFixedSize(BUTTON, BUTTON)
 
 
 SHEET_STYLE = """
@@ -513,7 +514,7 @@ QFrame#dynamicImageFooter { background: @surface@; border: none; border-top: 1px
 QLabel#dynamicImageStatus { color: @muted@; font-size: 12px; }
 QPushButton#sheetSquare, QPushButton#sheetLineAction {
  background: @button@; color: @text@; border: 1px solid transparent; border-radius: 7px;
- padding: 0 8px; min-height: 30px; max-height: 30px; font-weight: 500;
+ padding: 0 8px; min-height: 28px; max-height: 28px; font-weight: 500;
 }
 QPushButton#sheetSquare {
  padding: 0; min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px;
@@ -528,7 +529,7 @@ QPushButton#sheetSquare:pressed, QPushButton#sheetLineAction:pressed {
 QPushButton#sheetSquare:disabled, QPushButton#sheetLineAction:disabled { color: @disabled@; background: @surface@; }
 QSpinBox {
  background: @field@; color: @text@; border: 1px solid @border@; border-radius: 7px;
- padding: 0 5px; min-height: 30px; max-height: 30px;
+ padding: 0 5px; min-height: 32px; max-height: 32px;
 }
 QSpinBox::up-button, QSpinBox::down-button {
  subcontrol-origin: border; width: 18px; background: @button@; border: none;

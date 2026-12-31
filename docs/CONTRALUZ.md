@@ -31,6 +31,28 @@ desenho e já incluem os ajustes de `graphite_sheet`. Cor fixa só quando o
 QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
 (Tab), mesmo que o QSS mostre a borda também ao clicar.
 
+**Mudanças pedidas pelo usuário em 2026-12-30**, que valem mais que o
+histórico abaixo:
+
+- **Listas (`QComboBox`) só acendem com o mouse em cima.** Antes ficavam
+  acesas enquanto selecionadas, inclusive ao abrir o programa. Vale para as da
+  tela inicial e a de tamanhos do editor. Depois do clique, a borda também
+  volta ao normal; só com o Tab ela mostra a linha, sem luz
+  (`[keyboardFocus="true"]` no QSS).
+- **Botões de ligar e desligar com a luz a 60%** (`TOGGLE_STRENGTH`), em todos
+  os estados, inclusive no editor, no ímã e nas páginas. O programa reconhece
+  esses botões sozinho. Só a luz muda, nunca a borda. Frente, Verso, Item e
+  Impressão chegaram a ficar com 40%. As cores são as de "Habilitar link"
+  (`TOGGLE_STYLE`, em `core/themes.py`).
+- **Itens por folha e Ladrilhos** deixaram o verde e usam essas mesmas cores,
+  com o visto. **Margem de sangria e Marcas de corte** acendem também com o mouse,
+  e o painel desenha a luz deles (`host=`), porque o grupo a cortava nos lados.
+
+- **"Gerar material" saiu da contraluz** e ganhou letras em brasa
+  (`core/neon_button.py`). No botão só a letra muda. A luz de trás voltou no
+  mesmo dia, a pedido do usuário, mas é outra: `EmberLight`, uma luz de brasa,
+  no ritmo da letra. Não instalar `install_backlight` nele.
+
 ## Regras
 
 1. **Só botões.** Nunca `QFrame`, painel, grupo ou área de rolagem: o efeito
@@ -66,7 +88,7 @@ QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
   marcáveis da barra superior, com `hover=None` (o hover deles só muda o
   fundo).
 - `features/generator/tiling_panel.py` (~linhas 449 e 464): `_mode_button`
-  com `active='success'`; `_option_button` com o padrão.
+  com `active='success'` (até 2026-12-30); `_option_button` com o padrão.
 - `features/workspace/import_models_dialog.py` (~linha 66): botões marcáveis.
 
 **Fase 2 — os quatro botões de criação do editor** (`insertAction`,

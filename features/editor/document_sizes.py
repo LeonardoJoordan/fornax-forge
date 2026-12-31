@@ -77,11 +77,11 @@ class DocumentSizeControls(QWidget):
         self.refresh_icons()
         # Esta faixa tem a altura dos controles e cortaria a luz: ela desenha
         # a luz deles (ver install_backlight, ``host``).
-        from core.backlight import HOVER_LIGHT, install_backlight
+        from core.backlight import install_backlight
         for button in (self.portrait, self.landscape, self.square):
             button.setProperty('lightToggle', True)
             install_backlight(button, radius=6, host=self)
-        install_backlight(self.combo, active=HOVER_LIGHT, radius=7, active_on_focus=True, host=self)
+        install_backlight(self.combo, radius=7, host=self)
         from .frontend import _connect_theme_callback
         _connect_theme_callback(self, lambda: self.refresh_icons())
         self.combo.activated.connect(self.choose_preset)
