@@ -30,7 +30,8 @@ Regras:
   também esmaece, use ``setOpacity`` do próprio efeito no lugar de
   ``QGraphicsOpacityEffect``.
 - A luz sai uns 8 px do controle; se o pai não tiver essa folga, ela é
-  cortada.
+  cortada. Nesse caso, ``host`` indica quem a desenha. Nos botões das janelas
+  (``QDialogButtonBox``: OK, Cancelar, Salvar...) isso é automático.
 - Custo: ~0,1 ms por repintura com a luz acesa; parado, nada.
 """
 from PySide6.QtCore import (
@@ -40,8 +41,8 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 from PySide6.QtWidgets import (
-    QAbstractButton, QComboBox, QGraphicsEffect, QMenu, QStyle, QStyledItemDelegate,
-    QStyleOptionViewItem,
+    QAbstractButton, QComboBox, QDialogButtonBox, QGraphicsEffect, QMenu, QStyle,
+    QStyledItemDelegate, QStyleOptionViewItem,
 )
 
 from shiboken6 import isValid
@@ -75,11 +76,8 @@ LIGHT_THEME_GAIN = 1.6
 # Papéis só da luz, sem entrada no JSON dos temas: no Grafite, as cores
 # aprovadas; nos outros, um papel do próprio tema.
 _GLOWS = {
-    'glow_primary': ('#C49A45', 'accent'),
-    'glow_primary_hover': ('#E0B866', 'accent_hover'),
-    'glow_primary_focus': ('#F1DDA6', 'accent_hover'),
+    'glow_primary_focus': ('glow_hover', 'accent_hover'),
     'glow_focus': ('#78B8FA', 'accent'),
-    'glow_confirm': ('#C49A45', 'border_strong'),
     'glow_cancel': ('glow_hover', 'danger'),
 }
 
@@ -334,6 +332,18 @@ class _HostedLights(QGraphicsEffect):
         return rect.adjusted(-MARGIN, -MARGIN, MARGIN, MARGIN)
 
     def draw(self, painter):
+        host = self.parent()
+        # Botões apagados (barras refeitas, por exemplo) saem da lista.
+        self.lights = [light for light in self.lights
+                       if isValid(light) and light._ready and isValid(light.control)]
+        if isinstance(host, QDialogButtonBox):
+            # A faixa dos botões das janelas é transparente: a luz vai por
+            # baixo, como nos botões soltos, e o texto não passa por uma
+            # imagem, que mudaria o contorno das letras.
+            for light, rect in self.visible_lights(host):
+                light.paint_light(painter, rect)
+            self.drawSource(painter)
+            return
         # Primeiro o conteúdo, depois a luz com um recorte no formato do
         # controle: um widget entre o contêiner e o botão (a faixa em volta
         # dele) pode ter fundo próprio, que cobriria a luz nas laterais.
@@ -342,15 +352,7 @@ class _HostedLights(QGraphicsEffect):
         offset = QPoint()
         pixmap = self.sourcePixmap(Qt.CoordinateSystem.LogicalCoordinates, offset)
         painter.drawPixmap(offset, pixmap)
-        host = self.parent()
-        # Botões apagados (barras refeitas, por exemplo) saem da lista.
-        self.lights = [light for light in self.lights
-                       if isValid(light) and light._ready and isValid(light.control)]
-        for light in self.lights:
-            control = light.control
-            if not control.isVisible():
-                continue
-            rect = QRectF(QRect(control.mapTo(host, QPoint(0, 0)), control.size()))
+        for light, rect in self.visible_lights(host):
             outside = QPainterPath()
             outside.addRect(rect.adjusted(-MARGIN, -MARGIN, MARGIN, MARGIN))
             inside = QPainterPath()
@@ -359,6 +361,23 @@ class _HostedLights(QGraphicsEffect):
             painter.setClipPath(outside.subtracted(inside), Qt.ClipOperation.IntersectClip)
             light.paint_light(painter, rect)
             painter.restore()
+
+    def visible_lights(self, host):
+        """Cada luz com o lugar do controle dela dentro do contêiner."""
+        return [(light, QRectF(QRect(light.control.mapTo(host, QPoint(0, 0)), light.control.size())))
+                for light in self.lights if light.control.isVisible()]
+
+
+# Faixas de botões das janelas com luz. Várias são criadas pelo próprio Qt (as
+# perguntas prontas, por exemplo): sem uma referência aqui, o Python solta os
+# objetos delas com a janela ainda aberta, e a luz some.
+_button_boxes = []
+
+
+def _keep_button_box(box):
+    """Guarda a faixa até o Qt a destruir; as já destruídas saem da lista."""
+    _button_boxes[:] = [kept for kept in _button_boxes if isValid(kept) and kept is not box]
+    _button_boxes.append(box)
 
 
 def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None,
@@ -375,7 +394,13 @@ def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None
     o pai imediato é justo demais e a cortaria. O controle fica sem efeito
     próprio, então pode ter outro (por exemplo, de opacidade); ``setOpacity``
     não o esmaece. Depois de hospedada, a luz continua no mesmo contêiner.
+    Os botões de um ``QDialogButtonBox`` usam a própria faixa, que tem a altura
+    deles, sem precisar pedir.
     """
+    box = control.parentWidget()
+    if host is None and isinstance(box, QDialogButtonBox):
+        host = box
+        _keep_button_box(box)
     effect = getattr(control, '_fornax_hosted_light', None)
     if effect is None and host is not None:
         if isinstance(control.graphicsEffect(), Backlight):
@@ -394,6 +419,15 @@ def install_backlight(control, *, active='accent', hover=HOVER_LIGHT, focus=None
     effect.sync_theme()
     effect.refresh()
     return effect
+
+
+def install_primary_light(control, **options):
+    """A luz dos botões principais, os amarelos do Grafite: a mesma em todos.
+
+    Branca, com o mouse ou com o Tab. O fundo não muda; o QSS de cada tela mostra a
+    linha fina (decisão do usuário, 2027-01-01).
+    """
+    return install_backlight(control, active=HOVER_LIGHT, focus='glow_primary_focus', **options)
 
 
 def lit_lists():

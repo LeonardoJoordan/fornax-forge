@@ -12,7 +12,7 @@ from core.i18n import tr, current_locale
 from core.themes import graphite_sheet, is_light_theme, sheet_color, themed_style, theme_manager
 from core.backlight import install_backlight
 from core.control_sizes import FIELD
-from core.dialog_buttons import NEUTRAL_STYLE, style_dialog_button_box
+from core.dialog_buttons import style_dialog_button_box, style_neutral
 from core.starter_templates import (starter_catalog, model_from_starter, organogram_from_starter,
                                     blank_model_document, LONG_TEXT_PAGE_MM)
 from core.organogram import board_bounds, UNITS_PER_MM
@@ -388,8 +388,7 @@ class StarterDialog(QDialog):
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Usar modelo") if kind == "model" else tr("Usar estrutura"))
         self.back_button = self.buttons.addButton(tr("Voltar"), QDialogButtonBox.ButtonRole.ResetRole)
         self.back_button.setIcon(themed_svg_icon(navigation_icon_path('chevron-back'), 'icon'))
-        themed_style(self.back_button, graphite_sheet(NEUTRAL_STYLE))
-        install_backlight(self.back_button)
+        style_neutral(self.back_button)
         self.back_button.setToolTip(tr("Voltar à escolha do tipo de modelo"))
         self.back_button.clicked.connect(self.show_type_page)
         style_dialog_button_box(self.buttons)

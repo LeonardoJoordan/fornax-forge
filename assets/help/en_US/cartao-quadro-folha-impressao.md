@@ -11,8 +11,8 @@ It separates the size of the elements from the size of the complete material and
 1. Draw the card on Page 1.
 2. Set its width in the blocks and arrange the board.
 3. Check the suggested size of the composition.
-4. On the main screen, open **File → Configure output** and choose **Items per sheet** or **Tiles**. The green button shows the active mode.
-5. Choose the sheet and the final size. **Items per sheet** arranges whole items on the sheet; **Tiles** divides the drawing into parts for assembly. The mode does not change automatically when you change the measurements. In an organization chart, the whole composition is the output item: this mode does not separate the inner cards into individual files.
+4. On the main screen, open **File → Configure output** and choose **Items per sheet** or **Tiles**. The button with the check mark shows the active mode.
+5. Choose the sheet and the final size. **Items per sheet** arranges whole items on the sheet, always centered; **Tiles** divides the drawing into parts for assembly. The mode does not change automatically when you change the measurements. In an organization chart, the whole composition is the output item: this mode does not separate the inner cards into individual files.
 6. In **Tiles**, drag the drawing on the map to adjust its position. The sheets stay still while you drag; when you release, the program works out the arrangement again.
 7. Use **Restore original size** to go back to the template dimensions without having to remember the previous measurements.
 

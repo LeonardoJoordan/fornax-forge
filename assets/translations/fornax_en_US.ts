@@ -875,7 +875,7 @@
     <message>
       <location filename="../../features/workspace/main_window.py" line="1450" />
       <source>Gerando… Aguarde</source>
-      <translation>Generating… Please wait</translation>
+      <translation>Generating…</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="159" />

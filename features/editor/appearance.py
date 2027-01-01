@@ -17,6 +17,7 @@ QFrame#compact[focused="true"], QPushButton[insertAction="true"]:focus,
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus, QTextEdit:focus {
  border-color: #78B8FA;
 }
+QPushButton#primary:enabled:hover, QFrame#saveButtonGroup:hover { border-color: #EEF2F7; }
 QFrame#saveButtonGroup { background: #D3A64F; border-color: #D3A64F; }
 QFrame#saveButtonGroup QPushButton#saveMain { background: #D3A64F; color: #0E1622; }
 QFrame#saveButtonGroup QPushButton#saveMain:hover { background: #E0B866; }

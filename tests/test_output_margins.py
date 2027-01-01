@@ -42,7 +42,10 @@ class OutputMarginsTest(unittest.TestCase):
                                          QPointF(total * UNITS_PER_MM, total * UNITS_PER_MM))
                     else:
                         self.assertEqual(panel.assembler.edge_reserve_mm, total)
-                        self.assertEqual((panel.assembler.margin_left_mm, panel.assembler.margin_top_mm), (total, total))
+                        # O bloco fica no centro, mesmo salvo em outra posição.
+                        block = panel.assembler.cols * 100, panel.assembler.rows * 140
+                        self.assertEqual((panel.assembler.margin_left_mm, panel.assembler.margin_top_mm),
+                                         ((210 - block[0]) / 2, (297 - block[1]) / 2))
                         production = build_imposition_plan([({}, {})], dialog.get_imposition_settings())
                         self.assertEqual(production.assembler.edge_reserve_mm, total)
                         self.assertEqual(production.capacity, panel.assembler.capacity)

@@ -83,17 +83,16 @@ class BacklightTest(unittest.TestCase):
 
     def test_graphite_keeps_the_approved_glow_colors(self):
         # O laranja do Grafite virou o dourado do Marinho (2026-12-17).
-        expected = {'glow_hover': '#96accc', 'glow_primary': '#c49a45',
-                    'glow_primary_hover': '#e0b866', 'glow_primary_focus': '#f1dda6',
-                    'glow_focus': '#78b8fa', 'glow_confirm': '#c49a45', 'glow_cancel': '#96accc'}
+        # Os botões amarelos têm a mesma luz branca dos outros desde 2027-01-01.
+        expected = {'glow_hover': '#96accc', 'glow_primary_focus': '#96accc',
+                    'glow_focus': '#78b8fa', 'glow_cancel': '#96accc'}
         for role, color in expected.items():
             self.assertEqual(_color(role).name(), color, role)
 
     def test_other_themes_take_the_glow_from_their_own_colors(self):
         for theme_id in ('carbon', 'light'):
             theme_manager().select(theme_id)
-            for role, source in (('glow_primary_hover', 'accent_hover'),
-                                 ('glow_confirm', 'border_strong'), ('glow_cancel', 'danger')):
+            for role, source in (('glow_primary_focus', 'accent_hover'), ('glow_cancel', 'danger')):
                 self.assertEqual(_color(role), _color(source), (theme_id, role))
         self.assertEqual(_color('glow_hover'), _color('border_strong'))  # claro: halo da borda
         theme_manager().select('carbon')

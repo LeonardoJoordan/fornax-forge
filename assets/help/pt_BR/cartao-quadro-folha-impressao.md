@@ -11,8 +11,8 @@ Separar o tamanho dos elementos do tamanho do material completo e da forma de im
 1. Desenhe o cartão na Página 1.
 2. Defina sua largura nos blocos e organize o quadro.
 3. Confira o tamanho sugerido da composição.
-4. Na tela principal, abra **Arquivo → Configurar saída** e escolha **Itens por folha** ou **Ladrilhos**. O botão verde indica o modo ativo.
-5. Escolha a folha e o tamanho final. **Itens por folha** organiza os itens completos na folha; **Ladrilhos** divide o desenho em partes para montagem. O modo não muda automaticamente quando você altera as medidas. No organograma, a composição inteira é o item de saída: esse modo não separa os cartões internos em arquivos individuais.
+4. Na tela principal, abra **Arquivo → Configurar saída** e escolha **Itens por folha** ou **Ladrilhos**. O botão com o visto indica o modo ativo.
+5. Escolha a folha e o tamanho final. **Itens por folha** organiza os itens completos na folha, sempre centralizados; **Ladrilhos** divide o desenho em partes para montagem. O modo não muda automaticamente quando você altera as medidas. No organograma, a composição inteira é o item de saída: esse modo não separa os cartões internos em arquivos individuais.
 6. Em **Ladrilhos**, arraste o desenho no mapa para ajustar sua posição. As folhas ficam paradas durante o arraste; ao soltar, o programa recalcula a distribuição.
 7. Use **Restaurar tamanho original** para voltar às dimensões do modelo sem precisar lembrar as medidas anteriores.
 

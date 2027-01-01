@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QLabel, QSpacerItem, QSizePolicy,
 )
 
-from core.backlight import install_backlight
+from core.backlight import install_backlight, install_primary_light
 from core.macos import IS_MACOS
 from core.resources import state_icon_path
 from core.theme_icons import themed_svg_icon
@@ -263,8 +263,8 @@ QPushButton {
     text-align: center;
     font-weight: 600;
 }
-QPushButton:hover { background: @accent_hover@; border-color: @accent_hover@; }
-QPushButton:pressed { background: @accent@; border-color: @border_strong@; }
+QPushButton:hover { background: @accent@; border-color: @border_strong@; }
+QPushButton:pressed { background: @accent_hover@; border-color: @border_strong@; }
 QPushButton:disabled {
     background: @surface@;
     color: @disabled@;
@@ -315,17 +315,23 @@ QPushButton:disabled { background: @surface@; color: @disabled@; border-color: @
 """
 
 
-_PRIMARY = graphite_sheet(ACCEPT_STYLE, """
+PRIMARY_SHEET = graphite_sheet(ACCEPT_STYLE, """
 QPushButton:enabled { background: #D3A64F; border-color: #D3A64F; color: #0E1622; }
-QPushButton:enabled:hover { background: #E0B866; border-color: #E0B866; }
-QPushButton:enabled:pressed { background: #C49A45; border-color: #C49A45; }
-QPushButton:enabled:focus { border: 2px solid #F1DDA6; }
+QPushButton:enabled:hover, QPushButton:enabled:focus { border-color: #EEF2F7; }
+QPushButton:enabled:pressed { background: #C49A45; }
 """)
 _SECONDARY = graphite_sheet(CANCEL_STYLE, """
 QPushButton:enabled:hover { color: #EEF2F7; background: #383F4C; border-color: #636F83; }
 QPushButton:enabled:pressed { color: #EEF2F7; background: #284A73; }
 QPushButton:enabled:focus { border-color: #78B8FA; }
 """)
+
+
+def style_neutral(button, extra=''):
+    """Botão que não confirma nem cancela, com a linha e a luz de foco dos demais."""
+    themed_style(button, graphite_sheet(
+        NEUTRAL_STYLE + extra, 'QPushButton:enabled:focus { border-color: #78B8FA; }'))
+    install_backlight(button, focus='glow_focus')
 
 
 def style_action_pair(accept_buttons, cancel_buttons):
@@ -340,12 +346,11 @@ def style_action_pair(accept_buttons, cancel_buttons):
         button.setIcon(QIcon())
         themed_style(
             button,
-            _PRIMARY if button in accept_buttons else _SECONDARY,
+            PRIMARY_SHEET if button in accept_buttons else _SECONDARY,
         )
         # Cores das bordas de cada estado (ver _GLOWS em core/backlight.py).
         if button in accept_buttons:
-            install_backlight(button, active='glow_confirm', hover='glow_primary_hover',
-                              focus='glow_primary_focus')
+            install_primary_light(button)
         else:
             install_backlight(button, active='border_strong', hover='glow_cancel', focus='glow_focus')
 
@@ -378,8 +383,24 @@ def style_dialog_button_box(button_box):
 
 
 
+_EQUAL_CHOICES = 'fornaxEqualChoices'
+
+
+def style_equal_choices(message_box):
+    """Nenhuma resposta em dourado: só o foco marca a opção padrão.
+
+    É o padrão da pergunta ao fechar no X, usado também depois de salvar. A marca
+    fica na janela porque o estilo é reaplicado quando ela aparece.
+    """
+    message_box.setProperty(_EQUAL_CHOICES, True)
+    style_message_box(message_box)
+
+
 def style_message_box(message_box):
     """Aplica o padrão depois que todos os botões da QMessageBox existirem."""
+    if message_box.property(_EQUAL_CHOICES):
+        style_action_pair([], message_box.buttons())
+        return
     accept_roles = {
         QMessageBox.ButtonRole.AcceptRole,
         QMessageBox.ButtonRole.YesRole,
@@ -404,8 +425,7 @@ def style_message_box(message_box):
               if button not in accepts and button not in cancels]
     for button in others:
         button.setIcon(QIcon())
-        themed_style(button, graphite_sheet(NEUTRAL_STYLE))
-        install_backlight(button)
+        style_neutral(button)
     buttons = accepts + cancels + others
     if buttons:
         width = max(96, *(button.sizeHint().width() for button in buttons))

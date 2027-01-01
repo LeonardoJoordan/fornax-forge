@@ -1,5 +1,6 @@
 from core.backlight import (
     BACKLIGHT_THEMES, HOVER_LIGHT, BacklightDelegate, BacklightMenu, install_backlight,
+    install_primary_light,
 )
 from core.control_sizes import BUTTON, COMPACT, EDITOR_FIELD
 from core.spinbox_buttons import hide_spin_buttons
@@ -98,7 +99,8 @@ QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton:disabled { color: @disabled@; background: @surface@; }
 QPushButton#pageAdd { padding: 0; min-height: 28px; max-height: 28px; }
-QPushButton#primary { background: @accent@; color: @on_accent@; border: none; padding: 5px 10px; }
+QPushButton#primary { background: @accent@; color: @on_accent@; border-color: @accent@; }
+QPushButton#primary:enabled:hover { background: @accent@; border-color: @border_strong@; }
 QFrame#pageSelector { background: transparent; }
 QFrame#pageButton { background: transparent; border: 1px solid @border@; border-radius: 6px; }
 QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@;
@@ -109,6 +111,7 @@ QFrame#pageButton:hover { border-color: @border_strong@; }
 QFrame#pageButton[active="true"] { border-color: @accent@; }
 QFrame#pageButton[active="true"] QPushButton { background: @selection@; }
 QFrame#saveButtonGroup { background: @accent@; border: 1px solid @accent@; border-radius: 6px; }
+QFrame#saveButtonGroup:hover { border-color: @border_strong@; }
 QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0;
     min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#saveButtonGroup QPushButton:hover { background: @accent_hover@; }
@@ -501,12 +504,7 @@ def property_heading(layout, title, *, separated=False):
 
 
 def compact_sidebar_action(button):
-    content_height = 22 if button.objectName() == 'primary' else 20
-    themed_style(
-        button,
-        f'QPushButton {{ padding: 0 10px; min-height: {content_height}px; '
-        f'max-height: {content_height}px; }}',
-    )
+    themed_style(button, 'QPushButton { padding: 0 10px; min-height: 20px; max-height: 20px; }')
     button.setFixedHeight(COMPACT)
 
 
@@ -552,10 +550,10 @@ def centered_toggle_button(layout, button, host=None):
     return wrapper
 
 
-def square_control(button):
+def square_control(button, host=None):
     button.setProperty('squareControl', True)
     button.setFixedSize(BUTTON, BUTTON)
-    _light_toggle(button)
+    _light_toggle(button, host)
 
 
 def _centered_on_field(button):
@@ -703,8 +701,12 @@ def configure_editor_combo(combo):
         install_backlight(combo, radius=7)
 
 
-def outline_controls(prefix='shapeOutline'):
-    """Controles de contorno compartilhados pelas formas e pelo quadro."""
+def outline_controls(prefix='shapeOutline', host=None):
+    """Controles de contorno compartilhados pelas formas e pelo quadro.
+
+    ``host``: o bloco onde eles entram, que já desenha a luz dos outros botões.
+    Com um efeito próprio dentro dele, os botões ficariam em branco.
+    """
     controls, layout = column()
     layout.setContentsMargins(0, 0, 0, 0)
     controls.color = QLineEdit('#000000')
@@ -754,7 +756,8 @@ def outline_controls(prefix='shapeOutline'):
         button.setCheckable(True)
         button.setToolTip(tooltip)
         button.setAccessibleName(tooltip)
-        square_control(button)
+        # A faixa deles tem a altura dos botões: quem desenha a luz é o bloco.
+        square_control(button, host)
         group.addButton(button, index)
     buttons_layout.addStretch(1)
     buttons_layout.addWidget(controls.join_straight)
@@ -773,7 +776,7 @@ def outline_controls(prefix='shapeOutline'):
     return controls
 
 
-def corner_radius_controls(prefix='shape'):
+def corner_radius_controls(prefix='shape', host=None):
     """Mesmo painel de quatro cantos, ícones e vínculo em formas e conjuntos."""
     rectangle_radius, rectangle_radius_layout = column()
     rectangle_radius_layout.setContentsMargins(0, 0, 0, 0)
@@ -785,7 +788,7 @@ def corner_radius_controls(prefix='shape'):
     sync_radii.setCheckable(True)
     sync_radii.setChecked(True)
     sync_radii.setToolTip(tr('Sincronizar o arredondamento dos quatro cantos'))
-    square_control(sync_radii)
+    square_control(sync_radii, host)
     def refresh_radius_sync_icon(checked):
         asset_name = 'lock ratio' if checked else 'unlock ratio'
         sync_radii.setIcon(themed_svg_icon(action_icon_path(asset_name)))
@@ -1356,7 +1359,7 @@ def install_frontend(w):
     outline_enabled.setObjectName('shapeOutlineEnabled')
     outline_enabled.setCheckable(True)
     outline_toggle_container = centered_toggle_button(shape_layout, outline_enabled)
-    outline_details = outline_controls()
+    outline_details = outline_controls(host=shape_layout.parentWidget())
     outline_color = outline_details.color
     outline_alpha = outline_details.alpha
     outline_swatch = outline_details.swatch
@@ -1366,7 +1369,7 @@ def install_frontend(w):
     join_straight = outline_details.join_straight
     join_round = outline_details.join_round
     join_field = outline_details.join_field
-    rectangle_radius = corner_radius_controls()
+    rectangle_radius = corner_radius_controls(host=shape_layout.parentWidget())
     sync_radii = rectangle_radius.sync
     corner_spins = rectangle_radius.spins
     refresh_radius_sync_icon = rectangle_radius.refresh_sync_icon
@@ -1654,6 +1657,7 @@ def install_frontend(w):
     mask_finish.setObjectName('primary')
     for button in (mask_edit, mask_remove, mask_cancel, mask_finish):
         compact_sidebar_action(button)
+    install_primary_light(mask_finish, radius=6, host=mask_controls)
     mask_session_actions.addWidget(mask_cancel, 1)
     mask_session_actions.addWidget(mask_finish, 1)
     mask_layout.addWidget(mask_details)
@@ -2145,11 +2149,15 @@ def install_frontend(w):
     save_layout.addWidget(w.btn_save_security)
     footer.addWidget(save_group)
     w.save_button_group = save_group
+    # Um botão só, com duas metades: a linha e a luz ficam em volta dele inteiro.
+    install_primary_light(save_group, radius=6)
     w.refresh_protection_control()
     page_selector = QFrame(footer_bar)
     page_selector.setObjectName('pageSelector')
     page_layout = QHBoxLayout(page_selector)
-    page_layout.setContentsMargins(PAGE_GLOW, 5, PAGE_GLOW, 5)
+    # O seletor ocupa a altura do rodapé, para a luz não ser cortada.
+    page_margin = (footer_bar.height() - BUTTON) // 2
+    page_layout.setContentsMargins(PAGE_GLOW, page_margin, PAGE_GLOW, page_margin)
     page_layout.setSpacing(6)
 
     def show_page_menu(page_id, anchor):
@@ -2243,8 +2251,7 @@ def install_frontend(w):
         widgets = [page_layout.itemAt(i).widget() for i in range(page_layout.count())]
         width = sum(widget.sizeHint().width() for widget in widgets)
         width += page_layout.spacing() * max(0, len(widgets) - 1) + 2 * PAGE_GLOW
-        height = max((widget.sizeHint().height() for widget in widgets), default=34) + 10
-        page_selector.resize(width, height)
+        page_selector.resize(width, footer_bar.height())
         if hasattr(w, '_footer_save_alignment'):
             w._footer_save_alignment.schedule()
         w.refresh_board_context()

@@ -74,8 +74,8 @@ a uma máscara acompanham sua forma, mantendo o conjunto no mesmo plano.
 A opção de posição nas propriedades continua disponível e acompanha essa ordem.
 
 Em **Arquivo → Configurar saída**, escolha **Itens por folha** ou **Ladrilhos**.
-O botão verde indica o modo ativo; mudar as medidas não alterna o modo automaticamente.
-Itens por folha organiza itens completos; Ladrilhos divide o desenho para montagem.
+O botão com o visto indica o modo ativo; mudar as medidas não alterna o modo automaticamente.
+Itens por folha organiza itens completos, sempre no centro da folha; Ladrilhos divide o desenho para montagem.
 O ladrilhamento funciona
 tanto com organogramas quanto com páginas comuns, inclusive modelos de duas páginas.
 Escolha o papel (ou medidas personalizadas), a orientação e, se desejar,
@@ -101,7 +101,7 @@ descendo uma linha por vez. Os PDFs também identificam suas páginas como A1,
 B1, A2 etc., inclusive quando não há marcas impressas.
 
 O **Mapa das folhas** mostra as divisões e permite selecionar uma parte.
-Os limites das folhas aparecem com linhas tracejadas finas. Arraste o desenho
+Os limites das folhas aparecem com linhas tracejadas finas. Em Ladrilhos, arraste o desenho
 para reposicioná-lo: as folhas ficam paradas durante o arraste e, ao soltar,
 o programa recalcula a distribuição. A quantidade de páginas acompanha a mudança.
 Em organogramas, o tamanho planejado

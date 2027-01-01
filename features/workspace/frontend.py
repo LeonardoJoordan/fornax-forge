@@ -14,7 +14,7 @@ from core.branding import APP_DISPLAY_NAME
 from core.control_sizes import BUTTON, FIELD
 from core.resources import action_icon_path, app_icon_path, navigation_icon_path, state_icon_path
 from core.theme_icons import themed_svg_icon
-from core.backlight import HOVER_LIGHT, BacklightDelegate, install_backlight
+from core.backlight import HOVER_LIGHT, BacklightDelegate, install_backlight, install_primary_light
 from core.themes import (
     MENU_STYLE, graphite_sheet, keep_fixed_size, themed_style, themed_window, theme_manager,
 )
@@ -111,7 +111,10 @@ QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton:pressed, QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton:disabled { color: @disabled@; background: @surface@; }
 QPushButton#primary { padding: 4px 8px; background: @accent@; border-color: @accent@; color: @on_accent@; font-weight: 600; }
-QPushButton#primary:hover { background: @accent_hover@; }
+/* A cor do botão principal não muda com o mouse; ele só ganha a linha e a luz. */
+QPushButton#primary:enabled:hover { background: @accent@; border-color: @border_strong@; }
+QPushButton#primary:enabled:pressed { background: @accent_hover@; }
+QWidget#outputControls QPushButton#primary { font-size: 13px; }  /* "Gerar material" */
 QPushButton#danger { color: @danger@; }
 QPushButton#outputFolderBrowse {
     padding: 0; min-width: 28px; max-width: 28px;
@@ -223,7 +226,7 @@ QListView#workspaceComboOptions[backlit="true"]::item:hover {
     background: transparent; border-color: transparent;
 }
 QPushButton#primary:enabled { color: #0E1622; background: #D3A64F; border-color: #D3A64F; }
-QPushButton#primary:enabled:hover { background: #E0B866; }
+QPushButton#primary:enabled:hover { background: #D3A64F; border-color: #EEF2F7; }
 QPushButton#primary:enabled:pressed { background: #C49A45; }
 QPushButton#primary:disabled { color: #919AAA; background: #2D323D; border-color: #333944; }
 QProgressBar::chunk { background: #D3A64F; }
@@ -712,10 +715,8 @@ def install_frontend(window):
                    *preview.findChildren(QPushButton, 'previewPrevious'),
                    *preview.findChildren(QPushButton, 'previewNext')):
         install_backlight(button, radius=6)
-    install_backlight(preview.btn_create_model, active='glow_primary', hover='glow_primary_hover',
-                      focus='glow_primary_focus', radius=6)
-    # "Gerar material" não tem a contraluz: só as letras dele esquentam
-    # (core/neon_button.py).
+    for button in (preview.btn_create_model, window.btn_generate_cards):
+        install_primary_light(button, radius=6)
     # Reaplica as dimensões depois do QSS e a cada troca de tema: no Qt,
     # padding e borda alteram as restrições durante o polimento do estilo.
     for control in (preview.cbo_models, window.txt_output_path, window.cbo_export_format,

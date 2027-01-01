@@ -11,8 +11,8 @@ Separar el tamaño de los elementos del tamaño del material completo y de la fo
 1. Dibuje la tarjeta en la Página 1.
 2. Defina su ancho en los bloques y organice el cuadro.
 3. Compruebe el tamaño sugerido de la composición.
-4. En la pantalla principal, abra **Archivo → Configurar salida** y elija **Elementos por hoja** o **Mosaico**. El botón verde indica el modo activo.
-5. Elija la hoja y el tamaño final. **Elementos por hoja** organiza los elementos completos en la hoja; **Mosaico** divide el dibujo en partes para el montaje. El modo no cambia automáticamente cuando usted cambia las medidas. En el organigrama, la composición entera es el elemento de salida: este modo no separa las tarjetas interiores en archivos individuales.
+4. En la pantalla principal, abra **Archivo → Configurar salida** y elija **Elementos por hoja** o **Mosaico**. El botón con la marca de verificación indica el modo activo.
+5. Elija la hoja y el tamaño final. **Elementos por hoja** organiza los elementos completos en la hoja, siempre centrados; **Mosaico** divide el dibujo en partes para el montaje. El modo no cambia automáticamente cuando usted cambia las medidas. En el organigrama, la composición entera es el elemento de salida: este modo no separa las tarjetas interiores en archivos individuales.
 6. En **Mosaico**, arrastre el dibujo en el mapa para ajustar su posición. Las hojas no se mueven durante el arrastre; al soltar, el programa vuelve a calcular la distribución.
 7. Use **Restaurar tamaño original** para volver a las dimensiones de la plantilla sin tener que recordar las medidas anteriores.
 

@@ -48,7 +48,12 @@ class TileMap(QWidget):
         self._moved = False
         self._translation = QPointF()
         self.setMinimumSize(280, 300)
-        self.setToolTip(tr("Arraste o desenho para ajustar sua posição nas folhas."))
+        self.set_movable(True)
+
+    def set_movable(self, movable):
+        """Só em Ladrilhos o desenho muda de lugar; nos itens por folha, fica no centro."""
+        self.movable = movable
+        self.setToolTip(tr("Arraste o desenho para ajustar sua posição nas folhas.") if movable else '')
 
     @property
     def message(self):
@@ -182,8 +187,7 @@ class TileMap(QWidget):
         self._paint_bleed(painter)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if self.assembler and self.assembler.crop_marks:
-            # A mesma geometria da geração; as marcas acompanham os cartões no
-            # arraste, enquanto a folha e o seu limite de recorte ficam parados.
+            # A mesma geometria da geração.
             target, scene = self.image_rect(), self.scene_bounds()
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
@@ -191,7 +195,6 @@ class TileMap(QWidget):
             painter.translate(target.topLeft())
             painter.scale(target.width() / scene.width(), target.height() / scene.height())
             painter.translate(-scene.left(), -scene.top())
-            painter.translate(self._translation)
             self.assembler._draw_crop_marks(painter, self.assembler.cols, self.assembler.rows, preview=True)
             painter.restore()
         elif self.plan and self.plan.crop_marks:
@@ -223,7 +226,7 @@ class TileMap(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.has_layout and not self.sheet and self.image:
-            if self.map_rect(self.drawing_bounds()).contains(event.position()):
+            if self.movable and self.map_rect(self.drawing_bounds()).contains(event.position()):
                 self._drag_scene = self.scene_bounds()
                 self._drag_position = event.position()
                 self._moved = False
@@ -380,8 +383,8 @@ class TilingPanel(QWidget):
         settings = initial or {}
         self._mode = self._configuration_mode(settings)
         self._mode_settings = deepcopy(settings.get('mode_settings', {}))
-        self._positioned = bool(settings.get('positioned', settings.get('tiling', False)
-                                            and settings.get('layout_mode') != 'auto'))
+        self._positioned = self._movable() and bool(settings.get(
+            'positioned', settings.get('tiling', False) and settings.get('layout_mode') != 'auto'))
         self.plan = None
         self._base_image = None
         self._closing = False
@@ -584,6 +587,9 @@ class TilingPanel(QWidget):
                 pass
         return 'tiles' if not self.repeat else 'imposition'
 
+    def _movable(self):
+        return not self.automatic or self._mode == 'tiles'
+
     def _mode_button(self, text, mode):
         button = _ModeButton(text, mode)
         self.mode_buttons.addButton(button)
@@ -688,7 +694,7 @@ class TilingPanel(QWidget):
             self._mode = self._configuration_mode(settings)
             if not keep_modes:
                 self._mode_settings = deepcopy(settings.get('mode_settings', {}))
-            self._positioned = bool(settings.get('positioned', False))
+            self._positioned = self._movable() and bool(settings.get('positioned', False))
             self.tiling.setChecked(bool(settings.get('enabled', settings.get('tiling', False))))
             self.paper.setCurrentIndex(settings.get('paper_index', 4))
             self.orientation.setCurrentIndex(2 if settings.get('auto_orientation', True)
@@ -726,8 +732,9 @@ class TilingPanel(QWidget):
         if self._loading or self._closing:
             return
         if self.sender() in (self.offset_x, self.offset_y):
-            self._positioned = True
+            self._positioned = self._movable()
         self._mode_controls()
+        self.preview.set_movable(self._movable())
         self.details.setVisible(self.tiling.isChecked())
         self.original.setVisible(not self.tiling.isChecked())
 

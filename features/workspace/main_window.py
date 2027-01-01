@@ -80,7 +80,6 @@ from core.dynamic_images import dynamic_image_fields, resolve_dynamic_image
 from core.themes import themed_style, theme_color
 from core.i18n import decimal_text, tr
 from core.compiled_slots import release_connected_objects
-from core.neon_button import NeonButton
 from core.session_log import note_session
 from core.window_geometry import open_within_screen
 from core.branding import application_window_title
@@ -226,7 +225,7 @@ class MainWindow(QMainWindow):
         self.cbo_presets_main = QComboBox()
         self.cbo_presets_main.currentIndexChanged.connect(self._on_main_preset_changed)
         self._presets_main_base_tooltip = tr("Selecionar uma predefinição de impressão")
-        self.btn_generate_cards = NeonButton(tr("Gerar material"))
+        self.btn_generate_cards = QPushButton(tr("Gerar material"))
         self.btn_generate_cards.clicked.connect(self._generate_cards_async)
 
         self._preview_mode = "item"
@@ -3603,7 +3602,6 @@ class MainWindow(QMainWindow):
 
         self.btn_generate_cards.setEnabled(False)
         self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
-        self.btn_generate_cards.setProperty('generating', True)  # acende o neon
         self.progress_bar.setValue(0)
         self.log_panel.append(
             tr("--- Iniciando lote de {count} itens ---").format(count=len(rows_plain))
@@ -3690,7 +3688,6 @@ class MainWindow(QMainWindow):
         self._generation_failed = False
         self.btn_generate_cards.setEnabled(False)
         self.btn_generate_cards.setText(tr("Gerando… Aguarde"))
-        self.btn_generate_cards.setProperty('generating', True)  # acende o neon
         self.progress_bar.setValue(0)
         self.start_time = time.time()
         self._generation_running = True
@@ -3742,7 +3739,6 @@ class MainWindow(QMainWindow):
         self._generation_running = False
         self._update_model_controls()
         self.btn_generate_cards.setText(tr("Gerar material"))
-        self.btn_generate_cards.setProperty('generating', False)
         end_time = time.time()
         duration = end_time - getattr(self, 'start_time', end_time)
         self._last_generation_duration = duration

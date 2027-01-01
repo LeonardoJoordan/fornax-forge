@@ -46,7 +46,7 @@ from core.themes import themed_style, theme_color
 from core.i18n import tr
 from core.branding import application_window_title
 from core.dialog_buttons import (get_text as dialog_get_text, style_message_box,
-                                 style_dialog_button_box, style_form, NEUTRAL_STYLE)
+                                 style_dialog_button_box, style_equal_choices, style_form)
 from core.fornax_container import (
     FULL_MODE, PUBLIC_MODE, SIGNATURES_MODE, FornaxError,
     open_public_fornax, password_bytes, save_protected_fornax,
@@ -1309,28 +1309,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         self._last_saved_state = self.get_current_scene_state()
         self._last_saved_document_state = self._capture_document_history_state()
         
-        if skip_close_dialog:
-            self.close()
-            return
-        
-        # Criação do Diálogo de Decisão Customizado
-        msg_box = QMessageBox(self)
-        msg_box.setWindowTitle(tr("Sucesso"))
-        msg_box.setIcon(QMessageBox.Icon.Information)
-        msg_box.setText(tr("Deseja sair do editor?"))
-        
-        btn_exit = msg_box.addButton(tr("Encerrar edição"), QMessageBox.ButtonRole.AcceptRole)
-        btn_stay = msg_box.addButton(tr("Continuar editando"), QMessageBox.ButtonRole.ActionRole)
-        msg_box.setDefaultButton(btn_stay)
-        style_message_box(msg_box)
-        themed_style(btn_stay, NEUTRAL_STYLE)
-        button_width = max(96, btn_exit.sizeHint().width(), btn_stay.sizeHint().width())
-        for button in (btn_exit, btn_stay):
-            button.setFixedSize(button_width, 30)
-        msg_box.exec()
-
-        if msg_box.clickedButton() == btn_exit:
-            self.close() # Fecha a janela do editor
+        self._show_save_success_dialog(skip_close_dialog)
 
     def _ask_new_model_name(self, title, label, text=""):
         """Nome para um arquivo novo, ou vazio se a pessoa desistir.
@@ -1608,11 +1587,7 @@ class EditorWindow(OrganogramEditorMixin, DocumentSessionMixin, QMainWindow):
         btn_exit = msg_box.addButton(tr("Encerrar edição"), QMessageBox.ButtonRole.AcceptRole)
         btn_stay = msg_box.addButton(tr("Continuar editando"), QMessageBox.ButtonRole.ActionRole)
         msg_box.setDefaultButton(btn_stay)
-        style_message_box(msg_box)
-        themed_style(btn_stay, NEUTRAL_STYLE)
-        button_width = max(96, btn_exit.sizeHint().width(), btn_stay.sizeHint().width())
-        for button in (btn_exit, btn_stay):
-            button.setFixedSize(button_width, 30)
+        style_equal_choices(msg_box)  # como a pergunta ao fechar o programa no X
         msg_box.exec()
         if msg_box.clickedButton() == btn_exit:
             self.close()

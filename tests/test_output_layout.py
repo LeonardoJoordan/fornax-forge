@@ -96,14 +96,14 @@ class OutputLayoutTest(unittest.TestCase):
         self.assertEqual(len(layout.plan.tiles), 1)
         self.assertEqual(layout.plan.paper, (210, 297))
 
-    def test_plan_preserves_position_in_preview_and_generation(self):
+    def test_plan_is_the_same_in_preview_and_generation(self):
         settings = self.config(positioned=True, offset_mm=[7, 9], margin_enabled=True, margin_value=5,
                                target_size_mm=[90, 126], auto_orientation=False)
         layout = resolve_output_layout(settings, self.bounds)
         production = build_imposition_plan(list(range(5)), layout.imposition)
         self.assertEqual(production.capacity, layout.assembler.capacity)
-        self.assertEqual(production.assembler.margin_left_mm, 12)
-        self.assertEqual(production.assembler.margin_top_mm, 14)
+        self.assertAlmostEqual(production.assembler.margin_left_mm, 15)
+        self.assertAlmostEqual(production.assembler.margin_top_mm, 22.5)
         self.assertEqual(production.assembler.sheet_w_mm, 210)
         image = QImage(10, 14, QImage.Format.Format_ARGB32)
         image.fill(QColor('red'))
@@ -213,21 +213,52 @@ class OutputLayoutTest(unittest.TestCase):
         self.assertIsNone(preview._drag_position)
         dialog.reject()
 
-    def test_dragging_imposition_defers_rebuild_and_loss_of_focus_finishes_drag(self):
-        dialog = self.dialog()
+    def test_loss_of_focus_finishes_drag(self):
+        dialog = self.dialog(self.config(target_size_mm=[400, 560]))
         dialog.show()
         panel = dialog.tiling_panel
         QTest.qWait(130)
         preview = panel.preview
-        assembler = panel.assembler
+        plan = panel.plan
         point = preview.map_rect(preview.drawing_bounds()).center().toPoint()
         QTest.mousePress(preview, Qt.MouseButton.LeftButton, pos=point)
         QTest.mouseMove(preview, point + QPointF(4, 4).toPoint())
-        self.assertIs(panel.assembler, assembler)
+        self.assertIs(panel.plan, plan)
         self.app.sendEvent(preview, QEvent(QEvent.Type.FocusOut))
         self.assertIsNone(preview._drag_position)
-        self.assertIsNot(panel.assembler, assembler)
+        self.assertIsNot(panel.plan, plan)
         dialog.reject()
+
+    def test_block_moved_by_accident_goes_back_to_the_center(self):
+        """Modelos já salvos com o bloco deslocado: na janela e direto na geração."""
+        centered = resolve_output_layout(self.config(mode='imposition'), self.bounds)
+        for mode in ('imposition', None):  # None: salvos antes de existirem os modos
+            moved = self.config(mode=mode, positioned=True, offset_mm=[4, 11])
+            with self.subTest(mode=mode):
+                layout = resolve_output_layout(moved, self.bounds)
+                sheet = SheetAssembler.from_settings(layout.imposition)
+                self.assertEqual(sheet.capacity, centered.assembler.capacity)
+                self.assertEqual((sheet.margin_left_mm, sheet.margin_top_mm), (5, 8.5))
+                panel = self.dialog(moved).tiling_panel
+                self.assertEqual((panel.assembler.margin_left_mm, panel.assembler.margin_top_mm), (5, 8.5))
+                self.assertFalse(panel.configuration()['positioned'])
+
+    def test_tiles_keep_the_chosen_position_after_visiting_items(self):
+        panel = self.dialog(self.config(mode='tiles', target_size_mm=[400, 560], positioned=True,
+                                        offset_mm=[12, 20])).tiling_panel
+        self.assertEqual(panel.plan.offset_mm, (12, 20))
+        panel.items_button.click()
+        panel.tiles_button.click()
+        self.assertEqual(panel.plan.offset_mm, (12, 20))
+
+    def test_organogram_on_one_sheet_is_centered(self):
+        bounds = QRectF(0, 0, 120 * UNITS_PER_MM, 80 * UNITS_PER_MM)
+        for extra in ({}, {'positioned': True, 'offset_mm': [10, 20]}):
+            plan = resolve_output_layout(self.config(mode='imposition', target_size_mm=[120, 80], **extra),
+                                         bounds, repeat=False).plan
+            self.assertEqual(len(plan.tiles), 1)
+            for actual, expected in zip(plan.offset_mm, (45, 108.5)):
+                self.assertAlmostEqual(actual, expected)
 
     def test_save_and_reopen_preserves_all_output_choices(self):
         settings = self.config(target_size_mm=[450, 630], margin_enabled=True, margin_value=7,
@@ -266,8 +297,8 @@ class OutputLayoutTest(unittest.TestCase):
         image.fill(QColor('red'))
         for paper in ([210, 297], [297, 210]):
             layout = resolve_output_layout(self.config(paper=paper, auto_orientation=False,
-                target_size_mm=[90, 126], positioned=True, offset_mm=[8, 12]), self.bounds)
-            plan = build_imposition_plan([image], dict(layout.imposition, duplex=True))
+                target_size_mm=[90, 126]), self.bounds)
+            plan = build_imposition_plan([image], dict(layout.imposition, duplex=True, offset_mm=(8, 12)))
             assembler = plan.assembler
             front_links, back_links = [], []
             original_margin = assembler.margin_left_mm, assembler.margin_top_mm
@@ -289,8 +320,8 @@ class OutputLayoutTest(unittest.TestCase):
     def test_custom_position_and_orientation_reach_png_and_both_pdf_workers(self):
         bounds = QRectF(0, 0, 140, 90)
         layout = resolve_output_layout(self.config(target_size_mm=[14, 9], paper=[21, 29.7],
-            auto_orientation=False, positioned=True, offset_mm=[1, 2]), bounds)
-        settings = layout.imposition
+            auto_orientation=False), bounds)
+        settings = dict(layout.imposition, offset_mm=(1, 2))
         renderer = NativeRenderer({'canvas_size': {'w': 140, 'h': 90}, 'boxes': []})
         task = (0, 0, 1, {}, {}, 'card')
         def run(worker):

@@ -48,16 +48,27 @@ histórico abaixo:
   com o visto. **Margem de sangria e Marcas de corte** acendem também com o mouse,
   e o painel desenha a luz deles (`host=`), porque o grupo a cortava nos lados.
 
-- **"Gerar material" saiu da contraluz** e ganhou letras em brasa
-  (`core/neon_button.py`). No botão só a letra muda. A luz de trás voltou no
-  mesmo dia, a pedido do usuário, mas é outra: `EmberLight`, uma luz de brasa,
-  no ritmo da letra. Não instalar `install_backlight` nele.
+**Em 2027-01-01**, também a pedido do usuário:
+
+- **"Gerar material" voltou à contraluz**, no lugar das letras em brasa, que
+  ficaram só nas versões 1.4.4-alpha.2 e alpha.2.1. Com o mouse, o fundo não
+  muda: aparecem a linha fina branca e a mesma luz de "Editar modelo"
+  (`HOVER_LIGHT`).
+- **Todos os botões amarelos seguem esse padrão** (`install_primary_light`):
+  "Salvar modelo" com o escudo, "Criar modelo", OK e os outros que confirmam, o
+  "Continuar" do tutorial e o "Concluir" da máscara. O foco pelo Tab, que era
+  creme, ficou igual.
+- **Botões neutros com a linha e a luz azuis no foco** (`style_neutral`, em
+  `core/dialog_buttons.py`). Antes a luz do foco era a dourada, fraca e sem
+  linha, e em "Continuar editando" parecia uma borda avermelhada.
 
 ## Regras
 
 1. **Só botões.** Nunca `QFrame`, painel, grupo ou área de rolagem: o efeito
-   passaria a valer para todos os filhos. `QFrame#pageButton`,
-   `QFrame#saveButtonGroup` e `QFrame#compact` ficam de fora.
+   passaria a valer para todos os filhos. `QFrame#pageButton`
+   e `QFrame#compact` ficam de fora. Exceção: um botão dividido em metades, como
+   "Salvar modelo" com o escudo (`QFrame#saveButtonGroup`), que acende inteiro;
+   as metades não podem ter efeito próprio.
 2. **Não tocar em widgets que já têm efeito.** `install_backlight` levanta
    `ValueError` nesses casos; não contornar removendo o efeito antigo.
    Conhecidos: em `features/editor/properties.py`, `chk_proporcao`,
@@ -65,11 +76,12 @@ histórico abaixo:
    (`QGraphicsOpacityEffect`); em `features/editor/floating_bar.py`, os
    separadores e as áreas de encaixe.
 3. **Só botões cujo estado aparece na borda.** Ficam de fora os que só
-   trocam o fundo (`layerAction`, `QFrame#bar > QPushButton:hover`, o botão
-   principal laranja do Grafite), os de borda lateral (`QPushButton#section`)
-   e os de borda transparente sem mudança de cor.
+   trocam o fundo (`layerAction`, `QFrame#bar > QPushButton:hover`), os de
+   borda lateral (`QPushButton#section`) e os de borda transparente sem mudança de cor.
 4. **Folga para a luz.** Ela sai ~8 px do botão. Se o pai cortar a luz
-   (margem menor), anotar o caso e seguir; não mexer em margens ou layout.
+   (margem menor), usar `host=` com um bloco que tenha folga; não mexer em
+   margens ou layout. Nos botões das janelas (OK, Cancelar, Salvar...) isso é
+   automático desde 2027-01-01 (ver "Luz cortada", no fim).
 5. **Instalar onde o botão é criado**, depois de `setCheckable` e do estilo.
    Para muitos botões iguais, uma função auxiliar no próprio arquivo.
 6. **Uma fase por vez.** Ao fim de cada fase: `tests/run_tests.py` completo,
@@ -159,3 +171,22 @@ ficavam em branco. Indisponíveis, ficam com a aparência de desativados.
 
 Demais temas: aplicados em 2026-12-17, aguardando a conferência do usuário
 (situação em [CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)).
+
+## Luz cortada (2027-01-01)
+
+O usuário viu a luz recortada nos botões ao salvar um modelo: só nas laterais,
+com um corte nas quinas. A faixa dos botões das janelas (`QDialogButtonBox`) tem a
+altura deles, e o Qt corta o que passa dela. Acontecia em **todas** as janelas com
+OK e Cancelar.
+
+- `install_backlight` reconhece essa faixa e a usa como `host`. Ela é transparente:
+  a luz vai por baixo, e o texto dos botões fica idêntico ao de antes.
+- Várias dessas janelas são criadas pelo próprio Qt. O programa guarda uma
+  referência à faixa (`_button_boxes`) até o Qt a destruir; sem isso, o Python solta
+  os objetos com a janela aberta, e a luz some.
+- **Um botão com luz própria dentro de um bloco `host` fica em branco**, sem ícone.
+  Acontecia no editor, em "Cantos do contorno" e no cadeado dos quatro cantos, nas
+  formas e nos blocos do organograma. Eles agora usam o mesmo `host`.
+- Mesma correção nos botões do Suporte, no botão de continuar do tutorial e nas
+  páginas do rodapé do editor.
+- `tests/test_light_not_cut.py` confere os quatro lados e os botões em branco.

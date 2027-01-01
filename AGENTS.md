@@ -50,6 +50,11 @@
   para ficar sobre um CD. Mudar a resolução já fez o programa errar as
   dimensões finais. Não oferecer resolução menor como saída para falta de
   memória; usar Ladrilhos, que mantêm as medidas.
+- **Itens por folha: o bloco fica sempre no centro da folha** (2027-01-01) e não pode ser
+  arrastado. A posição só serve nos Ladrilhos, para a divisão das folhas não cair em cima de uma
+  parte importante. Antes, um arraste sem querer desalinhava o bloco e não havia como voltar; os
+  modelos salvos assim também voltam ao centro, na prévia e na geração (`resolve_output_layout`).
+  Vale para o organograma numa folha só, que ficava encostado no canto.
 - **Foco em computadores antigos** (10 a 15 anos): cartões e documentos até
   A4 têm de rodar liso neles. Formatos grandes (carômetros de organograma com
   centenas de pessoas) são raros.
@@ -90,14 +95,23 @@
   Ladrilhos. As cores ficam em `TOGGLE_STYLE` (`core/themes.py`); `tests/test_toggle_colors.py`
   confere. Diferentes de propósito: a barra flutuante (tracinho no lugar da borda) e "Substituir",
   na importação, que é vermelho por apagar o modelo que já existe.
-- **Letras em brasa em "Gerar material"** (2026-12-30, `core/neon_button.py`), só nesse botão.
-  **Muda apenas a letra**, com um brilho curto rente a ela: fundo, borda e tamanho ficam
-  iguais, também com o mouse em cima. A primeira versão escurecia o fundo e o usuário
-  recusou: "não é fazer festa", "é um detalhe". Atrás do botão há uma **luz de brasa**
-  (`EmberLight`), diferente da dos outros botões: laranja perto, vermelho escuro longe, mais
-  forte embaixo e com pontos quentes que se movem devagar. Sem contorno. Acende com o mouse, com o Tab e durante a
-  geração, quando pulsa devagar (a propriedade `generating` liga). Se o sistema pedir menos
-  animação (`core/motion.py`), fica aceso sem pulsar.
+- **Todo botão amarelo acende igual** (2027-01-01): "Gerar material", "Salvar modelo", "Criar
+  modelo", OK das janelas, "Continuar" do tutorial e "Concluir" da máscara. O botão fica sempre
+  amarelo com letra preta; o mouse só traz uma **linha fina branca** e a luz branca atrás, a de
+  "Editar modelo". No Grafite, a linha é `#EEF2F7`, porque a de "Editar modelo" some sobre o
+  amarelo; nos outros temas, a cor é a mesma. Usar `install_primary_light` (`core/backlight.py`)
+  e `PRIMARY_SHEET` (`core/dialog_buttons.py`). "Salvar modelo" e o escudo são um botão só: a
+  linha e a luz contornam os dois, e a metade sob o mouse clareia, para mostrar qual será clicada.
+  As **letras em brasa**, de 2026-12-30, saíram: o usuário não gostou. Não recolocar (o código
+  está no commit `0a21f88`).
+  A letra azul com o mouse em cima (`#2C59B0`, o negativo do dourado) foi testada e recusada.
+  A letra de "Gerar material" tem 13 px, para dar mais destaque: 12, como nos outros botões,
+  era pouco, e 14 ficou grande demais.
+- **Perguntas com a cor da pergunta do X** (2027-01-01): "Deseja sair do editor?", depois de
+  salvar, é igual a "Deseja fechar o FORNAX?": os dois botões escuros, e a linha azul
+  marca a opção padrão (`style_equal_choices`, em `core/dialog_buttons.py`). Botão neutro
+  usa `style_neutral`: sem ele, a luz do foco saía dourada e fraca, e parecia uma borda
+  avermelhada. OK e "Sem proteção" continuam amarelos. `tests/test_same_button_pattern.py` confere.
 - **AppImage compilado no Ubuntu 22.04** (2026-12-31), para abrir em mais versões do Linux
   Mint: do **Mint 21 e do Ubuntu 22.04 em diante**. Compilado no computador do usuário (Mint
   22.3), ele não abria no Mint 21. Para publicar, usar sempre `script_appimage_ubuntu.sh`;
@@ -109,6 +123,16 @@
   a janela principal já responde). É "um passo adicional chato", mas evita
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
+
+## Versão 1.4.4-alpha.3 — botões e folha centralizada — branch `interface/texto-de-exemplo` — 2027-01-01
+
+- Ajustes pedidos pelo usuário ao usar a alpha.2.1. As regras que ficaram estão em "Decisões
+  confirmadas": todo botão amarelo acende igual, perguntas com a cor da pergunta do X e itens
+  por folha sempre no centro. Commit na branch, ainda sem tag nem release.
+- **Luz cortada.** Relato do usuário: ao salvar, a luz dos botões só aparecia nas laterais, com um
+  recorte nas quinas. Era em todas as janelas com OK e Cancelar. Corrigido, junto com
+  o Suporte, o tutorial, as páginas do rodapé e os botões de cantos do editor, que
+  apareciam em branco. Motivos e regras em [docs/CONTRALUZ.md](docs/CONTRALUZ.md), "Luz cortada".
 
 ## Versão 1.4.4-alpha.2.1 — janela dentro da tela — branch `interface/texto-de-exemplo` — 2026-12-31
 
