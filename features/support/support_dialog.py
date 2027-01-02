@@ -20,7 +20,8 @@ from shiboken6 import isValid
 
 from core import support
 from core.backlight import install_backlight
-from core.dialog_buttons import NEUTRAL_STYLE, style_action_pair, style_dialog_button_box
+from core.control_sizes import BUTTON
+from core.dialog_buttons import style_action_pair, style_dialog_button_box, style_neutral
 from core.i18n import tr
 from core.macos import IS_MACOS
 from core.resources import action_icon_path, navigation_icon_path
@@ -38,6 +39,7 @@ QLabel#stepNumber { background: @selection@; color: @text@; border-radius: 14px;
     font-size: 14px; font-weight: 700; }
 QLabel#stepResult { color: @success@; font-size: 13px; font-weight: 600; }
 QLabel#stepResult[failed="true"] { color: @danger@; }
+QWidget#supportPage QPushButton { min-height: """ + str(BUTTON - 2) + """px; }
 QLabel#key { background: @button@; border: 1px solid @border_strong@; border-bottom-width: 3px;
     border-radius: 6px; padding: 4px 11px; font-size: 13px; font-weight: 600; }
 QFrame#mailFields { background: @panel@; border-radius: 7px; }
@@ -85,9 +87,7 @@ def _button(text, clicked, *, primary=False):
         # O contorno do foco, de 2 px, encostava na última letra.
         keep_fixed_size(button, button.width() + 8, button.height())
     else:
-        themed_style(button, graphite_sheet(NEUTRAL_STYLE))
-        install_backlight(button)
-        button.setMinimumHeight(30)
+        style_neutral(button)
     button.clicked.connect(clicked)
     return button
 
@@ -230,6 +230,8 @@ class SupportDialog(QDialog):
         layout.addWidget(_word_wrapped(entry.title, "supportTitle"))
         for number, (title, text, controls) in enumerate(self._steps(kind), 1):
             layout.addLayout(self._step(number, title, text, controls))
+        if kind == support.ERROR and self.report_path is not None:
+            self._report_saved()  # só agora os botões têm a página como pai
         layout.addStretch(1)
         area = QScrollArea()
         area.setObjectName("supportArea")
@@ -289,17 +291,19 @@ class SupportDialog(QDialog):
         column.addWidget(_word_wrapped(text, "stepText"))
         if controls is not None:
             column.addSpacing(3)
-            column.addWidget(controls)
+            # Os botões entram direto na página: uma faixa da altura deles
+            # cortaria a luz em cima e embaixo.
+            if isinstance(controls, QWidget):
+                column.addWidget(controls)
+            else:
+                column.addLayout(controls)
         row.addLayout(column, 1)
         return row
 
     # --- o relatório do erro -------------------------------------------------
 
     def _report_controls(self):
-        box = QWidget()
-        box.setObjectName("supportPage")
-        column = QVBoxLayout(box)
-        column.setContentsMargins(0, 0, 0, 0)
+        column = QVBoxLayout()
         column.setSpacing(7)
         self.report_result = _word_wrapped("", "stepResult")
         self.report_result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -309,9 +313,7 @@ class SupportDialog(QDialog):
         self.show_button.hide()
         column.addWidget(self.report_result)
         column.addLayout(_row(self.save_button, self.show_button))
-        if self.report_path is not None:
-            self._report_saved()
-        return box
+        return column
 
     def _save_report(self):
         try:
@@ -355,10 +357,7 @@ class SupportDialog(QDialog):
     # --- o e-mail ------------------------------------------------------------
 
     def _mail_controls(self):
-        box = QWidget()
-        box.setObjectName("supportPage")
-        column = QVBoxLayout(box)
-        column.setContentsMargins(0, 0, 0, 0)
+        column = QVBoxLayout()
         column.setSpacing(8)
         self.mail_button = _button(
             tr("Abrir meu e-mail"), lambda: self._open(support.mail_url(self.kind, self._screen())), primary=True)
@@ -389,6 +388,7 @@ class SupportDialog(QDialog):
             caption, content = QLabel(label), QLabel(shown)
             caption.setObjectName("fieldName")
             content.setObjectName("fieldValue")
+            content.setWordWrap(True)  # a versão no assunto pode ser comprida: 1.4.4-alpha.1
             if value is not None:
                 content.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             copy = _button(tr("Copiar"), lambda _checked=False, key=name, text=value: self._copy(key, text))
@@ -398,7 +398,7 @@ class SupportDialog(QDialog):
             self.copy_buttons[name] = copy
         self.mail_fields.hide()
         column.addWidget(self.mail_fields)
-        return box
+        return column
 
     def _screen(self):
         """O tamanho da tela só interessa quando algo aparece errado nela."""

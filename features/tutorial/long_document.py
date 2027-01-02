@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QDate, QLocale, QRect
+from PySide6.QtWidgets import QGraphicsItem
 
 from core.i18n import current_locale, tr
 from core.model_types import LONG_TEXT
@@ -13,9 +14,11 @@ from .people import NAMES
 from .phase import Part, Phase, Step
 
 TITLE_AREA = (0.12, 0.14, 0.76, 0.045)
-CLOSING_AREA = (0.12, 0.37, 0.76, 0.06)
-# Abaixo do título; a altura não importa, porque o texto a estica.
-BODY_AREA = (0.12, 0.205, 0.76, 0.1)
+# Abaixo do título e com lugar para o texto de exemplo inteiro, já formatado.
+BODY_AREA = (0.12, 0.205, 0.76, 0.27)
+CLOSING_AREA = (0.12, 0.51, 0.76, 0.06)
+INDENT_MM = 12.5
+SPACING = 0.5  # em linhas
 NEXT_SHEETS_TOP_MM = 42.0  # abaixo do brasão do papel timbrado
 NAVY = "#1B3350"
 
@@ -30,7 +33,7 @@ class LongDocument(Phase):
         super().__init__(workspace)
 
     def field_names(self):
-        return {"nome": tr("nome"), "texto": tr("texto"), "data": tr("data")}
+        return {"nome": tr("nome"), "data": tr("data")}
 
     def _base_model_name(self):
         return tr("Elogio")
@@ -44,21 +47,26 @@ class LongDocument(Phase):
         letterhead = self.MATERIALS[0]
         return (
             self.new_model_step(tr("Crie um novo modelo"), tr("Desta vez, o tipo é Textos longos.")),
-            self.background_step(letterhead, tr("Coloque o papel timbrado")),
+            self.background_step(letterhead, tr("Coloque o papel timbrado"), lock=False),
             Step("ruler", tr("Em todas as folhas"), needs=("background",), before=self._prepare_body,
-                 parts=(self._ruler_part(letterhead),), praise=tr("O texto apareceu por cima!"),
+                 parts=(self._ruler_part(),), praise=tr("O texto apareceu por cima!"),
                  wait=tr("O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.")),
+            Step("lock", tr("Agora, tranque o papel"),
+                 tr("Ele já está no lugar certo, e o cadeado evita que saia dali."), known=True,
+                 needs=("background",), parts=(self.lock_part("background"),)),
             Step("title", tr("Escreva o título"),
                  tr("Adicione um texto: {texto}").format(texto=self.local(tr("Elogio a {nome}"))), known=True,
                  parts=(self.text_part("title", tr("Elogio a {nome}"), TITLE_AREA, count=1, size=20,
                                        color=NAVY, bold=True),)),
-            Step("body", tr("Um campo para o texto inteiro"), before=self.finish_text,
+            Step("body", tr("Deixe o texto do seu jeito"), before=self._show_paragraph,
                  tip=tr("A margem das outras folhas fica no painel da direita, em Texto corrido."),
-                 parts=(self._body_part(),), praise=tr("Este campo aceita páginas e páginas!")),
+                 parts=(self._indent_part(), self._spacing_part()), praise=tr("Você viu o resultado na hora!"),
+                 wait=tr("Este texto de exemplo não é impresso nem vai para a tabela. "
+                         "O verdadeiro, você cola depois de salvar, e ele sai com esta aparência.")),
             Step("closing", tr("Escreva o fim do documento"),
-                 tr("Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele."),
+                 tr("Adicione mais um texto. Ele acompanha o fim do texto longo, sempre com esta mesma distância."),
                  before=self.finish_text,
-                 parts=(self.text_part("closing", tr("{data}\nA Coordenação"), CLOSING_AREA, count=3, size=12,
+                 parts=(self.text_part("closing", tr("{data}\nA Coordenação"), CLOSING_AREA, count=2, size=12,
                                        color=NAVY),)),
             self.save_step(),
             self._fill_step(),
@@ -104,6 +112,7 @@ class LongDocument(Phase):
             box.setRect(0, 0, area.width(), area.height())
             box.setPos(area.topLeft())
             box.state.font_size = DEFAULT_FONT_SIZE
+            box.state.paragraph_spacing = 0.0  # a pessoa vai separá-los
             box.state.flow_margin_top_mm = NEXT_SHEETS_TOP_MM
             box.apply_state()
             self._changed()
@@ -119,41 +128,59 @@ class LongDocument(Phase):
                 return QRect(rows.viewport().mapTo(self.editor, rect.topLeft()), rect.size())
         return QRect()
 
-    def _ruler_part(self, file):
+    def _ruler_part(self):
         def move():
             self._item("background").sheet_background = True
             self._changed()
+
+        def hint():
+            if self._item("background").flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable:
+                return tr("Em Camadas, arraste o papel para baixo da linha Fundo das folhas.")
+            return tr("Ele está trancado: abra o cadeado para poder arrastar.")
         return Part(done=lambda: getattr(self._item("background"), "sheet_background", False), action=move,
-                    hint=lambda: tr("Em Camadas, arraste o papel para baixo da linha Fundo das folhas."),
+                    hint=hint,
                     targets=lambda: [self._layer_row(self._item("background")), self._layer_row("ruler")],
                     lit=lambda: [self._at(self.editor.layer_list), self._paper_rect()])
 
-    def _body_part(self):
-        text, sample = self.local("{texto}"), tr("Escreva aqui o texto do documento.")
+    def _show_paragraph(self):
+        self.finish_text()
+        self._select("body")
+        self._reveal(self.editor.editor_texto_panel.spin_indent)
 
-        def typed():
-            box = self._text_box()
-            return box.text_item.toPlainText() if box is not None else ""
-
-        def hint():
-            box = self._text_box()
-            if box is None:
-                return tr("A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.")
-            if self.editor.canvas_edit.box is not box:
-                return tr("Dê dois cliques na frase do meio da folha.")
-            return tr("Aperte Ctrl+A e escreva: {texto}").format(texto=text)
-
-        def write():
+    def _format_part(self, control, value, chosen, label, body):
+        """Um campo do painel da direita, com o texto de exemplo mudando na folha."""
+        def adjust():
             if self._text_box() is None:
                 self.editor.undo()
-            else:
-                self._write(self._text_box(), text)
+                return
+            self._select("body")
+            control().setValue(value)
+            control().editingFinished.emit()
 
-        def target():
+        def hint():
+            if self._text_box() is None:
+                return tr("A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.")
+            return body if self._selected("body") else tr("Clique no texto de exemplo para selecioná-lo.")
+
+        def targets():
+            return [self._at(control().parentWidget()) if self._selected("body") else self._item_at("body")]
+
+        def amount():
             box = self._text_box()
-            return QRect() if box is None else self._scene_at(box.mapToScene(box.rect()).boundingRect())
-        return Part(done=lambda: "{" in typed() and "}" in typed() and sample not in typed(), hint=hint,
-                    targets=lambda: [target()], lit=lambda: [self._paper_rect()], action=write, settle=typed)
+            return 0 if box is None else getattr(box.state, chosen)
+        return Part(done=lambda: amount() > 0, label=label, hint=hint, targets=targets, action=adjust,
+                    lit=lambda: [self._paper_rect()], settle=amount)
+
+    def _indent_part(self):
+        return self._format_part(
+            lambda: self.editor.editor_texto_panel.spin_indent, INDENT_MM, "indent_px", tr("Recuar a primeira linha"),
+            tr("Este texto é só um exemplo, para você ver como fica. No campo em destaque, "
+               "arraste as setinhas para recuar a primeira linha."))
+
+    def _spacing_part(self):
+        return self._format_part(
+            lambda: self.editor.editor_texto_panel.spin_ps, SPACING, "paragraph_spacing", tr("Separar os parágrafos"),
+            tr("Agora arraste as setinhas deste outro campo, que separa um parágrafo do outro."))
 
     # --- na janela principal -------------------------------------------------
 

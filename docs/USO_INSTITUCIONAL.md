@@ -6,7 +6,7 @@ O FORNAX Forge é software livre, licenciado sob a GNU General Public License ve
 
 Empresas, órgãos públicos, unidades administrativas, escolas e demais instituições podem instalar e executar o programa gratuitamente em quantos computadores necessitarem. O mero uso interno, inclusive com modificações internas, não obriga a instituição a publicar essas modificações.
 
-O programa funciona localmente e não contém conta, telemetria ou envio automático dos documentos ao autor. Consulte `PRIVACIDADE_E_ARMAZENAMENTO.md` para conhecer os dados e caminhos locais utilizados.
+O programa não coleta nem envia dados a ninguém, e não armazena os dados da tabela. Funciona sem internet, sem conta e sem telemetria. Consulte `PRIVACIDADE_E_ARMAZENAMENTO.md` para conhecer os dados e caminhos locais utilizados.
 
 ## Redistribuição
 

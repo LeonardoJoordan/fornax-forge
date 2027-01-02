@@ -70,9 +70,10 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.assertEqual(table.rowCount(), 2)
 
     def mode(self, window, mode):
-        combo = window.preview_panel.cbo_preview_mode
-        self.assertGreaterEqual(combo.findData(mode), 0)
-        combo.setCurrentIndex(combo.findData(mode))
+        panel = window.preview_panel
+        button = panel.btn_print if mode == 'sheet' else panel.btn_item
+        self.assertTrue(button.isEnabled())
+        button.click()
 
     def assert_card(self, window):
         rich = (window._get_row_data_rich(window.table_panel.table.currentRow())
@@ -82,7 +83,8 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.assertIsNotNone(actual)
         self.assertEqual(actual.toImage(), expected.toImage())
         self.assertEqual(window._preview_mode, 'item')
-        self.assertEqual(window.preview_panel.cbo_preview_mode.currentData(), 'item')
+        self.assertTrue(window.preview_panel.btn_item.isChecked())
+        self.assertFalse(window.preview_panel.btn_print.isChecked())
 
     def assert_board(self, window, *, layout_preview=False):
         plain, rich = window._scrape_table_data()
@@ -96,7 +98,8 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.assertIsNotNone(actual)
         self.assertEqual(actual.toImage(), QPixmap.fromImage(renderer.preview()).toImage())
         self.assertEqual(window._preview_mode, 'sheet')
-        self.assertEqual(window.preview_panel.cbo_preview_mode.currentText(), 'Organograma')
+        self.assertTrue(window.preview_panel.btn_print.isChecked())
+        self.assertFalse(window.preview_panel.btn_item.isChecked())
         self.assertEqual(window.preview_panel.lbl_navigation_kind.text(), 'Quadro')
         self.assertFalse(window.preview_panel.btn_next.isEnabled())
         self.assertFalse(window.preview_panel.btn_previous.isEnabled())
@@ -107,7 +110,7 @@ class OrganogramPreviewTest(unittest.TestCase):
         self.assert_card(window)
         self.assertFalse(window.preview_panel.page_selector.isVisible())
         self.assertTrue(window._sheet_preview_available())
-        self.assertEqual(window.preview_panel.cbo_preview_mode.count(), 2)
+        self.assertTrue(window.preview_panel.btn_print.isEnabled())
         self.mode(window, 'sheet')
         renderer = self.assert_board(window, layout_preview=True)
         self.assertEqual(len(renderer.slots), 2)

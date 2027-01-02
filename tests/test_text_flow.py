@@ -36,7 +36,7 @@ def template(**flow):
         "canvas_size": {"w": 2480, "h": 3508}, "target_w_mm": 210, "target_h_mm": 297,
         "boxes": [
             text_box("titulo", 150, "<p>REFERÊNCIA ELOGIOSA</p>"),
-            text_box("corpo", 700, "<p>{texto}</p>", h=800, flow=True, align="justify",
+            text_box("corpo", 700, "<p>{texto_longo}</p>", h=800, flow=True, align="justify",
                      indent_px=180, flow_margin_top_mm=25, flow_margin_bottom_mm=25, **flow),
             text_box("data", 1650, "<p>Brasília, {data}.</p>", align="right"),
             text_box("assinante", 1900, "<p>{nome}</p>", h=160, align="center"),
@@ -55,7 +55,7 @@ def paragraphs(count, sentences=3):
 
 
 def row(text):
-    return {"texto": text, "data": "10 de dezembro de 2026", "nome": "FULANO DE TAL"}
+    return {"texto_longo": text, "data": "10 de dezembro de 2026", "nome": "FULANO DE TAL"}
 
 
 class FlowTestCase(unittest.TestCase):
@@ -258,7 +258,7 @@ class FlowRendererTest(FlowTestCase):
     def test_preview_with_empty_flow_text_shows_the_page(self):
         # Antes, a prévia chamava a si mesma sem fim e a tela não atualizava.
         renderer = NativeRenderer(template())
-        for values in ({"texto": "", "data": "", "nome": "FULANO"}, {"nome": "FULANO"}):
+        for values in ({"texto_longo": "", "data": "", "nome": "FULANO"}, {"nome": "FULANO"}):
             with self.subTest(values=values):
                 image = renderer.render_preview_image(values, 400)
                 self.assertFalse(image.isNull())
@@ -423,7 +423,7 @@ class FlowCliTest(FlowTestCase):
             ops = [
                 {"op": "adicionar_texto", "texto": "TÍTULO", "x_mm": 25, "y_mm": 20,
                  "largura_mm": 160, "tamanho": 16},
-                {"op": "adicionar_texto", "texto": "{texto}", "x_mm": 25, "y_mm": 50,
+                {"op": "adicionar_texto", "x_mm": 25, "y_mm": 50,
                  "largura_mm": 160, "altura_mm": 60, "tamanho": 12.8, "alinhamento": "justificado",
                  "recuo_mm": 15, "espaco_paragrafos": 0.5, "texto_corrido": True,
                  "margem_cima_mm": 25, "margem_baixo_mm": 25, "nome": "corpo"},
@@ -448,7 +448,7 @@ class FlowCliTest(FlowTestCase):
             data = folder / "dados.csv"
             with data.open("w", newline="", encoding="utf-8") as handle:
                 writer = csv.writer(handle)
-                writer.writerow(["texto", "data"])
+                writer.writerow(["texto_longo", "data"])
                 writer.writerow([SENTENCE, "10/12/2026"])
                 writer.writerow(["\n".join([SENTENCE * 4] * 14), "10/12/2026"])
             code, result = self.run_cli("gerar", model, "--dados", data, "--saida", folder / "out",
@@ -509,8 +509,8 @@ class FlowCliTest(FlowTestCase):
             from features.cli.models import load_model
             document = load_model(str(model)).document
             document, _report, _files = apply_operations(document, [
-                {"op": "adicionar_texto", "texto": "a", "texto_corrido": True},
-                {"op": "adicionar_texto", "texto": "b", "texto_corrido": True},
+                {"op": "adicionar_texto", "texto_corrido": True},
+                {"op": "adicionar_texto", "texto_corrido": True},
             ])
             boxes = normalize_model_document(document)["pages"][0]["boxes"]
             self.assertEqual([bool(box.get("flow")) for box in boxes], [False, True])
@@ -518,7 +518,7 @@ class FlowCliTest(FlowTestCase):
     def test_model_type_is_locked_in_the_command_line(self):
         with TemporaryDirectory() as folder:
             folder = Path(folder)
-            flow = json.dumps([{"op": "adicionar_texto", "texto": "{texto}", "texto_corrido": True}])
+            flow = json.dumps([{"op": "adicionar_texto", "texto_corrido": True}])
             back = json.dumps([{"op": "verso", "acao": "adicionar"}])
             # Cartões (o padrão) não têm texto corrido; textos longos não têm verso.
             code, refused = self.run_cli("criar", "C", "--ops", flow, "--saida", folder / "c.fornax")

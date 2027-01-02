@@ -27,6 +27,11 @@ ASSETS = {'icons': {'.svg', '.png', '.ico', '.icns'}, 'fonts': {'.ttf'},
 
 QT_TRANSLATIONS = ('qtbase_pt_BR.qm', 'qtbase_es.qm')
 
+# Bibliotecas do sistema que o pacote standalone do Linux leva junto. Cada uma
+# precisa do seu aviso de licença em docs/licenses/linux-native.
+LINUX_NATIVE = ('libbz2.so.1.0', 'libcrypto.so.3', 'libffi.so.8', 'liblzma.so.5',
+                'libsqlite3.so.0', 'libssl.so.3', 'libuuid.so.1', 'libxcb-cursor.so.0')
+
 
 def sha256(path):
     with path.open('rb') as stream:
@@ -105,6 +110,52 @@ def remove_unavailable_input_plugins(artifact):
     for name in ('libqtvirtualkeyboardplugin.so',):
         path = folder/name
         if path.is_file(): path.unlink()
+
+
+def include_xcb_cursor(artifact):
+    """Leva a libxcb-cursor, sem a qual o Qt não abre janela no X11.
+
+    O Nuitka não a inclui, e um Ubuntu ou Mint recém-instalado não a tem: o
+    AppImage só abria em computadores em que outro programa já a tinha trazido.
+    """
+    listed = subprocess.check_output(['/sbin/ldconfig', '-p'], text=True)
+    for line in listed.splitlines():
+        if line.split()[:1] == ['libxcb-cursor.so.0'] and 'x86-64' in line:
+            shutil.copy(line.split('=>')[1].strip(), artifact/'libxcb-cursor.so.0')
+            return
+    raise RuntimeError('Instale o pacote libxcb-cursor0 antes de compilar.')
+
+
+def collect_native_notices(output):
+    """Registra versão e licença das bibliotecas do sistema usadas na compilação.
+
+    Sem o dpkg (fora de Debian, Ubuntu e Mint), ficam os avisos já versionados.
+    """
+    if shutil.which('dpkg-query') is None:
+        return
+    records, notices = [], {}
+    for name in LINUX_NATIVE:
+        found = subprocess.check_output(['dpkg-query', '-S', f'*-linux-gnu/{name}'], text=True)
+        owner = next(line.split(': ')[0] for line in found.splitlines() if ':amd64: ' in line)
+        version = subprocess.check_output(['dpkg-query', '-W', '-f', '${Version}', owner], text=True)
+        package = owner.split(':')[0]
+        notice = f'{package}-copyright.txt'
+        notices[notice] = Path('/usr/share/doc', package, 'copyright').read_bytes()
+        records.append({'artifact': name, 'package': owner, 'version': version, 'notice': notice})
+    output.mkdir(parents=True, exist_ok=True)
+    for old in output.glob('*-copyright.txt'):
+        old.unlink()
+    for name, content in notices.items():
+        (output/name).write_bytes(content)
+    (output/'packages.json').write_text(json.dumps(records, indent=2)+'\n', encoding='utf-8')
+
+
+def check_native_libraries(artifact):
+    """Recusa o pacote com biblioteca do sistema sem aviso de licença, ou sem uma delas."""
+    ours = ('libQt6', 'libicu', 'libpyside6', 'libshiboken6')
+    present = {p.name for p in artifact.glob('lib*.so.*') if not p.name.startswith(ours)}
+    if present != set(LINUX_NATIVE):
+        raise ValueError(f'Bibliotecas do sistema fora do registro: {sorted(present ^ set(LINUX_NATIVE))}')
 
 
 def copy_qt_translations(output):

@@ -299,6 +299,9 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("adicionar_texto", result["operacoes_de_edicao"])
         self.assertTrue(cli.is_cli_invocation(["main.py", "gerar"]))
         self.assertTrue(cli.is_cli_invocation(["main.py", "--json", "listar"]))
+        # A ajuda abria a janela do programa.
+        self.assertTrue(cli.is_cli_invocation(["main.py", "--help"]))
+        self.assertTrue(cli.is_cli_invocation(["main.py", "-h"]))
         self.assertFalse(cli.is_cli_invocation(["main.py"]))
         self.assertFalse(cli.is_cli_invocation(["main.py", "modelo.fornax"]))
 

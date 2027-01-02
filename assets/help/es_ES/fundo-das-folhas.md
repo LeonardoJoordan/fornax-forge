@@ -24,6 +24,7 @@ También puede arrastrar la propia línea, para incluir varias capas en el fondo
 ## Particularidades y límites
 
 - La caja del texto continuo queda siempre por encima de la línea.
+- Una capa bloqueada no cambia de lugar en la lista. Arrástrela primero y bloquéela después.
 - Traer al frente y enviar atrás cambian el orden dentro de cada lado de la línea.
 - La línea solo aparece en las plantillas de textos largos.
 

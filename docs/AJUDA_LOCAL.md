@@ -10,7 +10,7 @@ recolher seus tópicos. Essa navegação mantém o artigo aberto no painel de le
 ## Conteúdo do editor
 
 Os tópicos vêm de [INVENTARIO_AJUDA_EDITOR.md](INVENTARIO_AJUDA_EDITOR.md).
-São **437 tópicos em 241 artigos**, todos escritos, nos três idiomas. Controles
+São **439 tópicos em 243 artigos**, todos escritos, nos três idiomas. Controles
 complementares podem compartilhar a explicação quando fazem parte do mesmo fluxo.
 
 A pesquisa ignora acentos e maiúsculas e consulta títulos, palavras relacionadas,

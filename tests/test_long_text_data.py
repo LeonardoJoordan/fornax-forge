@@ -65,7 +65,7 @@ class LongTextDataTest(unittest.TestCase):
         return [table.horizontalHeaderItem(column).text() for column in range(table.columnCount())]
 
     def type_text(self, text):
-        editor = self.window.table_panel.long_text_area.editor("texto")
+        editor = self.window.table_panel.long_text_area.editor("texto_longo")
         editor.setPlainText(text)
         self.app.processEvents()
         return editor
@@ -88,19 +88,19 @@ class LongTextDataTest(unittest.TestCase):
         panel = self.window.table_panel
         table = panel.table
         self.assertTrue(table.single_row)
-        self.assertEqual(self.headers(), ["data", "texto"])  # Campo adaptativo por último.
+        self.assertEqual(self.headers(), ["data", "texto_longo"])  # Campo adaptativo por último.
         self.assertFalse(table.isColumnHidden(0))
         self.assertTrue(table.isColumnHidden(1))
         self.assertFalse(panel.long_text_area.isHidden())
         self.assertTrue(panel.btn_add_rows.isHidden())
         self.assertFalse(panel.btn_clear_data.isHidden())
         self.type_text("Primeiro parágrafo.\nSegundo parágrafo.")
-        self.assertEqual(self.cell("texto"), "Primeiro parágrafo.\nSegundo parágrafo.")
+        self.assertEqual(self.cell("texto_longo"), "Primeiro parágrafo.\nSegundo parágrafo.")
         table._add_rows(3)
         table._duplicate_selected_rows()
         self.assertEqual(table.rowCount(), 1)
         rows, _rich = self.window._scrape_table_data()
-        self.assertEqual(rows[0]["texto"], "Primeiro parágrafo.\nSegundo parágrafo.")
+        self.assertEqual(rows[0]["texto_longo"], "Primeiro parágrafo.\nSegundo parágrafo.")
         # Ao voltar para os cartões, a tabela de sempre.
         self.window._discard_without_prompt = True
         self.select(CARDS)
@@ -113,10 +113,10 @@ class LongTextDataTest(unittest.TestCase):
         editor = self.type_text("Texto")
         with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No):
             self.window.table_panel.btn_clear_data.click()
-        self.assertEqual(self.cell("texto"), "Texto")
+        self.assertEqual(self.cell("texto_longo"), "Texto")
         with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
             self.window.table_panel.btn_clear_data.click()
-        self.assertEqual(self.cell("texto"), "")
+        self.assertEqual(self.cell("texto_longo"), "")
         self.assertEqual(editor.toPlainText(), "")
         self.assertEqual(self.window.table_panel.table.rowCount(), 1)
 
@@ -128,7 +128,7 @@ class LongTextDataTest(unittest.TestCase):
             self.select(CARDS)
         ask.assert_called_once()
         self.assertEqual(combo.currentText(), LONG)
-        self.assertEqual(self.cell("texto"), "Texto importante")
+        self.assertEqual(self.cell("texto_longo"), "Texto importante")
         # Depois de gerado, trocar não pergunta.
         self.window._generated_data_signature = self.window._data_signature()
         with patch("features.workspace.main_window.ask_discard_long_text") as ask:
@@ -141,16 +141,16 @@ class LongTextDataTest(unittest.TestCase):
         self.type_text("Texto")
         with patch("features.workspace.main_window.ask_discard_long_text", return_value=False):
             self.assertFalse(self.window.close())
-        self.assertEqual(self.cell("texto"), "Texto")
+        self.assertEqual(self.cell("texto_longo"), "Texto")
 
     def test_live_control_fills_the_single_row_and_respects_the_warning(self):
         self.select(LONG)
         handle = self.window.live_control.handle
         with self.assertRaises(LiveControlError) as refused:
-            handle({"acao": "planilha_definir", "linhas": [{"texto": "a"}, {"texto": "b"}]})
+            handle({"acao": "planilha_definir", "linhas": [{"texto_longo": "a"}, {"texto_longo": "b"}]})
         self.assertEqual(refused.exception.code, "single_row")
-        handle({"acao": "planilha_definir", "linhas": [{"data": "10 de dezembro", "texto": "Um\nDois"}]})
-        self.assertEqual(self.window.table_panel.long_text_area.editor("texto").toPlainText(), "Um\nDois")
+        handle({"acao": "planilha_definir", "linhas": [{"data": "10 de dezembro", "texto_longo": "Um\nDois"}]})
+        self.assertEqual(self.window.table_panel.long_text_area.editor("texto_longo").toPlainText(), "Um\nDois")
         state = handle({"acao": "estado"})
         self.assertEqual(state["tipo_de_modelo"], "textos-longos")
         self.assertTrue(state["texto_nao_gerado"])

@@ -3,7 +3,7 @@
 ## Etapa atual
 
 Padrão de conteúdo aprovado pelo usuário. Execução contínua concluída:
-os **437 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
+os **439 tópicos públicos** estão documentados. Última categoria: **Tabelas gráficas e células**.
 Cada recurso é conferido na implementação antes da redação. Controles
 complementares podem compartilhar um artigo, conforme previsto no inventário.
 O trabalho completou o conteúdo da ajuda, seu acompanhamento e as verificações
@@ -870,3 +870,15 @@ fundo das folhas), **VAR-15** e **VAR-16** (Ctrl+1 e Ctrl+2, antes REV-01 e REV-
 artigos que ainda descreviam a escolha do modelo sem os tipos e o antigo menu
 Blocos, hoje Quadro. Todo o conteúdo passou a existir em português, inglês e
 espanhol. O catálogo possui **437 tópicos públicos em 241 artigos**.
+
+## Folhas de etiquetas — 2027-01-01
+
+Adicionado **UI-23** (imprimir em folhas de etiquetas), nos três idiomas, e o link para
+ele no artigo da folha de impressão. O catálogo possui **438 tópicos públicos em 242
+artigos**. No mesmo dia, entraram no artigo as folhas salvas pela pessoa.
+
+## PDF editável — 2027-01-02
+
+Adicionado **UI-24** (salvar um item em PDF editável), nos três idiomas, e o link para
+ele no artigo da folha de impressão. Os formatos passaram a se chamar **PDF separado** e
+**PDF agrupado** na tela e nos artigos. O catálogo possui **439 tópicos públicos em 243 artigos**.

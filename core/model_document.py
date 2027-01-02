@@ -14,6 +14,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from core.i18n import tr
 from core.layer_names import clear_internal_codes
+from core.long_text_field import OTHER_HTML_KEY, upgrade_flow_boxes
 from core.text_safety import text_html_has_unsupported_resources
 from core.table_model import validate_table, validate_document_tables, table_fields, TableValidationError
 from core.text_units import POINTS_SCHEMA_VERSION, upgrade_text_points
@@ -373,14 +374,15 @@ def _validate_page(page: Any, expected_id: str, *, legacy_source: bool) -> None:
             except ValueError as error:
                 raise ModelValidationError(str(error)) from error
     for box in page.get("boxes", []):
-        html = box.get("html", "")
-        if not isinstance(html, str):
-            raise ModelValidationError(tr("HTML de texto inválido na página {pagina}.").format(pagina=expected_id))
-        if text_html_has_unsupported_resources(html):
-            raise ModelValidationError(
-                tr("Caixa de texto contém recurso externo ou gráfico não permitido na página "
-                   "{pagina}.").format(pagina=expected_id)
-            )
+        # O conteúdo guardado de um texto longo volta à tela ao desmarcar a opção.
+        for html in (box.get("html", ""), box.get(OTHER_HTML_KEY, "")):
+            if not isinstance(html, str):
+                raise ModelValidationError(tr("HTML de texto inválido na página {pagina}.").format(pagina=expected_id))
+            if text_html_has_unsupported_resources(html):
+                raise ModelValidationError(
+                    tr("Caixa de texto contém recurso externo ou gráfico não permitido na página "
+                       "{pagina}.").format(pagina=expected_id)
+                )
     for shape in shapes.values():
         field = shape.get("dynamic_image_field")
         if field is not None and not isinstance(field, str):
@@ -546,6 +548,10 @@ def normalize_model_document(source: dict) -> dict:
         # pelas regras do formato em que foi gravado. O resultado já sai no
         # formato atual: normalizar de novo nunca converte duas vezes.
         upgrade_text_points(document)
+    changed = [upgrade_flow_boxes(page, _required_page_fields(page)) for page in document["pages"]]
+    if any(changed):
+        # Texto longo: a caixa é sempre o mesmo campo (core/long_text_field.py).
+        _reconcile_document_fields(document, document.get("placeholders", []))
     validate_model_document(document)
     clear_internal_codes(document)
     return document

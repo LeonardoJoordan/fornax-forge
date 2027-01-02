@@ -76,8 +76,8 @@ class BadgePrinting(ConfigSteps, Phase):
                              action=lambda: self.dialog.btn_new_preset.click()),
                         self.confirm_part(self._preset_saved))),
             self.generate_step(tr("Gere um PDF só"),
-                               tr("O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo."),
-                               wanted="pdf_grouped", format_label=tr("Escolher PDF Agrupado"), known=False),
+                               tr("O PDF agrupado junta todas as folhas, com frente e verso, em um arquivo."),
+                               wanted="pdf_grouped", format_label=tr("Escolher PDF agrupado"), known=False),
         )
 
     def ready(self):

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from core.i18n import tr
 from core.resources import PROJECT_ROOT
+from core.long_text_field import FIELD, field_html
 from core.model_document import (normalize_model_document, ModelValidationError, iter_page_asset_paths,
                                  _blank_page, CURRENT_SCHEMA_VERSION, DEFAULT_NEW_MODEL_SIZE_MM)
 from core.model_types import CARDS, LONG_TEXT, ORGANOGRAM, MODEL_TYPES, with_model_type
@@ -63,20 +64,18 @@ def _px(mm):
 
 
 def _blank_long_text_box():
-    """Caixa adaptativa de exemplo: texto fixo, sem campos (quem cria os campos é a pessoa)."""
-    from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor, QTextDocument
+    """A caixa do texto longo; os outros campos, quem cria é a pessoa.
+
+    A altura comporta os três parágrafos do texto de exemplo do editor.
+    """
     from core.ui_font import DOCUMENT_FONT_FAMILY
-    text = QTextDocument()
-    style = QTextCharFormat()
-    style.setFontFamilies([DOCUMENT_FONT_FAMILY])
-    style.setFontPointSize(DEFAULT_FONT_SIZE)
-    style.setForeground(QColor("#000000"))
-    QTextCursor(text).insertText(tr("Escreva aqui o texto do documento."), style)
+    letter = (f'<span style="font-family:\'{DOCUMENT_FONT_FAMILY}\'; font-size:{DEFAULT_FONT_SIZE:g}pt; '
+              'color:#000000;">x</span>')
     return {
         "object_id": "text:1", "layer_id": 1, "custom_name": tr("Texto do documento"),
-        "id": "", "html": text.toHtml(), "rich_text_version": 1,
+        "id": FIELD, "html": field_html(letter), "rich_text_version": 1,
         "visible": True, "opacity": 1.0, "locked": False,
-        "x": _px(25), "y": _px(40), "w": _px(160), "h": _px(30), "rotation": 0.0,
+        "x": _px(25), "y": _px(40), "w": _px(160), "h": _px(100), "rotation": 0.0,
         "font_family": DOCUMENT_FONT_FAMILY, "font_size": DEFAULT_FONT_SIZE, "font_color": "#000000",
         "has_link": False, "link_key": "", "align": "justify", "vertical_align": "top",
         "indent_px": 0.0, "line_height": 1.5, "group_id": None, "keep_proportion": False,

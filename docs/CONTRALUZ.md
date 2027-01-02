@@ -31,11 +31,44 @@ desenho e já incluem os ajustes de `graphite_sheet`. Cor fixa só quando o
 QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
 (Tab), mesmo que o QSS mostre a borda também ao clicar.
 
+**Mudanças pedidas pelo usuário em 2026-12-30**, que valem mais que o
+histórico abaixo:
+
+- **Listas (`QComboBox`) só acendem com o mouse em cima.** Antes ficavam
+  acesas enquanto selecionadas, inclusive ao abrir o programa. Vale para as da
+  tela inicial e a de tamanhos do editor. Depois do clique, a borda também
+  volta ao normal; só com o Tab ela mostra a linha, sem luz
+  (`[keyboardFocus="true"]` no QSS).
+- **Botões de ligar e desligar com a luz a 60%** (`TOGGLE_STRENGTH`), em todos
+  os estados, inclusive no editor, no ímã e nas páginas. O programa reconhece
+  esses botões sozinho. Só a luz muda, nunca a borda. Frente, Verso, Item e
+  Impressão chegaram a ficar com 40%. As cores são as de "Habilitar link"
+  (`TOGGLE_STYLE`, em `core/themes.py`).
+- **Itens por folha e Ladrilhos** deixaram o verde e usam essas mesmas cores,
+  com o visto. **Margem de sangria e Marcas de corte** acendem também com o mouse,
+  e o painel desenha a luz deles (`host=`), porque o grupo a cortava nos lados.
+
+**Em 2027-01-01**, também a pedido do usuário:
+
+- **"Gerar material" voltou à contraluz**, no lugar das letras em brasa, que
+  ficaram só nas versões 1.4.4-alpha.2 e alpha.2.1. Com o mouse, o fundo não
+  muda: aparecem a linha fina branca e a mesma luz de "Editar modelo"
+  (`HOVER_LIGHT`).
+- **Todos os botões amarelos seguem esse padrão** (`install_primary_light`):
+  "Salvar modelo" com o escudo, "Criar modelo", OK e os outros que confirmam, o
+  "Continuar" do tutorial e o "Concluir" da máscara. O foco pelo Tab, que era
+  creme, ficou igual.
+- **Botões neutros com a linha e a luz azuis no foco** (`style_neutral`, em
+  `core/dialog_buttons.py`). Antes a luz do foco era a dourada, fraca e sem
+  linha, e em "Continuar editando" parecia uma borda avermelhada.
+
 ## Regras
 
 1. **Só botões.** Nunca `QFrame`, painel, grupo ou área de rolagem: o efeito
-   passaria a valer para todos os filhos. `QFrame#pageButton`,
-   `QFrame#saveButtonGroup` e `QFrame#compact` ficam de fora.
+   passaria a valer para todos os filhos. `QFrame#pageButton`
+   e `QFrame#compact` ficam de fora. Exceção: um botão dividido em metades, como
+   "Salvar modelo" com o escudo (`QFrame#saveButtonGroup`), que acende inteiro;
+   as metades não podem ter efeito próprio.
 2. **Não tocar em widgets que já têm efeito.** `install_backlight` levanta
    `ValueError` nesses casos; não contornar removendo o efeito antigo.
    Conhecidos: em `features/editor/properties.py`, `chk_proporcao`,
@@ -43,11 +76,12 @@ QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
    (`QGraphicsOpacityEffect`); em `features/editor/floating_bar.py`, os
    separadores e as áreas de encaixe.
 3. **Só botões cujo estado aparece na borda.** Ficam de fora os que só
-   trocam o fundo (`layerAction`, `QFrame#bar > QPushButton:hover`, o botão
-   principal laranja do Grafite), os de borda lateral (`QPushButton#section`)
-   e os de borda transparente sem mudança de cor.
+   trocam o fundo (`layerAction`, `QFrame#bar > QPushButton:hover`), os de
+   borda lateral (`QPushButton#section`) e os de borda transparente sem mudança de cor.
 4. **Folga para a luz.** Ela sai ~8 px do botão. Se o pai cortar a luz
-   (margem menor), anotar o caso e seguir; não mexer em margens ou layout.
+   (margem menor), usar `host=` com um bloco que tenha folga; não mexer em
+   margens ou layout. Nos botões das janelas (OK, Cancelar, Salvar...) isso é
+   automático desde 2027-01-01 (ver "Luz cortada", no fim).
 5. **Instalar onde o botão é criado**, depois de `setCheckable` e do estilo.
    Para muitos botões iguais, uma função auxiliar no próprio arquivo.
 6. **Uma fase por vez.** Ao fim de cada fase: `tests/run_tests.py` completo,
@@ -66,7 +100,7 @@ QSS usa cor fixa (`'#78B8FA'`). O foco só acende quando vem do teclado
   marcáveis da barra superior, com `hover=None` (o hover deles só muda o
   fundo).
 - `features/generator/tiling_panel.py` (~linhas 449 e 464): `_mode_button`
-  com `active='success'`; `_option_button` com o padrão.
+  com `active='success'` (até 2026-12-30); `_option_button` com o padrão.
 - `features/workspace/import_models_dialog.py` (~linha 66): botões marcáveis.
 
 **Fase 2 — os quatro botões de criação do editor** (`insertAction`,
@@ -137,3 +171,22 @@ ficavam em branco. Indisponíveis, ficam com a aparência de desativados.
 
 Demais temas: aplicados em 2026-12-17, aguardando a conferência do usuário
 (situação em [CONTRALUZ_TEMAS.md](CONTRALUZ_TEMAS.md)).
+
+## Luz cortada (2027-01-01)
+
+O usuário viu a luz recortada nos botões ao salvar um modelo: só nas laterais,
+com um corte nas quinas. A faixa dos botões das janelas (`QDialogButtonBox`) tem a
+altura deles, e o Qt corta o que passa dela. Acontecia em **todas** as janelas com
+OK e Cancelar.
+
+- `install_backlight` reconhece essa faixa e a usa como `host`. Ela é transparente:
+  a luz vai por baixo, e o texto dos botões fica idêntico ao de antes.
+- Várias dessas janelas são criadas pelo próprio Qt. O programa guarda uma
+  referência à faixa (`_button_boxes`) até o Qt a destruir; sem isso, o Python solta
+  os objetos com a janela aberta, e a luz some.
+- **Um botão com luz própria dentro de um bloco `host` fica em branco**, sem ícone.
+  Acontecia no editor, em "Cantos do contorno" e no cadeado dos quatro cantos, nas
+  formas e nos blocos do organograma. Eles agora usam o mesmo `host`.
+- Mesma correção nos botões do Suporte, no botão de continuar do tutorial e nas
+  páginas do rodapé do editor.
+- `tests/test_light_not_cut.py` confere os quatro lados e os botões em branco.

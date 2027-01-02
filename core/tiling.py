@@ -19,6 +19,8 @@ def sheet_margins(settings):
     Configurações antigas guardavam a reserva total em margin_value; continuar
     lendo esse formato evita somar novamente as marcas em arquivos já salvos.
     """
+    if settings.get('mode') == 'labels':
+        return 0, 0
     if settings.get('margin_policy') == 'separate' or settings.get('mode') in ('imposition', 'tiles'):
         return (BLEED_MARGIN_MM if settings.get('margin_enabled') else 0,
                 MARK_GAP_MM + MARK_LENGTH_MM if settings.get('crop_marks') else 0)

@@ -2,7 +2,30 @@
 <TS version="2.1" language="en_US" sourcelanguage="pt_BR">
   <context>
     <name />
-    <message><source>{quantidade} referência(s) de imagem precisam ser corrigidas. A primeira está na linha {linha}, campo '{campo}'.</source><translation>{quantidade} image reference(s) need to be fixed. The first is on row {linha}, field '{campo}'.</translation></message>
+    <message><source>Impressão</source><translation>Print view</translation></message>
+    <message><source>Ver o cartão da Página 1</source><translation>View the card from Page 1</translation></message>
+    <message><source>Ver um item por vez</source><translation>View one item at a time</translation></message>
+    <message><source>Ver o organograma completo</source><translation>View the whole organization chart</translation></message>
+    <message><source>Ver a folha como ela será impressa</source><translation>View the sheet as it will be printed</translation></message>
+    <message><source>Escolha uma predefinição de impressão para ver a folha pronta</source><translation>Choose a print preset to view the finished sheet</translation></message>
+    <message><source>Embaixo da prévia, clique em Impressão.</source><translation>Below the preview, click Print view.</translation></message>
+    <message><source>Geração de material personalizado em lote.</source><translation>Personalized batch material generation.</translation></message>
+    <message><source>Desenvolvido por Leonardo Joordan Belisário Lima da Silva.</source><translation>Developed by Leonardo Joordan Belisário Lima da Silva.</translation></message>
+    <message><source>Licenciado sob a GNU GPL v3 exclusivamente.</source><translation>Licensed under GNU GPL v3 only.</translation></message>
+    <message><source>Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source><translation>Interface built with &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation></message>
+    <message><source>O nome</source><translation>The name</translation></message>
+    <message><source>O nome nasceu no céu.</source><translation>The name was born in the sky.</translation></message>
+    <message><source>Entre as estrelas do hemisfério sul, há uma discreta constelação chamada Fornax, a Fornalha. Seu nome evoca o fogo e sua antiga relação com a capacidade humana de transformar a matéria.</source><translation>Among the stars of the southern hemisphere, there is a quiet constellation called Fornax, the Furnace. Its name evokes fire and its ancient bond with the human ability to transform matter.</translation></message>
+    <message><source>A ela se uniu Forge, a forja, onde a matéria bruta ganha forma pelas mãos de quem cria.</source><translation>It was joined by Forge, the place where raw matter takes shape in the hands of those who create.</translation></message>
+    <message><source>Da união entre as estrelas e o ofício de criar, nasceu o FORNAX Forge.</source><translation>From the union of the stars and the craft of creating, FORNAX Forge was born.</translation></message>
+    <message><source>A ideia</source><translation>The idea</translation></message>
+    <message><source>Há algo de especial em receber um convite que traz o nosso nome, um cartão escrito para nós ou um diploma que carrega a história de uma conquista.</source><translation>There is something special about receiving an invitation that bears our name, a card written just for us, or a diploma that carries the story of an achievement.</translation></message>
+    <message><source>Para quem cria, entretanto, existe uma distância considerável entre fazer algo especial para uma pessoa e fazê-lo para centenas delas.</source><translation>For those who create, however, there is a considerable distance between making something special for one person and making it for hundreds of them.</translation></message>
+    <message><source>Foi para encurtar essa distância que o FORNAX nasceu.</source><translation>FORNAX was born to shorten that distance.</translation></message>
+    <message><source>Aqui, a criatividade pertence a você. Cada escolha, cada detalhe e cada traço dão forma à sua ideia. Ao FORNAX cabe o trabalho da repetição, preservando, em cada exemplar, aquilo que o torna único.</source><translation>Here, the creativity is yours. Every choice, every detail and every stroke gives shape to your idea. The work of repetition falls to FORNAX, which preserves, in each copy, what makes it unique.</translation></message>
+    <message><source>Porque, para quem recebe, pouco importa se aquele foi o primeiro ou o milésimo a ser produzido.</source><translation>Because, to the person who receives it, it matters little whether it was the first or the thousandth made.</translation></message>
+    <message><source>O que importa é que foi feito para ele.</source><translation>What matters is that it was made for them.</translation></message>
+    <message><source>Crie uma vez. Personalize para muitos. Faça cada um se sentir único.</source><translation>Create once. Personalize for many. Make each person feel unique.</translation></message>
     <message><source>{linhas} e {ultima}</source><translation>{linhas} and {ultima}</translation></message>
     <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} and {quantidade} more</translation></message>
     <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>The text “{nome}” is on top of the signature “{outro}”{onde}.</translation></message>
@@ -77,8 +100,6 @@
     <message><source>foto de baixa resolução</source><translation>low-resolution photo</translation></message>
     <message><source>foto muito cortada</source><translation>heavily cropped photo</translation></message>
     <message><source>Linha {linha}</source><translation>Row {linha}</translation></message>
-    <message><source>Esconder a tabela dos assistentes de IA</source><translation>Hide the table from AI assistants</translation></message>
-    <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>AI keeps helping with the template and the check, but does not see names, grades or photos</translation></message>
     <message><source>Fundo das folhas</source><translation>Sheet background</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Sheet background: the layers below this line repeat on every sheet, in the same place. Drag the line to choose what is background. The flowing text box always stays above it.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Flowing text: {folhas} sheet(s) from {registros} record(s) on the print sheet.</translation></message>
@@ -94,7 +115,6 @@
     <message><source>Apagar todos os dados digitados</source><translation>Erase all typed data</translation></message>
     <message><source>DADOS</source><translation>DATA</translation></message>
     <message><source>Texto do campo {campo}</source><translation>Text of field {campo}</translation></message>
-    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Type or paste the text of {campo} here. Enter starts a new paragraph.</translation></message>
     <message><source>Texto não gerado</source><translation>Text not generated</translation></message>
     <message><source>O texto digitado ainda não foi gerado.</source><translation>The typed text has not been generated yet.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>For security, FORNAX does not keep typed data. If you continue, the text will be discarded.</translation></message>
@@ -153,12 +173,7 @@
       <source>1 modelo exportado com sucesso!</source>
       <translation>1 template exported successfully!</translation>
     </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="461" />
-      <source>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Geração de material personalizado em lote.&lt;br&gt;&lt;br&gt;Desenvolvido por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado sob a GNU GPL v3 exclusivamente.&lt;br&gt;&lt;br&gt;Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source>
-      <translation>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Personalized batch material generation.&lt;br&gt;&lt;br&gt;Developed by Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licensed under GNU GPL v3 only.&lt;br&gt;&lt;br&gt;Interface built with &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation>
-    </message>
-    <message>
+        <message>
       <location filename="../../features/workspace/main_window.py" line="1127" />
       <source>&lt;b&gt;Modelo '{nome}' salvo com sucesso em:&lt;/b&gt; {arquivo}</source>
       <translation>&lt;b&gt;Template '{nome}' saved successfully to:&lt;/b&gt; {arquivo}</translation>
@@ -837,11 +852,6 @@
       <translation>Sheet</translation>
     </message>
     <message>
-      <location filename="../../features/preview/preview_panel.py" line="172" />
-      <source>Folha de impressão</source>
-      <translation>Print sheet</translation>
-    </message>
-    <message>
       <location filename="../../features/editor/frontend.py" line="856" />
       <source>Fonte</source>
       <translation>Font</translation>
@@ -865,7 +875,7 @@
     <message>
       <location filename="../../features/workspace/main_window.py" line="1450" />
       <source>Gerando… Aguarde</source>
-      <translation>Generating… Please wait</translation>
+      <translation>Generating…</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="159" />
@@ -1589,11 +1599,6 @@
       <location filename="../../features/generator/export_dialog.py" line="84" />
       <source>Variáveis disponíveis:</source>
       <translation>Available variables:</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="190" />
-      <source>Visualize um item ou a folha final conforme a predefinição de impressão.</source>
-      <translation>Preview an item or the final sheet using the selected print preset.</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1479" />
@@ -3486,7 +3491,7 @@ Click the icon to check or uncheck the entire column.</translation>
 {pendencias}</translation>
     </message>
     <message>
-      <source>PDF Agrupado</source>
+      <source>PDF agrupado</source>
       <translation>Combined PDF</translation>
     </message>
     <message>
@@ -3788,10 +3793,6 @@ Available blocks: {nomes}</translation>
       <translation>Fonts missing from the template; the system will use substitutes: {fontes}</translation>
     </message>
     <message>
-      <source>Visualize o cartão da Página 1 ou o organograma completo.</source>
-      <translation>Preview the card from Page 1 or the complete organization chart.</translation>
-    </message>
-    <message>
       <source>Organograma completo</source>
       <translation>Complete organization chart</translation>
     </message>
@@ -4031,7 +4032,6 @@ Available blocks: {nomes}</translation>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribute vertically (3 or more objects)</translation></message>
     <message><source>Encaixar em</source><translation>Snap to</translation></message>
     <message><source>Caixa adaptativa (texto corrido)</source><translation>Adaptive box (flowing text)</translation></message>
-    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>The text continues on new sheets, which repeat only the background. Whatever is below this box follows the end of the text.</translation></message>
     <message><source>Espaço entre parágrafos (em linhas)</source><translation>Space between paragraphs (in lines)</translation></message>
     <message><source>TEXTO CORRIDO</source><translation>FLOWING TEXT</translation></message>
     <message><source>Margem de cima das folhas seguintes</source><translation>Top margin of the following sheets</translation></message>
@@ -4141,7 +4141,7 @@ Available blocks: {nomes}</translation>
     <message><source>As chaves {abre} {fecha} ficam ao lado do Enter, com Shift.</source><translation>The braces {abre} {fecha} are next to Enter, with Shift.</translation></message>
     <message><source>Atenção: os dados que estão na tabela agora serão apagados.</source><translation>Note: the data now in the table will be cleared.</translation></message>
     <message><source>Cada linha da tabela vira um cartão</source><translation>Each table row becomes a card</translation></message>
-    <message><source>Cada linha que você preencher faz um cartão. Use quantos campos quiser.</source><translation>Each row you fill in makes one card. Use as many fields as you like.</translation></message>
+    <message><source>Cada linha preenchida faz um cartão. Com mais campos, a ordem desta lista vira a ordem das colunas na tabela de dados: arraste para organizar.</source><translation>Each row you fill in makes one card. With more fields, the order of this list becomes the order of the columns in the data table: drag to arrange them.</translation></message>
     <message><source>Clique em Arquivo e depois em Novo modelo.</source><translation>Click File and then New template.</translation></message>
     <message><source>Clique em Gerar material e pronto.</source><translation>Click Generate material and you’re done.</translation></message>
     <message><source>Clique em Salvar modelo e confirme o nome.</source><translation>Click Save template and confirm the name.</translation></message>
@@ -4258,13 +4258,12 @@ Available blocks: {nomes}</translation>
     <message><source>Ligue os dois blocos</source><translation>Connect the two blocks</translation></message>
     <message><source>Copiei dez pessoas. A coluna Bloco diz em que bloco cada uma entra.</source><translation>I copied ten people. The Block column says which block each one goes into.</translation></message>
     <message><source>Veja o quadro inteiro</source><translation>See the whole board</translation></message>
-    <message><source>Embaixo da prévia, troque Item por Organograma.</source><translation>Below the preview, change Item to Organization chart.</translation></message>
     <message><source>O quadro é maior que a folha</source><translation>The board is bigger than the sheet</translation></message>
     <message><source>Abra Configurar saída para dividi-lo.</source><translation>Open Configure output to split it.</translation></message>
     <message><source>Divida em folhas</source><translation>Split it into sheets</translation></message>
     <message><source>Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho.</source><translation>Tiles cuts the board into A4 sheets without changing its size.</translation></message>
     <message><source>Gere o quadro</source><translation>Generate the board</translation></message>
-    <message><source>O PDF Agrupado deixa todas as folhas em um arquivo.</source><translation>The Combined PDF keeps all the sheets in one file.</translation></message>
+    <message><source>O PDF agrupado deixa todas as folhas em um arquivo.</source><translation>The Combined PDF keeps all the sheets in one file.</translation></message>
     <message><source>Você concluiu todas as fases! Volte a qualquer uma quando quiser relembrar.</source><translation>You have completed every level! Come back to any of them whenever you want a refresher.</translation></message>
     <message><source>Ficou ao contrário. Clique em Fazer por mim para inverter.</source><translation>It is the wrong way round. Click Do it for me to swap it.</translation></message>
     <message><source>Em Quadro, escolha Conectar a elemento.</source><translation>In Board, choose Connect to element.</translation></message>
@@ -4273,7 +4272,7 @@ Available blocks: {nomes}</translation>
     <message><source>A pasta das fotos já está escolhida.</source><translation>The photos folder is already chosen.</translation></message>
     <message><source>Todo mundo no lugar!</source><translation>Everyone is in place!</translation></message>
     <message><source>Para mudar o lugar do corte, arraste o quadro no mapa.</source><translation>To change where the cut falls, drag the board on the map.</translation></message>
-    <message><source>Escolher PDF Agrupado</source><translation>Choose Combined PDF</translation></message>
+    <message><source>Escolher PDF agrupado</source><translation>Choose Combined PDF</translation></message>
     <message><source>Clique no bloco {nome} para selecioná-lo.</source><translation>Click the {nome} block to select it.</translation></message>
     <message><source>Em Quadro, escolha Adicionar bloco. Já preenchi: {nome}, com um cartão só.</source><translation>In Board, choose Add block. I already filled it in: {nome}, with a single card.</translation></message>
     <message><source>Adicione outro bloco: {nome}, com 3 colunas e 3 linhas.</source><translation>Add another block: {nome}, with 3 columns and 3 rows.</translation></message>
@@ -4351,8 +4350,6 @@ Available blocks: {nomes}</translation>
     <message><source>Escolha o tamanho do cartão</source><translation>Choose the card size</translation></message>
     <message><source>Esta é a medida real: é assim que ele vai sair no papel. Escolha A5 na lista.</source><translation>This is the real size: it is how it will come out on paper. Choose A5 from the list.</translation></message>
     <message><source>Coloque a arte</source><translation>Add the artwork</translation></message>
-    <message><source>Estique até cobrir a folha</source><translation>Stretch it to cover the sheet</translation></message>
-    <message><source>Arraste a imagem para um canto da folha e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source><translation>Drag the image to a corner of the sheet and pull the handle on the opposite corner. Near the edge, it snaps into place.</translation></message>
     <message><source>Tranque a arte</source><translation>Lock the artwork</translation></message>
     <message><source>Você já fez isso: o cadeado fica em Camadas.</source><translation>You have done this before: the padlock is in Layers.</translation></message>
     <message><source>Desenhe uma faixa</source><translation>Draw a band</translation></message>
@@ -4423,9 +4420,7 @@ Available blocks: {nomes}</translation>
     <message><source>Desta vez, o tipo é Textos longos.</source><translation>This time, the type is Long texts.</translation></message>
     <message><source>Coloque o papel timbrado</source><translation>Add the letterhead</translation></message>
     <message><source>Em todas as folhas</source><translation>On every sheet</translation></message>
-    <message><source>Um campo para o texto inteiro</source><translation>One field for the whole text</translation></message>
     <message><source>Escreva o fim do documento</source><translation>Write the end of the document</translation></message>
-    <message><source>Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele.</source><translation>Add one more text. Whatever is below the long text moves down along with it.</translation></message>
     <message><source>Cole o texto do elogio</source><translation>Paste the commendation text</translation></message>
     <message><source>Copiei um texto curto. Clique no quadro grande e cole.</source><translation>I copied a short text. Click the large box and paste it.</translation></message>
     <message><source>Agora, um texto bem maior</source><translation>Now, a much longer text</translation></message>
@@ -4433,7 +4428,6 @@ Available blocks: {nomes}</translation>
     <message><source>Gere o documento</source><translation>Generate the document</translation></message>
     <message><source>Escolha PDF: as folhas saem juntas, na ordem.</source><translation>Choose PDF: the sheets come out together, in order.</translation></message>
     <message><source>A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.</source><translation>The text box was deleted. Press Ctrl+Z to bring it back.</translation></message>
-    <message><source>Dê dois cliques na frase do meio da folha.</source><translation>Double-click the sentence in the middle of the sheet.</translation></message>
     <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura, que neste ano reuniu mais de quatrocentas pessoas em cinco dias. O resultado começou a ser construído meses antes, com reuniões curtas, listas bem feitas e muita conversa com cada equipe.</source><translation>We wish to recognize Ana Silva for the work done during Reading Week, which this year brought together more than four hundred people over five days. The result began to take shape months earlier, with short meetings, careful lists and plenty of conversation with each team.</translation></message>
     <message><source>Na preparação, foram organizados os convites, a escala de voluntários e a arrumação das salas. Cada escola visitante recebeu um horário próprio e um roteiro, o que evitou filas e deixou as crianças aproveitarem o espaço com tranquilidade. Nenhum grupo voltou para casa sem participar.</source><translation>During the preparation, the invitations, the volunteer schedule and the layout of the rooms were organized. Each visiting school was given its own time slot and itinerary, which avoided queues and let the children enjoy the space in peace. No group went home without taking part.</translation></message>
     <message><source>No segundo dia, uma chuva forte alagou a entrada principal pouco antes da abertura. Em menos de uma hora, as atividades foram para o salão dos fundos, os visitantes foram avisados e a programação seguiu sem cancelamentos. Muita gente só soube do problema quando a semana já havia terminado.</source><translation>On the second day, heavy rain flooded the main entrance shortly before opening time. In less than an hour, the activities were moved to the back hall, visitors were informed and the program went ahead without cancellations. Many people only heard about the problem once the week was over.</translation></message>
@@ -4445,13 +4439,11 @@ Available blocks: {nomes}</translation>
     <message><source>O texto apareceu por cima!</source><translation>The text shows on top!</translation></message>
     <message><source>O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.</source><translation>Whatever is below the line is repeated on every sheet, always in the same place.</translation></message>
     <message><source>A margem das outras folhas fica no painel da direita, em Texto corrido.</source><translation>The margin of the other sheets is in the right-hand panel, under Flowing text.</translation></message>
-    <message><source>Este campo aceita páginas e páginas!</source><translation>This field takes pages and pages!</translation></message>
     <message><source>Coube em uma folha!</source><translation>It fits on one sheet!</translation></message>
     <message><source>Nasceu outra folha!</source><translation>Another sheet was born!</translation></message>
     <message><source>O papel timbrado se repetiu, e a data foi sozinha para depois do fim do texto.</source><translation>The letterhead was repeated, and the date moved by itself to the end of the text.</translation></message>
     <message><source>Pronto! {numero} folhas em {tempo} s</source><translation>Done! {numero} sheets in {tempo} s</translation></message>
     <message><source>Em Camadas, arraste o papel para baixo da linha Fundo das folhas.</source><translation>In Layers, drag the letterhead below the Sheet background line.</translation></message>
-    <message><source>Aperte Ctrl+A e escreva: {texto}</source><translation>Press Ctrl+A and type: {texto}</translation></message>
     <message><source>Elogio a {nome}</source><translation>Commendation for {nome}</translation></message>
     <message><source>{data}
 A Coordenação</source><translation>{data}
@@ -4473,7 +4465,6 @@ The Coordination Team</translation></message>
     <message><source>Docente</source><translation>Teacher</translation></message>
     <message><source>Clique no círculo para selecioná-lo.</source><translation>Click the circle to select it.</translation></message>
     <message><source>Este passo é em outra página: volte para ela nos botões embaixo da folha.</source><translation>This step is on another page: go back to it with the buttons below the sheet.</translation></message>
-    <message><source>Ela já está trancada: abra o cadeado para poder esticar.</source><translation>It is already locked: open the padlock so you can stretch it.</translation></message>
     <message><source>Com o círculo selecionado, clique em Usar imagem variável.</source><translation>With the circle selected, click Use variable image.</translation></message>
     <message><source>Escolha o tipo e comece em branco, como antes.</source><translation>Choose the type and start blank, as before.</translation></message>
     <message><source>Confirme o nome e depois encerre a edição.</source><translation>Confirm the name and then close the editor.</translation></message>
@@ -4481,7 +4472,6 @@ The Coordination Team</translation></message>
     <message><source>Clicar em OK</source><translation>Click OK</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha deitada.</source><translation>Now turn the sheet: click the landscape button.</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha em pé.</source><translation>Now turn the sheet: click the portrait button.</translation></message>
-    <message><source>Cobrir a folha inteira</source><translation>Cover the whole sheet</translation></message>
     <message><source>Trancar no cadeado</source><translation>Lock it with the padlock</translation></message>
     <message><source>Escreva: {texto}</source><translation>Type: {texto}</translation></message>
     <message><source>Crachá para imprimir</source><translation>Badge to print</translation></message>
@@ -4508,7 +4498,7 @@ The Coordination Team</translation></message>
     <message><source>Guarde para a próxima vez</source><translation>Keep it for next time</translation></message>
     <message><source>Clique em Criar nova predefinição e confirme o nome. Depois, clique em OK.</source><translation>Click Create preset and confirm the name. Then click OK.</translation></message>
     <message><source>Gere um PDF só</source><translation>Generate a single PDF</translation></message>
-    <message><source>O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>The Combined PDF puts all the sheets, front and back, in one file.</translation></message>
+    <message><source>O PDF agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>The Combined PDF puts all the sheets, front and back, in one file.</translation></message>
     <message><source>Este é o editor dele!</source><translation>This is its editor!</translation></message>
     <message><source>Esta é a página de trás!</source><translation>This is the back page!</translation></message>
     <message><source>Coube tudo!</source><translation>It all fits!</translation></message>
@@ -4536,7 +4526,7 @@ The Coordination Team</translation></message>
     <message><source>Confira as notas</source><translation>Check the grades</translation></message>
     <message><source>Clique em outro nome da tabela e veja o boletim.</source><translation>Click another name in the table and see the report card.</translation></message>
     <message><source>Gere os boletins</source><translation>Generate the report cards</translation></message>
-    <message><source>Para imprimir todos de uma vez, o melhor é o PDF Agrupado.</source><translation>To print them all at once, the best choice is Combined PDF.</translation></message>
+    <message><source>Para imprimir todos de uma vez, o melhor é o PDF agrupado.</source><translation>To print them all at once, the best choice is Combined PDF.</translation></message>
     <message><source>Esta ficou com outro tamanho. Apague e faça uma com 7 linhas e 3 colunas.</source><translation>This one has a different size. Delete it and make one with 7 rows and 3 columns.</translation></message>
     <message><source>Matéria</source><translation>Subject</translation></message>
     <message><source>Nota</source><translation>Grade</translation></message>
@@ -4996,6 +4986,199 @@ The Coordination Team</translation></message>
     <message><source>L</source><translation>W</translation></message>
     <message><source>A</source><translation>H</translation></message>
     <message><source>Log</source><translation>Log</translation></message>
+    <message>
+      <source>Ela já está trancada: abra o cadeado para poder ajustar.</source>
+      <translation>It is already locked: open the padlock so you can adjust it.</translation>
+    </message>
+    <message>
+      <source>Ajustar à folha</source>
+      <translation>Fit it to the sheet</translation>
+    </message>
+    <message>
+      <source>Puxe os cantos da imagem até a beirada da folha.</source>
+      <translation>Pull the corners of the image to the edge of the sheet.</translation>
+    </message>
+    <message>
+      <source>Ajuste a arte à folha</source>
+      <translation>Fit the artwork to the sheet</translation>
+    </message>
+    <message>
+      <source>Ela é maior que a folha: arraste-a para um canto e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source>
+      <translation>It is larger than the sheet: drag it to a corner and pull the handle on the opposite corner. Near the edge, it snaps into place.</translation>
+    </message>
+    <message>
+      <source>Diminuir uma imagem mantém a qualidade. Aumentar demais deixa a resolução abaixo da recomendada.</source>
+      <translation>Making an image smaller keeps its quality. Enlarging it too much leaves the resolution below the recommended level.</translation>
+    </message>
+    <message>
+      <source>Ele está trancado: abra o cadeado para poder arrastar.</source>
+      <translation>It is locked: open the padlock so you can drag it.</translation>
+    </message>
+    <message>
+      <source>Recuar a primeira linha</source>
+      <translation>Indent the first line</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você ver como fica. No campo em destaque, arraste as setinhas para recuar a primeira linha.</source>
+      <translation>This text is just a sample, so you can see how it looks. In the highlighted field, drag the little arrows to indent the first line.</translation>
+    </message>
+    <message>
+      <source>Separar os parágrafos</source>
+      <translation>Space out the paragraphs</translation>
+    </message>
+    <message>
+      <source>Agora arraste as setinhas deste outro campo, que separa um parágrafo do outro.</source>
+      <translation>Now drag the little arrows of this other field, which adds space between paragraphs.</translation>
+    </message>
+    <message>
+      <source>Agora, tranque o papel</source>
+      <translation>Now, lock the letterhead</translation>
+    </message>
+    <message>
+      <source>Ele já está no lugar certo, e o cadeado evita que saia dali.</source>
+      <translation>It is already in the right place, and the padlock keeps it there.</translation>
+    </message>
+    <message>
+      <source>Deixe o texto do seu jeito</source>
+      <translation>Make the text look the way you want</translation>
+    </message>
+    <message>
+      <source>Adicione mais um texto. Ele acompanha o fim do texto longo, sempre com esta mesma distância.</source>
+      <translation>Add one more text. It follows the end of the long text, always at this same distance.</translation>
+    </message>
+    <message>
+      <source>Clique no texto de exemplo para selecioná-lo.</source>
+      <translation>Click the sample text to select it.</translation>
+    </message>
+    <message>
+      <source>Você viu o resultado na hora!</source>
+      <translation>You saw the result right away!</translation>
+    </message>
+    <message>
+      <source>Este texto de exemplo não é impresso nem vai para a tabela. O verdadeiro, você cola depois de salvar, e ele sai com esta aparência.</source>
+      <translation>This sample text is not printed and does not go into the table. You paste the real one after saving, and it comes out looking like this.</translation>
+    </message>
+    <message>
+      <source>Texto longo</source>
+      <translation>Long text</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: ele não é impresso nem vai para a tabela. Use-o para ajustar a letra, o alinhamento, o recuo da primeira linha e o espaço entre os parágrafos, vendo o resultado na hora, antes de escrever o seu.</source>
+      <translation>This text is just a sample: it is not printed and does not go into the table. Use it to adjust the font, the alignment, the first-line indent and the space between paragraphs, seeing the result right away, before you write your own.</translation>
+    </message>
+    <message>
+      <source>O seu texto é escrito depois, na tela principal, no espaço Texto longo. Ele pode ser menor ou maior do que este. Quando não couber na primeira folha, continua sozinho nas folhas seguintes.</source>
+      <translation>Your own text is written later, on the main screen, in the Long text area. It can be shorter or longer than this one. When it does not fit on the first sheet, it continues by itself on the following sheets.</translation>
+    </message>
+    <message>
+      <source>O começo da caixa fica sempre no mesmo lugar. O fim dela marca a distância até o que vem embaixo, como a data e a assinatura, que acompanham a última linha do texto.</source>
+      <translation>The top of the box always stays in the same place. Its bottom sets the distance to whatever comes below, such as the date and the signature, which follow the last line of the text.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você acertar a formatação.
+O seu texto é escrito na tela principal, no espaço Texto longo.</source>
+      <translation>This text is just a sample, so you can get the formatting right.
+Your own text is written on the main screen, in the Long text area.</translation>
+    </message>
+    <message>
+      <source>Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. Diminua a imagem ou use um arquivo maior.</source>
+      <translation>At this size, the image resolution is below the recommended level for printing. Make the image smaller or use a larger file.</translation>
+    </message>
+    <message>
+      <source>O texto é escrito na tela principal e, quando não cabe, continua em novas folhas. Aqui aparece um exemplo, para você formatar; o que estiver abaixo desta caixa acompanha o fim do texto. Ao desmarcar, o que estava escrito nela volta.</source>
+      <translation>The text is written on the main screen and, when it does not fit, continues on new sheets. A sample appears here for you to format; whatever is below this box follows the end of the text. If you clear this option, what was written in the box comes back.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: o seu é escrito na tela principal.</source>
+      <translation>This text is just a sample: yours is written on the main screen.</translation>
+    </message>
+    <message>
+      <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
+      <translation>Write or paste the document text here. Enter starts a new paragraph.</translation>
+    </message>
+    <message><source>As medidas da folha de etiquetas devem ser números positivos.</source><translation>The label sheet measurements must be positive numbers.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na largura.</source><translation>The labels do not fit on the sheet: they exceed the width by {medida} mm.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na altura.</source><translation>The labels do not fit on the sheet: they exceed the height by {medida} mm.</translation></message>
+    <message><source>O encaixe da arte na etiqueta não é válido.</source><translation>The way the artwork fits the label is not valid.</translation></message>
+    <message><source>A borda em volta da arte deve ser um número positivo ou zero.</source><translation>The border around the artwork must be zero or a positive number.</translation></message>
+    <message><source>A borda em volta da arte ocupa a etiqueta inteira. Diminua a borda.</source><translation>The border around the artwork takes up the whole label. Reduce the border.</translation></message>
+    <message><source>Informe todas as medidas da folha de etiquetas.</source><translation>Enter all the label sheet measurements.</translation></message>
+    <message><source>Informe de 1 a {limite} colunas e linhas de etiquetas.</source><translation>Enter from 1 to {limite} columns and rows of labels.</translation></message>
+    <message><source>Esta folha tem {quantidade} etiquetas. Comece em um número de 1 a {quantidade}.</source><translation>This sheet has {quantidade} labels. Start at a number from 1 to {quantidade}.</translation></message>
+    <message><source>O ajuste fino aceita de -{limite} a {limite} mm.</source><translation>Fine adjustment accepts from -{limite} to {limite} mm.</translation></message>
+    <message><source>Folha de etiquetas</source><translation>Label sheet</translation></message>
+    <message><source>Código da folha de etiquetas</source><translation>Label sheet code</translation></message>
+    <message><source>Arte na etiqueta</source><translation>Artwork on the label</translation></message>
+    <message><source>Na hora de imprimir</source><translation>When printing</translation></message>
+    <message><source>Ajuste fino, se a impressora sair do lugar</source><translation>Fine adjustment, if the printer is off position</translation></message>
+    <message><source>Tamanho da folha</source><translation>Sheet size</translation></message>
+    <message><source>Quantidade</source><translation>Quantity</translation></message>
+    <message><source>Bordas da folha, fora das etiquetas</source><translation>Sheet margins, outside the labels</translation></message>
+    <message><source>Espaço entre as etiquetas</source><translation>Space between labels</translation></message>
+    <message><source>Mostrar inteira — pode sobrar uma faixa</source><translation>Show all — may leave a strip</translation></message>
+    <message><source>Preencher — corta o que passar</source><translation>Fill — crops what goes over</translation></message>
+    <message><source>Esticar — muda a proporção</source><translation>Stretch — changes proportions</translation></message>
+    <message><source>Automática — a que encaixa melhor</source><translation>Automatic — best fit</translation></message>
+    <message><source>Como no modelo</source><translation>As in the template</translation></message>
+    <message><source>Girada de lado</source><translation>Turned sideways</translation></message>
+    <message><source>Encaixe</source><translation>Fit</translation></message>
+    <message><source>Antes de usar as etiquetas, imprima em papel comum, em tamanho real (100%), e confira contra a luz sobre uma folha de etiquetas.</source><translation>Before using the labels, print on plain paper at actual size (100%) and hold it against the light over a label sheet to check.</translation></message>
+    <message><source>Borda em volta da arte</source><translation>Border around the artwork</translation></message>
+    <message><source>Começar na etiqueta número</source><translation>Start at label number</translation></message>
+    <message><source>Para a direita</source><translation>To the right</translation></message>
+    <message><source>Para baixo</source><translation>Down</translation></message>
+    <message><source>Código, como 6180</source><translation>Code, such as 6180</translation></message>
+    <message><source>O código está na caixa das etiquetas (Pimaco ou compatível). Nas folhas que você salvou, procure pelo nome.</source><translation>The code is on the label box (Pimaco or compatible). For the sheets you saved, search by name.</translation></message>
+    <message><source>{quantidade} por folha</source><translation>{quantidade} per sheet</translation></message>
+    <message><source>Código</source><translation>Code</translation></message>
+    <message><source>Por folha</source><translation>Per sheet</translation></message>
+    <message><source>Folhas de etiquetas prontas</source><translation>Ready-made label sheets</translation></message>
+    <message><source>Nenhuma folha com este código. Confira o número na caixa ou use Personalizada.</source><translation>No sheet with this code. Check the number on the box or use Custom.</translation></message>
+    <message><source>Folhas prontas</source><translation>Ready-made</translation></message>
+    <message><source>Todas as folhas</source><translation>All sheets</translation></message>
+    <message><source>Só as redondas</source><translation>Round only</translation></message>
+    <message><source>Filtrar as folhas</source><translation>Filter the sheets</translation></message>
+    <message><source>Mostra só as folhas com esta quantidade de etiquetas, ou só as redondas.</source><translation>Shows only the sheets with this number of labels, or only the round ones.</translation></message>
+    <message><source>Redonda</source><translation>Round</translation></message>
+    <message><source>Formato da etiqueta</source><translation>Label shape</translation></message>
+    <message><source>Formato e tamanho de cada etiqueta</source><translation>Shape and size of each label</translation></message>
+    <message><source>Diâmetro</source><translation>Diameter</translation></message>
+    <message><source>O formato da etiqueta não é válido.</source><translation>The label shape is not valid.</translation></message>
+    <message><source>Na etiqueta redonda, a largura e a altura são o mesmo diâmetro.</source><translation>On a round label, width and height are the same diameter.</translation></message>
+    <message><source>{quantidade} etiquetas redondas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} round labels per sheet ({colunas} × {linhas}) — artwork {largura} × {altura} mm</translation></message>
+    <message><source>A impressão passa da curva de propósito: se a impressora desviar um pouco, não fica uma linha branca. O que aparece esmaecido fica fora da etiqueta.</source><translation>Printing goes past the curve on purpose: if the printer is slightly off, no white line is left. Whatever looks faded falls outside the label.</translation></message>
+    <message><source>Renomear folha</source><translation>Rename sheet</translation></message>
+    <message><source>Excluir folha</source><translation>Delete sheet</translation></message>
+    <message><source>Salvar folha</source><translation>Save sheet</translation></message>
+    <message><source>Outro</source><translation>Other</translation></message>
+    <message><source>Nome da folha de etiquetas:</source><translation>Label sheet name:</translation></message>
+    <message><source>A folha salva aparece em Folhas prontas, em todos os modelos.</source><translation>The saved sheet appears in Ready-made, in every template.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'. Trocar as medidas dela por estas?</source><translation>There is already a saved sheet named '{nome}'. Replace its measurements with these?</translation></message>
+    <message><source>Excluir a folha '{nome}' da lista? Os modelos que já usam esta folha continuam iguais.</source><translation>Delete the sheet '{nome}' from the list? Templates that already use it stay the same.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'.</source><translation>There is already a saved sheet named '{nome}'.</translation></message>
+    <message><source>Não há uma folha salva com o nome '{nome}'.</source><translation>There is no saved sheet named '{nome}'.</translation></message>
+    <message><source>Escreva um nome para a folha.</source><translation>Type a name for the sheet.</translation></message>
+    <message><source>O nome da folha pode ter até {limite} letras.</source><translation>The sheet name can have up to {limite} characters.</translation></message>
+    <message><source>'{nome}' é o código de uma folha que já vem com o programa. Escolha outro nome.</source><translation>'{nome}' is the code of a sheet that comes with the program. Choose another name.</translation></message>
+    <message><source>Salvar item em PDF editável…</source><translation>Save item as editable PDF…</translation></message>
+    <message><source>Salvar item em PDF editável</source><translation>Save item as editable PDF</translation></message>
+    <message><source>editável</source><translation>editable</translation></message>
+    <message><source>PDF separado</source><translation>Separate PDFs</translation></message>
+    <message><source>Arquivos PDF (*.pdf)</source><translation>PDF files (*.pdf)</translation></message>
+    <message><source>PDF editável salvo</source><translation>Editable PDF saved</translation></message>
+    <message><source>PDF editável salvo: {arquivo}</source><translation>Editable PDF saved: {arquivo}</translation></message>
+    <message><source>Abrir PDF</source><translation>Open PDF</translation></message>
+    <message><source>Não foi possível salvar o PDF</source><translation>The PDF could not be saved</translation></message>
+    <message><source>Se esse PDF estiver aberto em outro programa, feche-o e tente de novo. Se não estiver, escolha outra pasta.</source><translation>If this PDF is open in another program, close it and try again. If it is not, choose another folder.</translation></message>
+    <message><source>Preencha uma linha da tabela antes de salvar o item.</source><translation>Fill in a row of the table before saving the item.</translation></message>
+    <message><source>Os textos podem ser mudados em um programa que edite PDF. Para imprimir, use Gerar material.</source><translation>The texts can be changed in a program that edits PDFs. To print, use Generate material.</translation></message>
+    <message><source>A assinatura ficou de fora, com o espaço em branco: neste tipo de PDF, qualquer pessoa poderia copiá-la.</source><translation>The signature was left out, with its space blank: in this type of PDF, anyone could copy it.</translation></message>
+    <message><source>O PDF do organograma já sai com textos editáveis: use Gerar material.</source><translation>The organization chart PDF already has editable texts: use Generate material.</translation></message>
+    <message><source>Em cima</source><translation>Top</translation></message>
+    <message><source>Embaixo</source><translation>Bottom</translation></message>
+    <message><source>Etiquetas</source><translation>Labels</translation></message>
+    <message><source>{quantidade} etiquetas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} labels per sheet ({colunas} × {linhas}) — artwork {largura} × {altura} mm</translation></message>
+    <message><source>🏷️ A primeira folha começa na etiqueta {numero}.</source><translation>🏷️ The first sheet starts at label {numero}.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

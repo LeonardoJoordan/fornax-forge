@@ -22,6 +22,8 @@ class TextState:
     flow: bool = False
     flow_margin_top_mm: float = 20.0
     flow_margin_bottom_mm: float = 20.0
+    # O conteúdo que a caixa não está usando agora (core/long_text_field.py).
+    flow_other_html: str = ""
     font_color: str = "#000000"
     has_link: bool = False
     link_key: str = ""

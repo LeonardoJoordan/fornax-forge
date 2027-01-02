@@ -641,6 +641,50 @@
       "status": "published"
     },
     {
+      "id": "UI-23",
+      "title": "Printing on label sheets.",
+      "category": "editor-02",
+      "keywords": [
+        "label",
+        "labels",
+        "sticker",
+        "adhesive",
+        "Avery",
+        "Pimaco",
+        "box code",
+        "label sheet",
+        "rotate artwork",
+        "custom",
+        "printing",
+        "printer",
+        "round label",
+        "rounded corners",
+        "save sheet"
+      ],
+      "file": "folhas-de-etiquetas.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-24",
+      "title": "Saving an item as an editable PDF.",
+      "category": "editor-02",
+      "keywords": [
+        "PDF",
+        "editable PDF",
+        "edit PDF",
+        "change PDF text",
+        "copy text",
+        "select text",
+        "LibreOffice Draw",
+        "Inkscape",
+        "right-click",
+        "signature",
+        "item"
+      ],
+      "file": "pdf-editavel.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Fit to window.",
       "category": "editor-03",
@@ -2505,6 +2549,7 @@
       "title": "Adaptive box: text that continues on other sheets.",
       "category": "editor-08",
       "keywords": [
+        "sample text",
         "long text",
         "adaptive box",
         "flowing text",

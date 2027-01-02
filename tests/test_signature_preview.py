@@ -41,6 +41,7 @@ class PreviewWorkspace(MainWindow):
         self.btn_generate_cards = QPushButton(self)
         self.btn_config_model = QPushButton(self)
         self._output_config_action = QAction(self)
+        self._item_pdf_action = QAction(self)
         self._model_actions_button = QPushButton(self)
         self._fornax_sessions = sessions
         self.preview_panel = PreviewPanel()

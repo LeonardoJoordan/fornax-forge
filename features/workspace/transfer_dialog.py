@@ -8,8 +8,7 @@ from core.i18n import tr
 from core.resources import action_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import graphite_sheet, themed_style
-from core.backlight import install_backlight
-from core.dialog_buttons import style_dialog_button_box, style_form, NEUTRAL_STYLE
+from core.dialog_buttons import style_dialog_button_box, style_form, style_neutral
 
 
 _TRANSFER_STYLE = """
@@ -66,11 +65,7 @@ class TransferDialog(QDialog):
             button.setAutoDefault(False)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setIcon(themed_svg_icon(action_icon_path(glyph)))
-            themed_style(button, graphite_sheet(NEUTRAL_STYLE + """
-                QPushButton { min-height: 32px; padding: 0 10px; }
-                QPushButton:focus { border-color: @accent@; }
-            """))
-            install_backlight(button)
+            style_neutral(button, 'QPushButton { min-height: 28px; padding: 0 10px; }')
             toolbar.addWidget(button)
         self.body.addLayout(toolbar)
 

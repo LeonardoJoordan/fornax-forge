@@ -30,7 +30,7 @@ from scripts.release_tools import QT_TRANSLATIONS, copy_qt_translations
 # português, registros de falhas e avisos para quem programa.
 NOT_ON_SCREEN = (
     'features/cli/', 'features/workspace/live_control.py', 'features/generator/reference_compare.py',
-    'features/generator/model_check.py', 'features/generator/worst_cases.py', 'core/data_privacy.py',
+    'features/generator/model_check.py', 'features/generator/worst_cases.py',
     'core/diagnostic_logs.py', 'core/session_log.py', 'core/backlight.py', 'core/ui_font.py',
     'core/help_catalog.py', 'core/i18n.py', 'core/paths.py', 'features/spreadsheet/', 'features/tutorial/',
     'features/editor/history_capture.py', 'features/editor/main.py',
@@ -232,9 +232,9 @@ class InterfaceCatalogTest(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             settings = QSettings(str(Path(temporary) / 'language.ini'), QSettings.Format.IniFormat)
             try:
-                for locale, heading, grouped in (
-                    ('en_US', 'Help Center', 'Combined PDF'),
-                    ('es_ES', 'Centro de ayuda', 'PDF agrupado'),
+                for locale, heading, separate, grouped in (
+                    ('en_US', 'Help Center', 'Separate PDFs', 'Combined PDF'),
+                    ('es_ES', 'Centro de ayuda', 'PDF separado', 'PDF agrupado'),
                 ):
                     settings.setValue('language/locale', locale)
                     initialize_i18n(app, settings)
@@ -247,7 +247,7 @@ class InterfaceCatalogTest(unittest.TestCase):
                         self.assertNotEqual(dialog.search.placeholderText(),
                                             'Buscar na ajuda… Ex.: máscara, guias, transparência')
                         self.assertEqual([entry[0] for entry in export_choices()],
-                                         ['PNG', 'JPEG', 'PDF', grouped])
+                                         ['PNG', 'JPEG', separate, grouped])
                         self.assertEqual([entry[1] for entry in export_choices()],
                                          ['png', 'jpeg', 'pdf_item', 'pdf_grouped'])
                         for control, source in (

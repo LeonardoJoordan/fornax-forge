@@ -72,8 +72,8 @@ class ReportCard(Phase):
                             tip=tr("As colunas do Excel precisam estar na mesma ordem das colunas daqui.")),
             self.preview_step(tr("Confira as notas"), tr("Clique em outro nome da tabela e veja o boletim.")),
             self.generate_step(tr("Gere os boletins"),
-                               tr("Para imprimir todos de uma vez, o melhor é o PDF Agrupado."),
-                               wanted="pdf_grouped", format_label=tr("Escolher PDF Agrupado")),
+                               tr("Para imprimir todos de uma vez, o melhor é o PDF agrupado."),
+                               wanted="pdf_grouped", format_label=tr("Escolher PDF agrupado")),
         )
 
     def ready(self):

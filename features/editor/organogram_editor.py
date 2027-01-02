@@ -526,7 +526,7 @@ class OrganogramPanel(QWidget):
         properties_layout.addWidget(self.ports)
         self.borders, border_form = column()
         border_form.setContentsMargins(0, 0, 0, 0)
-        self.border_corners = corner_radius_controls('board')
+        self.border_corners = corner_radius_controls('board', border_form.parentWidget())
         for key, control in self.border_corners.spins.items():
             control.editingFinished.connect(lambda key=key: self.apply_border_corner(key))
         self.border_corners.sync.toggled.connect(self.toggle_border_corner_sync)
@@ -546,7 +546,7 @@ class OrganogramPanel(QWidget):
         self.border_scope.activated.connect(self.change_border_scope)
         self.border_scope.setToolTip(tr("Escolha onde mostrar o contorno. Cartão e conjunto mantêm suas cores e configurações ao alternar. A opção Cartões e conjunto mostra ambos."))
         border_form.addWidget(field(tr("Aplicar em"), self.border_scope))
-        self.border_outline = outline_controls('boardBorder')
+        self.border_outline = outline_controls('boardBorder', border_form.parentWidget())
         self.border_color = self.border_outline.swatch
         self.border_color_hex = self.border_outline.color
         self.border_width = self.border_outline.spin_width

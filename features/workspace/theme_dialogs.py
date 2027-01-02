@@ -10,11 +10,12 @@ from PySide6.QtWidgets import (
 )
 
 from core.color_dialog import get_color
+from core.control_sizes import BUTTON
 from core.dialog_buttons import style_dialog_button_box
 from core.i18n import current_locale, tr
 from core.themes import (
     DEFAULT_THEME_ID, DERIVED_COLORS, READABLE_CONTRAST, THEME_NAME_LIMIT, apply_color,
-    contrast_ratio, readable_on, theme_manager, themed_style,
+    contrast_ratio, keep_fixed_size, readable_on, theme_manager, themed_style,
 )
 
 
@@ -166,7 +167,7 @@ class ThemeEditorDialog(QDialog):
                 self.labels[role] = label
                 swatch = QPushButton()
                 swatch.setObjectName('themeSwatch')
-                swatch.setFixedWidth(96)
+                keep_fixed_size(swatch, 96, BUTTON)
                 swatch.setCursor(Qt.CursorShape.PointingHandCursor)
                 swatch.setToolTip(tr('Escolher cor'))
                 swatch.clicked.connect(lambda checked=False, role=role: self.choose_color(role))
@@ -181,6 +182,7 @@ class ThemeEditorDialog(QDialog):
                     source = names[DERIVED_COLORS[role]]
                     auto.setToolTip(tr('Voltar a calcular esta cor a partir de "{cor}".').format(cor=source))
                     auto.clicked.connect(lambda checked=False, role=role: self.reset_automatic(role))
+                    keep_fixed_size(auto, height=BUTTON)
                     self.auto_buttons[role] = auto
                     grid.addWidget(auto, row, 2)
                     description += ' ' + tr('Acompanha "{cor}" até você escolher outra.').format(cor=source)
@@ -216,7 +218,7 @@ class ThemeEditorDialog(QDialog):
             swatch.setText(color.upper())
             swatch.setStyleSheet(
                 f'QPushButton#themeSwatch {{ background: {color}; color: {readable_on(color)}; '
-                f'border: 1px solid {border}; border-radius: 4px; padding: 5px; font-family: monospace; }}')
+                f'border: 1px solid {border}; border-radius: 4px; padding: 4px 5px; font-family: monospace; }}')
         for role, button in self.auto_buttons.items():
             button.setVisible(role in self.manual)
         messages = {role: [] for role in self.warnings}
@@ -308,6 +310,13 @@ class ThemeDialog(QDialog):
         self.btn_delete_theme.clicked.connect(self.delete_theme)
         for button in (self.btn_create_theme, self.btn_edit_theme, self.btn_delete_theme):
             manage.addWidget(button)
+        # Os três com a mesma largura, como os botões do rodapé.
+        for button in (self.btn_create_theme, self.btn_edit_theme, self.btn_delete_theme):
+            button.ensurePolished()
+        width = max(96, *(button.sizeHint().width() for button in (
+            self.btn_create_theme, self.btn_edit_theme, self.btn_delete_theme)))
+        for button in (self.btn_create_theme, self.btn_edit_theme, self.btn_delete_theme):
+            keep_fixed_size(button, width, BUTTON)
         manage.addStretch(1)
         layout.addLayout(manage)
         self.builtin_note = QLabel(tr('Os temas do programa não podem ser alterados. '

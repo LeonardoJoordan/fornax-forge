@@ -11,14 +11,14 @@ It separates the size of the elements from the size of the complete material and
 1. Draw the card on Page 1.
 2. Set its width in the blocks and arrange the board.
 3. Check the suggested size of the composition.
-4. On the main screen, open **File → Configure output** and choose **Items per sheet** or **Tiles**. The green button shows the active mode.
-5. Choose the sheet and the final size. **Items per sheet** arranges whole items on the sheet; **Tiles** divides the drawing into parts for assembly. The mode does not change automatically when you change the measurements. In an organization chart, the whole composition is the output item: this mode does not separate the inner cards into individual files.
+4. On the main screen, open **File → Configure output** and choose **Items per sheet** or **Tiles**. The button with the check mark shows the active mode. For adhesive label sheets, see [Printing on label sheets](help:UI-23).
+5. Choose the sheet and the final size. **Items per sheet** arranges whole items on the sheet, always centered; **Tiles** divides the drawing into parts for assembly. The mode does not change automatically when you change the measurements. In an organization chart, the whole composition is the output item: this mode does not separate the inner cards into individual files.
 6. In **Tiles**, drag the drawing on the map to adjust its position. The sheets stay still while you drag; when you release, the program works out the arrangement again.
 7. Use **Restore original size** to go back to the template dimensions without having to remember the previous measurements.
 
-On the main screen, the formats are **PNG**, **JPEG**, **PDF** and **Combined PDF**. PNG keeps the pixels without loss; JPEG uses 95% quality and places transparent regions over white. **PDF** creates separate files; **Combined PDF** gathers the pages. When generating cards, the PDF keeps the artwork as a rendered image and can contain links, but does not turn the text of the artwork into selectable text.
+On the main screen, the formats are **PNG**, **JPEG**, **Separate PDFs** and **Combined PDF**. PNG keeps the pixels without loss; JPEG uses 95% quality and places transparent regions over white. **Separate PDFs** creates one file per item; **Combined PDF** gathers the pages. When generating cards, the PDF keeps the artwork as a rendered image and can contain links, but does not turn the text of the artwork into selectable text. For that, see [Saving an item as an editable PDF](help:UI-24).
 
-**Combined PDF** gathers the pages and uses the name of the Forge folder to identify the file. For individual cards, the bookmarks and labels use the name the separate file would have. On sheets with several cards, they show ranges such as **Cards 1 to 8** and **Cards 9 to 16**. Front and back are identified when they exist. In tiles, the positions **A1, B1, A2…** identify the parts; PNG, JPEG and separate PDF generate one file per part, while Combined PDF gathers them.
+**Combined PDF** gathers the pages and uses the name of the Forge folder to identify the file. For individual cards, the bookmarks and labels use the name the separate file would have. On sheets with several cards, they show ranges such as **Cards 1 to 8** and **Cards 9 to 16**. Front and back are identified when they exist. In tiles, the positions **A1, B1, A2…** identify the parts; PNG, JPEG and Separate PDFs generate one file per part, while Combined PDF gathers them.
 
 ## Example
 

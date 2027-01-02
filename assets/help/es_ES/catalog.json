@@ -641,6 +641,50 @@
       "status": "published"
     },
     {
+      "id": "UI-23",
+      "title": "Imprimir en hojas de etiquetas.",
+      "category": "editor-02",
+      "keywords": [
+        "etiqueta",
+        "etiquetas",
+        "adhesivo",
+        "pegatina",
+        "Pimaco",
+        "Avery",
+        "código de la caja",
+        "hoja de etiquetas",
+        "girar diseño",
+        "personalizada",
+        "impresión",
+        "impresora",
+        "etiqueta redonda",
+        "esquinas redondeadas",
+        "guardar hoja"
+      ],
+      "file": "folhas-de-etiquetas.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-24",
+      "title": "Guardar un elemento en PDF editable.",
+      "category": "editor-02",
+      "keywords": [
+        "PDF",
+        "PDF editable",
+        "editar PDF",
+        "cambiar texto del PDF",
+        "copiar texto",
+        "seleccionar texto",
+        "LibreOffice Draw",
+        "Inkscape",
+        "botón derecho",
+        "firma",
+        "elemento"
+      ],
+      "file": "pdf-editavel.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Ajustar al tamaño de la ventana.",
       "category": "editor-03",
@@ -2515,6 +2559,7 @@
       "title": "Caja adaptable: texto que continúa en otras hojas.",
       "category": "editor-08",
       "keywords": [
+        "texto de ejemplo",
         "texto largo",
         "textos largos",
         "caja adaptable",

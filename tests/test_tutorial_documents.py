@@ -75,7 +75,7 @@ class ByHandTest(PhaseCase):
         rows.model().moveRow(QModelIndex(), paper, QModelIndex(), ruler + 1)
         self.assertTrue(wait_until(lambda: tutorial._waiting), self.bubble.body.text())
         self.bubble.next_button.click()
-        self.wait_stage("title")
+        self.wait_stage("lock")
 
     def test_long_texts_pasted_by_hand(self):
         tutorial = self.start("texto-longo", until="short")
@@ -90,6 +90,33 @@ class ByHandTest(PhaseCase):
         writer.paste()
         self.assertTrue(wait_until(lambda: tutorial._waiting))
         self.assertEqual(tutorial._sheets(), 2)
+
+    def test_letterhead_is_locked_only_after_going_below_the_ruler(self):
+        tutorial = self.start("texto-longo", until="ruler")
+        self.assertLess(tutorial.order.index("ruler"), tutorial.order.index("lock"))
+        paper = tutorial._item("background")
+        self.assertTrue(paper.flags() & paper.GraphicsItemFlag.ItemIsMovable)
+        # Quem trancou antes, por hábito, fica sabendo por que o papel não sai do lugar.
+        tutorial._row_lock(paper).click()
+        self.assertTrue(wait_until(lambda: "trancado" in self.bubble.body.text()), self.bubble.body.text())
+        tutorial._row_lock(tutorial._item("background")).click()
+        self.assertTrue(wait_until(lambda: "arraste o papel" in self.bubble.body.text()))
+
+    def test_sample_text_is_formatted_and_stays_out_of_the_model(self):
+        tutorial = self.start("texto-longo", until="body")
+        editor, box = tutorial.editor, tutorial._text_box()
+        self.assertIn("exemplo", box.text_item.toPlainText())
+        editor.scene.clearSelection()
+        self.assertTrue(wait_until(lambda: "Clique no texto" in self.bubble.body.text()))
+        self.go_on("save")
+        # O exemplo não passa por cima do que vem depois dele.
+        closing = tutorial._item("closing").sceneBoundingRect()
+        self.assertGreater(closing.top(), box.sceneBoundingRect().bottom())
+        self.assertGreater(box.state.indent_px, 0)
+        self.assertGreater(box.state.paragraph_spacing, 0)
+        self.go_on("short")
+        self.assertEqual(self.saved_document()["placeholders"], ["texto_longo", "nome", "data"])
+        self.assertNotIn("exemplo", str(self.saved_document()["pages"]))
 
     def test_deleted_long_text_box_is_explained(self):
         tutorial = self.start("texto-longo", until="body")

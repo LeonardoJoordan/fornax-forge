@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QImage, QColor
 from PySide6.QtWidgets import QPushButton, QCheckBox
 
+from core.control_sizes import BUTTON
 from core.tiling import UNITS_PER_MM, build_tile_plan
 from features.generator.output_layout import resolve_output_layout
 from features.generator.imposition import SheetAssembler
@@ -84,7 +85,7 @@ class OutputModesTest(unittest.TestCase):
         for button in (panel.margin_enabled, panel.crop_marks):
             self.assertIsInstance(button, QPushButton)
             self.assertTrue(button.isCheckable())
-            self.assertEqual(button.height(), 33)
+            self.assertEqual(button.height(), BUTTON)
         self.assertFalse([w for w in panel.findChildren(QCheckBox) if not w.isHidden()])
         for widget in (panel.offset_x, panel.offset_y, panel.optimize,
                        panel.position, panel.view_mode, panel.margin):

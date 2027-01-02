@@ -33,6 +33,16 @@
   Ao abrir o FORNAX, programas da mesma conta podem controlá-lo, mesmo com
   a antiga preferência desmarcada. A opção saiu de Configurações a pedido do
   usuário. A automação deve cobrir tudo o que uma pessoa faz na interface.
+- **Nada de restringir a IA como se fosse segurança** (2026-12-24). "A IA não é
+  inimiga, ela só vai trabalhar no programa se for solicitado pelo usuário." Já
+  aconteceu duas vezes sem pedido: a opção de ativar o controle e o modo que escondia
+  a tabela. Não criar nem propor opção, modo, máscara ou aviso que limite o que a IA
+  vê ou faz. O que vale para qualquer pessoa vale também para ela: a senha dos modelos
+  protegidos, a confirmação dos lotes grandes e a de excluir um modelo.
+- **O que dizer sobre os dados** (2026-12-24, na ajuda e no documento de privacidade).
+  Deixar explícito que o FORNAX não coleta nem envia dados a ninguém, e não armazena os
+  dados da tabela. O alerta é só para quem escolhe usar um assistente de IA: ele é
+  outro programa e pode usar os dados da pessoa, o que não depende do FORNAX.
 - Alterações no código só com pedido explícito. Em revisões, entregar análise e
   sugestões; escolhas incomuns podem ser intencionais.
 - **Saída sempre a 300 DPI** (regra de segurança do usuário, não universal):
@@ -40,6 +50,30 @@
   para ficar sobre um CD. Mudar a resolução já fez o programa errar as
   dimensões finais. Não oferecer resolução menor como saída para falta de
   memória; usar Ladrilhos, que mantêm as medidas.
+- **Itens por folha: o bloco fica sempre no centro da folha** (2027-01-01) e não pode ser
+  arrastado. A posição só serve nos Ladrilhos, para a divisão das folhas não cair em cima de uma
+  parte importante. Antes, um arraste sem querer desalinhava o bloco e não havia como voltar; os
+  modelos salvos assim também voltam ao centro, na prévia e na geração (`resolve_output_layout`).
+  Vale para o organograma numa folha só, que ficava encostado no canto.
+- **Folhas de etiquetas** (2027-01-01): terceiro modo em Configurar saída, com os códigos prontos
+  e uma folha Personalizada. A arte se ajusta à etiqueta e pode girar. Sem margem de sangria nem
+  marcas de corte neste modo. As folhas que a pessoa mede podem ser salvas e valem em todos os
+  modelos: ficam no programa só o nome e as medidas. Nas redondas e nas de cantos arredondados, a prévia mostra o
+  contorno, e a impressão é o retângulo inteiro em volta, para não sobrar linha branca. Regras, origem das medidas e o que falta conferir em
+  [docs/ETIQUETAS.md](docs/ETIQUETAS.md). Aprovado pelo usuário para a 1.4.4.
+- **PDF editável, só de um item por vez** (2027-01-02): **Arquivo → Salvar item em PDF editável…**
+  e o botão direito na prévia. Textos, formas e imagens saem separados, para mudar em outro
+  programa. Fica **fora da lista de formatos** de propósito: já havia dois PDFs ali, e a impressão
+  continua só com a forma antiga, uma imagem por página, que sai igual em qualquer impressora.
+  - **As assinaturas nunca entram**: nesse PDF, qualquer pessoa copiaria a imagem. O espaço fica
+    em branco, e o aviso depois de salvar conta o motivo.
+  - Não aparece nos organogramas, porque o PDF deles em "Gerar material" já tem textos de verdade.
+  - Os outros dois passaram a se chamar **"PDF separado"** e **"PDF agrupado"**.
+  - Código em `features/generator/editable_pdf.py` e `features/workspace/item_pdf.py`. Nos textos
+    longos, `draw_document_lines` escreve só as linhas de cada folha: o corte do Qt apenas esconde
+    as outras, e elas apareceriam ao editar. A transparência vai dentro de cada imagem
+    (`_EditablePainter`), porque o LibreOffice Draw ignora a do Qt. Conferido no Draw com todos os
+    modelos prontos; ele só troca a letra que falta no computador e ignora a transparência de textos.
 - **Foco em computadores antigos** (10 a 15 anos): cartões e documentos até
   A4 têm de rodar liso neles. Formatos grandes (carômetros de organograma com
   centenas de pessoas) são raros.
@@ -51,12 +85,144 @@
   vista os quatro botões de criação acima de Camadas. A ideia é que até quem
   nunca usou um computador encontre por onde começar. A lista de camadas e a
   ordenação dos campos da tabela são simples de propósito.
+- **De onde vem o nome** (2026-12-30). Os projetos do usuário levam o nome de uma
+  constelação, mais uma palavra que reforça uma característica do projeto: aqui, a
+  constelação Fornax e *Forge*, a forja. O texto do Sobre é do próprio usuário: não
+  resumir nem reescrever. Por ser longo, tem janela própria
+  (`features/workspace/about_dialog.py`), que cabe em telas de 768 px de altura.
+- **Tamanho dos botões e campos** (2026-12-30), igual no programa todo: botão **30**,
+  campo ou lista **34**, controles da prévia **26**, e nada abaixo de **22**, a altura de
+  "Habilitar link" e "Habilitar sombra" ("não aceito dimensões menores que aquelas"). As
+  medidas ficam em `core/control_sizes.py`; não escrever a altura direto na tela.
+  - O editor segue o mesmo padrão **em teste**: o usuário gostava de como estava e pode
+    pedir a volta. Basta mudar `EDITOR_FIELD` (antes, os números tinham 30 e as listas, 32).
+  - Embaixo da prévia, **Item** e **Impressão** são dois botões, como Frente e Verso, e os
+    quatro têm o mesmo tamanho. Usar só "Impressão", nunca "Folha de impressão", também nos
+    organogramas. Sem folha para mostrar, ele fica apagado, com o contorno visível.
+  - Gerar material tem a largura de Editar modelo mais os três pontos, também em teste.
+  - A folha de estilo da janela vence `setFixedSize`: era por isso que os tamanhos
+    variavam. Usar `keep_fixed_size` (`core/themes.py`) ou dar a altura na própria folha.
+    `tests/test_control_sizes.py` confere.
+- **Luz em volta dos controles** (2026-12-30): as listas só acendem **com o mouse em cima**,
+  nunca por estarem selecionadas. Os botões de ligar e desligar têm a luz a **60%** no
+  programa todo, com o editor (`TOGGLE_STRENGTH`, em `core/backlight.py`); a borda não muda.
+  Frente, Verso, Item e Impressão têm um corpo visível, para não parecerem um retângulo
+  vazado ([docs/CONTRALUZ.md](docs/CONTRALUZ.md)).
+- **Botões que ligam e desligam** (2026-12-30): todos com as cores de **"Habilitar link"**, em
+  todos os temas. No Grafite, desligado é cinza e ligado é azul com borda dourada e letra clara.
+  Vale para Frente, Verso, Item, Impressão, Margem de sangria, Marcas de corte, Itens por folha e
+  Ladrilhos. As cores ficam em `TOGGLE_STYLE` (`core/themes.py`); `tests/test_toggle_colors.py`
+  confere. Diferentes de propósito: a barra flutuante (tracinho no lugar da borda) e "Substituir",
+  na importação, que é vermelho por apagar o modelo que já existe.
+- **Todo botão amarelo acende igual** (2027-01-01): "Gerar material", "Salvar modelo", "Criar
+  modelo", OK das janelas, "Continuar" do tutorial e "Concluir" da máscara. O botão fica sempre
+  amarelo com letra preta; o mouse só traz uma **linha fina branca** e a luz branca atrás, a de
+  "Editar modelo". No Grafite, a linha é `#EEF2F7`, porque a de "Editar modelo" some sobre o
+  amarelo; nos outros temas, a cor é a mesma. Usar `install_primary_light` (`core/backlight.py`)
+  e `PRIMARY_SHEET` (`core/dialog_buttons.py`). "Salvar modelo" e o escudo são um botão só: a
+  linha e a luz contornam os dois, e a metade sob o mouse clareia, para mostrar qual será clicada.
+  As **letras em brasa**, de 2026-12-30, saíram: o usuário não gostou. Não recolocar (o código
+  está no commit `0a21f88`).
+  A letra azul com o mouse em cima (`#2C59B0`, o negativo do dourado) foi testada e recusada.
+  A letra de "Gerar material" tem 13 px, para dar mais destaque: 12, como nos outros botões,
+  era pouco, e 14 ficou grande demais.
+- **Perguntas com a cor da pergunta do X** (2027-01-01): "Deseja sair do editor?", depois de
+  salvar, é igual a "Deseja fechar o FORNAX?": os dois botões escuros, e a linha azul
+  marca a opção padrão (`style_equal_choices`, em `core/dialog_buttons.py`). Botão neutro
+  usa `style_neutral`: sem ele, a luz do foco saía dourada e fraca, e parecia uma borda
+  avermelhada. OK e "Sem proteção" continuam amarelos. `tests/test_same_button_pattern.py` confere.
+- **AppImage compilado no Ubuntu 22.04** (2026-12-31), para abrir em mais versões do Linux
+  Mint: do **Mint 21 e do Ubuntu 22.04 em diante**. Compilado no computador do usuário (Mint
+  22.3), ele não abria no Mint 21. Para publicar, usar sempre `script_appimage_ubuntu.sh`;
+  o motivo de não descer até o 20.04 está em [docs/RELEASE.md](docs/RELEASE.md). Quem está
+  no Mint 20.3 usa o Flatpak.
 - **Fechar o programa pede confirmação** (2026-12-22), em dois casos: quando a
   tabela tem dados preenchidos, porque eles se perdem, e nos 3 segundos depois
   de fechar o editor (eram 10; o usuário baixou, porque o prazo só começa quando
   a janela principal já responde). É "um passo adicional chato", mas evita
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
+
+## Versão 1.4.4 — branch `interface/texto-de-exemplo` — 2027-01-02
+
+- O usuário quer que a 1.4.4 seja a **versão estável por mais tempo** e mandou juntar tudo nela:
+  folhas de etiquetas, PDF editável, "Configurar saída" no tamanho da tela e o que está abaixo.
+  No mesmo dia, mandou levar à `main` e lançar no GitHub com o AppImage e o Flatpak. Ele compila
+  o instalador do Windows depois, a partir da `main`. O macOS segue na 1.4.1.
+- **Tutorial confere duas vezes** antes de dizer que uma janela foi fechada sem terminar. O relógio
+  às vezes olhava entre o OK e o salvamento, e a pessoa era mandada de volta ao passo anterior.
+- **pypdf 7.4.2** (era 6.21.4), pela segurança. Os PDFs saíram iguais, ponto a ponto, nas duas
+  versões.
+- `main.py --help` e `-h` mostram a ajuda da linha de comando; antes, abriam o programa.
+
+## Versão 1.4.4-alpha.3 — botões e folha centralizada — branch `interface/texto-de-exemplo` — 2027-01-01
+
+- Ajustes pedidos pelo usuário ao usar a alpha.2.1. As regras que ficaram estão em "Decisões
+  confirmadas": todo botão amarelo acende igual, perguntas com a cor da pergunta do X e itens
+  por folha sempre no centro. Não teve release própria: saiu na 1.4.4.
+- **Luz cortada.** Relato do usuário: ao salvar, a luz dos botões só aparecia nas laterais, com um
+  recorte nas quinas. Era em todas as janelas com OK e Cancelar. Corrigido, junto com
+  o Suporte, o tutorial, as páginas do rodapé e os botões de cantos do editor, que
+  apareciam em branco. Motivos e regras em [docs/CONTRALUZ.md](docs/CONTRALUZ.md), "Luz cortada".
+
+## Versão 1.4.4-alpha.2.1 — janela dentro da tela — branch `interface/texto-de-exemplo` — 2026-12-31
+
+- A janela principal abria sempre com 1440 × 860 e, em 1366 × 768 (comum nos computadores
+  antigos), escondia "Gerar material". Agora a primeira abertura usa esse tamanho ou o que
+  couber na tela, no centro (`open_within_screen`, em `core/window_geometry.py`). Nas
+  aberturas seguintes, o Qt já ajusta o tamanho salvo à tela, e o editor usa o da principal.
+- Em telas menores que 1024 × 680, o tamanho mínimo da janela também diminui.
+- Pré-release no GitHub a pedido do usuário, com o AppImage e o Flatpak. O número
+  `-alpha.2.1` foi escolha dele, por ser só uma correção da alpha.2.
+- **"Configurar saída" também abre no tamanho que couber** (decisão do usuário, 2027-01-02): são
+  980 × 740 ou menos (`resize_within_screen`). Antes, em 1366 × 768, o OK e o Cancelar ficavam
+  atrás da barra de tarefas.
+
+## Versão 1.4.4-alpha.2 — padrão visual — branch `interface/texto-de-exemplo` — 2026-12-31
+
+- Ajustes pedidos pelo usuário depois da alpha.1, quase todos em "Decisões confirmadas":
+  janela Sobre com o texto dele, tamanhos e cores dos botões, luzes, letras em brasa em
+  "Gerar material" e seta de girar que acompanha o canto do objeto.
+- Tutorial, fase 1: um balão explica que a ordem da lista de campos é a das colunas da tabela.
+- **Pré-release no GitHub** feita desta branch, a pedido do usuário, com o AppImage e o
+  Flatpak. As notas destacam a compatibilidade com sistemas mais antigos: é o primeiro
+  AppImage compilado no Ubuntu 22.04. O instalador do Windows ainda não foi compilado.
+
+## Versão 1.4.4-alpha.1 — texto de exemplo — branch `interface/texto-de-exemplo` — 2026-12-24
+
+- Ajustes pedidos pelo usuário ao conferir o tutorial da 1.4.3. A pedido dele, saíram como
+  **1.4.4-alpha.1**, em pré-release no GitHub feita desta branch. Saiu com o instalador
+  Windows; o AppImage e o Flatpak, da mesma tag, foram anexados em 2026-12-30. A `main` e a 1.4.3, a mais recente para o público, não mudaram. Ele ainda vai
+  juntar pequenas correções e lançar a **1.4.4** com todos os pacotes. Saiu também o modo que
+  escondia a tabela da IA (ver "Decisões confirmadas").
+- O "-alpha.1" aparece no programa e no nome do instalador. O executável leva só `1.4.4`
+  (`NUMERIC_VERSION`, em `core/version.py`), porque o Windows e o macOS só aceitam números.
+- **Texto longo com texto de exemplo** (`core/long_text_field.py`). Antes, a pessoa
+  escrevia `{texto}` na caixa e não tinha como ver se o recuo, os espaços ou o
+  alinhamento ficaram bons. Agora a caixa marcada mostra três parágrafos que explicam
+  a própria caixa, só no editor. Eles não são gravados nem vão para a tabela, a prévia
+  ou a impressão. Houve uma etiqueta "Texto de exemplo" embaixo da caixa, e o usuário
+  mandou tirar: poluía a arte, e o texto já se explica. Não recolocar.
+  - A caixa é sempre o campo `texto_longo` ("Texto longo" na tela), no espaço da
+    tabela que o texto longo já ocupava. A pessoa não digita esse campo.
+  - **Modelos antigos não contam** (decisão do usuário, recurso recente): o que está
+    escrito na caixa é ignorado e trocado pelo exemplo.
+  - **Desmarcar devolve o que estava escrito**, também depois de salvar e abrir de
+    novo (`flow_other_html`), para um clique sem querer não custar o trabalho.
+  - **O começo da caixa é fixo, e o fim dela só marca a distância** até os blocos de
+    baixo, como a data e a assinatura. Não empurrar esses objetos no editor: quando o
+    exemplo passar por cima, reajustar as distâncias no modelo ou no tutorial.
+- **Artes do tutorial maiores que a folha.** Mandar esticar uma imagem pequena
+  ensinaria a fazer um trabalho feio. Os fundos das fases 2 a 9 têm 15% a mais que a
+  folha, a 300 DPI (`backdrop`, em `tools/generate_tutorial_art.py`), e a pessoa
+  diminui a imagem. O passo termina com a imagem nas beiradas, e não só cobrindo a
+  folha.
+- **Fase 8:** o papel vai para baixo da linha "Fundo das folhas" e só depois é
+  trancado, porque uma camada trancada não muda de lugar. No lugar de digitar
+  `{texto}`, a pessoa formata o texto de exemplo.
+- **Aviso de resolução** no painel da imagem, abaixo de 150 DPI (`LOW_DPI`, o mesmo
+  limite do "conferir" da IA). O texto diz "resolução abaixo da recomendada"; o usuário
+  não quer dizer que a imagem "pode ficar borrada".
 
 ## Versão 1.4.3 — branch `interface/tutorial-novo` — 2026-12-24
 
@@ -123,7 +289,7 @@
   concluídas marcadas. Nenhuma fica trancada, para a pessoa voltar só ao que
   precisa. O programa guarda apenas os códigos das fases concluídas.
 - **O que o usuário pediu para as fases:** cada nível dá **mais autonomia** (na
-  2, a pessoa já escolhe o arquivo e estica a arte); o que importa mais **se
+  2, a pessoa já escolhe o arquivo e ajusta a arte à folha); o que importa mais **se
   repete em todas** (tamanho, imagem, texto, salvar, colar e gerar), porque
   quase ninguém vê tudo no mesmo dia; o tamanho do documento é apresentado como a
   medida real em que ele sai; e o link nas imagens aparece.
@@ -231,19 +397,15 @@
 - Uso e exemplos em [docs/CONTROLE_POR_IA.md](docs/CONTROLE_POR_IA.md).
   1. **Conferir** (`features/generator/model_check.py`): lista o que sairia
      errado, medindo cada linha com os mesmos cálculos da geração. Comando
-     `conferir` e ação `conferir` do programa aberto. As mensagens nunca trazem
-     valores da tabela, porque são lidas pela IA. **É só para a IA, por decisão do
-     usuário** (2026-12-22): houve um botão "Conferir" ao lado de "Gerar
+     `conferir` e ação `conferir` do programa aberto. **É só para a IA, por decisão
+     do usuário** (2026-12-22): houve um botão "Conferir" ao lado de "Gerar
      material", e ele pediu para tirar e deixar a tela como sempre foi. Não
      recolocar sem pedido.
   2. **Piores casos** (`worst_cases.py`): `previa --piores 6`.
-  3. **Sem dados pessoais** (`core/data_privacy.py`): opção **Esconder a tabela
-     dos assistentes de IA**, em Configurações, desligada por padrão. Não é a
-     antiga opção de ativar o controle, que o usuário mandou tirar: o canal
-     continua automático. Um pedido pode ligar o modo, mas nunca desligá-lo.
-     Resposta nova que use dados da tabela precisa passar por `table_hidden`,
-     inclusive nas mensagens de erro e nos nomes de arquivos. Os textos dizem com
-     franqueza que isso não protege contra uma IA com acesso aos arquivos.
+  3. **Esconder a tabela da IA**: saiu na 1.4.2 e na 1.4.3 e foi **retirado** em
+     2026-12-24, a pedido do usuário (ver "Decisões confirmadas"). Saíram a opção de
+     Configurações, `--ocultar-dados` e `FORNAX_OCULTAR_DADOS`. Ficou o resumo das
+     colunas (`core/column_summary.py`), que ajuda em tabelas grandes.
   4. **Operações que faltavam** (`edit_layout.py`, `edit_tables.py`,
      `edit_board.py`): posição relativa, alinhar, distribuir, tabelas e
      organogramas do zero. Os títulos dos blocos feitos por essas operações
@@ -495,7 +657,9 @@
   casas, as do campo); com Magnetismo, gruda em 0/90/180/270° a até 2°; Esc
   desfaz o giro. **Vários objetos giram como conjunto** em volta do centro da
   seleção, também pelo campo e pelos botões de 90° (antes cada um girava no
-  lugar). Ângulo discreto ao lado do cursor durante o giro. A área é filha
+  lugar). Ângulo discreto ao lado do cursor durante o giro. A seta curva segue
+  a diagonal do canto e gira com o objeto (2026-12-30): no superior direito, uma
+  ponta vai para a esquerda e a outra para baixo. A área é filha
   do objeto, mas o editor decide o clique e o cursor antes dos objetos
   (`_rotation_zone_event`), para um vizinho à frente não a cobrir.
 - **Formato das notas de release** (decisão do usuário): o que a X.Y.Z
@@ -560,13 +724,13 @@
   e `--base`/`--exemplo` não trocam o tipo. Novo exemplo de texto longo:
   `praise-reference` (Fornax Corporation, fictícia).
   - **Não há campos fixos** em lugar nenhum: os campos (`{cidade}`, `{dia}`...)
-    são sempre criados pela pessoa; o modelo em branco de texto longo traz só
-    um texto de exemplo, sem campos.
+    são sempre criados pela pessoa. A exceção é o campo `texto_longo`, da caixa
+    do texto longo (2026-12-24, ver acima).
   - **Tabela de dados dos textos longos** (decisões do usuário): em cima, a
     tabela de sempre com **uma linha só** para os campos comuns; embaixo, uma
-    área grande para os campos que estão dentro da caixa adaptativa (negrito,
-    itálico e sublinhado; colar mantém só isso). Por baixo, cada um continua
-    sendo uma coluna (oculta) da mesma linha, então geração, prévia, cópia e
+    área grande para o texto da caixa adaptativa (negrito, itálico e
+    sublinhado; colar mantém só isso). Por baixo, ele continua sendo uma
+    coluna (oculta) da mesma linha, então geração, prévia, cópia e
     controle por IA não mudam (`features/spreadsheet/long_text.py`). O texto
     **continua lá depois de gerar**; o botão **Limpar** fica onde ficam os de
     adicionar/excluir linhas. Imagens variáveis e prévia: como sempre.

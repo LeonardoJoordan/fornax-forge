@@ -51,8 +51,7 @@ def _conflict_button(label, *, replace=False, checkable=False):
     selected = 'danger_background' if replace else 'selection'
     foreground = 'on_danger' if replace else 'text'
     themed_style(button, graphite_sheet(NEUTRAL_STYLE + f"""
-        QPushButton {{ min-height: 26px; max-height: 26px; padding: 0 10px; }}
-        QPushButton:focus {{ border-color: @{active}@; }}
+        QPushButton {{ min-height: 28px; max-height: 28px; padding: 0 10px; }}
         QPushButton:checked:enabled {{
             background: @{selected}@; color: @{foreground}@; border-color: @{active}@;
         }}

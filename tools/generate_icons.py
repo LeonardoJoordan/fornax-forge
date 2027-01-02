@@ -110,6 +110,8 @@ ICONS = {
         + R(8.5, 8.5, 12.5, 12.5, 2.5, True) + P('M14.75 12v5.5M12 14.75h5.5'),
     'actions/edit': T('M4 20v-3.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L7.5 20z')
         + P('M13.5 7l3.5 3.5M13 20h7'),
+    'actions/pdf-edit': P('M10.5 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3H14l5 5v2M14 3v5h5M8.5 12h5M8.5 15.5H11')
+        + T('M13.5 21v-2.6l5-5a1.6 1.6 0 0 1 2.3 0l.3.3a1.6 1.6 0 0 1 0 2.3l-5 5z'),
     'actions/expand-content': P('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')
         + P('M4 4l5.5 5.5M20 4l-5.5 5.5M4 20l5.5-5.5M20 20l-5.5-5.5'),
     'actions/group': P('M10 7.5H7.5a4.5 4.5 0 0 0 0 9H10M14 7.5h2.5a4.5 4.5 0 0 1 0 9H14M8.5 12h7'),
@@ -223,6 +225,11 @@ ICONS = {
     'objects/table-columns': R(3, 3, 18, 18, tint=True) + P('M9 3v18M15 3v18'),
     'objects/table': T('M5.5 4h13A2.5 2.5 0 0 1 21 6.5V9H3V6.5A2.5 2.5 0 0 1 5.5 4z', stroke='none')
         + R(3, 4, 18, 16, 2.5) + P('M3 9h18M3 14.5h18M9 9v11M15 9v11'),
+    'objects/label-sheet': R(4, 2.5, 16, 19, 2.5) + ''.join(
+        R(x, y, 4.5, 3.75, 1, True) for y in (5, 10.1, 15.2) for x in (6.75, 12.75)),
+    'objects/label-rounded': R(2.5, 6, 19, 12, 3.5, True),
+    'objects/label-square': R(2.5, 6, 19, 12, 0, True),
+    'objects/label-round': C(12, 12, 8.5, True),
     'objects/text': P('M7 4h10M7 20h10M4 7v10M20 7v10', stroke_opacity=FADE)
         + R(2.5, 2.5, 3.5, 3.5, 0.75, True) + R(18, 2.5, 3.5, 3.5, 0.75, True)
         + R(2.5, 18, 3.5, 3.5, 0.75, True) + R(18, 18, 3.5, 3.5, 0.75, True)

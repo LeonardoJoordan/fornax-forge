@@ -308,6 +308,9 @@ class McpServerTest(Base):
         self.assertIsNone(server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
         tools = {tool["name"]: tool for tool in self.call(server, "tools/list")["result"]["tools"]}
         self.assertIn("fornax_editar", tools)
+        # Há clientes que só aceitam letras, números e "_" no nome da ferramenta.
+        self.assertEqual([name for name in tools if not name.replace("_", "").isalnum()], [])
+        self.assertEqual(tools["fornax_pdf_editavel"]["inputSchema"]["required"], ["modelo", "saida"])
         self.assertNotIn("senha_stdin", tools["fornax_editar"]["inputSchema"]["properties"])
         self.assertEqual(tools["fornax_editar"]["inputSchema"]["required"], ["modelo", "ops"])
 
@@ -351,14 +354,6 @@ class McpServerTest(Base):
                             cantos=[0, 0, 100, 0, 100, 100, 0, 100])
         self.assertEqual((reply["ok"], kinds), (True, ["text", "image"]), reply)
         self.assertEqual(reply["area_mm"][:2], [0, 0])
-
-    def test_server_started_with_hidden_data_hides_every_answer(self):
-        with patch.dict(os.environ), patch("features.cli.mcp_server.main", return_value=0) as started:
-            self.assertEqual(cli.main(["--ocultar-dados", "mcp"]), 0)
-            started.assert_called_once()
-            result = self.call(McpServer(), "tools/call", {"name": "fornax_conferir", "arguments": {
-                "modelo": str(BIRTHDAY), "dados": [{"nome": "Ana"}]}})["result"]["structuredContent"]
-            self.assertTrue(result["dados_escondidos"])
 
     def test_stdio_loop_keeps_stdout_for_protocol(self):
         server = McpServer()

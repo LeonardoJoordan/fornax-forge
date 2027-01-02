@@ -17,13 +17,15 @@ QFrame#compact[focused="true"], QPushButton[insertAction="true"]:focus,
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus, QTextEdit:focus {
  border-color: #78B8FA;
 }
+QPushButton#primary:enabled:hover, QFrame#saveButtonGroup:hover { border-color: #EEF2F7; }
 QFrame#saveButtonGroup { background: #D3A64F; border-color: #D3A64F; }
 QFrame#saveButtonGroup QPushButton#saveMain { background: #D3A64F; color: #0E1622; }
 QFrame#saveButtonGroup QPushButton#saveMain:hover { background: #E0B866; }
 QFrame#saveButtonGroup QPushButton#saveSecurity:hover { background: #E0B866; }
 QPushButton#section:checked { border-left-color: #D3A64F; background: #292E38; }
 QPushButton#section:checked:hover { background: #363B46; }
-QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset { border-color: transparent; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset[keyboardFocus="true"],
 QComboBox#documentSizePreset:on { border-color: #636F83; }
 QMenu#shapeMenu::item:selected { background: transparent; }
 """

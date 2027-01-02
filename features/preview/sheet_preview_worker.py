@@ -2,13 +2,27 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QThread, Signal, Qt
-from PySide6.QtGui import QPageLayout
+from PySide6.QtCore import QRectF, QThread, Signal, Qt
+from PySide6.QtGui import QPageLayout, QPainter
 
+from features.generator.label_layout import LabelSheetAssembler, paint_label_shapes
 from features.generator.production_plan import build_imposition_plan
 from features.generator.renderer import NativeRenderer, flow_page_items, renderers_for_document
 
 from core.i18n import tr
+
+
+def _draw_labels(image, sheet, *, used, back_face):
+    """O contorno das etiquetas na folha da prévia. A geração não passa por aqui."""
+    across, down = image.width() / sheet.sheet_w_mm, image.height() / sheet.sheet_h_mm
+    painter = QPainter(image)
+    try:
+        paint_label_shapes(
+            painter, sheet,
+            lambda rect: QRectF(rect.x() * across, rect.y() * down, rect.width() * across, rect.height() * down),
+            used=used, back_face=back_face, line=max(1, round(max(image.width(), image.height()) / 800)))
+    finally:
+        painter.end()
 
 
 class SheetPreviewWorker(QThread):
@@ -62,11 +76,7 @@ class SheetPreviewWorker(QThread):
             # Configure a malha após planejá-la: a orientação/capacidade são
             # físicas, e não dependem da densidade raster.
             a = plan.assembler
-            a.dpi = preview_dpi
-            a.sheet_w, a.sheet_h = a.mm_to_px(a.sheet_w_mm), a.mm_to_px(a.sheet_h_mm)
-            a.card_w_px, a.card_h_px = a.mm_to_px(a.target_w_mm), a.mm_to_px(a.target_h_mm)
-            a.mark_len, a.mark_gap = a.mm_to_px(a.mark_len_mm), a.mm_to_px(a.mark_gap_mm)
-            a.margin_left, a.margin_top = a.mm_to_px(a.margin_left_mm), a.mm_to_px(a.margin_top_mm)
+            a.configure_dpi(preview_dpi)
             for renderer in renderers:
                 renderer._output_size = (max(1, a.card_w_px), max(1, a.card_h_px))
                 renderer._static_base_cache = None
@@ -115,6 +125,9 @@ class SheetPreviewWorker(QThread):
                         and plan.assembler.orientation == QPageLayout.Orientation.Landscape
                     ),
                 )
+                if isinstance(plan.assembler, LabelSheetAssembler):
+                    _draw_labels(image, plan.assembler, back_face=plan.duplex and face_index == 1,
+                                 used=plan.assembler.blank_slots if page_index == 0 else 0)
                 if max(image.width(), image.height()) > 1800:
                     image = image.scaled(
                         1800, 1800,

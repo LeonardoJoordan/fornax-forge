@@ -1,8 +1,9 @@
 """Sessão de edição textual nativa no canvas Widgets."""
-from PySide6.QtCore import QObject, QEvent, Qt, QSignalBlocker
+from PySide6.QtCore import QObject, QEvent, QPoint, QPointF, Qt, QSignalBlocker
 from PySide6.QtGui import QKeySequence, QTextCharFormat, QFont, QTextCursor, QColor
-from PySide6.QtWidgets import QGraphicsItem, QApplication, QDoubleSpinBox
+from PySide6.QtWidgets import QGraphicsItem, QApplication, QDoubleSpinBox, QToolTip
 from .canvas_items import DesignerBox, _set_resize_handles_visible
+from core.i18n import tr
 from core.text_units import clean_size
 
 
@@ -26,6 +27,9 @@ class CanvasEdit(QObject):
             return
         self.window.scene.clearSelection()
         box.setSelected(True)
+        if box.state.flow:
+            self._explain_sample(box)
+            return
         self.box = box
         self.before = box.state.html_content
         _set_resize_handles_visible(box, False)
@@ -46,6 +50,17 @@ class CanvasEdit(QObject):
             if shortcut:
                 self.shortcuts.append((shortcut, shortcut.isEnabled()))
                 shortcut.setEnabled(False)
+
+    def _explain_sample(self, box):
+        """O exemplo do texto longo não se edita: o texto da pessoa vai na tabela."""
+        view = self.window.view
+        corner = view.mapFromScene(box.mapToScene(QPointF(box.rect().left(), box.rect().center().y())))
+        area = view.viewport().rect()
+        point = QPoint(max(area.left() + 12, min(corner.x() + 24, area.right() - 320)),
+                       max(area.top() + 12, min(corner.y(), area.bottom() - 60)))
+        QToolTip.showText(view.viewport().mapToGlobal(point), tr(
+            "Este texto é só um exemplo, para você acertar a formatação.\n"
+            "O seu texto é escrito na tela principal, no espaço Texto longo."), view.viewport(), area, 8000)
 
     def changed(self):
         if self.box:
@@ -111,6 +126,11 @@ class CanvasEdit(QObject):
             fmt.setFontPointSize(enabled)
         elif kind == 'color':
             fmt.setForeground(QColor(enabled))
+        if box.state.flow:
+            box.format_field(fmt)
+            self.window.save_snapshot()
+            self.sync_panel()
+            return True
         with box._text_layout_batch():
             cursor.mergeCharFormat(fmt)
             box.state.rich_text_version = 1

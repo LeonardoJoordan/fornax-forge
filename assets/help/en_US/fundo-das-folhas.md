@@ -24,6 +24,7 @@ You can also drag the line itself, to include several layers in the background a
 ## Details and limits
 
 - The flowing text box always stays above the line.
+- A locked layer does not move in the list. Drag it first and lock it afterwards.
 - Bringing to front and sending to back change the order within each side of the line.
 - The line appears only in long text templates.
 

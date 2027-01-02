@@ -74,8 +74,8 @@ a uma máscara acompanham sua forma, mantendo o conjunto no mesmo plano.
 A opção de posição nas propriedades continua disponível e acompanha essa ordem.
 
 Em **Arquivo → Configurar saída**, escolha **Itens por folha** ou **Ladrilhos**.
-O botão verde indica o modo ativo; mudar as medidas não alterna o modo automaticamente.
-Itens por folha organiza itens completos; Ladrilhos divide o desenho para montagem.
+O botão com o visto indica o modo ativo; mudar as medidas não alterna o modo automaticamente.
+Itens por folha organiza itens completos, sempre no centro da folha; Ladrilhos divide o desenho para montagem.
 O ladrilhamento funciona
 tanto com organogramas quanto com páginas comuns, inclusive modelos de duas páginas.
 Escolha o papel (ou medidas personalizadas), a orientação e, se desejar,
@@ -91,8 +91,8 @@ paisagem e escolhe a opção com menor quantidade de folhas; em caso de empate,
 prefere uma grade com menos divisões e depois retrato. **Otimizar disposição**
 ativa essa comparação e alinha o desenho ao início da grade.
 
-Os formatos disponíveis são **PNG**, **JPEG**, **PDF** e **PDF Agrupado**.
-PDF Agrupado reúne as folhas; PDF cria arquivos separados e
+Os formatos disponíveis são **PNG**, **JPEG**, **PDF separado** e **PDF agrupado**.
+PDF agrupado reúne as folhas; PDF separado cria um arquivo por folha e
 gera `organograma_A1.pdf`, `organograma_B1.pdf`, `organograma_A2.pdf` etc.
 PNG e JPEG usam os mesmos sufixos. A saída permanece em **300 DPI**, com JPEG
 a 95% de qualidade. As letras identificam colunas e os números, linhas; depois de Z vêm
@@ -101,7 +101,7 @@ descendo uma linha por vez. Os PDFs também identificam suas páginas como A1,
 B1, A2 etc., inclusive quando não há marcas impressas.
 
 O **Mapa das folhas** mostra as divisões e permite selecionar uma parte.
-Os limites das folhas aparecem com linhas tracejadas finas. Arraste o desenho
+Os limites das folhas aparecem com linhas tracejadas finas. Em Ladrilhos, arraste o desenho
 para reposicioná-lo: as folhas ficam paradas durante o arraste e, ao soltar,
 o programa recalcula a distribuição. A quantidade de páginas acompanha a mudança.
 Em organogramas, o tamanho planejado

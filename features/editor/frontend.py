@@ -1,6 +1,8 @@
 from core.backlight import (
     BACKLIGHT_THEMES, HOVER_LIGHT, BacklightDelegate, BacklightMenu, install_backlight,
+    install_primary_light,
 )
+from core.control_sizes import BUTTON, COMPACT, EDITOR_FIELD
 from core.spinbox_buttons import hide_spin_buttons
 from core.themes import MENU_STYLE, themed_style, themed_window, theme_color, theme_manager
 """Composição visual da interface Qt Widgets do editor."""
@@ -92,12 +94,13 @@ QFrame#compact QAbstractSpinBox { border: none; background: transparent; padding
 QFrame#compact QLabel { color: @muted@; font-size: 11px; }
 QFrame#compact:disabled QLabel, QFrame#compact QAbstractSpinBox:disabled { color: @disabled@; }
 QPushButton { background: @button@; border: 1px solid @border@;
- border-radius: 6px; padding: 6px 10px; min-height: 20px; }
+ border-radius: 6px; padding: 4px 10px; min-height: 20px; }
 QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton:disabled { color: @disabled@; background: @surface@; }
-QPushButton#pageAdd { padding: 0; min-height: 0; }
-QPushButton#primary { background: @accent@; color: @on_accent@; border: none; }
+QPushButton#pageAdd { padding: 0; min-height: 28px; max-height: 28px; }
+QPushButton#primary { background: @accent@; color: @on_accent@; border-color: @accent@; }
+QPushButton#primary:enabled:hover { background: @accent@; border-color: @border_strong@; }
 QFrame#pageSelector { background: transparent; }
 QFrame#pageButton { background: transparent; border: 1px solid @border@; border-radius: 6px; }
 QFrame#pageButton QPushButton { border: none; border-radius: 0; background: @button@;
@@ -108,6 +111,7 @@ QFrame#pageButton:hover { border-color: @border_strong@; }
 QFrame#pageButton[active="true"] { border-color: @accent@; }
 QFrame#pageButton[active="true"] QPushButton { background: @selection@; }
 QFrame#saveButtonGroup { background: @accent@; border: 1px solid @accent@; border-radius: 6px; }
+QFrame#saveButtonGroup:hover { border-color: @border_strong@; }
 QFrame#saveButtonGroup QPushButton { background: @accent@; color: @on_accent@; border: none; border-radius: 0;
     min-height: 28px; max-height: 28px; padding-top: 0; padding-bottom: 0; }
 QFrame#saveButtonGroup QPushButton:hover { background: @accent_hover@; }
@@ -127,7 +131,8 @@ QFrame#bar > QPushButton:hover { border-color: @border_strong@; }
 QFrame#bar > QPushButton:checked { background: @selection@; border-color: @accent@; }
 QPushButton[lightToggle="true"]:hover { border-color: @border_strong@; }
 QPushButton[lightToggle="true"]:checked { border-color: @accent@; }
-QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset:focus,
+QComboBox#documentSizePreset { border-color: @border@; }
+QComboBox#documentSizePreset:hover, QComboBox#documentSizePreset[keyboardFocus="true"],
 QComboBox#documentSizePreset:on { border-color: @border_strong@; }
 QMenu#shapeMenu::item:selected { background: transparent; }
 QPushButton#section { text-align: left; background: @panel@;
@@ -138,7 +143,7 @@ QPushButton#section:hover { background: @hover@; }
 QComboBox::drop-down { border: none; width: 24px; }
 QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
 QLineEdit, QAbstractSpinBox, QComboBox, QTextEdit { background: @field@;
- border: 1px solid @border@; border-radius: 7px; padding: 5px; min-height: 20px;
+ border: 1px solid @border@; border-radius: 7px; padding: 5px; min-height: """ + str(EDITOR_FIELD - 12) + """px;
  selection-background-color: @selection@; }
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus, QTextEdit:focus { border-color: @accent@; }
 QSpinBox::up-button, QDoubleSpinBox::up-button {
@@ -172,6 +177,14 @@ QListWidget#layers::item:selected, QListWidget#tableFields::item:selected {
 }
 QListWidget#layers QWidget { background: transparent; }
 QListWidget#layers QLabel, QListWidget#tableFields { font-size: 13px; }
+QLabel#lowResolutionNotice {
+    background: @field@;
+    color: @text@;
+    border: 1px solid @warning@;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+}
 QLabel#emptyFields {
  background: @panel@; color: @muted@; border-radius: 9px; padding: 14px;
 }
@@ -295,6 +308,21 @@ class PanelColumnLayout(QVBoxLayout):
                 item.setGeometry(item.geometry().translated(0, -pull))
 
 
+class PanelNote(QLabel):
+    """Aviso em várias linhas. O painel usa só o tamanho sugerido, e o do QLabel
+    supõe um texto mais largo que a coluna: a última linha saía cortada."""
+
+    def __init__(self, text):
+        super().__init__(text)
+        self.setWordWrap(True)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        needed = self.heightForWidth(event.size().width())
+        if needed != self.minimumHeight():
+            self.setMinimumHeight(needed)
+
+
 def column():
     widget = QWidget()
     layout = PanelColumnLayout(widget)
@@ -345,7 +373,7 @@ def build_snap_button(w):
 
     group = QFrame()
     group.setObjectName('snapButton')
-    group.setFixedHeight(30)
+    group.setFixedHeight(BUTTON)
     themed_style(group, (
         'QFrame#snapButton { background: transparent; border: 1px solid @border@; border-radius: 6px; } '
         'QFrame#snapButton QPushButton { border: none; border-radius: 0; background: @button@; padding: 0; '
@@ -476,13 +504,8 @@ def property_heading(layout, title, *, separated=False):
 
 
 def compact_sidebar_action(button):
-    content_height = 22 if button.objectName() == 'primary' else 20
-    themed_style(
-        button,
-        f'QPushButton {{ padding: 0 10px; min-height: {content_height}px; '
-        f'max-height: {content_height}px; }}',
-    )
-    button.setFixedHeight(22)
+    themed_style(button, 'QPushButton { padding: 0 10px; min-height: 20px; max-height: 20px; }')
+    button.setFixedHeight(COMPACT)
 
 
 def _light_toggle(button, host=None):
@@ -512,12 +535,12 @@ def centered_toggle_button(layout, button, host=None):
     wrapper_layout = QHBoxLayout(wrapper)
     wrapper_layout.setContentsMargins(0, 0, 0, 0)
     wrapper_layout.setSpacing(0)
-    wrapper.setFixedHeight(22)
+    wrapper.setFixedHeight(COMPACT)
     themed_style(
         button,
         'QPushButton { padding: 0 10px; min-height: 0; max-height: 20px; }',
     )
-    button.setFixedHeight(22)
+    button.setFixedHeight(COMPACT)
     button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
     wrapper_layout.addStretch(175)
     wrapper_layout.addWidget(button, 650)
@@ -527,18 +550,32 @@ def centered_toggle_button(layout, button, host=None):
     return wrapper
 
 
-def square_control(button):
+def square_control(button, host=None):
     button.setProperty('squareControl', True)
-    button.setFixedSize(30, 30)
-    _light_toggle(button)
+    button.setFixedSize(BUTTON, BUTTON)
+    _light_toggle(button, host)
+
+
+def _centered_on_field(button):
+    """O botão desce a diferença para o campo ao lado, e os centros coincidem."""
+    holder = QVBoxLayout()
+    holder.setContentsMargins(0, (EDITOR_FIELD - BUTTON) // 2, 0, 0)
+    holder.setSpacing(0)
+    holder.addWidget(button)
+    holder.addStretch(1)
+    return holder
 
 
 def row(layout, *widgets):
     line = QHBoxLayout()
     line.setSpacing(8)
+    beside_field = any(not isinstance(widget, QPushButton) for widget in widgets)
     for widget in widgets:
         # Pelo topo: a faixa de arraste dos campos fica abaixo da linha.
-        line.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
+        if beside_field and isinstance(widget, QPushButton):
+            line.addLayout(_centered_on_field(widget))
+        else:
+            line.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
     layout.addLayout(line)
     return line
 
@@ -558,7 +595,8 @@ def field(name, control):
 VALUE_SIDE_WIDTH = 92  # Coluna da direita: tamanho da fonte e opacidades.
 
 
-def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=None, centered=False):
+def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=None, centered=False,
+            height=EDITOR_FIELD):
     """Campo numérico limpo: ícone ou letra discreta, valor e unidade em cinza,
     com a faixa de arraste logo abaixo da caixa.
 
@@ -575,7 +613,7 @@ def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=N
     holder_layout.setSpacing(0)
     widget = QFrame()
     widget.setObjectName('compact')
-    widget.setFixedHeight(30)
+    widget.setFixedHeight(height)
     layout = QHBoxLayout(widget)
     layout.setContentsMargins(7, 0, 7, 0)
     layout.setSpacing(5)
@@ -587,7 +625,7 @@ def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=N
     if isinstance(name, Path):
         label = QLabel()
         label.setObjectName('compactLead')
-        label.setFixedSize(16, 28)
+        label.setFixedSize(16, height - 2)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         def refresh_icon():
             label.setPixmap(themed_svg_icon(name, 'muted').pixmap(16, 16))
@@ -629,7 +667,7 @@ def compact(name, control, suffix='', width=100, accessible_name=None, tooltip=N
         holder_layout.addSpacing(STRIP_HEIGHT)
     holder_layout.addWidget(widget)
     holder_layout.addWidget(strip)
-    holder.setFixedHeight(30 + STRIP_HEIGHT * (2 if centered else 1))
+    holder.setFixedHeight(height + STRIP_HEIGHT * (2 if centered else 1))
     if width is not None:
         holder.setFixedWidth(width)
     install_scrubber(control, strip, widget, holder)
@@ -658,13 +696,17 @@ def configure_editor_combo(combo):
     popup.setUniformItemSizes(not backlit)  # com a luz, o separador é mais baixo
     combo.setMaxVisibleItems(12)
     if backlit:
-        # Como os combos da tela inicial: luz clara no combo e no item apontado.
+        # Como as listas da tela inicial: luz clara com o mouse em cima, nela e no item.
         combo.setItemDelegate(BacklightDelegate(HOVER_LIGHT, combo, line='border_strong'))
-        install_backlight(combo, active=HOVER_LIGHT, radius=7, active_on_focus=True)
+        install_backlight(combo, radius=7)
 
 
-def outline_controls(prefix='shapeOutline'):
-    """Controles de contorno compartilhados pelas formas e pelo quadro."""
+def outline_controls(prefix='shapeOutline', host=None):
+    """Controles de contorno compartilhados pelas formas e pelo quadro.
+
+    ``host``: o bloco onde eles entram, que já desenha a luz dos outros botões.
+    Com um efeito próprio dentro dele, os botões ficariam em branco.
+    """
     controls, layout = column()
     layout.setContentsMargins(0, 0, 0, 0)
     controls.color = QLineEdit('#000000')
@@ -714,7 +756,8 @@ def outline_controls(prefix='shapeOutline'):
         button.setCheckable(True)
         button.setToolTip(tooltip)
         button.setAccessibleName(tooltip)
-        square_control(button)
+        # A faixa deles tem a altura dos botões: quem desenha a luz é o bloco.
+        square_control(button, host)
         group.addButton(button, index)
     buttons_layout.addStretch(1)
     buttons_layout.addWidget(controls.join_straight)
@@ -733,7 +776,7 @@ def outline_controls(prefix='shapeOutline'):
     return controls
 
 
-def corner_radius_controls(prefix='shape'):
+def corner_radius_controls(prefix='shape', host=None):
     """Mesmo painel de quatro cantos, ícones e vínculo em formas e conjuntos."""
     rectangle_radius, rectangle_radius_layout = column()
     rectangle_radius_layout.setContentsMargins(0, 0, 0, 0)
@@ -745,7 +788,7 @@ def corner_radius_controls(prefix='shape'):
     sync_radii.setCheckable(True)
     sync_radii.setChecked(True)
     sync_radii.setToolTip(tr('Sincronizar o arredondamento dos quatro cantos'))
-    square_control(sync_radii)
+    square_control(sync_radii, host)
     def refresh_radius_sync_icon(checked):
         asset_name = 'lock ratio' if checked else 'unlock ratio'
         sync_radii.setIcon(themed_svg_icon(action_icon_path(asset_name)))
@@ -773,7 +816,7 @@ def corner_radius_controls(prefix='shape'):
         spin.setToolTip(title)
         icon_label = QLabel()
         icon_label.setObjectName(('cornerRadiusIcon_' if prefix == 'shape' else prefix + 'CornerRadiusIcon_') + key)
-        icon_label.setFixedSize(22, 30)
+        icon_label.setFixedSize(22, EDITOR_FIELD)
         icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         icon_label.setToolTip(title)
         icon_label.setPixmap(themed_svg_icon(align_icon_path(asset_name)).pixmap(18, 18))
@@ -1086,7 +1129,7 @@ def install_frontend(w):
         button.setMinimumSize(0, 0)
         button.setMaximumSize(16777215, 16777215)
         themed_style(button, 'padding: 0; font-size: 16px;')
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         tools.addWidget(button)
     toolbar_separator()
     # Iniciais de largura e altura.
@@ -1096,7 +1139,7 @@ def install_frontend(w):
         tools.addWidget(compact(name, control, 'mm', centered=True))
     p.chk_proporcao.setText('')
     p.chk_proporcao.setToolTip(tr('Manter proporção ao redimensionar'))
-    p.chk_proporcao.setFixedSize(30, 30)
+    p.chk_proporcao.setFixedSize(BUTTON, BUTTON)
     p._refresh_proportion_button(p.isEnabled())
     tools.addWidget(p.chk_proporcao)
     toolbar_separator()
@@ -1110,7 +1153,7 @@ def install_frontend(w):
         button.setToolTip(tip)
         button.setGraphicsEffect(None)
         themed_style(button, 'padding: 0;')
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         tools.addWidget(button)
     # Mesma largura de X, Y, L e A: a rotação tem duas casas decimais (0,05°).
     tools.addWidget(compact(state_icon_path('rotate'), p.spin_rot, '°', 100, centered=True))
@@ -1125,7 +1168,7 @@ def install_frontend(w):
         button = QPushButton()
         button.setIcon(themed_svg_icon(state_icon_path(asset_name)))
         button.setIconSize(QSize(20, 20))
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         themed_style(button, 'padding: 0;')
         button.setToolTip(label)
         button.clicked.connect(lambda checked=False, v=vertical: w.add_guide(v))
@@ -1140,7 +1183,7 @@ def install_frontend(w):
         button.setToolTip(tip)
         themed_style(button, 'QPushButton { padding: 0; min-width: 28px; max-width: 28px; '
                             'min-height: 28px; max-height: 28px; font-size: 14px; }')
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         tools.addWidget(button)
     tools.addWidget(build_snap_button(w))
     toolbar_separator()
@@ -1316,7 +1359,7 @@ def install_frontend(w):
     outline_enabled.setObjectName('shapeOutlineEnabled')
     outline_enabled.setCheckable(True)
     outline_toggle_container = centered_toggle_button(shape_layout, outline_enabled)
-    outline_details = outline_controls()
+    outline_details = outline_controls(host=shape_layout.parentWidget())
     outline_color = outline_details.color
     outline_alpha = outline_details.alpha
     outline_swatch = outline_details.swatch
@@ -1326,7 +1369,7 @@ def install_frontend(w):
     join_straight = outline_details.join_straight
     join_round = outline_details.join_round
     join_field = outline_details.join_field
-    rectangle_radius = corner_radius_controls()
+    rectangle_radius = corner_radius_controls(host=shape_layout.parentWidget())
     sync_radii = rectangle_radius.sync
     corner_spins = rectangle_radius.spins
     refresh_radius_sync_icon = rectangle_radius.refresh_sync_icon
@@ -1433,6 +1476,13 @@ def install_frontend(w):
     restore_layout.setContentsMargins(0, 0, 0, 0)
     restore_layout.setSpacing(10)
     restore_heading = property_heading(restore_layout, tr('ARQUIVO ORIGINAL'))
+    # Decisão do usuário (2026-12-24): dizer o que acontece, sem assustar.
+    w.low_resolution_notice = PanelNote(tr(
+        'Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. '
+        'Diminua a imagem ou use um arquivo maior.'))
+    w.low_resolution_notice.setObjectName('lowResolutionNotice')
+    w.low_resolution_notice.hide()
+    restore_layout.addWidget(w.low_resolution_notice)
     restore_button_container = centered_toggle_button(restore_layout, p.btn_restore)
     pl.addWidget(restore_controls)
 
@@ -1607,6 +1657,7 @@ def install_frontend(w):
     mask_finish.setObjectName('primary')
     for button in (mask_edit, mask_remove, mask_cancel, mask_finish):
         compact_sidebar_action(button)
+    install_primary_light(mask_finish, radius=6, host=mask_controls)
     mask_session_actions.addWidget(mask_cancel, 1)
     mask_session_actions.addWidget(mask_finish, 1)
     mask_layout.addWidget(mask_details)
@@ -1797,6 +1848,7 @@ def install_frontend(w):
     hint = QLabel(tr('Duplo clique no texto para editar no canvas.'))
     hint.setWordWrap(True)
     hint.setObjectName('muted')
+    t.edit_hint = hint
     tl.addWidget(hint)
     typography_heading = property_heading(tl, tr('TIPOGRAFIA'))
     from core.custom_widgets import MathDoubleSpinBox
@@ -1828,7 +1880,7 @@ def install_frontend(w):
     for button in (t.btn_bold, t.btn_italic, t.btn_underline):
         themed_style(button, 'QPushButton { padding: 0; min-width: 28px; max-width: 28px; '
                             'min-height: 28px; max-height: 28px; }')
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         install_backlight(button, radius=6)
     styles.addStretch()
     t.color_hex = QLineEdit('#000000')
@@ -1992,7 +2044,7 @@ def install_frontend(w):
     dl.addWidget(w.document_size_controls)
     w.chk_doc_proporcao.setText('')
     w.chk_doc_proporcao.setToolTip(tr('Manter a proporção do documento'))
-    w.chk_doc_proporcao.setFixedSize(30, 30)
+    w.chk_doc_proporcao.setFixedSize(BUTTON, BUTTON)
     w._refresh_doc_proportion_button()
     dimensions = row(dl, compact(tr('L'), w.spin_phys_w, 'mm', None),
                      compact(tr('A'), w.spin_phys_h, 'mm', None), w.chk_doc_proporcao)
@@ -2015,12 +2067,13 @@ def install_frontend(w):
         # O modelo interno também emite modelReset ao destruir a lista.
         if not isValid(w.lst_placeholders) or not isValid(order_hint):
             return
-        count = w.lst_placeholders.count()
+        count = sum(not w.lst_placeholders.item(row).isHidden() for row in range(w.lst_placeholders.count()))
         empty_fields.setVisible(count == 0)
         order_hint.setVisible(count > 1)
         w.lst_placeholders.setVisible(count > 0)
         w.lst_placeholders.setFixedHeight(12 + 28 * min(6, max(2, count)))
 
+    w.refresh_fields_hint = refresh_fields_hint
     field_model = w.lst_placeholders.model()
     field_model.rowsInserted.connect(refresh_fields_hint)
     field_model.rowsRemoved.connect(refresh_fields_hint)
@@ -2057,7 +2110,7 @@ def install_frontend(w):
     save_layout.setContentsMargins(0, 0, 0, 0)
     save_layout.setSpacing(0)
     # Moldura de 30 px: 1 px de borda em volta dos botões de 28 px.
-    save_group.setFixedHeight(30)
+    save_group.setFixedHeight(BUTTON)
     w.btn_save.setObjectName('saveMain')
     w.btn_save.setText(tr('Salvar modelo'))
     w.btn_save.setMinimumSize(0, 0)
@@ -2096,11 +2149,15 @@ def install_frontend(w):
     save_layout.addWidget(w.btn_save_security)
     footer.addWidget(save_group)
     w.save_button_group = save_group
+    # Um botão só, com duas metades: a linha e a luz ficam em volta dele inteiro.
+    install_primary_light(save_group, radius=6)
     w.refresh_protection_control()
     page_selector = QFrame(footer_bar)
     page_selector.setObjectName('pageSelector')
     page_layout = QHBoxLayout(page_selector)
-    page_layout.setContentsMargins(PAGE_GLOW, 5, PAGE_GLOW, 5)
+    # O seletor ocupa a altura do rodapé, para a luz não ser cortada.
+    page_margin = (footer_bar.height() - BUTTON) // 2
+    page_layout.setContentsMargins(PAGE_GLOW, page_margin, PAGE_GLOW, page_margin)
     page_layout.setSpacing(6)
 
     def show_page_menu(page_id, anchor):
@@ -2139,7 +2196,7 @@ def install_frontend(w):
             group = QFrame(page_selector)
             group.setObjectName('pageButton')
             group.setProperty('active', page_id == w._active_page_id)
-            group.setFixedHeight(30)  # 1 px de borda em volta dos botões de 28 px
+            group.setFixedHeight(BUTTON)  # 1 px de borda em volta dos botões de 28 px
             group_layout = QHBoxLayout(group)
             group_layout.setContentsMargins(0, 0, 0, 0)
             group_layout.setSpacing(0)
@@ -2172,7 +2229,7 @@ def install_frontend(w):
         if add_actions:
             add_page = QPushButton(page_selector)
             add_page.setObjectName('pageAdd')
-            add_page.setFixedSize(30, 30)
+            add_page.setFixedSize(BUTTON, BUTTON)
             add_page.setIcon(themed_svg_icon(navigation_icon_path('plus')))
             add_page.setIconSize(QSize(20, 20))
             add_page.setToolTip(add_actions[0][0])
@@ -2194,8 +2251,7 @@ def install_frontend(w):
         widgets = [page_layout.itemAt(i).widget() for i in range(page_layout.count())]
         width = sum(widget.sizeHint().width() for widget in widgets)
         width += page_layout.spacing() * max(0, len(widgets) - 1) + 2 * PAGE_GLOW
-        height = max((widget.sizeHint().height() for widget in widgets), default=34) + 10
-        page_selector.resize(width, height)
+        page_selector.resize(width, footer_bar.height())
         if hasattr(w, '_footer_save_alignment'):
             w._footer_save_alignment.schedule()
         w.refresh_board_context()
@@ -2216,7 +2272,7 @@ def install_frontend(w):
     def zoom_button(asset_name, tooltip, callback):
         button = QPushButton(zoom_group)
         button.setObjectName('zoomButton')
-        button.setFixedSize(30, 30)
+        button.setFixedSize(BUTTON, BUTTON)
         button.setIconSize(QSize(18, 18))
         button.setToolTip(tooltip)
         button.setAccessibleName(tooltip)
@@ -2246,7 +2302,7 @@ def install_frontend(w):
         QFrame#zoomGroup { background: transparent; }
         QPushButton#zoomButton, QPushButton#zoomValue {
             background: transparent; border: 1px solid transparent; border-radius: 6px;
-            padding: 0; min-height: 0; }
+            padding: 0; min-height: 28px; max-height: 28px; }
         QPushButton#zoomButton:hover, QPushButton#zoomValue:hover {
             background: @hover@; border-color: @border@; }
         QPushButton#zoomValue { color: @muted@; font-size: 11px; }

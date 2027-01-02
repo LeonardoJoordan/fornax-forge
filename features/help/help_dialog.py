@@ -24,7 +24,7 @@ QLabel#helpArticleTitle { font-size: 18px; font-weight: 600; }
 QLabel#helpHint, QLabel#helpCategory, QLabel#helpCount { color: @muted@; }
 QLineEdit#helpSearch, QComboBox#helpFilter {
     background: @field@; color: @text@; border: 1px solid @border@;
-    border-radius: 5px; padding: 7px 8px;
+    border-radius: 5px; padding: 5px 8px;
 }
 QLineEdit#helpSearch:focus, QComboBox#helpFilter:focus { border-color: @accent@; }
 QComboBox#helpFilter QAbstractItemView {

@@ -27,7 +27,7 @@ _SIDES = ("abaixo_de", "acima_de", "a_direita_de", "a_esquerda_de")
 
 def item_rect(item, collection, *, by_text=False) -> QRectF:
     """Retângulo ocupado na página, com a rotação."""
-    if by_text and collection == "boxes":
+    if by_text and collection == "boxes" and not item.get("flow"):
         from features.generator.model_check import measure_box
         ink = measure_box(item, item.get("html", ""), {})
         if not ink.bounds.isEmpty():

@@ -32,8 +32,8 @@ def physical_page(width_mm, height_mm):
                      "", QPageSize.SizeMatchPolicy.ExactMatch)
 
 
-def pdf_painter(writer):
-    painter = QPainter(writer)
+def pdf_painter(writer, kind=QPainter):
+    painter = kind(writer)
     if not painter.isActive():
         raise OSError(tr("Não foi possível abrir o PDF para gravação."))
     return painter

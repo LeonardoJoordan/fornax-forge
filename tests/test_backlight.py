@@ -9,14 +9,16 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QColor, QFocusEvent
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QGraphicsOpacityEffect, QHBoxLayout, QListWidget, QPushButton, QWidget,
+    QApplication, QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QListWidget, QPushButton,
+    QWidget,
 )
 
 from core.backlight import (
-    _color, ACTIVE, FADE_IN_MS, FADE_OUT_MS, FOCUS, HOVER, BacklightDelegate, install_backlight,
+    _color, ACTIVE, FADE_IN_MS, FADE_OUT_MS, FOCUS, HOVER, TOGGLE_STRENGTH, BacklightDelegate,
+    install_backlight,
 )
 from core.themes import sheet_color, theme_manager
 
@@ -81,17 +83,16 @@ class BacklightTest(unittest.TestCase):
 
     def test_graphite_keeps_the_approved_glow_colors(self):
         # O laranja do Grafite virou o dourado do Marinho (2026-12-17).
-        expected = {'glow_hover': '#96accc', 'glow_feature': '#e2b254', 'glow_primary': '#c49a45',
-                    'glow_primary_hover': '#e0b866', 'glow_primary_focus': '#f1dda6',
-                    'glow_focus': '#78b8fa', 'glow_confirm': '#c49a45', 'glow_cancel': '#96accc'}
+        # Os botões amarelos têm a mesma luz branca dos outros desde 2027-01-01.
+        expected = {'glow_hover': '#96accc', 'glow_primary_focus': '#96accc',
+                    'glow_focus': '#78b8fa', 'glow_cancel': '#96accc'}
         for role, color in expected.items():
             self.assertEqual(_color(role).name(), color, role)
 
     def test_other_themes_take_the_glow_from_their_own_colors(self):
         for theme_id in ('carbon', 'light'):
             theme_manager().select(theme_id)
-            for role, source in (('glow_feature', 'accent'), ('glow_primary_hover', 'accent_hover'),
-                                 ('glow_confirm', 'border_strong'), ('glow_cancel', 'danger')):
+            for role, source in (('glow_primary_focus', 'accent_hover'), ('glow_cancel', 'danger')):
                 self.assertEqual(_color(role), _color(source), (theme_id, role))
         self.assertEqual(_color('glow_hover'), _color('border_strong'))  # claro: halo da borda
         theme_manager().select('carbon')
@@ -125,13 +126,58 @@ class BacklightTest(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(effect.target(), ('#78b8fa', FOCUS))
 
-    def test_combo_lights_while_the_list_is_open_or_by_choice_with_focus(self):
-        combo = QComboBox()
+    def test_list_lights_only_under_the_mouse(self):
+        host, combo = self.build(QComboBox())
+        combo.addItems(['PNG', 'PDF'])
         effect = install_backlight(combo, radius=7)
-        self.assertEqual(effect.state()[0], None)
+        # Selecionada, pelo clique ou pelo Tab, ou com a lista aberta: sem luz.
         combo.hasFocus = lambda: True
-        effect.active_on_focus = True
-        self.assertEqual(effect.state()[0], 'active')
+        effect._keyboard_focus = True
+        self.assertEqual(effect.target()[1], 0.0)
+        combo.showPopup()
+        self.app.processEvents()
+        self.assertEqual(effect.target()[1], 0.0)
+        combo.hidePopup()
+        combo.underMouse = lambda: True
+        self.assertEqual(effect.target(), (_color('glow_hover').name(), HOVER))
+
+    def test_list_marks_the_keyboard_focus_for_the_border_and_not_the_click(self):
+        host, combo = self.build(QComboBox())
+        install_backlight(combo, radius=7)
+        def focus(reason):
+            QApplication.sendEvent(combo, QFocusEvent(QEvent.Type.FocusIn, reason))
+            return bool(combo.property('keyboardFocus'))
+        self.assertFalse(focus(Qt.FocusReason.ActiveWindowFocusReason))
+        self.assertFalse(focus(Qt.FocusReason.MouseFocusReason))
+        self.assertTrue(focus(Qt.FocusReason.TabFocusReason))
+        self.assertFalse(focus(Qt.FocusReason.MouseFocusReason))
+
+    def test_toggles_have_a_softer_light_and_the_same_button(self):
+        images = {}
+        for toggle in (False, True):
+            host, button = self.build()
+            effect = install_backlight(button, active='#E2B254')
+            button.setCheckable(toggle)
+            button.setChecked(toggle)
+            button.setDown(True)
+            self.settle(host, effect, FADE_IN_MS / 1000 + 0.15)
+            point = button.geometry().center()
+            inside = host.grab().toImage().pixelColor(point.x() - 30, point.y())
+            point.setY(button.geometry().bottom() + 2)
+            images[toggle] = host.grab().toImage().pixelColor(point).red(), inside.name()
+        background = QColor(BACKGROUND).red()
+        full, dim = images[False][0] - background, images[True][0] - background
+        self.assertEqual(TOGGLE_STRENGTH, 0.6)  # escolha do usuário
+        self.assertAlmostEqual(dim / full, TOGGLE_STRENGTH, delta=0.08)
+        self.assertEqual(images[False][1], images[True][1])
+
+    def test_groups_that_turn_on_count_as_toggles(self):
+        host, group = self.build(QFrame())
+        effect = install_backlight(group)
+        self.assertEqual(effect.strength(), 1.0)
+        for active in (False, True):  # ímã e páginas do editor
+            group.setProperty('active', active)
+            self.assertEqual(effect.strength(), TOGGLE_STRENGTH)
 
     def test_light_rises_smoothly_and_is_full_at_400_ms(self):
         host, button = self.build()

@@ -14,9 +14,9 @@ arquivo é o plano como foi seguido.
 - Decisões do usuário: **D1, D2 e D3 aprovadas como propostas** (halo suave
   na cor do tema nos claros; cores do próprio tema; temas criados recebem a
   luz sozinhos).
-- Os papéis `glow_*` estão em `_GLOWS` (`core/backlight.py`). O confirmar e o
-  cancelar dos diálogos usam `glow_confirm` e `glow_cancel`, que resolvem os
-  dois casos sem reinstalar o efeito.
+- Os papéis `glow_*` estão em `_GLOWS` (`core/backlight.py`). O cancelar
+  dos diálogos usa `glow_cancel`, que resolve os dois casos sem reinstalar o
+  efeito. O confirmar usa `install_primary_light` desde 2027-01-01.
 - `LIGHT_THEME_GAIN = 1.6`. A 2 px de um controle aceso, a diferença para o
   fundo é de 23 a 43 níveis nos outros temas (23 a 36 no Grafite).
 - Grafite: as seis capturas saíram iguais, pixel a pixel, às de antes. Suíte:
@@ -36,8 +36,8 @@ arquivo é o plano como foi seguido.
 
 **O motor** está em `core/backlight.py`:
 
-- `install_backlight(widget, active=, hover=, focus=, radius=,
-  active_on_focus=)`: botões e combos fechados. A luz fica atrás do
+- `install_backlight(widget, active=, hover=, focus=, radius=)`:
+  botões e combos fechados. A luz fica atrás do
   controle, aparece em 400 ms e some em 240 ms. O foco só acende quando vem
   do teclado. Um grupo `QFrame` com a propriedade `active` também acende
   (ímã, botões de página).
@@ -87,7 +87,7 @@ e borda por cima da luz:
 | `QMenu#shapeMenu::item:selected { background: transparent; }` | `_GRAPHITE_DETAILS`, `features/editor/appearance.py` | a mesma regra no `STYLE` do editor |
 | `QComboBox#documentSizePreset:hover/:focus/:on` com borda `#636F83` | `_GRAPHITE_DETAILS`, `features/editor/appearance.py` | `@border_strong@` |
 | combos do topo e da saída com borda `#636F83` em `:hover/:focus/:on` | `GRAPHITE_DETAILS`, `features/workspace/frontend.py` | `@border_strong@` |
-| Gerar material `:hover` com borda `#96ACCC` | `GRAPHITE_DETAILS`, `features/workspace/frontend.py` | `@border_strong@` |
+| Gerar material `:hover` com borda `#EEF2F7` (era `#96ACCC` até 2027-01-01) | `GRAPHITE_DETAILS`, `features/workspace/frontend.py` | `@border_strong@` |
 
 Já prontos para todos os temas:
 
@@ -164,8 +164,8 @@ Guardar as imagens para o passo 5.
   |---|---|---|---|
   | `glow_hover` | `#96ACCC` | mistura 50% de `border_strong` e `text` | `border_strong` |
   | `glow_feature` | `#E2B254` | `accent` | `accent` |
-  | `glow_primary` | `#EC8940` | `accent` | `accent` |
-  | `glow_primary_hover` | `#FFB477` | `accent_hover` | `accent_hover` |
+  | `glow_primary` (saiu em 2027-01-01) | `#EC8940` | `accent` | `accent` |
+  | `glow_primary_hover` (saiu em 2027-01-01) | `#FFB477` | `accent_hover` | `accent_hover` |
   | `glow_primary_focus` | `#FFE1C9` | `accent_hover` | `accent_hover` |
   | `glow_focus` | `#78B8FA` | `accent` | `accent` |
 

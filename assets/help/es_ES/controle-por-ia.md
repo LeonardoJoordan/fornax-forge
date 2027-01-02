@@ -18,15 +18,14 @@ Con una plantilla de certificado abierta, pida al asistente: «ponga en la tabla
 
 ## Consejo
 
-Los programas que se ejecutan en su cuenta pueden consultar la tabla y capturar la ventana sin una autorización por aplicación. Antes de usar un asistente con datos personales, compruebe si envía información a un servicio externo.
+**FORNAX no recopila datos ni los envía a nadie, y no almacena los datos de la tabla.** Funciona sin internet.
 
-Para que la IA ayude sin ver los datos, marque **Configuración → Ocultar la tabla a los asistentes de IA**. Pasa a ver solo los nombres de las columnas, la cantidad de filas y el tamaño de los textos, y sus vistas previas salen con las letras cambiadas y sin fotos. El material generado sale normal.
+La precaución es solo para quien usa un asistente de IA, que es otro programa. Para ayudar, lee la tabla y las imágenes de la pantalla, y puede enviar esos datos a su propio servicio de IA. Eso depende del asistente que usted eligió, y no de FORNAX. Antes de trabajar con datos personales, consulte las reglas de ese servicio.
 
 ## Particularidades y límites
 
-- La comunicación es local: nada pasa por internet ni por la red. Solo los programas de su propia cuenta de usuario pueden conectarse.
+- La comunicación entre el asistente y FORNAX es local: no pasa por internet ni por la red. Solo los programas de su propia cuenta de usuario pueden conectarse.
 - Los datos de la tabla siguen **solo en la memoria**, como siempre. El asistente puede leer y rellenar la tabla abierta, pero FORNAX no graba esos datos en el disco.
-- Ocultar la tabla vale para lo que la IA pide a FORNAX. Si tiene acceso a los archivos del equipo, aún puede abrir la hoja de cálculo original o los archivos generados.
 - Los avisos que normalmente piden confirmación, como generar más de 2.000 elementos o exportar imágenes de una plantilla con enlaces, solo siguen adelante cuando el asistente confirma de forma explícita.
 - Una plantilla protegida sigue exigiendo la contraseña para desbloquearse.
 - Solo una ventana de FORNAX a la vez puede atender el control por IA.

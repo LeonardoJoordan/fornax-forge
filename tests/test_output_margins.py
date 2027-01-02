@@ -7,6 +7,7 @@ from PySide6.QtCore import QRectF, QPointF, Qt
 from PySide6.QtGui import QImage, QColor
 from PySide6.QtTest import QTest
 
+from core.control_sizes import BUTTON
 from core.tiling import UNITS_PER_MM, reserved_margin_mm
 from features.generator.tiled_document import tiling_options
 from features.generator.production_plan import build_imposition_plan
@@ -41,7 +42,10 @@ class OutputMarginsTest(unittest.TestCase):
                                          QPointF(total * UNITS_PER_MM, total * UNITS_PER_MM))
                     else:
                         self.assertEqual(panel.assembler.edge_reserve_mm, total)
-                        self.assertEqual((panel.assembler.margin_left_mm, panel.assembler.margin_top_mm), (total, total))
+                        # O bloco fica no centro, mesmo salvo em outra posição.
+                        block = panel.assembler.cols * 100, panel.assembler.rows * 140
+                        self.assertEqual((panel.assembler.margin_left_mm, panel.assembler.margin_top_mm),
+                                         ((210 - block[0]) / 2, (297 - block[1]) / 2))
                         production = build_imposition_plan([({}, {})], dialog.get_imposition_settings())
                         self.assertEqual(production.assembler.edge_reserve_mm, total)
                         self.assertEqual(production.capacity, panel.assembler.capacity)
@@ -103,8 +107,8 @@ class OutputMarginsTest(unittest.TestCase):
                 self.assertTrue(panel.margin.isHidden())
                 self.assertEqual(panel.paper_form.rowCount(), count)
                 self.assertEqual([widget.geometry() for widget in watched], geometry)
-                self.assertEqual(panel.margin_enabled.height(), 33)
-                self.assertEqual(panel.crop_marks.height(), 33)
+                self.assertEqual(panel.margin_enabled.height(), BUTTON)
+                self.assertEqual(panel.crop_marks.height(), BUTTON)
             dialog.reject()
 
     def test_tiles_drag_into_unused_paper_without_clipping_to_previous_card_extent(self):

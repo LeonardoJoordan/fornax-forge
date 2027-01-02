@@ -21,8 +21,8 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QRegion
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
-from core.backlight import install_backlight
-from core.dialog_buttons import ACCEPT_STYLE
+from core.backlight import install_primary_light
+from core.dialog_buttons import PRIMARY_SHEET
 from core.i18n import tr
 from core.resources import action_icon_path
 from core.theme_icons import themed_svg_icon
@@ -230,9 +230,8 @@ class Bubble(QWidget):
             QPushButton#tutorialHelp:hover { color: @accent@; text-decoration: underline; }
             QPushButton#tutorialHelp:focus { color: @accent@; text-decoration: underline; }
         """))
-        themed_style(self.next_button, graphite_sheet(ACCEPT_STYLE))
-        install_backlight(self.next_button, active="glow_confirm", hover="glow_primary_hover",
-                          focus="glow_primary_focus")
+        themed_style(self.next_button, PRIMARY_SHEET)
+        install_primary_light(self.next_button, host=self._buttons)
         for button in (self.help_button, self.next_button):
             keep_fixed_size(button, height=30)
         self._slide = QPropertyAnimation(self, b"pos", self)

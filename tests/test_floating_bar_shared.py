@@ -125,7 +125,7 @@ class SharedFloatingBarTest(unittest.TestCase):
             for collapsed in (False, True):
                 slots = bar.dock_geometries(rectangle, available, collapsed=collapsed)
                 for edge in ('top', 'bottom', 'left', 'right'):
-                    for suffix, expected in (('', 20), ('_far', 96 if edge in ('top', 'bottom') else 94)):
+                    for suffix, expected in (('', 20), ('_far', 92 if edge in ('top', 'bottom') else 94)):
                         slot = slots[edge+suffix]
                         distance = {'top': rectangle.top()-slot.bottom()-1,
                                     'bottom': slot.top()-rectangle.bottom()-1,

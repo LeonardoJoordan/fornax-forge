@@ -3,7 +3,7 @@ import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import unittest
 
-from PySide6.QtCore import QRectF, Qt, QPointF
+from PySide6.QtCore import QPoint, QRectF, Qt, QPointF
 from PySide6.QtTest import QTest
 from unittest.mock import patch
 
@@ -104,25 +104,25 @@ class OutputPreviewTest(unittest.TestCase):
             self.assert_dark_near(final, x * scale, y * scale)
         dialog.reject()
 
-    def test_marks_move_with_cards_while_paper_stays_fixed(self):
+    def test_cards_and_marks_stay_in_the_center_when_dragged(self):
         dialog = self.dialog(self.config(target_size_mm=[90, 126], margin_enabled=True,
                                         margin_value=10, crop_marks=True, auto_orientation=False))
         dialog.show()
         panel = dialog.tiling_panel
         self.ready(panel)
         preview = panel.preview
-        paper = preview.map_rect(preview.paper_rects()[0][0])
-        QTest.mousePress(preview, Qt.MouseButton.LeftButton,
-                         pos=preview.map_rect(preview.drawing_bounds()).center().toPoint())
-        panel._move_drawing(3 * UNITS_PER_MM, 8 * UNITS_PER_MM)
-        self.assertEqual(preview.map_rect(preview.paper_rects()[0][0]), paper)
-        image = preview.grab().toImage()
-        for x, y in self.mark_points(panel.assembler):
-            point = preview.map_rect(QRectF(QPointF(x, y) + preview._translation,
-                                          QPointF(x, y) + preview._translation)).topLeft()
-            self.assert_dark_near(image, point.x(), point.y())
-        QTest.mouseRelease(preview, Qt.MouseButton.LeftButton)
-        self.assertTrue(panel.valid)
+        before, settings = preview.grab().toImage(), dialog.get_tiling_settings()
+        point = preview.map_rect(preview.drawing_bounds()).center().toPoint()
+        QTest.mousePress(preview, Qt.MouseButton.LeftButton, pos=point)
+        QTest.mouseMove(preview, point + QPoint(30, 40))
+        self.assertEqual(preview.grab().toImage(), before)
+        QTest.mouseRelease(preview, Qt.MouseButton.LeftButton, pos=point + QPoint(30, 40))
+        self.ready(panel)
+        self.assertEqual(preview.grab().toImage(), before)
+        self.assertEqual(dialog.get_tiling_settings(), settings)
+        self.assertFalse(preview.toolTip())  # a dica do arraste é só dos Ladrilhos
+        panel.tiles_button.click()
+        self.assertTrue(preview.toolTip())
         dialog.reject()
 
     def test_invalid_configuration_cancels_pending_preview(self):

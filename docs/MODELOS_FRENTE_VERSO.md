@@ -23,7 +23,7 @@ Cada linha representa um documento completo. **Cópias** multiplica documentos, 
 ## Arquivos gerados
 
 - **PNG:** cada documento gera `_pag1.png` e `_pag2.png`. Modelos de uma página conservam a nomenclatura simples.
-- **PDF por item:** cada documento gera um PDF com duas páginas, na ordem frente e verso.
+- **PDF separado:** cada documento gera um PDF com duas páginas, na ordem frente e verso.
 - **PDF agrupado:** intercala `item 1/frente`, `item 1/verso`, `item 2/frente`, `item 2/verso` e assim por diante.
 - **Imposição:** cada folha física possui uma face de frente e outra de verso. As posições do verso são reorganizadas para coincidirem com a frente após a impressão duplex e o corte.
 

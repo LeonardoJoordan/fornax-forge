@@ -66,11 +66,16 @@ def can_rotate_from_corner(item):
 
 
 _CURSORS = {}
+CURSOR_STEP = 5.0  # um desenho a cada 5°: a seta acompanha o objeto sem saltos
 
 
 def rotation_cursor(direction):
-    """Seta curva voltada para ``direction`` (graus na tela, y para baixo)."""
-    bucket = int(round(direction / 15.0)) % 24
+    """Seta curva em volta de um canto voltado para ``direction``.
+
+    Em graus na tela, y para baixo. As pontas seguem as duas bordas do canto:
+    no superior direito (-45°), uma aponta para a esquerda e a outra para baixo.
+    """
+    bucket = int(round(direction / CURSOR_STEP)) % round(360 / CURSOR_STEP)
     screen = QGuiApplication.primaryScreen()
     ratio = screen.devicePixelRatio() if screen else 1.0
     key = (bucket, ratio)
@@ -84,14 +89,14 @@ def rotation_cursor(direction):
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.translate(size / 2, size / 2)
-    painter.rotate(bucket * 15.0)
-    radius, center = 8.5, QPointF(-5.0, 0.0)
+    painter.rotate(bucket * CURSOR_STEP)
+    radius, center = 9.5, QPointF(-5.5, 0.0)
     box = QRectF(center.x() - radius, center.y() - radius, radius * 2, radius * 2)
     arc = QPainterPath()
-    arc.arcMoveTo(box, -52)
-    arc.arcTo(box, -52, 104)
+    arc.arcMoveTo(box, -45)
+    arc.arcTo(box, -45, 90)
     heads = []
-    for angle, sign in ((52, 1), (-52, -1)):
+    for angle, sign in ((45, 1), (-45, -1)):
         a = math.radians(angle)
         end = center + QPointF(radius * math.cos(a), -radius * math.sin(a))
         tangent = QPointF(-math.sin(a), -math.cos(a)) * sign
@@ -174,11 +179,15 @@ class RotationZone(QGraphicsItem):
     def paint(self, painter, option, widget=None):
         pass  # só o cursor indica a área
 
-    def pivot(self):
-        owner = self.parentItem()
-        if self._screen_space:
-            return owner.mapToScene(owner.rect().center())
-        return scene_center(owner)
+    def direction(self):
+        """Para onde o canto aponta na tela: a diagonal dele, com o giro do objeto.
+
+        Não depende da largura nem da altura. Medida a partir do centro, numa
+        caixa larga os quatro cantos apontariam só para os lados.
+        """
+        turned = self.parentItem().sceneTransform()
+        return (math.degrees(math.atan2(self.y_dir, self.x_dir))
+                + math.degrees(math.atan2(turned.m12(), turned.m11())))
 
     def contains_view_point(self, view, point):
         transform, invertible = self.deviceTransform(view.viewportTransform()).inverted()
@@ -226,11 +235,6 @@ def rotation_zone_at(view, point, zones, handle_types):
     if any(isinstance(item, handle_types) and item.isVisible() for item in view.items(point)):
         return None
     return hit
-
-
-def direction_from(pivot, scene_pos):
-    vector = scene_pos - pivot
-    return math.degrees(math.atan2(vector.y(), vector.x()))
 
 
 def init_rotation_zones(item):

@@ -18,10 +18,11 @@ Un diploma puede contener el fondo y los logotipos en la propia plantilla, sin d
 
 ## Consejo
 
-Observe la calidad en el tamaño físico final: ampliar una imagen pequeña no crea detalles nuevos.
+Observe la calidad en el tamaño físico final: ampliar una imagen pequeña no crea detalles nuevos. Reducir una imagen conserva la calidad.
 
 ## Particularidades y límites
 
+- Cuando la resolución de la imagen queda por debajo de la recomendada para imprimir, el editor avisa en el panel, en **Archivo original**.
 - La copia de visualización puede tener menos píxeles que el original y no define por sí sola la calidad exportada.
 - Las fotos variables vienen de la carpeta elegida en la pantalla principal y no se incorporan como imágenes fijas de la plantilla.
 - Las imágenes enormes y las salidas de alta resolución siguen exigiendo memoria; el programa comprueba las dimensiones de las imágenes.

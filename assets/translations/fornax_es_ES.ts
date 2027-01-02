@@ -2,7 +2,30 @@
 <TS version="2.1" language="es_ES" sourcelanguage="pt_BR">
   <context>
     <name />
-    <message><source>{quantidade} referência(s) de imagem precisam ser corrigidas. A primeira está na linha {linha}, campo '{campo}'.</source><translation>Hay que corregir {quantidade} referencia(s) de imagen. La primera está en la fila {linha}, campo '{campo}'.</translation></message>
+    <message><source>Impressão</source><translation>Impresión</translation></message>
+    <message><source>Ver o cartão da Página 1</source><translation>Ver la tarjeta de la Página 1</translation></message>
+    <message><source>Ver um item por vez</source><translation>Ver un elemento a la vez</translation></message>
+    <message><source>Ver o organograma completo</source><translation>Ver el organigrama completo</translation></message>
+    <message><source>Ver a folha como ela será impressa</source><translation>Ver la hoja tal como se imprimirá</translation></message>
+    <message><source>Escolha uma predefinição de impressão para ver a folha pronta</source><translation>Elija un preajuste de impresión para ver la hoja terminada</translation></message>
+    <message><source>Embaixo da prévia, clique em Impressão.</source><translation>Debajo de la vista previa, haga clic en Impresión.</translation></message>
+    <message><source>Geração de material personalizado em lote.</source><translation>Generación de material personalizado por lotes.</translation></message>
+    <message><source>Desenvolvido por Leonardo Joordan Belisário Lima da Silva.</source><translation>Desarrollado por Leonardo Joordan Belisário Lima da Silva.</translation></message>
+    <message><source>Licenciado sob a GNU GPL v3 exclusivamente.</source><translation>Licenciado exclusivamente bajo GNU GPL v3.</translation></message>
+    <message><source>Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source><translation>Interfaz desarrollada con &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation></message>
+    <message><source>O nome</source><translation>El nombre</translation></message>
+    <message><source>O nome nasceu no céu.</source><translation>El nombre nació en el cielo.</translation></message>
+    <message><source>Entre as estrelas do hemisfério sul, há uma discreta constelação chamada Fornax, a Fornalha. Seu nome evoca o fogo e sua antiga relação com a capacidade humana de transformar a matéria.</source><translation>Entre las estrellas del hemisferio sur hay una discreta constelación llamada Fornax, el Horno. Su nombre evoca el fuego y su antigua relación con la capacidad humana de transformar la materia.</translation></message>
+    <message><source>A ela se uniu Forge, a forja, onde a matéria bruta ganha forma pelas mãos de quem cria.</source><translation>A ella se unió Forge, la forja, donde la materia bruta toma forma en las manos de quien crea.</translation></message>
+    <message><source>Da união entre as estrelas e o ofício de criar, nasceu o FORNAX Forge.</source><translation>De la unión entre las estrellas y el oficio de crear nació FORNAX Forge.</translation></message>
+    <message><source>A ideia</source><translation>La idea</translation></message>
+    <message><source>Há algo de especial em receber um convite que traz o nosso nome, um cartão escrito para nós ou um diploma que carrega a história de uma conquista.</source><translation>Hay algo especial en recibir una invitación que lleva nuestro nombre, una tarjeta escrita para nosotros o un diploma que guarda la historia de un logro.</translation></message>
+    <message><source>Para quem cria, entretanto, existe uma distância considerável entre fazer algo especial para uma pessoa e fazê-lo para centenas delas.</source><translation>Para quien crea, sin embargo, existe una distancia considerable entre hacer algo especial para una persona y hacerlo para cientos de ellas.</translation></message>
+    <message><source>Foi para encurtar essa distância que o FORNAX nasceu.</source><translation>Para acortar esa distancia nació FORNAX.</translation></message>
+    <message><source>Aqui, a criatividade pertence a você. Cada escolha, cada detalhe e cada traço dão forma à sua ideia. Ao FORNAX cabe o trabalho da repetição, preservando, em cada exemplar, aquilo que o torna único.</source><translation>Aquí, la creatividad le pertenece a usted. Cada elección, cada detalle y cada trazo dan forma a su idea. A FORNAX le corresponde el trabajo de la repetición, preservando, en cada ejemplar, aquello que lo hace único.</translation></message>
+    <message><source>Porque, para quem recebe, pouco importa se aquele foi o primeiro ou o milésimo a ser produzido.</source><translation>Porque, para quien lo recibe, poco importa si fue el primero o el milésimo en producirse.</translation></message>
+    <message><source>O que importa é que foi feito para ele.</source><translation>Lo que importa es que fue hecho para esa persona.</translation></message>
+    <message><source>Crie uma vez. Personalize para muitos. Faça cada um se sentir único.</source><translation>Cree una vez. Personalice para muchos. Haga que cada uno se sienta único.</translation></message>
     <message><source>{linhas} e {ultima}</source><translation>{linhas} y {ultima}</translation></message>
     <message><source>{linhas} e mais {quantidade}</source><translation>{linhas} y {quantidade} más</translation></message>
     <message><source>O texto “{nome}” está em cima da assinatura “{outro}”{onde}.</source><translation>El texto “{nome}” está encima de la firma “{outro}”{onde}.</translation></message>
@@ -77,8 +100,6 @@
     <message><source>foto de baixa resolução</source><translation>foto de baja resolución</translation></message>
     <message><source>foto muito cortada</source><translation>foto muy recortada</translation></message>
     <message><source>Linha {linha}</source><translation>Fila {linha}</translation></message>
-    <message><source>Esconder a tabela dos assistentes de IA</source><translation>Ocultar la tabla a los asistentes de IA</translation></message>
-    <message><source>A IA continua ajudando no modelo e na conferência, mas não vê nomes, notas nem fotos</source><translation>La IA sigue ayudando con la plantilla y la revisión, pero no ve nombres, notas ni fotos</translation></message>
     <message><source>Fundo das folhas</source><translation>Fondo de las hojas</translation></message>
     <message><source>Fundo das folhas: as camadas abaixo desta linha se repetem em todas as folhas, no mesmo lugar. Arraste a linha para escolher o que é fundo. A caixa do texto corrido fica sempre acima dela.</source><translation>Fondo de las hojas: las capas debajo de esta línea se repiten en todas las hojas, en el mismo lugar. Arrastre la línea para elegir qué es fondo. La caja del texto continuo siempre queda encima de ella.</translation></message>
     <message><source>Texto corrido: {folhas} folha(s) de {registros} registro(s) na folha de impressão.</source><translation>Texto continuo: {folhas} hoja(s) de {registros} registro(s) en la hoja de impresión.</translation></message>
@@ -94,7 +115,6 @@
     <message><source>Apagar todos os dados digitados</source><translation>Borrar todos los datos escritos</translation></message>
     <message><source>DADOS</source><translation>DATOS</translation></message>
     <message><source>Texto do campo {campo}</source><translation>Texto del campo {campo}</translation></message>
-    <message><source>Escreva ou cole aqui o texto de {campo}. Enter começa um novo parágrafo.</source><translation>Escriba o pegue aquí el texto de {campo}. Enter comienza un nuevo párrafo.</translation></message>
     <message><source>Texto não gerado</source><translation>Texto no generado</translation></message>
     <message><source>O texto digitado ainda não foi gerado.</source><translation>El texto escrito todavía no se ha generado.</translation></message>
     <message><source>Por segurança, o FORNAX não guarda os dados digitados. Se continuar, o texto será descartado.</source><translation>Por seguridad, FORNAX no guarda los datos escritos. Si continúa, el texto se descartará.</translation></message>
@@ -153,12 +173,7 @@
       <source>1 modelo exportado com sucesso!</source>
       <translation>¡1 plantilla exportada con éxito!</translation>
     </message>
-    <message>
-      <location filename="../../features/workspace/frontend.py" line="461" />
-      <source>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Geração de material personalizado em lote.&lt;br&gt;&lt;br&gt;Desenvolvido por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado sob a GNU GPL v3 exclusivamente.&lt;br&gt;&lt;br&gt;Interface desenvolvida com &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</source>
-      <translation>&lt;b&gt;FORNAX Forge&lt;/b&gt;&lt;br&gt;Generación de material personalizado por lotes.&lt;br&gt;&lt;br&gt;Desarrollado por Leonardo Joordan Belisário Lima da Silva.&lt;br&gt;Licenciado exclusivamente bajo GNU GPL v3.&lt;br&gt;&lt;br&gt;Interfaz desarrollada con &lt;a href="https://www.qt.io/qt-for-python"&gt;Qt for Python (PySide6)&lt;/a&gt;.</translation>
-    </message>
-    <message>
+        <message>
       <location filename="../../features/workspace/main_window.py" line="1127" />
       <source>&lt;b&gt;Modelo '{nome}' salvo com sucesso em:&lt;/b&gt; {arquivo}</source>
       <translation>&lt;b&gt;Plantilla '{nome}' guardada con éxito en:&lt;/b&gt; {arquivo}</translation>
@@ -835,11 +850,6 @@
       <location filename="../../features/preview/preview_panel.py" line="182" />
       <source>Folha</source>
       <translation>Hoja</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="172" />
-      <source>Folha de impressão</source>
-      <translation>Hoja de impresión</translation>
     </message>
     <message>
       <location filename="../../features/editor/frontend.py" line="856" />
@@ -1589,11 +1599,6 @@
       <location filename="../../features/generator/export_dialog.py" line="84" />
       <source>Variáveis disponíveis:</source>
       <translation>Variables disponibles:</translation>
-    </message>
-    <message>
-      <location filename="../../features/preview/preview_panel.py" line="190" />
-      <source>Visualize um item ou a folha final conforme a predefinição de impressão.</source>
-      <translation>Visualice un elemento o la hoja final según el preajuste de impresión.</translation>
     </message>
     <message>
       <location filename="../../features/workspace/main_window.py" line="1479" />
@@ -3486,7 +3491,7 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
 {pendencias}</translation>
     </message>
     <message>
-      <source>PDF Agrupado</source>
+      <source>PDF agrupado</source>
       <translation>PDF agrupado</translation>
     </message>
     <message>
@@ -3788,10 +3793,6 @@ Bloques disponibles: {nomes}</translation>
       <translation>Fuentes ausentes en la plantilla; el sistema usará sustitutas: {fontes}</translation>
     </message>
     <message>
-      <source>Visualize o cartão da Página 1 ou o organograma completo.</source>
-      <translation>Visualice la tarjeta de la Página 1 o el organigrama completo.</translation>
-    </message>
-    <message>
       <source>Organograma completo</source>
       <translation>Organigrama completo</translation>
     </message>
@@ -4031,7 +4032,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Distribuir na vertical (3 ou mais objetos)</source><translation>Distribuir verticalmente (3 o más objetos)</translation></message>
     <message><source>Encaixar em</source><translation>Ajustar a</translation></message>
     <message><source>Caixa adaptativa (texto corrido)</source><translation>Caja adaptable (texto continuo)</translation></message>
-    <message><source>O texto continua em novas folhas, que repetem só o fundo. O que estiver abaixo desta caixa acompanha o fim do texto.</source><translation>El texto continúa en hojas nuevas, que repiten solo el fondo. Lo que esté debajo de esta caja sigue el final del texto.</translation></message>
     <message><source>Espaço entre parágrafos (em linhas)</source><translation>Espacio entre párrafos (en líneas)</translation></message>
     <message><source>TEXTO CORRIDO</source><translation>TEXTO CONTINUO</translation></message>
     <message><source>Margem de cima das folhas seguintes</source><translation>Margen superior de las hojas siguientes</translation></message>
@@ -4141,7 +4141,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>As chaves {abre} {fecha} ficam ao lado do Enter, com Shift.</source><translation>Las llaves {abre} {fecha} están junto a la tecla Intro.</translation></message>
     <message><source>Atenção: os dados que estão na tabela agora serão apagados.</source><translation>Atención: se borrarán los datos que hay ahora en la tabla.</translation></message>
     <message><source>Cada linha da tabela vira um cartão</source><translation>Cada fila de la tabla se convierte en una tarjeta</translation></message>
-    <message><source>Cada linha que você preencher faz um cartão. Use quantos campos quiser.</source><translation>Cada fila que complete hace una tarjeta. Use todos los campos que quiera.</translation></message>
+    <message><source>Cada linha preenchida faz um cartão. Com mais campos, a ordem desta lista vira a ordem das colunas na tabela de dados: arraste para organizar.</source><translation>Cada fila que complete hace una tarjeta. Con más campos, el orden de esta lista será el de las columnas en la tabla de datos: arrastre para organizarlas.</translation></message>
     <message><source>Clique em Arquivo e depois em Novo modelo.</source><translation>Haga clic en Archivo y luego en Nueva plantilla.</translation></message>
     <message><source>Clique em Gerar material e pronto.</source><translation>Haga clic en Generar material y listo.</translation></message>
     <message><source>Clique em Salvar modelo e confirme o nome.</source><translation>Haga clic en Guardar plantilla y confirme el nombre.</translation></message>
@@ -4258,13 +4258,12 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Ligue os dois blocos</source><translation>Conecte los dos bloques</translation></message>
     <message><source>Copiei dez pessoas. A coluna Bloco diz em que bloco cada uma entra.</source><translation>Copié diez personas. La columna Bloque dice en qué bloque entra cada una.</translation></message>
     <message><source>Veja o quadro inteiro</source><translation>Vea el cuadro completo</translation></message>
-    <message><source>Embaixo da prévia, troque Item por Organograma.</source><translation>Debajo de la vista previa, cambie Elemento por Organigrama.</translation></message>
     <message><source>O quadro é maior que a folha</source><translation>El cuadro es mayor que la hoja</translation></message>
     <message><source>Abra Configurar saída para dividi-lo.</source><translation>Abra Configurar salida para dividirlo.</translation></message>
     <message><source>Divida em folhas</source><translation>Divídalo en hojas</translation></message>
     <message><source>Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho.</source><translation>Mosaico corta el cuadro en hojas A4, sin cambiar el tamaño.</translation></message>
     <message><source>Gere o quadro</source><translation>Genere el cuadro</translation></message>
-    <message><source>O PDF Agrupado deixa todas as folhas em um arquivo.</source><translation>El PDF agrupado deja todas las hojas en un archivo.</translation></message>
+    <message><source>O PDF agrupado deixa todas as folhas em um arquivo.</source><translation>El PDF agrupado deja todas las hojas en un archivo.</translation></message>
     <message><source>Você concluiu todas as fases! Volte a qualquer uma quando quiser relembrar.</source><translation>¡Completó todas las fases! Vuelva a cualquiera cuando quiera repasar.</translation></message>
     <message><source>Ficou ao contrário. Clique em Fazer por mim para inverter.</source><translation>Quedó al revés. Haga clic en Hágalo por mí para invertirlo.</translation></message>
     <message><source>Em Quadro, escolha Conectar a elemento.</source><translation>En Cuadro, elija Conectar a elemento.</translation></message>
@@ -4273,7 +4272,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>A pasta das fotos já está escolhida.</source><translation>La carpeta de las fotos ya está elegida.</translation></message>
     <message><source>Todo mundo no lugar!</source><translation>¡Todo el mundo en su lugar!</translation></message>
     <message><source>Para mudar o lugar do corte, arraste o quadro no mapa.</source><translation>Para cambiar el lugar del corte, arrastre el cuadro en el mapa.</translation></message>
-    <message><source>Escolher PDF Agrupado</source><translation>Elegir PDF agrupado</translation></message>
+    <message><source>Escolher PDF agrupado</source><translation>Elegir PDF agrupado</translation></message>
     <message><source>Clique no bloco {nome} para selecioná-lo.</source><translation>Haga clic en el bloque {nome} para seleccionarlo.</translation></message>
     <message><source>Em Quadro, escolha Adicionar bloco. Já preenchi: {nome}, com um cartão só.</source><translation>En Cuadro, elija Añadir bloque. Ya lo completé: {nome}, con una sola tarjeta.</translation></message>
     <message><source>Adicione outro bloco: {nome}, com 3 colunas e 3 linhas.</source><translation>Añada otro bloque: {nome}, con 3 columnas y 3 filas.</translation></message>
@@ -4351,8 +4350,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Escolha o tamanho do cartão</source><translation>Elija el tamaño de la tarjeta</translation></message>
     <message><source>Esta é a medida real: é assim que ele vai sair no papel. Escolha A5 na lista.</source><translation>Esta es la medida real: así saldrá en el papel. Elija A5 en la lista.</translation></message>
     <message><source>Coloque a arte</source><translation>Ponga el diseño</translation></message>
-    <message><source>Estique até cobrir a folha</source><translation>Estírela hasta cubrir la hoja</translation></message>
-    <message><source>Arraste a imagem para um canto da folha e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source><translation>Arrastre la imagen a una esquina de la hoja y tire del control de la esquina opuesta. Cerca del borde, encaja.</translation></message>
     <message><source>Tranque a arte</source><translation>Bloquee el diseño</translation></message>
     <message><source>Você já fez isso: o cadeado fica em Camadas.</source><translation>Ya lo hizo antes: el candado está en Capas.</translation></message>
     <message><source>Desenhe uma faixa</source><translation>Dibuje una franja</translation></message>
@@ -4423,9 +4420,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Desta vez, o tipo é Textos longos.</source><translation>Esta vez, el tipo es Textos largos.</translation></message>
     <message><source>Coloque o papel timbrado</source><translation>Ponga el papel membretado</translation></message>
     <message><source>Em todas as folhas</source><translation>En todas las hojas</translation></message>
-    <message><source>Um campo para o texto inteiro</source><translation>Un campo para el texto entero</translation></message>
     <message><source>Escreva o fim do documento</source><translation>Escriba el final del documento</translation></message>
-    <message><source>Adicione mais um texto. O que fica abaixo do texto longo desce junto com ele.</source><translation>Añada un texto más. Lo que queda debajo del texto largo baja junto con él.</translation></message>
     <message><source>Cole o texto do elogio</source><translation>Pegue el texto del elogio</translation></message>
     <message><source>Copiei um texto curto. Clique no quadro grande e cole.</source><translation>Copié un texto corto. Haga clic en el cuadro grande y péguelo.</translation></message>
     <message><source>Agora, um texto bem maior</source><translation>Ahora, un texto mucho mayor</translation></message>
@@ -4433,7 +4428,6 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Gere o documento</source><translation>Genere el documento</translation></message>
     <message><source>Escolha PDF: as folhas saem juntas, na ordem.</source><translation>Elija PDF: las hojas salen juntas, en orden.</translation></message>
     <message><source>A caixa do texto foi apagada. Aperte Ctrl+Z para trazê-la de volta.</source><translation>La caja de texto se borró. Pulse Ctrl+Z para recuperarla.</translation></message>
-    <message><source>Dê dois cliques na frase do meio da folha.</source><translation>Haga doble clic en la frase del centro de la hoja.</translation></message>
     <message><source>Registramos nosso reconhecimento a Ana Silva pelo trabalho na Semana da Leitura, que neste ano reuniu mais de quatrocentas pessoas em cinco dias. O resultado começou a ser construído meses antes, com reuniões curtas, listas bem feitas e muita conversa com cada equipe.</source><translation>Dejamos constancia de nuestro reconocimiento a Ana Silva por el trabajo en la Semana de la Lectura, que este año reunió a más de cuatrocientas personas en cinco días. El resultado empezó a construirse meses antes, con reuniones cortas, listas bien hechas y mucha conversación con cada equipo.</translation></message>
     <message><source>Na preparação, foram organizados os convites, a escala de voluntários e a arrumação das salas. Cada escola visitante recebeu um horário próprio e um roteiro, o que evitou filas e deixou as crianças aproveitarem o espaço com tranquilidade. Nenhum grupo voltou para casa sem participar.</source><translation>En la preparación se organizaron las invitaciones, los turnos de voluntariado y el arreglo de las salas. Cada escuela visitante recibió un horario propio y un recorrido, lo que evitó filas y permitió que las niñas y los niños disfrutaran del espacio con tranquilidad. Ningún grupo volvió a casa sin participar.</translation></message>
     <message><source>No segundo dia, uma chuva forte alagou a entrada principal pouco antes da abertura. Em menos de uma hora, as atividades foram para o salão dos fundos, os visitantes foram avisados e a programação seguiu sem cancelamentos. Muita gente só soube do problema quando a semana já havia terminado.</source><translation>El segundo día, una fuerte lluvia inundó la entrada principal poco antes de la apertura. En menos de una hora, las actividades pasaron al salón del fondo, se avisó a los visitantes y la programación siguió sin cancelaciones. Mucha gente solo supo del problema cuando la semana ya había terminado.</translation></message>
@@ -4445,13 +4439,11 @@ Bloques disponibles: {nomes}</translation>
     <message><source>O texto apareceu por cima!</source><translation>¡El texto apareció encima!</translation></message>
     <message><source>O que fica abaixo da linha se repete em todas as folhas, sempre no mesmo lugar.</source><translation>Lo que queda debajo de la línea se repite en todas las hojas, siempre en el mismo lugar.</translation></message>
     <message><source>A margem das outras folhas fica no painel da direita, em Texto corrido.</source><translation>El margen de las otras hojas está en el panel de la derecha, en Texto continuo.</translation></message>
-    <message><source>Este campo aceita páginas e páginas!</source><translation>¡Este campo acepta páginas y páginas!</translation></message>
     <message><source>Coube em uma folha!</source><translation>¡Cupo en una hoja!</translation></message>
     <message><source>Nasceu outra folha!</source><translation>¡Nació otra hoja!</translation></message>
     <message><source>O papel timbrado se repetiu, e a data foi sozinha para depois do fim do texto.</source><translation>El papel membretado se repitió, y la fecha pasó sola al final del texto.</translation></message>
     <message><source>Pronto! {numero} folhas em {tempo} s</source><translation>¡Listo! {numero} hojas en {tempo} s</translation></message>
     <message><source>Em Camadas, arraste o papel para baixo da linha Fundo das folhas.</source><translation>En Capas, arrastre el papel debajo de la línea Fondo de las hojas.</translation></message>
-    <message><source>Aperte Ctrl+A e escreva: {texto}</source><translation>Pulse Ctrl+A y escriba: {texto}</translation></message>
     <message><source>Elogio a {nome}</source><translation>Elogio a {nome}</translation></message>
     <message><source>{data}
 A Coordenação</source><translation>{data}
@@ -4473,7 +4465,6 @@ La Coordinación</translation></message>
     <message><source>Docente</source><translation>Docente</translation></message>
     <message><source>Clique no círculo para selecioná-lo.</source><translation>Haga clic en el círculo para seleccionarlo.</translation></message>
     <message><source>Este passo é em outra página: volte para ela nos botões embaixo da folha.</source><translation>Este paso es en otra página: vuelva a ella con los botones debajo de la hoja.</translation></message>
-    <message><source>Ela já está trancada: abra o cadeado para poder esticar.</source><translation>Ya está bloqueada: abra el candado para poder estirarla.</translation></message>
     <message><source>Com o círculo selecionado, clique em Usar imagem variável.</source><translation>Con el círculo seleccionado, haga clic en Usar imagen variable.</translation></message>
     <message><source>Escolha o tipo e comece em branco, como antes.</source><translation>Elija el tipo y empiece en blanco, como antes.</translation></message>
     <message><source>Confirme o nome e depois encerre a edição.</source><translation>Confirme el nombre y luego finalice la edición.</translation></message>
@@ -4481,7 +4472,6 @@ La Coordinación</translation></message>
     <message><source>Clicar em OK</source><translation>Hacer clic en Aceptar</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha deitada.</source><translation>Falta girar la hoja: haga clic en el botón de la hoja horizontal.</translation></message>
     <message><source>Falta virar a folha: clique no botão da folha em pé.</source><translation>Falta girar la hoja: haga clic en el botón de la hoja vertical.</translation></message>
-    <message><source>Cobrir a folha inteira</source><translation>Cubrir toda la hoja</translation></message>
     <message><source>Trancar no cadeado</source><translation>Bloquear con el candado</translation></message>
     <message><source>Escreva: {texto}</source><translation>Escriba: {texto}</translation></message>
     <message><source>Crachá para imprimir</source><translation>Credencial para imprimir</translation></message>
@@ -4508,7 +4498,7 @@ La Coordinación</translation></message>
     <message><source>Guarde para a próxima vez</source><translation>Guárdelo para la próxima vez</translation></message>
     <message><source>Clique em Criar nova predefinição e confirme o nome. Depois, clique em OK.</source><translation>Haga clic en Crear nuevo preajuste y confirme el nombre. Después haga clic en Aceptar.</translation></message>
     <message><source>Gere um PDF só</source><translation>Genere un solo PDF</translation></message>
-    <message><source>O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>El PDF agrupado reúne todas las hojas, con anverso y reverso, en un archivo.</translation></message>
+    <message><source>O PDF agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>El PDF agrupado reúne todas las hojas, con anverso y reverso, en un archivo.</translation></message>
     <message><source>Este é o editor dele!</source><translation>¡Este es su editor!</translation></message>
     <message><source>Esta é a página de trás!</source><translation>¡Esta es la página de atrás!</translation></message>
     <message><source>Coube tudo!</source><translation>¡Cupo todo!</translation></message>
@@ -4536,7 +4526,7 @@ La Coordinación</translation></message>
     <message><source>Confira as notas</source><translation>Revise las notas</translation></message>
     <message><source>Clique em outro nome da tabela e veja o boletim.</source><translation>Haga clic en otro nombre de la tabla y vea el boletín.</translation></message>
     <message><source>Gere os boletins</source><translation>Genere los boletines</translation></message>
-    <message><source>Para imprimir todos de uma vez, o melhor é o PDF Agrupado.</source><translation>Para imprimirlos todos de una vez, lo mejor es el PDF agrupado.</translation></message>
+    <message><source>Para imprimir todos de uma vez, o melhor é o PDF agrupado.</source><translation>Para imprimirlos todos de una vez, lo mejor es el PDF agrupado.</translation></message>
     <message><source>Esta ficou com outro tamanho. Apague e faça uma com 7 linhas e 3 colunas.</source><translation>Esta quedó con otro tamaño. Bórrela y haga una con 7 filas y 3 columnas.</translation></message>
     <message><source>Matéria</source><translation>Materia</translation></message>
     <message><source>Nota</source><translation>Nota</translation></message>
@@ -4996,6 +4986,199 @@ La Coordinación</translation></message>
     <message><source>L</source><translation>An</translation></message>
     <message><source>A</source><translation>Al</translation></message>
     <message><source>Log</source><translation>Registro</translation></message>
+    <message>
+      <source>Ela já está trancada: abra o cadeado para poder ajustar.</source>
+      <translation>Ya está bloqueada: abra el candado para poder ajustarla.</translation>
+    </message>
+    <message>
+      <source>Ajustar à folha</source>
+      <translation>Ajustarla a la hoja</translation>
+    </message>
+    <message>
+      <source>Puxe os cantos da imagem até a beirada da folha.</source>
+      <translation>Tire de las esquinas de la imagen hasta el borde de la hoja.</translation>
+    </message>
+    <message>
+      <source>Ajuste a arte à folha</source>
+      <translation>Ajuste el diseño a la hoja</translation>
+    </message>
+    <message>
+      <source>Ela é maior que a folha: arraste-a para um canto e puxe a alça do canto oposto. Perto da beirada, ela encaixa.</source>
+      <translation>Es más grande que la hoja: arrástrelo a una esquina y tire del control de la esquina opuesta. Cerca del borde, encaja.</translation>
+    </message>
+    <message>
+      <source>Diminuir uma imagem mantém a qualidade. Aumentar demais deixa a resolução abaixo da recomendada.</source>
+      <translation>Reducir una imagen conserva la calidad. Ampliarla demasiado deja la resolución por debajo de la recomendada.</translation>
+    </message>
+    <message>
+      <source>Ele está trancado: abra o cadeado para poder arrastar.</source>
+      <translation>Está bloqueado: abra el candado para poder arrastrarlo.</translation>
+    </message>
+    <message>
+      <source>Recuar a primeira linha</source>
+      <translation>Aplicar sangría a la primera línea</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você ver como fica. No campo em destaque, arraste as setinhas para recuar a primeira linha.</source>
+      <translation>Este texto es solo un ejemplo, para que vea cómo queda. En el campo destacado, arrastre las flechitas para aplicar sangría a la primera línea.</translation>
+    </message>
+    <message>
+      <source>Separar os parágrafos</source>
+      <translation>Separar los párrafos</translation>
+    </message>
+    <message>
+      <source>Agora arraste as setinhas deste outro campo, que separa um parágrafo do outro.</source>
+      <translation>Ahora arrastre las flechitas de este otro campo, que separa un párrafo de otro.</translation>
+    </message>
+    <message>
+      <source>Agora, tranque o papel</source>
+      <translation>Ahora, bloquee el papel</translation>
+    </message>
+    <message>
+      <source>Ele já está no lugar certo, e o cadeado evita que saia dali.</source>
+      <translation>Ya está en el lugar correcto, y el candado evita que se mueva de ahí.</translation>
+    </message>
+    <message>
+      <source>Deixe o texto do seu jeito</source>
+      <translation>Deje el texto a su gusto</translation>
+    </message>
+    <message>
+      <source>Adicione mais um texto. Ele acompanha o fim do texto longo, sempre com esta mesma distância.</source>
+      <translation>Añada un texto más. Acompaña el final del texto largo, siempre a esta misma distancia.</translation>
+    </message>
+    <message>
+      <source>Clique no texto de exemplo para selecioná-lo.</source>
+      <translation>Haga clic en el texto de ejemplo para seleccionarlo.</translation>
+    </message>
+    <message>
+      <source>Você viu o resultado na hora!</source>
+      <translation>¡Vio el resultado al instante!</translation>
+    </message>
+    <message>
+      <source>Este texto de exemplo não é impresso nem vai para a tabela. O verdadeiro, você cola depois de salvar, e ele sai com esta aparência.</source>
+      <translation>Este texto de ejemplo no se imprime ni va a la tabla. El verdadero lo pega después de guardar, y sale con este aspecto.</translation>
+    </message>
+    <message>
+      <source>Texto longo</source>
+      <translation>Texto largo</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: ele não é impresso nem vai para a tabela. Use-o para ajustar a letra, o alinhamento, o recuo da primeira linha e o espaço entre os parágrafos, vendo o resultado na hora, antes de escrever o seu.</source>
+      <translation>Este texto es solo un ejemplo: no se imprime ni va a la tabla. Úselo para ajustar la letra, la alineación, la sangría de la primera línea y el espacio entre los párrafos, viendo el resultado al instante, antes de escribir el suyo.</translation>
+    </message>
+    <message>
+      <source>O seu texto é escrito depois, na tela principal, no espaço Texto longo. Ele pode ser menor ou maior do que este. Quando não couber na primeira folha, continua sozinho nas folhas seguintes.</source>
+      <translation>Su texto se escribe después, en la pantalla principal, en el espacio Texto largo. Puede ser más corto o más largo que este. Cuando no quepa en la primera hoja, continúa solo en las hojas siguientes.</translation>
+    </message>
+    <message>
+      <source>O começo da caixa fica sempre no mesmo lugar. O fim dela marca a distância até o que vem embaixo, como a data e a assinatura, que acompanham a última linha do texto.</source>
+      <translation>El comienzo de la caja queda siempre en el mismo lugar. Su final marca la distancia hasta lo que viene debajo, como la fecha y la firma, que acompañan la última línea del texto.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo, para você acertar a formatação.
+O seu texto é escrito na tela principal, no espaço Texto longo.</source>
+      <translation>Este texto es solo un ejemplo, para que ajuste el formato.
+Su texto se escribe en la pantalla principal, en el espacio Texto largo.</translation>
+    </message>
+    <message>
+      <source>Neste tamanho, a imagem está com a resolução abaixo da recomendada para impressão. Diminua a imagem ou use um arquivo maior.</source>
+      <translation>Con este tamaño, la resolución de la imagen está por debajo de la recomendada para imprimir. Reduzca la imagen o use un archivo más grande.</translation>
+    </message>
+    <message>
+      <source>O texto é escrito na tela principal e, quando não cabe, continua em novas folhas. Aqui aparece um exemplo, para você formatar; o que estiver abaixo desta caixa acompanha o fim do texto. Ao desmarcar, o que estava escrito nela volta.</source>
+      <translation>El texto se escribe en la pantalla principal y, cuando no cabe, continúa en hojas nuevas. Aquí aparece un ejemplo, para que le dé formato; lo que esté debajo de esta caja acompaña el final del texto. Al desmarcar la opción, vuelve lo que estaba escrito en la caja.</translation>
+    </message>
+    <message>
+      <source>Este texto é só um exemplo: o seu é escrito na tela principal.</source>
+      <translation>Este texto es solo un ejemplo: el suyo se escribe en la pantalla principal.</translation>
+    </message>
+    <message>
+      <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
+      <translation>Escriba o pegue aquí el texto del documento. Enter comienza un nuevo párrafo.</translation>
+    </message>
+    <message><source>As medidas da folha de etiquetas devem ser números positivos.</source><translation>Las medidas de la hoja de etiquetas deben ser números positivos.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na largura.</source><translation>Las etiquetas no caben en la hoja: sobrepasan el ancho en {medida} mm.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na altura.</source><translation>Las etiquetas no caben en la hoja: sobrepasan el alto en {medida} mm.</translation></message>
+    <message><source>O encaixe da arte na etiqueta não é válido.</source><translation>El ajuste del diseño en la etiqueta no es válido.</translation></message>
+    <message><source>A borda em volta da arte deve ser um número positivo ou zero.</source><translation>El borde alrededor del diseño debe ser un número positivo o cero.</translation></message>
+    <message><source>A borda em volta da arte ocupa a etiqueta inteira. Diminua a borda.</source><translation>El borde alrededor del diseño ocupa toda la etiqueta. Reduzca el borde.</translation></message>
+    <message><source>Informe todas as medidas da folha de etiquetas.</source><translation>Indique todas las medidas de la hoja de etiquetas.</translation></message>
+    <message><source>Informe de 1 a {limite} colunas e linhas de etiquetas.</source><translation>Indique de 1 a {limite} columnas y filas de etiquetas.</translation></message>
+    <message><source>Esta folha tem {quantidade} etiquetas. Comece em um número de 1 a {quantidade}.</source><translation>Esta hoja tiene {quantidade} etiquetas. Empiece en un número de 1 a {quantidade}.</translation></message>
+    <message><source>O ajuste fino aceita de -{limite} a {limite} mm.</source><translation>El ajuste fino acepta de -{limite} a {limite} mm.</translation></message>
+    <message><source>Folha de etiquetas</source><translation>Hoja de etiquetas</translation></message>
+    <message><source>Código da folha de etiquetas</source><translation>Código de la hoja de etiquetas</translation></message>
+    <message><source>Arte na etiqueta</source><translation>Diseño en la etiqueta</translation></message>
+    <message><source>Na hora de imprimir</source><translation>Al imprimir</translation></message>
+    <message><source>Ajuste fino, se a impressora sair do lugar</source><translation>Ajuste fino, si la impresora se desplaza</translation></message>
+    <message><source>Tamanho da folha</source><translation>Tamaño de la hoja</translation></message>
+    <message><source>Quantidade</source><translation>Cantidad</translation></message>
+    <message><source>Bordas da folha, fora das etiquetas</source><translation>Bordes de la hoja, fuera de las etiquetas</translation></message>
+    <message><source>Espaço entre as etiquetas</source><translation>Espacio entre las etiquetas</translation></message>
+    <message><source>Mostrar inteira — pode sobrar uma faixa</source><translation>Mostrar entero — puede sobrar una franja</translation></message>
+    <message><source>Preencher — corta o que passar</source><translation>Rellenar — recorta lo que sobre</translation></message>
+    <message><source>Esticar — muda a proporção</source><translation>Estirar — cambia la proporción</translation></message>
+    <message><source>Automática — a que encaixa melhor</source><translation>Automática — la que encaja mejor</translation></message>
+    <message><source>Como no modelo</source><translation>Como en la plantilla</translation></message>
+    <message><source>Girada de lado</source><translation>Girada de lado</translation></message>
+    <message><source>Encaixe</source><translation>Ajuste</translation></message>
+    <message><source>Antes de usar as etiquetas, imprima em papel comum, em tamanho real (100%), e confira contra a luz sobre uma folha de etiquetas.</source><translation>Antes de usar las etiquetas, imprima en papel común, a tamaño real (100%), y compruébelo a contraluz sobre una hoja de etiquetas.</translation></message>
+    <message><source>Borda em volta da arte</source><translation>Borde alrededor del diseño</translation></message>
+    <message><source>Começar na etiqueta número</source><translation>Empezar en la etiqueta número</translation></message>
+    <message><source>Para a direita</source><translation>A la derecha</translation></message>
+    <message><source>Para baixo</source><translation>Hacia abajo</translation></message>
+    <message><source>Código, como 6180</source><translation>Código, como 6180</translation></message>
+    <message><source>O código está na caixa das etiquetas (Pimaco ou compatível). Nas folhas que você salvou, procure pelo nome.</source><translation>El código está en la caja de las etiquetas (Pimaco o compatible). Para las hojas que usted guardó, busque por el nombre.</translation></message>
+    <message><source>{quantidade} por folha</source><translation>{quantidade} por hoja</translation></message>
+    <message><source>Código</source><translation>Código</translation></message>
+    <message><source>Por folha</source><translation>Por hoja</translation></message>
+    <message><source>Folhas de etiquetas prontas</source><translation>Hojas de etiquetas predefinidas</translation></message>
+    <message><source>Nenhuma folha com este código. Confira o número na caixa ou use Personalizada.</source><translation>No hay ninguna hoja con este código. Compruebe el número en la caja o use Personalizada.</translation></message>
+    <message><source>Folhas prontas</source><translation>Hojas predefinidas</translation></message>
+    <message><source>Todas as folhas</source><translation>Todas las hojas</translation></message>
+    <message><source>Só as redondas</source><translation>Solo las redondas</translation></message>
+    <message><source>Filtrar as folhas</source><translation>Filtrar las hojas</translation></message>
+    <message><source>Mostra só as folhas com esta quantidade de etiquetas, ou só as redondas.</source><translation>Muestra solo las hojas con esta cantidad de etiquetas, o solo las redondas.</translation></message>
+    <message><source>Redonda</source><translation>Redonda</translation></message>
+    <message><source>Formato da etiqueta</source><translation>Forma de la etiqueta</translation></message>
+    <message><source>Formato e tamanho de cada etiqueta</source><translation>Forma y tamaño de cada etiqueta</translation></message>
+    <message><source>Diâmetro</source><translation>Diámetro</translation></message>
+    <message><source>O formato da etiqueta não é válido.</source><translation>La forma de la etiqueta no es válida.</translation></message>
+    <message><source>Na etiqueta redonda, a largura e a altura são o mesmo diâmetro.</source><translation>En una etiqueta redonda, el ancho y el alto son el mismo diámetro.</translation></message>
+    <message><source>{quantidade} etiquetas redondas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} etiquetas redondas por hoja ({colunas} × {linhas}) — diseño de {largura} × {altura} mm</translation></message>
+    <message><source>A impressão passa da curva de propósito: se a impressora desviar um pouco, não fica uma linha branca. O que aparece esmaecido fica fora da etiqueta.</source><translation>La impresión pasa de la curva a propósito: si la impresora se desvía un poco, no queda una línea blanca. Lo que aparece atenuado queda fuera de la etiqueta.</translation></message>
+    <message><source>Renomear folha</source><translation>Renombrar hoja</translation></message>
+    <message><source>Excluir folha</source><translation>Eliminar hoja</translation></message>
+    <message><source>Salvar folha</source><translation>Guardar hoja</translation></message>
+    <message><source>Outro</source><translation>Otro</translation></message>
+    <message><source>Nome da folha de etiquetas:</source><translation>Nombre de la hoja de etiquetas:</translation></message>
+    <message><source>A folha salva aparece em Folhas prontas, em todos os modelos.</source><translation>La hoja guardada aparece en Hojas predefinidas, en todas las plantillas.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'. Trocar as medidas dela por estas?</source><translation>Ya existe una hoja guardada con el nombre '{nome}'. ¿Reemplazar sus medidas por estas?</translation></message>
+    <message><source>Excluir a folha '{nome}' da lista? Os modelos que já usam esta folha continuam iguais.</source><translation>¿Eliminar la hoja '{nome}' de la lista? Las plantillas que ya usan esta hoja siguen igual.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'.</source><translation>Ya existe una hoja guardada con el nombre '{nome}'.</translation></message>
+    <message><source>Não há uma folha salva com o nome '{nome}'.</source><translation>No hay ninguna hoja guardada con el nombre '{nome}'.</translation></message>
+    <message><source>Escreva um nome para a folha.</source><translation>Escriba un nombre para la hoja.</translation></message>
+    <message><source>O nome da folha pode ter até {limite} letras.</source><translation>El nombre de la hoja puede tener hasta {limite} letras.</translation></message>
+    <message><source>'{nome}' é o código de uma folha que já vem com o programa. Escolha outro nome.</source><translation>'{nome}' es el código de una hoja que ya viene con el programa. Elija otro nombre.</translation></message>
+    <message><source>Salvar item em PDF editável…</source><translation>Guardar elemento en PDF editable…</translation></message>
+    <message><source>Salvar item em PDF editável</source><translation>Guardar elemento en PDF editable</translation></message>
+    <message><source>editável</source><translation>editable</translation></message>
+    <message><source>PDF separado</source><translation>PDF separado</translation></message>
+    <message><source>Arquivos PDF (*.pdf)</source><translation>Archivos PDF (*.pdf)</translation></message>
+    <message><source>PDF editável salvo</source><translation>PDF editable guardado</translation></message>
+    <message><source>PDF editável salvo: {arquivo}</source><translation>PDF editable guardado: {arquivo}</translation></message>
+    <message><source>Abrir PDF</source><translation>Abrir PDF</translation></message>
+    <message><source>Não foi possível salvar o PDF</source><translation>No se pudo guardar el PDF</translation></message>
+    <message><source>Se esse PDF estiver aberto em outro programa, feche-o e tente de novo. Se não estiver, escolha outra pasta.</source><translation>Si este PDF está abierto en otro programa, ciérrelo e inténtelo de nuevo. Si no lo está, elija otra carpeta.</translation></message>
+    <message><source>Preencha uma linha da tabela antes de salvar o item.</source><translation>Rellene una fila de la tabla antes de guardar el elemento.</translation></message>
+    <message><source>Os textos podem ser mudados em um programa que edite PDF. Para imprimir, use Gerar material.</source><translation>Los textos se pueden cambiar en un programa que edite PDF. Para imprimir, use Generar material.</translation></message>
+    <message><source>A assinatura ficou de fora, com o espaço em branco: neste tipo de PDF, qualquer pessoa poderia copiá-la.</source><translation>La firma quedó fuera, con su espacio en blanco: en este tipo de PDF, cualquier persona podría copiarla.</translation></message>
+    <message><source>O PDF do organograma já sai com textos editáveis: use Gerar material.</source><translation>El PDF del organigrama ya sale con textos editables: use Generar material.</translation></message>
+    <message><source>Em cima</source><translation>Arriba</translation></message>
+    <message><source>Embaixo</source><translation>Abajo</translation></message>
+    <message><source>Etiquetas</source><translation>Etiquetas</translation></message>
+    <message><source>{quantidade} etiquetas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} etiquetas por hoja ({colunas} × {linhas}) — diseño de {largura} × {altura} mm</translation></message>
+    <message><source>🏷️ A primeira folha começa na etiqueta {numero}.</source><translation>🏷️ La primera hoja empieza en la etiqueta {numero}.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

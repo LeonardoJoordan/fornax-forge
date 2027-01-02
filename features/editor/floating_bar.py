@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QVBoxLayout, QBoxLayout, QLa
                               QStyle, QStyleOptionButton, QStylePainter)
 from shiboken6 import isValid
 
+from core.control_sizes import BUTTON
 from core.i18n import tr
 from core.resources import align_icon_path, state_icon_path, navigation_icon_path
 from core.theme_icons import themed_svg_icon
@@ -226,7 +227,7 @@ class FloatingBar(QWidget):
             QWidget#tableFloatingBar { SURFACE }
             QWidget#tableFloatingBar QPushButton { background: @surface@; color: @text@;
                 border: 1px solid transparent; border-radius: 6px; padding: 4px 6px;
-                min-height: 24px; font-size: 12px; font-weight: 500; }
+                min-height: 20px; font-size: 12px; font-weight: 500; }
             QWidget#tableFloatingBar QPushButton#tableFloating_collapse:!hover:!pressed { background: @panel@; }
             QWidget#tableFloatingBar QPushButton#tableFloating_text_size {
                 padding: 4px 1px; font-size: 13px; font-weight: 600; }
@@ -321,7 +322,7 @@ class FloatingBar(QWidget):
             self.actions[key+'_'+value] = action
             choice = FloatingButton(icon, '', picker)
             choice.setObjectName('tableFloatingChoice_'+key+'_'+value)
-            choice.setFixedSize(32, 30)
+            choice.setFixedSize(32, BUTTON)
             choice.setIconSize(QSize(18, 18))
             choice.setToolTip(label)
             choice.setAccessibleName(label)
@@ -501,7 +502,7 @@ class FloatingBar(QWidget):
         self._layout.setContentsMargins(*( (6, 8, 6, 8) if vertical else
                                            (6, 6, 6, 6) if compact else (8, 6, 8, 6) ))
         self._layout.setSpacing(1 if compact and not vertical else 4)
-        self.grip.setFixedSize(32, 16) if vertical else self.grip.setFixedSize(16, 32)
+        self.grip.setFixedSize(32, 16) if vertical else self.grip.setFixedSize(16, BUTTON)
         for key, button in self.buttons.items():
             button.setVisible(presentation.collapsible if key == 'collapse'
                               else not collapsed and key in presentation.tools)

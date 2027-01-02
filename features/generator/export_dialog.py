@@ -13,6 +13,8 @@ from PySide6.QtCore import Qt, QSize
 from .output_layout import from_legacy_preset, effective_settings
 from .preset_warnings import warning_display_name, warning_tooltip, with_model_ratio_snapshot
 from core.i18n import tr
+from core.label_sheets import without_start
+from core.window_geometry import resize_within_screen
 
 
 _OUTPUT_STYLE = """
@@ -31,16 +33,16 @@ QTabBar::tab:hover { background: @button@; color: @text@; }
 QTabBar::tab:selected { color: @text@; border-bottom-color: @accent@; }
 QWidget#outputPage QPushButton {
     color: @text@; background: @button@; padding: 0 10px; border: 1px solid @border@;
-    border-radius: 6px; min-height: 30px; font-size: 12px; font-weight: 600;
+    border-radius: 6px; min-height: 28px; font-size: 12px; font-weight: 600;
 }
 QWidget#outputPage QPushButton:hover { background: @hover@; border-color: @border_strong@; }
 QWidget#outputPage QPushButton:focus, QWidget#outputPage QPushButton:pressed { border-color: @accent@; }
 QWidget#outputPage QPushButton:disabled { color: @disabled@; background: @surface@; }
-QPushButton#removePreset:enabled:hover { color: @danger@; border-color: @danger@; }
-QPushButton#variable { min-height: 36px; font-size: 13px; }
+QPushButton#removePreset:enabled:hover, QPushButton#removeSheet:enabled:hover { color: @danger@; border-color: @danger@; }
+QPushButton#variable { font-size: 13px; }
 QComboBox, QLineEdit#pattern {
     color: @text@; background: @field@; border: 1px solid @border@;
-    padding: 0 9px; min-height: 30px; border-radius: 6px;
+    padding: 0 9px; min-height: 32px; border-radius: 6px;
     selection-color: @text@; selection-background-color: @selection@;
 }
 QComboBox:hover, QLineEdit#pattern:hover { border-color: @border_strong@; }
@@ -49,7 +51,7 @@ QComboBox::drop-down { width: 24px; border: none; }
 QComboBox::down-arrow { image: url(@combo_arrow@); width: 14px; height: 14px; }
 QComboBox QAbstractItemView { color: @text@; background: @button@; border: 1px solid @border@;
     selection-background-color: @selection@; selection-color: @text@; outline: none; }
-QLineEdit#pattern { font-size: 14px; padding: 0 12px; min-height: 38px; }
+QLineEdit#pattern { font-size: 14px; padding: 0 12px; }
 """
 
 
@@ -207,7 +209,7 @@ class ConfigDialog(QDialog):
             self.active_preset_name = self.SYSTEM_PRESET_NAME
         if not (initial.get('tiling') or initial.get('layout_mode') == 'auto'):
             initial = self._preset_configuration(self.active_preset_name)
-        self.resize(980, 740)
+        resize_within_screen(self, 980, 740)
         self.tiling_panel = TilingPanel(tile_renderer, initial=initial, automatic=True)
         ly_print.addWidget(self.tiling_panel, 1)
         self.tabs.addTab(tab_print, themed_svg_icon(object_icon_path('table')), tr('Disposição'))
@@ -333,7 +335,7 @@ class ConfigDialog(QDialog):
 
     def _get_current_settings(self):
         self.tiling_panel.interpret_controls()
-        config = self.tiling_panel.configuration()
+        config = without_start(self.tiling_panel.configuration())
         settings = dict(enabled=config['enabled'], sheet_w=config['paper'][0], sheet_h=config['paper'][1],
                         w=config['target_size_mm'][0], h=config['target_size_mm'][1],
                         crop=config['crop_marks'], bleed=config['margin_enabled'], output_layout=config)

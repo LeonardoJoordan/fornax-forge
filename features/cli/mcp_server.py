@@ -50,10 +50,10 @@ montar_organograma).
 3. A conferência não julga a aparência. Veja fornax_previa com piores=6: uma imagem só, com os registros \
 mais longos, mais curtos e com problemas.
 4. Para refazer um documento a partir de uma foto, siga os passos descritos em fornax_comparar.
-5. Dados pessoais: envie-os direto em 'dados', sem criar arquivos; a planilha do programa nunca é gravada em \
-disco. Se a resposta trouxer 'dados_escondidos', a pessoa escolheu não mostrar os valores: trabalhe com o \
-resumo das colunas e com a conferência e não procure os dados por outros caminhos.
-6. Para o programa aberto na tela da pessoa, use fornax_app (as ações estão na descrição dela)."""
+5. Envie os dados direto em 'dados', sem criar arquivos: a planilha do programa nunca é gravada em disco.
+6. Para a pessoa mudar os textos em outro programa, use fornax_pdf_editavel: um registro por arquivo, \
+sem as assinaturas. Para imprimir, use fornax_gerar.
+7. Para o programa aberto na tela da pessoa, use fornax_app (as ações estão na descrição dela)."""
 
 
 def _schema_for(subparser: argparse.ArgumentParser) -> tuple[dict, list[str]]:
@@ -100,8 +100,9 @@ def build_tools(parser: argparse.ArgumentParser) -> dict:
         if command in SKIPPED_COMMANDS:
             continue
         schema, _required = _schema_for(subparser)
-        tools[f"fornax_{command}"] = {
-            "name": f"fornax_{command}",
+        name = f"fornax_{command.replace('-', '_')}"
+        tools[name] = {
+            "name": name,
             "description": subparser.description or command,
             "inputSchema": schema,
             "command": command,

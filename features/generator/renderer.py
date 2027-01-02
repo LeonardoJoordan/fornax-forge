@@ -1,4 +1,4 @@
-from PySide6.QtGui import QPainter, QImage, QPixmap, QFont, QImageReader
+from PySide6.QtGui import QAbstractTextDocumentLayout, QFont, QImage, QImageReader, QPaintEngine, QPainter, QPixmap
 from PySide6.QtCore import Qt, QPointF, QRectF
 from html import unescape
 import math
@@ -119,6 +119,27 @@ def flow_page_items(renderers, items, *, plain_index, rich_index):
             entry[plain_index] = {**row_plain, FLOW_PAGE_KEY: page}
             expanded.append(tuple(entry))
     return expanded
+
+
+def draw_document_lines(painter, doc, first, last):
+    """Desenha só as linhas ``first`` a ``last``, na contagem de :func:`document_lines`.
+
+    Limitar o desenho do documento a uma faixa não basta: num parágrafo partido
+    entre duas folhas, o Qt escreve também a linha logo acima da faixa.
+    """
+    layout = doc.documentLayout()
+    context = QAbstractTextDocumentLayout.PaintContext()  # a cor usada quando o texto não traz a dele
+    painter.setPen(context.palette.text().color())
+    number = 0
+    block = doc.begin()
+    while block.isValid() and number <= last:
+        text_layout = block.layout()
+        origin = layout.blockBoundingRect(block).topLeft() - text_layout.boundingRect().topLeft()
+        for index in range(text_layout.lineCount()):
+            if first <= number <= last:
+                text_layout.lineAt(index).draw(painter, origin)
+            number += 1
+        block = block.next()
 
 
 def renderers_for_document(
@@ -990,7 +1011,12 @@ class NativeRenderer:
         painter.setClipRect(clip, Qt.ClipOperation.IntersectClip)
         if active_shadow(box_data):
             paint_text_shadow(painter, doc, box_data, self._text_shadow_cache)
-        doc.drawContents(painter)
+        if painter.paintEngine().type() == QPaintEngine.Type.Pdf:
+            # Num PDF com textos, o corte só esconde: as linhas das outras folhas ficariam
+            # por trás desta, e apareceriam ao editar ou copiar. Aqui elas nem são escritas.
+            draw_document_lines(painter, doc, first, last)
+        else:
+            doc.drawContents(painter)
 
     def _draw_html_box(self, painter, box_data, html_text, row_rich=None, out_links=None, row_plain=None):
         if box_data.get("__flow_slice"):

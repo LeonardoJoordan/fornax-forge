@@ -27,25 +27,22 @@ feita por você.
 
 ## Dica de uso
 
-Programas executados na sua conta podem consultar a tabela e capturar a
-janela sem uma autorização por aplicativo. Antes de usar um assistente com
-dados pessoais, confira se ele envia informações a um serviço externo.
+**O FORNAX não coleta nem envia dados a ninguém, e não armazena os dados da
+tabela.** Ele funciona sem internet.
 
-Para que a IA ajude sem ver os dados, marque **Configurações → Esconder a
-tabela dos assistentes de IA**. Ela passa a ver só os nomes das colunas, a
-quantidade de linhas e o tamanho dos textos, e as prévias dela saem com letras
-trocadas e sem fotos. O material gerado sai normal.
+O cuidado é só para quem usa um assistente de IA, que é outro programa. Para
+ajudar, ele lê a tabela e as imagens da tela, e pode enviar esses dados ao
+serviço de IA dele. Isso depende do assistente que você escolheu, e não do
+FORNAX. Antes de trabalhar com dados pessoais, confira as regras desse serviço.
 
 ## Particularidades e limites
 
-- A comunicação é local: nada passa pela internet nem pela rede. Só os
-  programas da sua própria conta de usuário conseguem se conectar.
+- A comunicação entre o assistente e o FORNAX é local: não passa pela
+  internet nem pela rede. Só os programas da sua própria conta de usuário
+  conseguem se conectar.
 - Os dados da tabela continuam **só na memória**, como sempre. O assistente
   pode ler e preencher a tabela aberta, mas o FORNAX não grava esses dados
   em disco.
-- Esconder a tabela vale para o que a IA pede ao FORNAX. Se ela tiver acesso
-  aos arquivos do computador, ainda pode abrir a planilha original ou os
-  arquivos gerados.
 - Avisos que normalmente pedem confirmação, como gerar mais de 2.000 itens
   ou exportar imagens de um modelo com links, só seguem quando o assistente
   confirma de forma explícita.

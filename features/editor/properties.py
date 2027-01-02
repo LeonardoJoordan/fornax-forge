@@ -479,8 +479,9 @@ class EditorDeTextoPanel(QWidget):
         # Texto corrido: a caixa continua em novas folhas entre as margens.
         self.chk_flow = QCheckBox(tr("Caixa adaptativa (texto corrido)"), self)
         self.chk_flow.setToolTip(tr(
-            "O texto continua em novas folhas, que repetem só o fundo. "
-            "O que estiver abaixo desta caixa acompanha o fim do texto."
+            "O texto é escrito na tela principal e, quando não cabe, continua em novas folhas. "
+            "Aqui aparece um exemplo, para você formatar; o que estiver abaixo desta caixa acompanha o fim do texto. "
+            "Ao desmarcar, o que estava escrito nela volta."
         ))
         self.chk_flow.toggled.connect(self._on_flow_toggled)
         self.spin_flow_top = MathDoubleSpinBox(self)
@@ -576,6 +577,7 @@ class EditorDeTextoPanel(QWidget):
             with QSignalBlocker(control):
                 control.setValue(value)
             control.setEnabled(flow)
+        self._adapt_to_long_text(flow)
 
         # Refletir o recuo no próprio editor de texto para feedback visual
         cursor_block = QTextCursor(self.txt_content.document())
@@ -617,7 +619,18 @@ class EditorDeTextoPanel(QWidget):
                     frame.setVisible(visible)
             self.spin_indent.setEnabled(not enabled)
             self.alignment_buttons[3].setVisible(not enabled)
+            if enabled:
+                self._adapt_to_long_text(False)
             self._refresh_text_only_widgets()
+
+    def _adapt_to_long_text(self, flow):
+        """O texto longo sempre começa no topo da caixa e não é escrito no canvas."""
+        for button in getattr(self, 'alignment_buttons', ())[4:]:
+            button.setEnabled(not flow)
+        hint = getattr(self, 'edit_hint', None)
+        if hint is not None:
+            hint.setText(tr('Este texto é só um exemplo: o seu é escrito na tela principal.') if flow
+                         else tr('Duplo clique no texto para editar no canvas.'))
 
     def set_flow_allowed(self, allowed):
         """Texto corrido só aparece nos modelos de textos longos."""

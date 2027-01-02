@@ -13,9 +13,9 @@
   },
   {
     "name": "pypdf",
-    "version": "6.21.4",
+    "version": "7.4.2",
     "notices": [
-      "pypdf-6.21.4/LICENSE"
+      "pypdf-7.4.2/LICENSE"
     ],
     "complete_native_license_inventory": false
   },

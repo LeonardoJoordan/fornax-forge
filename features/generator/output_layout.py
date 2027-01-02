@@ -50,10 +50,19 @@ def layout_options(settings, bounds):
 def resolve_output_layout(settings, bounds, *, repeat=True):
     if not settings.get('enabled', settings.get('tiling', False)):
         return OutputLayout('native')
-    options = layout_options(settings, bounds)
     mode = settings.get('mode')
+    if mode == 'labels' and repeat:
+        from .label_layout import label_imposition
+        imp = label_imposition(settings.get('labels') or {}, bounds)
+        return OutputLayout('imposition', assembler=SheetAssembler.from_settings(imp, validate_output=False),
+                            imposition=imp)
+    options = layout_options(settings, bounds)
     if mode == 'imposition':
         options['overlap_mm'] = 0
+        # Só Ladrilhos tem posição escolhida. Aqui o bloco fica sempre no centro,
+        # inclusive nos modelos salvos com ele deslocado (decisão do usuário,
+        # 2027-01-01): um arraste sem querer não tinha como ser desfeito.
+        options['offset_mm'] = (0, 0)
     # Valida medidas, limites e espaço para marcas, inclusive antes da imposição.
     plan = build_tile_plan(bounds, **options)
     target_w = plan.drawing_bounds.width() / UNITS_PER_MM
@@ -63,7 +72,6 @@ def resolve_output_layout(settings, bounds, *, repeat=True):
         imp = dict(enabled=True, target_w_mm=target_w, target_h_mm=target_h,
                    sheet_w_mm=paper[0], sheet_h_mm=paper[1], crop_marks=options['crop_marks'],
                    bleed_margin=bool(settings.get('margin_enabled')), margin_mm=options['margin_mm'],
-                   offset_mm=options['offset_mm'] if settings.get('positioned') else None,
                    auto_rotate=options['auto_orientation'])
         assembler = SheetAssembler.from_settings(imp, validate_output=False)
         if assembler.capacity:
@@ -71,8 +79,12 @@ def resolve_output_layout(settings, bounds, *, repeat=True):
         if mode == 'imposition':
             raise ValueError(tr('O item não cabe na folha escolhida. Reduza o tamanho do item, '
                              'aumente a folha ou selecione Ladrilhos.'))
-    if mode == 'imposition' and len(plan.tiles) > 1:
-        raise ValueError(tr('O quadro não cabe em uma folha. Reduza o tamanho ou selecione Ladrilhos.'))
+    if mode == 'imposition':
+        if len(plan.tiles) > 1:
+            raise ValueError(tr('O quadro não cabe em uma folha. Reduza o tamanho ou selecione Ladrilhos.'))
+        free = [max(0, side - 2 * plan.margin_mm - size) for side, size in zip(plan.paper, (target_w, target_h))]
+        options.update(paper=plan.paper, auto_orientation=False, offset_mm=(free[0] / 2, free[1] / 2))
+        plan = build_tile_plan(bounds, **options)
     # Organogramas são um desenho único; mesmo quando cabem em uma folha,
     # o plano preserva o papel escolhido sem repetir os cartões da página 1.
     return OutputLayout('tiles', plan=plan)

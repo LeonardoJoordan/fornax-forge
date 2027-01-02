@@ -81,6 +81,7 @@ from core.themes import themed_style, theme_color
 from core.i18n import decimal_text, tr
 from core.compiled_slots import release_connected_objects
 from core.session_log import note_session
+from core.window_geometry import open_within_screen
 from core.branding import application_window_title
 from core.dialog_buttons import get_text as dialog_get_text, style_message_box
 from core.model_document import (
@@ -188,8 +189,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(application_window_title(tr("Geração de material personalizado em lote")))
-        self.setMinimumSize(1024, 680)
-        self.resize(1440, 860)
+        open_within_screen(self, size=(1440, 860), minimum=(1024, 680))
 
         central = QWidget()
         central.setObjectName("workspaceRoot")
@@ -1942,6 +1942,10 @@ class MainWindow(QMainWindow):
         self.btn_generate_cards.setEnabled(loaded and not getattr(self.manager, '_is_running', False))
         self.btn_config_model.setEnabled(loaded)
         self._output_config_action.setEnabled(loaded)
+        # O PDF do organograma já sai com textos editáveis em Gerar material.
+        board = (self.cached_model_document or {}).get("organogram") is not None
+        self._item_pdf_action.setVisible(not board)
+        self._item_pdf_action.setEnabled(loaded and not board)
         self._model_actions_button.setEnabled(bool(getattr(self, 'active_model_name', '')))
 
     # -- textos longos: um documento por vez, nunca gravado em disco ----------
@@ -2444,9 +2448,7 @@ class MainWindow(QMainWindow):
                     self._preview_item_index,
                 )
                 if plan.capacity and plan.sheets:
-                    self._preview_sheet_index = min(
-                        self._preview_item_index // plan.capacity, len(plan.sheets) - 1
-                    )
+                    self._preview_sheet_index = plan.sheet_of(self._preview_item_index)
             self._render_current_sheet_preview(plan)
             return
         row = self.table_panel.table.currentRow()
@@ -2599,10 +2601,7 @@ class MainWindow(QMainWindow):
             if previous_mode == "item":
                 plan = self._preview_plan()
                 if plan.capacity:
-                    self._preview_sheet_index = min(
-                        self._preview_item_index // plan.capacity,
-                        max(0, len(plan.sheets) - 1),
-                    )
+                    self._preview_sheet_index = max(0, plan.sheet_of(self._preview_item_index))
             self._render_current_sheet_preview()
         else:
             if previous_mode == "sheet":
@@ -2625,7 +2624,7 @@ class MainWindow(QMainWindow):
                 (index for index, source in enumerate(source_rows) if source > table_row),
                 max(0, len(source_rows) - 1),
             )
-        return min(production_index // plan.capacity, len(plan.sheets) - 1)
+        return plan.sheet_of(production_index)
 
     @preview_update
     def _select_first_item_from_sheet(self, sheet_index):
@@ -2634,7 +2633,7 @@ class MainWindow(QMainWindow):
         if not plan.sheets or not source_rows:
             return
         sheet_index = min(max(0, sheet_index), len(plan.sheets) - 1)
-        production_index = sheet_index * plan.capacity
+        production_index = plan.first_item(sheet_index)
         self._preview_item_index = min(production_index, len(source_rows) - 1)
         table_row = source_rows[min(production_index, len(source_rows) - 1)]
         table = self.table_panel.table
@@ -2795,7 +2794,7 @@ class MainWindow(QMainWindow):
             rows = list(zip(rows_plain, rows_rich))
             plan = self._preview_plan()
         else:
-            rows = [entry for page in plan.pages for entry in page]
+            rows = [entry for page in plan.pages for entry in page if entry is not None]
         if not plan.sheets:
             return
 
@@ -3235,12 +3234,14 @@ class MainWindow(QMainWindow):
             "last_single_pdf": single_pdf,
         })
 
-    def _scrape_table_data(self, *, include_sources=False, one_copy=False):
+    def _active_model_slug(self):
+        return slugify_model_name(self.active_model_name)
+
+    def _table_records(self):
+        """Uma :class:`DataRecord` por linha da tabela, antes das cópias."""
         table = self.table_panel.table
         rows = table.rowCount()
         cols = table.columnCount()
-        data_plain, data_rich, source_rows = [], [], []
-        current_slug = slugify_model_name(self.active_model_name)
         columns = []
         for c in range(cols):
             header = table.horizontalHeaderItem(c)
@@ -3252,7 +3253,6 @@ class MainWindow(QMainWindow):
                     "block" if is_block_header(header) else "text")
             signature_id = signature_id_from_header(header) if kind == "signature" else None
             columns.append((c, key, kind, signature_id))
-        organogram = (self.cached_model_document or {}).get("organogram") is not None
 
         records = []
         for r in range(rows):
@@ -3274,12 +3274,18 @@ class MainWindow(QMainWindow):
                 else:
                     record.values_plain[key] = item.text().strip() if item else ""
                     record.values_rich[key] = item.data(Qt.ItemDataRole.UserRole) if item else ""
-            if one_copy:  # as cópias saem iguais: uma basta para conferir
-                record.copies = min(1, record.copies)
             records.append(record)
+        return records
+
+    def _scrape_table_data(self, *, include_sources=False, one_copy=False):
+        records = self._table_records()
+        if one_copy:  # as cópias saem iguais: uma basta para conferir
+            for record in records:
+                record.copies = min(1, record.copies)
         # A expansão das cópias é compartilhada com a geração sem janela.
         data_plain, data_rich, source_rows = expand_records(
-            records, current_slug, organogram=organogram,
+            records, self._active_model_slug(),
+            organogram=(self.cached_model_document or {}).get("organogram") is not None,
         )
         if include_sources:
             return data_plain, data_rich, source_rows
@@ -3457,6 +3463,30 @@ class MainWindow(QMainWindow):
                "O valor foi ajustado.").format(linha=row + 1, valor=requested, limite=MAX_COPIES_PER_ROW)
         )
 
+    def _generation_source(self):
+        """O modelo gravado e as imagens dele, liberadas para uma geração.
+
+        Devolve ``(documento, imagens, autorização, pasta do modelo antigo, protegido)``.
+        Quem chama fecha a autorização quando terminar.
+        """
+        library_model = self._current_library_entry()
+        if library_model is None or not library_model.is_fornax:
+            model_dir = get_models_dir() / slugify_model_name(self.preview_panel.cbo_models.currentText())
+            return load_model_document(model_dir), None, None, model_dir, False
+        snapshot = self._fornax_sessions.borrow_job(library_model.path)
+        try:
+            status = self._fornax_sessions.status(library_model.path)
+            protected = (status.descriptor.mode != PUBLIC_MODE
+                         and status.state == AccessState.AUTHORIZED_ACTIVE)
+            return snapshot.document(), snapshot.asset, snapshot, None, protected
+        except FornaxError:
+            snapshot.close()
+            raise
+
+    def _save_item_pdf(self):
+        from features.workspace.item_pdf import save_item_pdf
+        save_item_pdf(self)
+
     def _generate_cards_async(self):
         if not self.cached_model_data or not self.preview_panel.cbo_models.currentText():
             return
@@ -3523,36 +3553,16 @@ class MainWindow(QMainWindow):
             self.log_panel.append(tr("🛑 Geração cancelada: pasta de saída não definida."))
             return
 
-        authorized_snapshot = None
-        protected_content = False
-        library_model = self._current_library_entry()
-        if library_model is not None and library_model.is_fornax:
-            try:
-                authorized_snapshot = self._fornax_sessions.borrow_job(library_model.path)
-                document = authorized_snapshot.document()
-                asset_provider = authorized_snapshot.asset
-                status = self._fornax_sessions.status(library_model.path)
-                protected_content = (
-                    status.descriptor.mode != PUBLIC_MODE
-                    and status.state == AccessState.AUTHORIZED_ACTIVE
-                )
-            except FornaxError as error:
-                if authorized_snapshot is not None:
-                    authorized_snapshot.close()
-                self.log_panel.append(
-                    tr("ERRO: não foi possível autorizar a geração: {erro}").format(erro=error)
-                )
-                return
-            model_dir = None
-        else:
-            slug = slugify_model_name(current_name)
-            model_dir = get_models_dir() / slug
-            try:
-                document = load_model_document(model_dir)
-            except (FileNotFoundError, ValueError):
-                self.log_panel.append(tr("ERRO: modelo '{nome}' não encontrado.").format(nome=self.active_model_name))
-                return
-            asset_provider = None
+        try:
+            document, asset_provider, authorized_snapshot, model_dir, protected_content = self._generation_source()
+        except FornaxError as error:
+            self.log_panel.append(
+                tr("ERRO: não foi possível autorizar a geração: {erro}").format(erro=error)
+            )
+            return
+        except (FileNotFoundError, ValueError):
+            self.log_panel.append(tr("ERRO: modelo '{nome}' não encontrado.").format(nome=self.active_model_name))
+            return
 
         if dynamic_image_fields(document):
             document["__dynamic_image_dir"] = dynamic_directory

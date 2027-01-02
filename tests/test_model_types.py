@@ -65,8 +65,8 @@ class ModelTypeDocumentTest(unittest.TestCase):
         long_text = blank_model_document(LONG_TEXT)
         boxes = long_text["pages"][0]["boxes"]
         self.assertEqual([bool(box.get("flow")) for box in boxes], [True])
-        # Nenhum campo pronto: quem cria os campos é a pessoa.
-        self.assertEqual(long_text["placeholders"], [])
+        # Só o campo fixo do texto longo: os outros, quem cria é a pessoa.
+        self.assertEqual(long_text["placeholders"], ["texto_longo"])
         self.assertIsNotNone(blank_model_document(ORGANOGRAM)["organogram"])
 
     def test_catalog_entries_have_a_type(self):
