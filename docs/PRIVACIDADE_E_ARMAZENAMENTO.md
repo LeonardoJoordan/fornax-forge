@@ -15,6 +15,7 @@ Se você escolher usar um assistente de IA para ajudar no trabalho, leia também
 |---|---|---|
 | Biblioteca de modelos `.fornax` | Pasta de dados do FORNAX, em `models/` | Até o usuário excluir o modelo |
 | Configurações da interface | Armazenamento de configurações do sistema operacional | Até redefinição ou desinstalação com remoção de dados |
+| Folhas de etiquetas salvas | Pasta de dados do FORNAX, em `label_sheets.json` | Até o usuário excluir a folha; só o nome e as medidas dela |
 | Pasta de imagens variáveis | Configuração local do modelo/computador | O FORNAX guarda a referência à pasta, não incorpora essas imagens ao modelo |
 | Backups e recuperação de edição | Ao lado do modelo correspondente | Substituídos ou removidos pelo fluxo de salvamento/recuperação |
 | Miniaturas e proxies de modelos legados | `.render_cache` dentro da antiga pasta do modelo | Cache reconstruível; modelos `.fornax` protegidos não usam esse cache em disco |
@@ -22,6 +23,7 @@ Se você escolher usar um assistente de IA para ajudar no trabalho, leia também
 | Logs históricos do Projeto ComSoc | Pasta de dados do FORNAX, em `legacy_logs/ProjetoComSoc/` | Até o usuário excluir o histórico |
 | Arquivos temporários do FORNAX | Pasta de dados do FORNAX, em `temporary/`; se ela não estiver disponível, pasta temporária do sistema com nome exclusivo do aplicativo e usuário | Removidos ao concluir a operação e novamente na próxima inicialização após falha |
 | PNGs e PDFs gerados | Pasta escolhida pelo usuário, dentro da pasta de cada forja | Até o usuário removê-los |
+| PDF editável | Arquivo escolhido pelo usuário | Até o usuário removê-lo |
 
 Locais padrão da pasta de dados:
 
@@ -33,7 +35,7 @@ Locais padrão da pasta de dados:
 
 Um modelo pode ser público, proteger apenas as assinaturas ou proteger todo o conteúdo. A senha não é salva nas configurações nem nos logs. Durante um desbloqueio autorizado, chaves e conteúdo descriptografado permanecem em memória pelo período da sessão. O aplicativo reduz e limpa essas referências quando a sessão é bloqueada ou encerrada, mas nenhum programa de usuário pode garantir apagamento físico imediato de RAM ou swap.
 
-Backups e arquivos de recuperação seguem o modo de proteção do modelo. Exportações finais em PNG ou PDF são documentos de saída deliberadamente legíveis e não herdam a criptografia do modelo.
+Backups e arquivos de recuperação seguem o modo de proteção do modelo. Exportações finais em PNG ou PDF são documentos de saída deliberadamente legíveis e não herdam a criptografia do modelo. O PDF editável nunca leva as assinaturas: nele, cada imagem é um objeto separado, fácil de copiar.
 
 ## Logs e falhas
 

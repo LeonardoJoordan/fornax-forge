@@ -639,6 +639,48 @@
       "status": "published"
     },
     {
+      "id": "UI-23",
+      "title": "Imprimir em folhas de etiquetas.",
+      "category": "editor-02",
+      "keywords": [
+        "etiqueta",
+        "etiquetas",
+        "adesivo",
+        "Pimaco",
+        "código da caixa",
+        "folha de etiquetas",
+        "girar arte",
+        "personalizada",
+        "impressão",
+        "impressora",
+        "etiqueta redonda",
+        "cantos arredondados",
+        "salvar folha"
+      ],
+      "file": "folhas-de-etiquetas.md",
+      "status": "published"
+    },
+    {
+      "id": "UI-24",
+      "title": "Salvar um item em PDF editável.",
+      "category": "editor-02",
+      "keywords": [
+        "PDF",
+        "PDF editável",
+        "editar PDF",
+        "mudar texto do PDF",
+        "copiar texto",
+        "selecionar texto",
+        "LibreOffice Draw",
+        "Inkscape",
+        "botão direito",
+        "assinatura",
+        "item"
+      ],
+      "file": "pdf-editavel.md",
+      "status": "published"
+    },
+    {
       "id": "NAV-01",
       "title": "Ajustar à janela.",
       "category": "editor-03",

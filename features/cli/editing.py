@@ -30,7 +30,7 @@ from core.long_text_field import FIELD, MARKER, restore_own_text, sample_text, u
 from core.text_flow import MAX_MARGIN_MM, SHEET_BACKGROUND_KEY, flow_box_of, flow_roles
 from core.text_units import DEFAULT_FONT_SIZE, FONT_SIZE_MAX, FONT_SIZE_MIN, clean_size
 
-from . import edit_board, edit_layout, edit_tables
+from . import edit_board, edit_labels, edit_layout, edit_tables
 from .edit_base import (
     ALIGNMENTS, COLLECTIONS, DPI, PAGES, VERTICAL, EditError, _all_pages, _choice, _color, _find, _flag,
     _insert_layer, _item_id, _next_layer_id, _number, _page, _renumber, _Units,
@@ -702,6 +702,8 @@ def _op_output(document, op, units, context):
             else:
                 raise EditError("invalid_value", f"'{key}' deve ser um objeto (ver 'documento').")
             result[key] = document.get(target)
+    if "etiquetas" in op:
+        result["etiquetas"] = edit_labels.apply_labels(document, op["etiquetas"])
     return result
 
 
@@ -782,7 +784,8 @@ OPERATION_HELP = {
     "duplicar": "alvo, nome, dx_mm, dy_mm (padrão 5 mm) ou a posição relativa de 'posicionar'",
     "ordem": "alvo, para (frente|tras|subir|descer)",
     "documento": "nome, largura_mm, altura_mm, cor_fundo",
-    "saida": "formato (png|jpeg|pdf|pdf-agrupado), padrao_nome, imposicao {…}, ladrilhos {…}",
+    "saida": "formato (png|jpeg|pdf|pdf-agrupado), padrao_nome, imposicao {…}, ladrilhos {…}, "
+             "etiquetas {…}: " + edit_labels.HELP,
     "verso": "acao (adicionar|remover)",
     "guia": "orientacao (vertical|horizontal), posicao_mm",
     "campos_internos": "alvo, campos {chave interna: valor} — sem conversão de unidades (avançado)",
@@ -810,7 +813,7 @@ OPERATION_KEYS = {
     "duplicar": ("alvo", "pagina", "nome", "dx_mm", "dy_mm", *edit_layout.RELATIVE_KEYS),
     "ordem": ("alvo", "pagina", "para"),
     "documento": ("nome", "largura_mm", "altura_mm", "cor_fundo", "pagina"),
-    "saida": ("formato", "padrao_nome", "imposicao", "ladrilhos"),
+    "saida": ("formato", "padrao_nome", "imposicao", "ladrilhos", "etiquetas"),
     "verso": ("acao",),
     "guia": ("orientacao", "posicao_mm", "pagina"),
     "campos_internos": ("alvo", "campos", "pagina"),

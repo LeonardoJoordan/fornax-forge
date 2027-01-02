@@ -3491,7 +3491,7 @@ Click the icon to check or uncheck the entire column.</translation>
 {pendencias}</translation>
     </message>
     <message>
-      <source>PDF Agrupado</source>
+      <source>PDF agrupado</source>
       <translation>Combined PDF</translation>
     </message>
     <message>
@@ -4263,7 +4263,7 @@ Available blocks: {nomes}</translation>
     <message><source>Divida em folhas</source><translation>Split it into sheets</translation></message>
     <message><source>Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho.</source><translation>Tiles cuts the board into A4 sheets without changing its size.</translation></message>
     <message><source>Gere o quadro</source><translation>Generate the board</translation></message>
-    <message><source>O PDF Agrupado deixa todas as folhas em um arquivo.</source><translation>The Combined PDF keeps all the sheets in one file.</translation></message>
+    <message><source>O PDF agrupado deixa todas as folhas em um arquivo.</source><translation>The Combined PDF keeps all the sheets in one file.</translation></message>
     <message><source>Você concluiu todas as fases! Volte a qualquer uma quando quiser relembrar.</source><translation>You have completed every level! Come back to any of them whenever you want a refresher.</translation></message>
     <message><source>Ficou ao contrário. Clique em Fazer por mim para inverter.</source><translation>It is the wrong way round. Click Do it for me to swap it.</translation></message>
     <message><source>Em Quadro, escolha Conectar a elemento.</source><translation>In Board, choose Connect to element.</translation></message>
@@ -4272,7 +4272,7 @@ Available blocks: {nomes}</translation>
     <message><source>A pasta das fotos já está escolhida.</source><translation>The photos folder is already chosen.</translation></message>
     <message><source>Todo mundo no lugar!</source><translation>Everyone is in place!</translation></message>
     <message><source>Para mudar o lugar do corte, arraste o quadro no mapa.</source><translation>To change where the cut falls, drag the board on the map.</translation></message>
-    <message><source>Escolher PDF Agrupado</source><translation>Choose Combined PDF</translation></message>
+    <message><source>Escolher PDF agrupado</source><translation>Choose Combined PDF</translation></message>
     <message><source>Clique no bloco {nome} para selecioná-lo.</source><translation>Click the {nome} block to select it.</translation></message>
     <message><source>Em Quadro, escolha Adicionar bloco. Já preenchi: {nome}, com um cartão só.</source><translation>In Board, choose Add block. I already filled it in: {nome}, with a single card.</translation></message>
     <message><source>Adicione outro bloco: {nome}, com 3 colunas e 3 linhas.</source><translation>Add another block: {nome}, with 3 columns and 3 rows.</translation></message>
@@ -4498,7 +4498,7 @@ The Coordination Team</translation></message>
     <message><source>Guarde para a próxima vez</source><translation>Keep it for next time</translation></message>
     <message><source>Clique em Criar nova predefinição e confirme o nome. Depois, clique em OK.</source><translation>Click Create preset and confirm the name. Then click OK.</translation></message>
     <message><source>Gere um PDF só</source><translation>Generate a single PDF</translation></message>
-    <message><source>O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>The Combined PDF puts all the sheets, front and back, in one file.</translation></message>
+    <message><source>O PDF agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>The Combined PDF puts all the sheets, front and back, in one file.</translation></message>
     <message><source>Este é o editor dele!</source><translation>This is its editor!</translation></message>
     <message><source>Esta é a página de trás!</source><translation>This is the back page!</translation></message>
     <message><source>Coube tudo!</source><translation>It all fits!</translation></message>
@@ -4526,7 +4526,7 @@ The Coordination Team</translation></message>
     <message><source>Confira as notas</source><translation>Check the grades</translation></message>
     <message><source>Clique em outro nome da tabela e veja o boletim.</source><translation>Click another name in the table and see the report card.</translation></message>
     <message><source>Gere os boletins</source><translation>Generate the report cards</translation></message>
-    <message><source>Para imprimir todos de uma vez, o melhor é o PDF Agrupado.</source><translation>To print them all at once, the best choice is Combined PDF.</translation></message>
+    <message><source>Para imprimir todos de uma vez, o melhor é o PDF agrupado.</source><translation>To print them all at once, the best choice is Combined PDF.</translation></message>
     <message><source>Esta ficou com outro tamanho. Apague e faça uma com 7 linhas e 3 colunas.</source><translation>This one has a different size. Delete it and make one with 7 rows and 3 columns.</translation></message>
     <message><source>Matéria</source><translation>Subject</translation></message>
     <message><source>Nota</source><translation>Grade</translation></message>
@@ -5096,6 +5096,89 @@ Your own text is written on the main screen, in the Long text area.</translation
       <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
       <translation>Write or paste the document text here. Enter starts a new paragraph.</translation>
     </message>
+    <message><source>As medidas da folha de etiquetas devem ser números positivos.</source><translation>The label sheet measurements must be positive numbers.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na largura.</source><translation>The labels do not fit on the sheet: they exceed the width by {medida} mm.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na altura.</source><translation>The labels do not fit on the sheet: they exceed the height by {medida} mm.</translation></message>
+    <message><source>O encaixe da arte na etiqueta não é válido.</source><translation>The way the artwork fits the label is not valid.</translation></message>
+    <message><source>A borda em volta da arte deve ser um número positivo ou zero.</source><translation>The border around the artwork must be zero or a positive number.</translation></message>
+    <message><source>A borda em volta da arte ocupa a etiqueta inteira. Diminua a borda.</source><translation>The border around the artwork takes up the whole label. Reduce the border.</translation></message>
+    <message><source>Informe todas as medidas da folha de etiquetas.</source><translation>Enter all the label sheet measurements.</translation></message>
+    <message><source>Informe de 1 a {limite} colunas e linhas de etiquetas.</source><translation>Enter from 1 to {limite} columns and rows of labels.</translation></message>
+    <message><source>Esta folha tem {quantidade} etiquetas. Comece em um número de 1 a {quantidade}.</source><translation>This sheet has {quantidade} labels. Start at a number from 1 to {quantidade}.</translation></message>
+    <message><source>O ajuste fino aceita de -{limite} a {limite} mm.</source><translation>Fine adjustment accepts from -{limite} to {limite} mm.</translation></message>
+    <message><source>Folha de etiquetas</source><translation>Label sheet</translation></message>
+    <message><source>Código da folha de etiquetas</source><translation>Label sheet code</translation></message>
+    <message><source>Arte na etiqueta</source><translation>Artwork on the label</translation></message>
+    <message><source>Na hora de imprimir</source><translation>When printing</translation></message>
+    <message><source>Ajuste fino, se a impressora sair do lugar</source><translation>Fine adjustment, if the printer is off position</translation></message>
+    <message><source>Tamanho da folha</source><translation>Sheet size</translation></message>
+    <message><source>Quantidade</source><translation>Quantity</translation></message>
+    <message><source>Bordas da folha, fora das etiquetas</source><translation>Sheet margins, outside the labels</translation></message>
+    <message><source>Espaço entre as etiquetas</source><translation>Space between labels</translation></message>
+    <message><source>Mostrar inteira — pode sobrar uma faixa</source><translation>Show all — may leave a strip</translation></message>
+    <message><source>Preencher — corta o que passar</source><translation>Fill — crops what goes over</translation></message>
+    <message><source>Esticar — muda a proporção</source><translation>Stretch — changes proportions</translation></message>
+    <message><source>Automática — a que encaixa melhor</source><translation>Automatic — best fit</translation></message>
+    <message><source>Como no modelo</source><translation>As in the template</translation></message>
+    <message><source>Girada de lado</source><translation>Turned sideways</translation></message>
+    <message><source>Encaixe</source><translation>Fit</translation></message>
+    <message><source>Antes de usar as etiquetas, imprima em papel comum, em tamanho real (100%), e confira contra a luz sobre uma folha de etiquetas.</source><translation>Before using the labels, print on plain paper at actual size (100%) and hold it against the light over a label sheet to check.</translation></message>
+    <message><source>Borda em volta da arte</source><translation>Border around the artwork</translation></message>
+    <message><source>Começar na etiqueta número</source><translation>Start at label number</translation></message>
+    <message><source>Para a direita</source><translation>To the right</translation></message>
+    <message><source>Para baixo</source><translation>Down</translation></message>
+    <message><source>Código, como 6180</source><translation>Code, such as 6180</translation></message>
+    <message><source>O código está na caixa das etiquetas (Pimaco ou compatível). Nas folhas que você salvou, procure pelo nome.</source><translation>The code is on the label box (Pimaco or compatible). For the sheets you saved, search by name.</translation></message>
+    <message><source>{quantidade} por folha</source><translation>{quantidade} per sheet</translation></message>
+    <message><source>Código</source><translation>Code</translation></message>
+    <message><source>Por folha</source><translation>Per sheet</translation></message>
+    <message><source>Folhas de etiquetas prontas</source><translation>Ready-made label sheets</translation></message>
+    <message><source>Nenhuma folha com este código. Confira o número na caixa ou use Personalizada.</source><translation>No sheet with this code. Check the number on the box or use Custom.</translation></message>
+    <message><source>Folhas prontas</source><translation>Ready-made</translation></message>
+    <message><source>Todas as folhas</source><translation>All sheets</translation></message>
+    <message><source>Só as redondas</source><translation>Round only</translation></message>
+    <message><source>Filtrar as folhas</source><translation>Filter the sheets</translation></message>
+    <message><source>Mostra só as folhas com esta quantidade de etiquetas, ou só as redondas.</source><translation>Shows only the sheets with this number of labels, or only the round ones.</translation></message>
+    <message><source>Redonda</source><translation>Round</translation></message>
+    <message><source>Formato da etiqueta</source><translation>Label shape</translation></message>
+    <message><source>Formato e tamanho de cada etiqueta</source><translation>Shape and size of each label</translation></message>
+    <message><source>Diâmetro</source><translation>Diameter</translation></message>
+    <message><source>O formato da etiqueta não é válido.</source><translation>The label shape is not valid.</translation></message>
+    <message><source>Na etiqueta redonda, a largura e a altura são o mesmo diâmetro.</source><translation>On a round label, width and height are the same diameter.</translation></message>
+    <message><source>{quantidade} etiquetas redondas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} round labels per sheet ({colunas} × {linhas}) — artwork {largura} × {altura} mm</translation></message>
+    <message><source>A impressão passa da curva de propósito: se a impressora desviar um pouco, não fica uma linha branca. O que aparece esmaecido fica fora da etiqueta.</source><translation>Printing goes past the curve on purpose: if the printer is slightly off, no white line is left. Whatever looks faded falls outside the label.</translation></message>
+    <message><source>Renomear folha</source><translation>Rename sheet</translation></message>
+    <message><source>Excluir folha</source><translation>Delete sheet</translation></message>
+    <message><source>Salvar folha</source><translation>Save sheet</translation></message>
+    <message><source>Outro</source><translation>Other</translation></message>
+    <message><source>Nome da folha de etiquetas:</source><translation>Label sheet name:</translation></message>
+    <message><source>A folha salva aparece em Folhas prontas, em todos os modelos.</source><translation>The saved sheet appears in Ready-made, in every template.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'. Trocar as medidas dela por estas?</source><translation>There is already a saved sheet named '{nome}'. Replace its measurements with these?</translation></message>
+    <message><source>Excluir a folha '{nome}' da lista? Os modelos que já usam esta folha continuam iguais.</source><translation>Delete the sheet '{nome}' from the list? Templates that already use it stay the same.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'.</source><translation>There is already a saved sheet named '{nome}'.</translation></message>
+    <message><source>Não há uma folha salva com o nome '{nome}'.</source><translation>There is no saved sheet named '{nome}'.</translation></message>
+    <message><source>Escreva um nome para a folha.</source><translation>Type a name for the sheet.</translation></message>
+    <message><source>O nome da folha pode ter até {limite} letras.</source><translation>The sheet name can have up to {limite} characters.</translation></message>
+    <message><source>'{nome}' é o código de uma folha que já vem com o programa. Escolha outro nome.</source><translation>'{nome}' is the code of a sheet that comes with the program. Choose another name.</translation></message>
+    <message><source>Salvar item em PDF editável…</source><translation>Save item as editable PDF…</translation></message>
+    <message><source>Salvar item em PDF editável</source><translation>Save item as editable PDF</translation></message>
+    <message><source>editável</source><translation>editable</translation></message>
+    <message><source>PDF separado</source><translation>Separate PDFs</translation></message>
+    <message><source>Arquivos PDF (*.pdf)</source><translation>PDF files (*.pdf)</translation></message>
+    <message><source>PDF editável salvo</source><translation>Editable PDF saved</translation></message>
+    <message><source>PDF editável salvo: {arquivo}</source><translation>Editable PDF saved: {arquivo}</translation></message>
+    <message><source>Abrir PDF</source><translation>Open PDF</translation></message>
+    <message><source>Não foi possível salvar o PDF</source><translation>The PDF could not be saved</translation></message>
+    <message><source>Se esse PDF estiver aberto em outro programa, feche-o e tente de novo. Se não estiver, escolha outra pasta.</source><translation>If this PDF is open in another program, close it and try again. If it is not, choose another folder.</translation></message>
+    <message><source>Preencha uma linha da tabela antes de salvar o item.</source><translation>Fill in a row of the table before saving the item.</translation></message>
+    <message><source>Os textos podem ser mudados em um programa que edite PDF. Para imprimir, use Gerar material.</source><translation>The texts can be changed in a program that edits PDFs. To print, use Generate material.</translation></message>
+    <message><source>A assinatura ficou de fora, com o espaço em branco: neste tipo de PDF, qualquer pessoa poderia copiá-la.</source><translation>The signature was left out, with its space blank: in this type of PDF, anyone could copy it.</translation></message>
+    <message><source>O PDF do organograma já sai com textos editáveis: use Gerar material.</source><translation>The organization chart PDF already has editable texts: use Generate material.</translation></message>
+    <message><source>Em cima</source><translation>Top</translation></message>
+    <message><source>Embaixo</source><translation>Bottom</translation></message>
+    <message><source>Etiquetas</source><translation>Labels</translation></message>
+    <message><source>{quantidade} etiquetas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} labels per sheet ({colunas} × {linhas}) — artwork {largura} × {altura} mm</translation></message>
+    <message><source>🏷️ A primeira folha começa na etiqueta {numero}.</source><translation>🏷️ The first sheet starts at label {numero}.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

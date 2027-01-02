@@ -71,8 +71,8 @@ class ToggleColorsTest(unittest.TestCase):
         conflict.show()
         buttons = {button.text(): button for button in (
             *preview.view_buttons, panel.margin_enabled, panel.crop_marks,
-            panel.items_button, panel.tiles_button, keep)}
-        self.assertEqual(len(buttons), 9)
+            panel.items_button, panel.labels_button, panel.tiles_button, keep)}
+        self.assertEqual(len(buttons), 10)
         for theme_id in ('graphite', 'carbon', 'rose', 'light'):
             theme_manager().select(theme_id)
             self.app.processEvents()

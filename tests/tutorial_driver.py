@@ -80,7 +80,7 @@ class PhaseCase(unittest.TestCase):
         return self.tutorial
 
     def go_on(self, until, milliseconds=30000):
-        self._target = until
+        self._target, self._deadline = until, monotonic() + milliseconds / 1000
         self._press()
         # O relógio também anda dentro das janelas que esperam resposta.
         reached = wait_until(lambda: bool(self.errors) or self.tutorial._finished or self.at(until), milliseconds)
@@ -104,13 +104,20 @@ class PhaseCase(unittest.TestCase):
             return
         QTimer.singleShot(20, self._press)
         try:
+            if monotonic() > self._deadline:
+                raise AssertionError(f"esperava {self._target!r}, parou em {self.tutorial.stage!r}")
             self._press_once()
         except BaseException as error:
             self.errors.append(error)
             self._target = None
-            modal = QApplication.activeModalWidget()
-            if modal is not None:
-                modal.reject()
+            self._close_windows()
+
+    def _close_windows(self):
+        """Com uma janela aberta, o teste esperaria a resposta dela para sempre, sem acusar o erro."""
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            QTimer.singleShot(20, self._close_windows)
+            modal.reject()
 
     def _press_once(self):
         tutorial, modal = self.tutorial, QApplication.activeModalWidget()

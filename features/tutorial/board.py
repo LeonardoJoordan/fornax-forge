@@ -92,8 +92,8 @@ class StaffBoard(ConfigSteps, Phase):
                              targets=lambda: [self._at(self.dialog.tiling_panel.tiles_button)],
                              action=lambda: self.dialog.tiling_panel.tiles_button.click()),
                         self.confirm_part(self._tiles_saved))),
-            self.generate_step(tr("Gere o quadro"), tr("O PDF Agrupado deixa todas as folhas em um arquivo."),
-                               wanted="pdf_grouped", format_label=tr("Escolher PDF Agrupado")),
+            self.generate_step(tr("Gere o quadro"), tr("O PDF agrupado deixa todas as folhas em um arquivo."),
+                               wanted="pdf_grouped", format_label=tr("Escolher PDF agrupado")),
         )
 
     def ready(self):

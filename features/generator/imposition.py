@@ -20,8 +20,14 @@ def _fit_count_mm(available_mm, item_mm):
     return max(0, math.floor((available_mm + EPS_MM) / item_mm))
 
 class SheetAssembler:
+    # Lugares vazios no começo da primeira folha (só nas etiquetas).
+    blank_slots = 0
+
     @classmethod
     def from_settings(cls, settings, *, validate_output=True):
+        if settings.get('labels'):
+            from .label_layout import LabelSheetAssembler
+            return LabelSheetAssembler.from_settings(settings, validate_output=validate_output)
         return cls(settings.get('target_w_mm', 100), settings.get('target_h_mm', 150),
                    settings.get('sheet_w_mm', 210), settings.get('sheet_h_mm', 297),
                    settings.get('crop_marks', True), settings.get('bleed_margin', False),
@@ -125,6 +131,14 @@ class SheetAssembler:
     def mm_to_px(self, mm):
         return round(mm * self.dpi / 25.4)
 
+    def configure_dpi(self, dpi):
+        """Troca a densidade sem mudar a malha, que é física (prévia)."""
+        self.dpi = dpi
+        self.sheet_w, self.sheet_h = self.mm_to_px(self.sheet_w_mm), self.mm_to_px(self.sheet_h_mm)
+        self.card_w_px, self.card_h_px = self.mm_to_px(self.target_w_mm), self.mm_to_px(self.target_h_mm)
+        self.mark_len, self.mark_gap = self.mm_to_px(self.mark_len_mm), self.mm_to_px(self.mark_gap_mm)
+        self.margin_left, self.margin_top = self.mm_to_px(self.margin_left_mm), self.mm_to_px(self.margin_top_mm)
+
     def validate_output(self):
         size = (self.mm_to_px(self.sheet_w_mm), self.mm_to_px(self.sheet_h_mm))
         if self.performance:
@@ -136,6 +150,15 @@ class SheetAssembler:
 
     def _grid_y(self, row: int):
         return self.mm_to_px(self.margin_top_mm + (row * self.target_h_mm))
+
+    def _blank_sheet(self):
+        self.validate_output()
+        sheet = QImage(self.sheet_w, self.sheet_h, QImage.Format_ARGB32)
+        if sheet.isNull():
+            raise MemoryError(allocation_failure_message())
+        set_physical_density(sheet, self.sheet_w_mm, self.sheet_h_mm)
+        sheet.fill(Qt.GlobalColor.white)
+        return sheet
 
     def render_sheet(self, cards: list[QImage | None], *, preserve_slots=False,
                      card_links=None, canvas_size=None, out_links=None,
@@ -153,13 +176,7 @@ class SheetAssembler:
             return back.render_sheet(cards, preserve_slots=preserve_slots, card_links=card_links,
                                      canvas_size=canvas_size, out_links=out_links,
                                      rotate_cards_180=rotate_cards_180)
-        self.validate_output()
-        sheet = QImage(self.sheet_w, self.sheet_h, QImage.Format_ARGB32)
-        if sheet.isNull():
-            raise MemoryError(allocation_failure_message())
-        set_physical_density(sheet, self.sheet_w_mm, self.sheet_h_mm)
-        sheet.fill(Qt.GlobalColor.white)
-        
+        sheet = self._blank_sheet()
         painter = QPainter(sheet)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)

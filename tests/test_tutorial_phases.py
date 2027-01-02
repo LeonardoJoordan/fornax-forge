@@ -200,6 +200,21 @@ class ByHandTest(PhaseCase):
         self.assertTrue(wait_until(lambda: bool(seen) and self.at("output")), self.tutorial.stage)
         self.tutorial._timer.timeout.disconnect(close_it)
 
+    def test_checking_between_ok_and_saving_does_not_ask_for_the_window_again(self):
+        """O relógio podia cair entre o OK e a gravação, e o passo voltava para abrir a janela."""
+        self.start("impressao", until="output")
+        opened = []
+
+        def check_at_once():
+            dialog = self.tutorial.dialog
+            if dialog is not None and not any(dialog is known for known in opened):
+                opened.append(dialog)
+                dialog.finished.connect(lambda _result: self.tutorial._tick())
+        self.tutorial._timer.timeout.connect(check_at_once)
+        self.go_on("generate")
+        self.tutorial._timer.timeout.disconnect(check_at_once)
+        self.assertEqual(len(opened), 1)
+
     def test_closing_the_editor_halfway_ends_the_phase(self):
         tutorial = self.start("cracha", until="photo")
         editor = tutorial.editor

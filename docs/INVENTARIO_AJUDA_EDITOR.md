@@ -66,6 +66,8 @@ Para cada tópico, preencher posteriormente, quando aplicável:
 - [x] UI-20 — Controle por IA no programa aberto.
 - [x] UI-21 — Tutorial interativo em fases.
 - [x] UI-22 — Suporte e sugestões.
+- [x] UI-23 — Imprimir em folhas de etiquetas.
+- [x] UI-24 — Salvar um item em PDF editável.
 
 ## 03. Navegação e visualização do desenho
 

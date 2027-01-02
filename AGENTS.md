@@ -55,6 +55,25 @@
   parte importante. Antes, um arraste sem querer desalinhava o bloco e não havia como voltar; os
   modelos salvos assim também voltam ao centro, na prévia e na geração (`resolve_output_layout`).
   Vale para o organograma numa folha só, que ficava encostado no canto.
+- **Folhas de etiquetas** (2027-01-01): terceiro modo em Configurar saída, com os códigos prontos
+  e uma folha Personalizada. A arte se ajusta à etiqueta e pode girar. Sem margem de sangria nem
+  marcas de corte neste modo. As folhas que a pessoa mede podem ser salvas e valem em todos os
+  modelos: ficam no programa só o nome e as medidas. Nas redondas e nas de cantos arredondados, a prévia mostra o
+  contorno, e a impressão é o retângulo inteiro em volta, para não sobrar linha branca. Regras, origem das medidas e o que falta conferir em
+  [docs/ETIQUETAS.md](docs/ETIQUETAS.md). Aprovado pelo usuário para a 1.4.4.
+- **PDF editável, só de um item por vez** (2027-01-02): **Arquivo → Salvar item em PDF editável…**
+  e o botão direito na prévia. Textos, formas e imagens saem separados, para mudar em outro
+  programa. Fica **fora da lista de formatos** de propósito: já havia dois PDFs ali, e a impressão
+  continua só com a forma antiga, uma imagem por página, que sai igual em qualquer impressora.
+  - **As assinaturas nunca entram**: nesse PDF, qualquer pessoa copiaria a imagem. O espaço fica
+    em branco, e o aviso depois de salvar conta o motivo.
+  - Não aparece nos organogramas, porque o PDF deles em "Gerar material" já tem textos de verdade.
+  - Os outros dois passaram a se chamar **"PDF separado"** e **"PDF agrupado"**.
+  - Código em `features/generator/editable_pdf.py` e `features/workspace/item_pdf.py`. Nos textos
+    longos, `draw_document_lines` escreve só as linhas de cada folha: o corte do Qt apenas esconde
+    as outras, e elas apareceriam ao editar. A transparência vai dentro de cada imagem
+    (`_EditablePainter`), porque o LibreOffice Draw ignora a do Qt. Conferido no Draw com todos os
+    modelos prontos; ele só troca a letra que falta no computador e ignora a transparência de textos.
 - **Foco em computadores antigos** (10 a 15 anos): cartões e documentos até
   A4 têm de rodar liso neles. Formatos grandes (carômetros de organograma com
   centenas de pessoas) são raros.
@@ -124,11 +143,23 @@
   fechamentos sem querer. Continuar no programa é sempre o botão padrão. Não
   tirar nem encurtar sem pedido.
 
+## Versão 1.4.4 — branch `interface/texto-de-exemplo` — 2027-01-02
+
+- O usuário quer que a 1.4.4 seja a **versão estável por mais tempo** e mandou juntar tudo nela:
+  folhas de etiquetas, PDF editável, "Configurar saída" no tamanho da tela e o que está abaixo.
+  No mesmo dia, mandou levar à `main` e lançar no GitHub com o AppImage e o Flatpak. Ele compila
+  o instalador do Windows depois, a partir da `main`. O macOS segue na 1.4.1.
+- **Tutorial confere duas vezes** antes de dizer que uma janela foi fechada sem terminar. O relógio
+  às vezes olhava entre o OK e o salvamento, e a pessoa era mandada de volta ao passo anterior.
+- **pypdf 7.4.2** (era 6.21.4), pela segurança. Os PDFs saíram iguais, ponto a ponto, nas duas
+  versões.
+- `main.py --help` e `-h` mostram a ajuda da linha de comando; antes, abriam o programa.
+
 ## Versão 1.4.4-alpha.3 — botões e folha centralizada — branch `interface/texto-de-exemplo` — 2027-01-01
 
 - Ajustes pedidos pelo usuário ao usar a alpha.2.1. As regras que ficaram estão em "Decisões
   confirmadas": todo botão amarelo acende igual, perguntas com a cor da pergunta do X e itens
-  por folha sempre no centro. Commit na branch, ainda sem tag nem release.
+  por folha sempre no centro. Não teve release própria: saiu na 1.4.4.
 - **Luz cortada.** Relato do usuário: ao salvar, a luz dos botões só aparecia nas laterais, com um
   recorte nas quinas. Era em todas as janelas com OK e Cancelar. Corrigido, junto com
   o Suporte, o tutorial, as páginas do rodapé e os botões de cantos do editor, que
@@ -143,8 +174,9 @@
 - Em telas menores que 1024 × 680, o tamanho mínimo da janela também diminui.
 - Pré-release no GitHub a pedido do usuário, com o AppImage e o Flatpak. O número
   `-alpha.2.1` foi escolha dele, por ser só uma correção da alpha.2.
-- **Em aberto:** "Configurar saída" abre com 980 × 740 e, em 1366 × 768, o OK e o Cancelar
-  ficam atrás da barra de tarefas. Levado ao usuário, sem decisão.
+- **"Configurar saída" também abre no tamanho que couber** (decisão do usuário, 2027-01-02): são
+  980 × 740 ou menos (`resize_within_screen`). Antes, em 1366 × 768, o OK e o Cancelar ficavam
+  atrás da barra de tarefas.
 
 ## Versão 1.4.4-alpha.2 — padrão visual — branch `interface/texto-de-exemplo` — 2026-12-31
 

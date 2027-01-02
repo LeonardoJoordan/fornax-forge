@@ -232,9 +232,9 @@ class InterfaceCatalogTest(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             settings = QSettings(str(Path(temporary) / 'language.ini'), QSettings.Format.IniFormat)
             try:
-                for locale, heading, grouped in (
-                    ('en_US', 'Help Center', 'Combined PDF'),
-                    ('es_ES', 'Centro de ayuda', 'PDF agrupado'),
+                for locale, heading, separate, grouped in (
+                    ('en_US', 'Help Center', 'Separate PDFs', 'Combined PDF'),
+                    ('es_ES', 'Centro de ayuda', 'PDF separado', 'PDF agrupado'),
                 ):
                     settings.setValue('language/locale', locale)
                     initialize_i18n(app, settings)
@@ -247,7 +247,7 @@ class InterfaceCatalogTest(unittest.TestCase):
                         self.assertNotEqual(dialog.search.placeholderText(),
                                             'Buscar na ajuda… Ex.: máscara, guias, transparência')
                         self.assertEqual([entry[0] for entry in export_choices()],
-                                         ['PNG', 'JPEG', 'PDF', grouped])
+                                         ['PNG', 'JPEG', separate, grouped])
                         self.assertEqual([entry[1] for entry in export_choices()],
                                          ['png', 'jpeg', 'pdf_item', 'pdf_grouped'])
                         for control, source in (

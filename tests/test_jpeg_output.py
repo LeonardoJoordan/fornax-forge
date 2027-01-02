@@ -291,7 +291,7 @@ class JpegWorkspaceTest(unittest.TestCase):
 
     def test_format_list_has_only_four_options_in_requested_order(self):
         choices = export_choices()
-        self.assertEqual([choice[0] for choice in choices], ['PNG', 'JPEG', 'PDF', 'PDF Agrupado'])
+        self.assertEqual([choice[0] for choice in choices], ['PNG', 'JPEG', 'PDF separado', 'PDF agrupado'])
         self.assertEqual([choice[1] for choice in choices], ['png', 'jpeg', 'pdf_item', 'pdf_grouped'])
         self.assertEqual(choices[1][2], '')
 

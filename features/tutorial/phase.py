@@ -86,6 +86,7 @@ class Phase(Tutorial):
         self._entered = False
         self._waiting = False
         self._strayed = False
+        self._closing = False
         self._settled = {}
         self._extra = None
         self._folder = None
@@ -144,7 +145,7 @@ class Phase(Tutorial):
             super()._go("folder")
             return
         self.stage = stage
-        self._praising = self._revealed = self._waiting = self._entered = False
+        self._praising = self._revealed = self._waiting = self._entered = self._closing = False
         self._settled = {}
         if step.host == "workspace" and not self.workspace.isVisible():
             # A janela principal reaparece logo depois de o editor fechar.
@@ -223,7 +224,11 @@ class Phase(Tutorial):
             if self._finished or self.stage != step.id:
                 return
         if step.host == "dialog" and not self._dialog_open():
-            self._dialog_closed(step)
+            # A conferida pode cair entre o OK e a gravação da escolha. Concluir ali mandava
+            # abrir de novo uma janela já confirmada; na seguinte, o programa já gravou.
+            if self._closing:
+                self._dialog_closed(step)
+            self._closing = not self._closing
             return
         if step.host == "editor" and (self.editor is None or not self._still_there(step)):
             return

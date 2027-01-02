@@ -432,6 +432,8 @@ def cmd_operacoes(args):
         {"op": "alterar", "alvo": "text:2", "texto": "Parabéns, {nome}!", "sombra": {"angulo_luz": 45}},
         {"op": "ordem", "alvo": "shape:5", "para": "tras"},
         {"op": "saida", "formato": "pdf-agrupado", "padrao_nome": "{nome} - {setor}"},
+        {"op": "saida", "formato": "pdf-agrupado", "etiquetas": {"codigo": "6180", "orientacao": "automatica",
+                                                                "borda_arte_mm": 1, "comecar_em": 1}},
         {"op": "adicionar_texto", "nome": "Cargo", "texto": "{cargo}", "largura_mm": 128, "tamanho": 14,
          "alinhamento": "centro", "abaixo_de": "Nome", "distancia_mm": 5, "alinhar": "centro"},
         {"op": "alinhar", "alvos": ["Logo", "Nome", "Cargo"], "para": "centro", "referencia": "pagina"},
@@ -604,13 +606,30 @@ def add_parsers(sub, add_password_options):
     p.add_argument("--filtro", help="Mostra só as famílias que contêm este texto.")
     p.set_defaults(handler=cmd_fontes)
 
+    from .edit_labels import cmd_etiquetas
+    p = sub.add_parser("etiquetas", description=(
+        "Lista as folhas de etiquetas prontas e as que a pessoa salvou, com as medidas em mm. Para usar uma: "
+        "'editar' com a operação {\"op\": \"saida\", \"etiquetas\": {\"codigo\": \"6180\"}}. Também salva, renomeia "
+        "e exclui as folhas da pessoa, que valem para todos os modelos."))
+    p.add_argument("--filtro", help="Mostra só os códigos e nomes que contêm este texto.")
+    p.add_argument("--salvar", metavar="NOME", help="Salva uma folha medida, com --medidas.")
+    p.add_argument("--medidas", help=(
+        "A folha em JSON, um arquivo JSON ou '-': folha_largura_mm, folha_altura_mm, etiqueta_largura_mm, "
+        "etiqueta_altura_mm, colunas, linhas, borda_esquerda_mm, borda_cima_mm, espaco_colunas_mm, "
+        "espaco_linhas_mm e formato; na redonda, diametro_mm."))
+    p.add_argument("--substituir", action="store_true", help="Com --salvar, troca a folha salva de mesmo nome.")
+    p.add_argument("--renomear", metavar="NOME", help="Muda o nome de uma folha salva, com --novo-nome.")
+    p.add_argument("--novo-nome", help="O nome novo, com --renomear.")
+    p.add_argument("--excluir", metavar="NOME", help="Exclui uma folha salva. Os modelos que a usam não mudam.")
+    p.set_defaults(handler=cmd_etiquetas)
 
     p = sub.add_parser("app", description=(
         "Controla o FORNAX aberto na mesma conta de usuário. Ações: acoes, "
         "estado, modelos, selecionar_modelo, recarregar, desbloquear, planilha_ler, planilha_definir, "
         "planilha_limpar, planilha_resumo (colunas, tamanhos e vazios), conferir (o que sairia "
         "errado; aceita ignorar), previa (linha, pagina, lado_max, piores), formato, pasta_saida, pasta_imagens, "
-        "gerar, parar, abrir_editor, captura. A planilha fica só em memória."))
+        "gerar, parar, pdf_editavel (saida, linha, substituir: salva só esse item, para mudar em outro programa), "
+        "abrir_editor, captura. A planilha fica só em memória."))
     p.add_argument("acao", help="Ação a executar (use 'acoes' para a lista).")
     p.add_argument("--parametros", help="Parâmetros da ação em JSON, por exemplo '{\"nome\": \"Crachá\"}', "
                                          "um arquivo JSON ou '-' (entrada padrão).")
@@ -621,4 +640,4 @@ def add_parsers(sub, add_password_options):
 
 
 COMMANDS = ("app", "exemplos", "criar", "editar", "desfazer", "operacoes", "documento", "aplicar", "importar",
-            "excluir", "fontes")
+            "excluir", "fontes", "etiquetas")

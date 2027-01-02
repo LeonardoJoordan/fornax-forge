@@ -18,6 +18,18 @@ class ImpositionPlan:
     def capacity(self) -> int:
         return self.assembler.capacity
 
+    @property
+    def blank(self) -> int:
+        """Lugares deixados vazios no começo da primeira folha."""
+        return self.assembler.blank_slots
+
+    def sheet_of(self, item: int) -> int:
+        """Folha em que sai o item, contando a partir de zero."""
+        return min((item + self.blank) // self.capacity, len(self.sheets) - 1)
+
+    def first_item(self, sheet: int) -> int:
+        return max(0, sheet * self.capacity - self.blank)
+
 
 @dataclass(frozen=True)
 class PhysicalSheet:
@@ -48,9 +60,11 @@ def build_imposition_plan(items: Sequence[Any], settings: dict, *, validate_outp
     if assembler.capacity <= 0:
         return ImpositionPlan(assembler, (), (), duplex)
 
+    items = list(items)
+    slots = [None] * assembler.blank_slots + items if items else []
     pages = tuple(
-        tuple(items[start:start + assembler.capacity])
-        for start in range(0, len(items), assembler.capacity)
+        tuple(slots[start:start + assembler.capacity])
+        for start in range(0, len(slots), assembler.capacity)
     )
     sheets = []
     for index, page in enumerate(pages):

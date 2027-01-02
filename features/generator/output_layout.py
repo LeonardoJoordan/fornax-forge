@@ -50,8 +50,13 @@ def layout_options(settings, bounds):
 def resolve_output_layout(settings, bounds, *, repeat=True):
     if not settings.get('enabled', settings.get('tiling', False)):
         return OutputLayout('native')
-    options = layout_options(settings, bounds)
     mode = settings.get('mode')
+    if mode == 'labels' and repeat:
+        from .label_layout import label_imposition
+        imp = label_imposition(settings.get('labels') or {}, bounds)
+        return OutputLayout('imposition', assembler=SheetAssembler.from_settings(imp, validate_output=False),
+                            imposition=imp)
+    options = layout_options(settings, bounds)
     if mode == 'imposition':
         options['overlap_mm'] = 0
         # Só Ladrilhos tem posição escolhida. Aqui o bloco fica sempre no centro,

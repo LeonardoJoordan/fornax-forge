@@ -7,15 +7,18 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
                               QScrollArea, QButtonGroup, QSizePolicy)
 
 from core.backlight import install_backlight
-from core.control_sizes import BUTTON, FIELD
+from core.control_sizes import FIELD
 from core.custom_widgets import MathDoubleSpinBox
 from core.i18n import current_locale, decimal_text, tr
+from core.label_sheets import measure_text
 from core.resources import action_icon_path, object_icon_path
 from core.theme_icons import themed_svg_icon
 from core.themes import TOGGLE_STYLE, graphite_sheet, themed_style, sheet_color, paint_paper_shadow
 from core.tiling import (build_tile_plan, tile_sheet_rect, tile_crop_mark_segments, UNITS_PER_MM,
                         BLEED_MARGIN_MM, sheet_margins, reserved_margin_mm)
 from .imposition import DPI
+from .label_controls import LabelControls, option_button
+from .label_layout import paint_label_shapes
 from .output_layout import resolve_output_layout
 
 
@@ -47,6 +50,7 @@ class TileMap(QWidget):
         self._drag_scene = None
         self._moved = False
         self._translation = QPointF()
+        self._reduced = None
         self.setMinimumSize(280, 300)
         self.set_movable(True)
 
@@ -87,7 +91,14 @@ class TileMap(QWidget):
                     for row in range(a.rows) for col in range(a.cols)]
         return [self.plan.drawing_bounds] if self.plan else [self.bounds]
 
+    @property
+    def labels(self):
+        """A montagem em etiquetas, quando é esse o modo."""
+        return self.assembler if getattr(self.assembler, 'labels', None) else None
+
     def drawing_bounds(self):
+        if self.labels:
+            return self.paper_rects()[0][0]
         if self.assembler:
             a = self.assembler
             return QRectF(a.margin_left_mm * UNITS_PER_MM, a.margin_top_mm * UNITS_PER_MM,
@@ -156,6 +167,37 @@ class TileMap(QWidget):
         color.setAlphaF(.30)
         painter.fillPath(path, color)
 
+    def _reduced_art(self, size):
+        """A arte já reduzida com suavização: na etiqueta pequena, o texto virava pontos soltos."""
+        target = (size * self.devicePixelRatioF()).toSize().expandedTo(QSize(1, 1))
+        if target.width() >= self.image.width():
+            return self.image
+        key = (self.image.cacheKey(), target.width(), target.height())
+        if self._reduced is None or self._reduced[0] != key:
+            self._reduced = key, self.image.scaled(target, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                                   Qt.TransformationMode.SmoothTransformation)
+        return self._reduced[1]
+
+    def _paint_labels(self, painter):
+        """A arte em cada etiqueta e o contorno delas, que existe só na prévia."""
+        labels = self.labels
+        def place(rect):
+            return self.map_rect(QRectF(rect.x() * UNITS_PER_MM, rect.y() * UNITS_PER_MM,
+                                        rect.width() * UNITS_PER_MM, rect.height() * UNITS_PER_MM))
+        size = place(QRectF(0, 0, labels.art_w_mm, labels.art_h_mm))
+        art = QRectF(-size.width() / 2, -size.height() / 2, size.width(), size.height())
+        paper = place(QRectF(0, 0, labels.sheet_w_mm, labels.sheet_h_mm))
+        picture = self._reduced_art(art.size())
+        for slot in range(labels.blank_slots, labels.capacity):
+            box = place(labels.art_box_mm(slot))
+            painter.save()
+            painter.setClipRect(box.intersected(paper))
+            painter.translate(box.center())
+            painter.rotate(90 if labels.rotated else 0)
+            painter.drawPixmap(art, picture, QRectF(picture.rect()))
+            painter.restore()
+        paint_label_shapes(painter, labels, place, used=labels.blank_slots)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor(sheet_color('panel')))
@@ -175,13 +217,15 @@ class TileMap(QWidget):
             paint_paper_shadow(painter, self.map_rect(self.paper_rects()[0][0]), QRectF(event.rect()))
         for rect, _ in self.paper_rects():
             painter.fillRect(self.map_rect(rect), QColor('white'))
+        if self.labels:
+            self._paint_labels(painter)
         painter.save()
         content = QPainterPath()
         content.setFillRule(Qt.FillRule.WindingFill)
         for rect in self.content_rects():
             content.addRect(self.map_rect(rect))
         painter.setClipPath(content)
-        for rect in self.drawing_rects():
+        for rect in () if self.labels else self.drawing_rects():
             painter.drawPixmap(self.map_rect(rect.translated(self._translation)), self.image, QRectF(self.image.rect()))
         painter.restore()
         self._paint_bleed(painter)
@@ -325,7 +369,8 @@ class _ModeButton(QPushButton):
         super().__init__(text)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        glyph = object_icon_path('table') if mode == 'imposition' else action_icon_path('split-cells')
+        glyph = (object_icon_path('label-sheet') if mode == 'labels' else
+                 object_icon_path('table') if mode == 'imposition' else action_icon_path('split-cells'))
         self.setIcon(themed_svg_icon(glyph))
         self.setIconSize(QSize(20, 20))
         self.check = themed_svg_icon(action_icon_path('confirm'), 'text')
@@ -365,6 +410,7 @@ QGroupBox { border: none; border-top: 1px solid @border@; border-radius: 0; marg
     padding-top: 12px; font-size: 13px; font-weight: 600; }
 QGroupBox::title { subcontrol-origin: margin; left: 0; padding: 0 8px 0 0;
     background: @surface@; color: @text@; font-size: 14px; font-weight: 600; }
+QLabel#labelTitle { color: @text@; font-size: 12px; }
 QLabel#originalMessage { color: @muted@; font-size: 14px; }
 QLabel#originalSize { color: @muted@; font-size: 13px; }
 """
@@ -408,9 +454,12 @@ class TilingPanel(QWidget):
             mode_row.setContentsMargins(8, 0, 0, 0)
             mode_row.setSpacing(14)
             self.items_button = self._mode_button(tr('Itens por folha'), 'imposition')
+            self.labels_button = self._mode_button(tr('Etiquetas'), 'labels')
             self.tiles_button = self._mode_button(tr('Ladrilhos'), 'tiles')
-            mode_row.addWidget(self.items_button, 1)
-            mode_row.addWidget(self.tiles_button, 1)
+            for button in (self.items_button, self.labels_button, self.tiles_button):
+                mode_row.addWidget(button, 1)
+            # O organograma é um desenho só: não há o que repetir em etiquetas.
+            self.labels_button.setVisible(self.repeat)
             outer.addLayout(mode_row)
             self.tiling.hide()
             self._check_mode_button()
@@ -429,7 +478,7 @@ class TilingPanel(QWidget):
         settings_layout.setContentsMargins(8, 0, 8, 0)
         settings_layout.setSpacing(9)
         scroll = QScrollArea()
-        scroll.setMinimumWidth(380)
+        scroll.setMinimumWidth(400)
         scroll.setMaximumWidth(424)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
@@ -437,21 +486,27 @@ class TilingPanel(QWidget):
         scroll.setWidget(controls)
         body.addWidget(scroll, 2)
         size = renderer.bounds
+        # Os controles de um item na folha dão lugar aos das etiquetas.
+        self.page_controls = QWidget()
+        page_layout = QVBoxLayout(self.page_controls)
+        page_layout.setContentsMargins(0, 0, 0, 0)
+        page_layout.setSpacing(9)
         size_label = QLabel(tr("Original: {largura} × {altura} mm").format(
             largura=decimal_text(size.width() / UNITS_PER_MM), altura=decimal_text(size.height() / UNITS_PER_MM),
             quantidade=len(renderer.slots)), objectName='originalSize')
         size_label.setWordWrap(True)
         settings_layout.addWidget(size_label)
+        settings_layout.addWidget(self.page_controls)
         self.target_width, self.target_height = self.measure(1, 50000), self.measure(1, 50000)
         target_width = initial.get("target_size_mm", [size.width() / UNITS_PER_MM, size.height() / UNITS_PER_MM])[0]
         self.target_width.setValue(target_width)
         self.target_height.setValue(target_width * size.height() / size.width())
-        settings_layout.addLayout(_dimension_pair(self.target_width, self.target_height,
+        page_layout.addLayout(_dimension_pair(self.target_width, self.target_height,
                                                    tr("Largura final"), tr("Altura final")))
         self.restore_size = QPushButton(tr("Restaurar tamanho original"))
         self.restore_size.setIcon(themed_svg_icon(action_icon_path('undo')))
         self.restore_size.clicked.connect(self._restore_original_size)
-        settings_layout.addWidget(self.restore_size)
+        page_layout.addWidget(self.restore_size)
         self.paper_group = QGroupBox(tr("Folha de saída"))
         form = self.paper_form = QFormLayout(self.paper_group)
         form.setContentsMargins(0, 8, 0, 0)
@@ -475,7 +530,7 @@ class TilingPanel(QWidget):
         form.addRow(tr('Papel'), self.paper)
         form.addRow(tr('Orientação'), self.orientation)
         form.addRow(_dimension_pair(self.width, self.height, tr('Largura'), tr('Altura')))
-        self.margin_enabled = self._option_button(tr('Margem de sangria')) if automatic else QCheckBox(tr('Habilitar margem na folha'))
+        self.margin_enabled = option_button(tr('Margem de sangria')) if automatic else QCheckBox(tr('Habilitar margem na folha'))
         self.margin_enabled.setChecked(initial.get('margin_enabled', presets.get('bleed_margin', False)))
         self.margin = self.measure(0, 2000)
         self.margin.setValue(BLEED_MARGIN_MM if automatic else initial.get('margin_value', 5))
@@ -485,7 +540,7 @@ class TilingPanel(QWidget):
             form.addRow(self.margin_enabled)
             form.addRow(tr('Margem da folha'), self.margin)
         self.margin_enabled.setToolTip(tr('Reserva 5 mm em cada lado da folha. A faixa vermelha é mostrada apenas na prévia.'))
-        self.crop_marks = self._option_button(tr('Marcas de corte')) if automatic else QCheckBox(tr('Habilitar marcas de corte'))
+        self.crop_marks = option_button(tr('Marcas de corte')) if automatic else QCheckBox(tr('Habilitar marcas de corte'))
         self.crop_marks.setChecked(initial.get('crop_marks', presets.get('crop_marks', False)))
         self.crop_marks.setToolTip(tr('Reserva mais 5 mm em cada lado: marcas de 3 mm, separadas do item por 2 mm.'))
         if automatic:
@@ -510,7 +565,7 @@ class TilingPanel(QWidget):
         self.optimize.setIcon(themed_svg_icon(action_icon_path('zoom-fit')))
         self.optimize.clicked.connect(self._optimize)
         form.addRow(self.optimize)
-        settings_layout.addWidget(self.paper_group)
+        page_layout.addWidget(self.paper_group)
         if automatic:
             # A luz sai no painel, porque o grupo termina rente aos botões.
             for button in (self.margin_enabled, self.crop_marks):
@@ -541,7 +596,14 @@ class TilingPanel(QWidget):
                              'Depois de gerar, imprima os arquivos em tamanho real (100%).'))
         self.hint.setWordWrap(True)
         themed_style(self.hint, 'color: @muted@;')
-        settings_layout.addWidget(self.hint)
+        page_layout.addWidget(self.hint)
+        self.label_controls = LabelControls((renderer.bounds.width() / UNITS_PER_MM,
+                                             renderer.bounds.height() / UNITS_PER_MM))
+        self.label_controls.apply(initial.get('labels'))
+        for button in self.label_controls.buttons():
+            install_backlight(button, radius=6, host=controls)
+        self.label_controls.hide()
+        settings_layout.addWidget(self.label_controls)
         settings_layout.addStretch(1)
         right = QVBoxLayout()
         body.addLayout(right, 3)
@@ -565,6 +627,8 @@ class TilingPanel(QWidget):
             widget.valueChanged.connect(self.refresh_plan)
         for widget in (self.tiling, self.margin_enabled, self.crop_marks):
             widget.toggled.connect(self.refresh_plan)
+        self.label_controls.changed.connect(self.refresh_plan)
+        self.label_controls.sheets_shown.connect(lambda bar=scroll.verticalScrollBar(): bar.setValue(0))
         self.target_width.valueChanged.connect(self._target_width_changed)
         self.target_height.valueChanged.connect(self._target_height_changed)
         self.preview.dragged.connect(self._move_drawing)
@@ -575,7 +639,7 @@ class TilingPanel(QWidget):
         self._paper_changed()
 
     def _configuration_mode(self, settings):
-        if settings.get('mode') in ('imposition', 'tiles'):
+        if settings.get('mode') in ('imposition', 'tiles') or (settings.get('mode') == 'labels' and self.repeat):
             return settings['mode']
         if settings.get('tiling') and settings.get('layout_mode') != 'auto':
             return 'tiles'
@@ -596,21 +660,12 @@ class TilingPanel(QWidget):
         button.clicked.connect(lambda: self._switch_mode(mode))
         return button
 
-    @staticmethod
-    def _option_button(text):
-        button = QPushButton(text)
-        button.setCheckable(True)
-        button.setFixedHeight(BUTTON)
-        button.setCursor(Qt.CursorShape.PointingHandCursor)
-        themed_style(button, graphite_sheet(TOGGLE_STYLE + '''
-            QPushButton { padding: 0 10px; min-height: 28px; max-height: 28px; }'''))
-        return button
-
     def _check_mode_button(self):
         if not self.automatic:
             return
         self.mode_buttons.setExclusive(False)
         self.items_button.setChecked(self.tiling.isChecked() and self._mode == 'imposition')
+        self.labels_button.setChecked(self.tiling.isChecked() and self._mode == 'labels')
         self.tiles_button.setChecked(self.tiling.isChecked() and self._mode == 'tiles')
         self.mode_buttons.setExclusive(True)
 
@@ -620,6 +675,8 @@ class TilingPanel(QWidget):
             self._mode_settings[self._mode] = current
             next_settings = deepcopy(self._mode_settings.get(mode, current))
             next_settings.update(mode=mode, enabled=True, tiling=mode == 'tiles')
+            if mode != 'labels':
+                next_settings.pop('labels', None)
             if mode not in self._mode_settings:
                 next_settings.update(positioned=False, offset_mm=[0, 0], overlap_mm=0)
             self.apply_configuration(next_settings, keep_modes=True)
@@ -632,6 +689,8 @@ class TilingPanel(QWidget):
         if not self.automatic:
             return
         tiled = self._mode == 'tiles'
+        self.page_controls.setVisible(self._mode != 'labels')
+        self.label_controls.setVisible(self._mode == 'labels')
         self.optimize.setVisible(tiled)
         self.margin.setEnabled(self.margin_enabled.isChecked())
         self.orientation.setItemText(2, tr('Automática — menos folhas') if tiled else tr('Automática — melhor aproveitamento'))
@@ -683,6 +742,8 @@ class TilingPanel(QWidget):
             settings.update(layout_mode='auto', enabled=self.tiling.isChecked(), positioned=self._positioned)
             settings.update(margin_policy='separate', margin_value=BLEED_MARGIN_MM)
             settings.update(mode=self._mode, tiling=self.tiling.isChecked() and self._mode == 'tiles')
+            if self._mode == 'labels':
+                settings['labels'] = self.label_controls.configuration()
             if include_modes:
                 settings['mode_settings'] = deepcopy(self._mode_settings)
                 settings['mode_settings'][self._mode] = self.configuration(include_modes=False)
@@ -713,6 +774,8 @@ class TilingPanel(QWidget):
             offset = settings.get('offset_mm', (0, 0))
             self.offset_x.setValue(offset[0])
             self.offset_y.setValue(offset[1])
+            if self._mode == 'labels':
+                self.label_controls.apply(settings.get('labels'))
             self._check_mode_button()
         finally:
             self._loading = False
@@ -754,17 +817,20 @@ class TilingPanel(QWidget):
                 else:
                     self.plan = build_tile_plan(self.renderer.bounds, **self.tiling_options())
                 paper = self.plan.paper if self.plan else (self.assembler.sheet_w_mm, self.assembler.sheet_h_mm)
-                if self.orientation.currentIndex() == 2:
+                labels = self.automatic and self._mode == 'labels'
+                if self.orientation.currentIndex() == 2 and not labels:
                     with QSignalBlocker(self.width), QSignalBlocker(self.height):
                         self.width.setValue(paper[0])
                         self.height.setValue(paper[1])
-                if self.assembler:
+                if labels:
+                    self.summary.setText(self._labels_summary())
+                elif self.assembler:
                     self.summary.setText(tr('Até {itens} itens por folha ({colunas} × {linhas})').format(
                         itens=self.assembler.capacity, colunas=self.assembler.cols, linhas=self.assembler.rows))
                 else:
                     self.summary.setText(tr('{colunas} colunas × {linhas} linhas — {folhas} folhas').format(
                         colunas=self.plan.columns, linhas=self.plan.rows, folhas=len(self.plan.tiles)))
-                if self.automatic and not self._positioned:
+                if self.automatic and not self._positioned and not labels:
                     offset = ((self.assembler.margin_left_mm - self.assembler.edge_reserve_mm,
                                self.assembler.margin_top_mm - self.assembler.edge_reserve_mm)
                               if self.assembler else self.plan.offset_mm)
@@ -796,6 +862,17 @@ class TilingPanel(QWidget):
         self.preview.update()
         self._request_preview()
 
+    def _labels_summary(self):
+        a = self.assembler
+        size = (a.art_h_mm, a.art_w_mm) if a.rotated else (a.art_w_mm, a.art_h_mm)
+        box = a.art_box_mm(0)
+        text = (tr('{quantidade} etiquetas redondas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm')
+                if a.labels.shape == 'round' else
+                tr('{quantidade} etiquetas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm'))
+        return text.format(
+            quantidade=a.capacity, colunas=a.cols, linhas=a.rows,
+            largura=measure_text(min(size[0], box.width())), altura=measure_text(min(size[1], box.height())))
+
     def _select_tile(self, *_):
         self.preview.selected = max(0, self.position.currentIndex())
         self.preview.update()
@@ -815,7 +892,7 @@ class TilingPanel(QWidget):
             self.preview.image = None
             self.preview.update()
             return
-        sheet = bool((self.plan or self.assembler) and self.tiling.isChecked() and self.view_mode.currentIndex())
+        sheet = bool((self.plan or self.assembler) and self.tiling.isChecked() and self._mode != 'labels' and self.view_mode.currentIndex())
         self.preview.sheet = sheet
         if self._base_image is not None and not sheet:
             self._preview_timer.stop()
@@ -873,6 +950,7 @@ class TilingPanel(QWidget):
         for control in (self.width, self.height, self.margin,
                         self.target_width, self.target_height, self.offset_x, self.offset_y):
             control.interpretText()
+        self.label_controls.interpret_text()
         self.refresh_plan()
 
     def stop_preview(self):

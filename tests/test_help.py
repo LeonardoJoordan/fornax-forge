@@ -27,12 +27,12 @@ class HelpCatalogTest(unittest.TestCase):
         inventory = (PROJECT_ROOT / "docs/INVENTARIO_AJUDA_EDITOR.md").read_text(encoding="utf-8")
         expected = set(re.findall(r"^- \[[ x]\] ([A-Z]+-\d+) — ", inventory, re.M))
         self.assertEqual(set(catalog.by_id), expected)
-        self.assertEqual(len(catalog.topics), 437)
+        self.assertEqual(len(catalog.topics), 439)
         packaged = set(selected_files())
         self.assertIn(HELP_DIR / "pt_BR/catalog.json", packaged)
         entries = json.loads((HELP_DIR / "pt_BR/catalog.json").read_text(encoding="utf-8"))["topics"]
         public_entries = [entry for entry in entries if entry.get("status") != "review"]
-        self.assertEqual(len(public_entries), 437)
+        self.assertEqual(len(public_entries), 439)
         for entry in public_entries:
             self.assertEqual(entry["status"], "published", entry["id"])
             self.assertTrue(entry.get("file"), entry["id"])
@@ -53,7 +53,7 @@ class HelpCatalogTest(unittest.TestCase):
         self.assertEqual(catalog.search("Editar máscara")[0].id, "MAS-09")
         self.assertEqual(catalog.search("mascara")[0].category, "editor-12")
         self.assertEqual(catalog.search("texto inexistente xyz987"), ())
-        self.assertEqual(len(catalog.search()), 437)
+        self.assertEqual(len(catalog.search()), 439)
 
     def test_search_combines_terms_and_category_with_title_priority(self):
         catalog = HelpCatalog({"a": "Objetos", "b": "Máscaras"}, (
@@ -140,6 +140,8 @@ class HelpCatalogTest(unittest.TestCase):
             ("en_US", "edit mask", "MAS-09"), ("en_US", "long text", "TXT-31"),
             ("en_US", "support", "UI-22"), ("es_ES", "textos largos", "TXT-31"),
             ("es_ES", "editar mascara", "MAS-09"), ("es_ES", "soporte", "UI-22"),
+            ("en_US", "label sheets", "UI-23"), ("es_ES", "etiquetas", "UI-23"),
+            ("en_US", "editable pdf", "UI-24"), ("es_ES", "pdf editable", "UI-24"),
         ):
             with self.subTest(locale=locale, query=query):
                 self.assertIn(expected, [t.id for t in help_catalog(locale).search(query)])
@@ -185,7 +187,7 @@ class HelpDialogTest(unittest.TestCase):
 
     def test_search_selects_item_by_keyboard_and_shows_article(self):
         dialog = self.dialog()
-        self.assertEqual(len(self.visible_ids(dialog)), 437)
+        self.assertEqual(len(self.visible_ids(dialog)), 439)
         self.assertEqual(dialog.results.topLevelItemCount(), 23)
         QTest.keyClicks(dialog.search, "editar mascara")
         self.assertEqual(dialog.article_title.text(), "Editar máscara.")
@@ -210,7 +212,7 @@ class HelpDialogTest(unittest.TestCase):
         dialog.search.clear()
         self.assertEqual(len(self.visible_ids(dialog)), 16)
         dialog.category_filter.setCurrentIndex(0)
-        self.assertEqual(len(self.visible_ids(dialog)), 437)
+        self.assertEqual(len(self.visible_ids(dialog)), 439)
 
     def test_category_name_and_arrow_toggle_once_and_keep_open_article(self):
         dialog = self.dialog()

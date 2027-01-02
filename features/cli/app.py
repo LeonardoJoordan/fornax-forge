@@ -240,6 +240,57 @@ def cmd_previa(args):
     return result
 
 
+def cmd_pdf_editavel(args):
+    """Um registro em PDF com textos e imagens separados, para mudar em outro programa."""
+    from features.generator.editable_pdf import check_editable, save_editable_pdf
+    from features.generator.job import GenerationProblem, check_dynamic_images
+    _ensure_qt_application()
+    output = editable_pdf_output(args.saida, args.substituir)
+    model = _open_model(args)
+    try:
+        check_editable(model.document)
+        plain, rich = _preview_row(args, model)
+        plain, rich = (rows[0] if rows else {"modelo": model.slug} for rows in (plain, rich))
+        images = args.pasta_imagens or ""
+        check_dynamic_images(model.document, [plain], [(args.linha or 1) - 1], images)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        saved = save_editable_pdf(model.document, output, plain, rich, asset_provider=model.asset_provider,
+                                  dynamic_image_dir=images)
+    except GenerationProblem as problem:
+        hint = " (Use --pasta-imagens.)" if problem.code == "dynamic_image_dir_missing" else ""
+        raise CliError(problem.code, problem.message + hint, details=problem.details, title=problem.title) from problem
+    except ValueError as error:
+        raise CliError("unsupported", str(error)) from error
+    except OSError as error:
+        raise CliError("write_failed", f"Não foi possível salvar {output}: {error}") from error
+    finally:
+        model.close()
+    result = editable_pdf_reply(saved)
+    if not args.json:
+        print(f"PDF editável salvo em {result['arquivo']} ({result['paginas']} página(s))")
+        if result.get("aviso"):
+            print(result["aviso"])
+    return result
+
+
+def editable_pdf_output(value, replace) -> Path:
+    """Destino conferido; serve também ao controle do programa aberto."""
+    output = Path(value).expanduser()
+    if output.suffix.lower() != ".pdf":
+        raise CliError("invalid_output", "Use um nome terminado em .pdf.")
+    if output.exists() and not replace:
+        raise CliError("already_exists", f"Já existe um arquivo em {output}. Use 'substituir' para trocá-lo.")
+    return output
+
+
+def editable_pdf_reply(saved) -> dict:
+    result = {"arquivo": str(saved.path.resolve()), "paginas": saved.pages, "assinaturas_de_fora": saved.signatures}
+    if saved.signatures:
+        result["aviso"] = ("As assinaturas não entram no PDF editável, para não serem copiadas; o espaço delas "
+                           "fica em branco. Para o documento assinado, use gerar.")
+    return result
+
+
 def cmd_gerar(args):
     from features.generator.job import (
         GenerationProblem, GenerationRequest, check_dynamic_images, check_links_in_raster,
@@ -498,6 +549,18 @@ def build_parser() -> argparse.ArgumentParser:
     _add_password_options(p)
     p.set_defaults(handler=cmd_gerar)
 
+    p = sub.add_parser("pdf-editavel", description=(
+        "Salva um registro em um PDF com textos, formas e imagens separados, para mudar em programas como o "
+        "LibreOffice Draw e o Inkscape. As assinaturas ficam de fora. Para imprimir, use 'gerar'."))
+    p.add_argument("modelo", help="Arquivo .fornax, pasta de modelo ou nome na biblioteca.")
+    p.add_argument("--saida", required=True, help="Arquivo PDF de destino.")
+    p.add_argument("--dados", help="CSV, TSV ou JSON com os dados, ou o JSON direto no argumento.")
+    p.add_argument("--linha", type=int, default=1, help="Registro dos dados que será salvo (começa em 1).")
+    p.add_argument("--pasta-imagens", help="Pasta das imagens variáveis (fotos).")
+    p.add_argument("--substituir", action="store_true", help="Troca o arquivo de destino, se ele já existir.")
+    _add_password_options(p)
+    p.set_defaults(handler=cmd_pdf_editavel)
+
     from .authoring import add_parsers
     add_parsers(sub, _add_password_options)
     from .checking import add_parsers as add_check_parsers
@@ -512,12 +575,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = frozenset(("listar", "inspecionar", "previa", "gerar", "comandos", "exemplos", "criar",
                       "editar", "desfazer", "operacoes", "documento", "aplicar", "importar", "excluir", "fontes",
-                      "app", "mcp", "conferir", "comparar"))
+                      "etiquetas", "app", "mcp", "conferir", "comparar", "pdf-editavel"))
 
 
 def is_cli_invocation(argv) -> bool:
     """``main.py`` usa a CLI quando o primeiro argumento é um comando ou opção global."""
-    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso"))
+    return len(argv) > 1 and (argv[1] in COMMANDS or argv[1] in ("--json", "--silencioso", "--help", "-h"))
 
 
 def _use_utf8_stdio() -> None:

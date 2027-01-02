@@ -3491,7 +3491,7 @@ Haga clic en el icono para marcar o desmarcar toda la columna.</translation>
 {pendencias}</translation>
     </message>
     <message>
-      <source>PDF Agrupado</source>
+      <source>PDF agrupado</source>
       <translation>PDF agrupado</translation>
     </message>
     <message>
@@ -4263,7 +4263,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>Divida em folhas</source><translation>Divídalo en hojas</translation></message>
     <message><source>Ladrilhos corta o quadro em folhas A4, sem mudar o tamanho.</source><translation>Mosaico corta el cuadro en hojas A4, sin cambiar el tamaño.</translation></message>
     <message><source>Gere o quadro</source><translation>Genere el cuadro</translation></message>
-    <message><source>O PDF Agrupado deixa todas as folhas em um arquivo.</source><translation>El PDF agrupado deja todas las hojas en un archivo.</translation></message>
+    <message><source>O PDF agrupado deixa todas as folhas em um arquivo.</source><translation>El PDF agrupado deja todas las hojas en un archivo.</translation></message>
     <message><source>Você concluiu todas as fases! Volte a qualquer uma quando quiser relembrar.</source><translation>¡Completó todas las fases! Vuelva a cualquiera cuando quiera repasar.</translation></message>
     <message><source>Ficou ao contrário. Clique em Fazer por mim para inverter.</source><translation>Quedó al revés. Haga clic en Hágalo por mí para invertirlo.</translation></message>
     <message><source>Em Quadro, escolha Conectar a elemento.</source><translation>En Cuadro, elija Conectar a elemento.</translation></message>
@@ -4272,7 +4272,7 @@ Bloques disponibles: {nomes}</translation>
     <message><source>A pasta das fotos já está escolhida.</source><translation>La carpeta de las fotos ya está elegida.</translation></message>
     <message><source>Todo mundo no lugar!</source><translation>¡Todo el mundo en su lugar!</translation></message>
     <message><source>Para mudar o lugar do corte, arraste o quadro no mapa.</source><translation>Para cambiar el lugar del corte, arrastre el cuadro en el mapa.</translation></message>
-    <message><source>Escolher PDF Agrupado</source><translation>Elegir PDF agrupado</translation></message>
+    <message><source>Escolher PDF agrupado</source><translation>Elegir PDF agrupado</translation></message>
     <message><source>Clique no bloco {nome} para selecioná-lo.</source><translation>Haga clic en el bloque {nome} para seleccionarlo.</translation></message>
     <message><source>Em Quadro, escolha Adicionar bloco. Já preenchi: {nome}, com um cartão só.</source><translation>En Cuadro, elija Añadir bloque. Ya lo completé: {nome}, con una sola tarjeta.</translation></message>
     <message><source>Adicione outro bloco: {nome}, com 3 colunas e 3 linhas.</source><translation>Añada otro bloque: {nome}, con 3 columnas y 3 filas.</translation></message>
@@ -4498,7 +4498,7 @@ La Coordinación</translation></message>
     <message><source>Guarde para a próxima vez</source><translation>Guárdelo para la próxima vez</translation></message>
     <message><source>Clique em Criar nova predefinição e confirme o nome. Depois, clique em OK.</source><translation>Haga clic en Crear nuevo preajuste y confirme el nombre. Después haga clic en Aceptar.</translation></message>
     <message><source>Gere um PDF só</source><translation>Genere un solo PDF</translation></message>
-    <message><source>O PDF Agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>El PDF agrupado reúne todas las hojas, con anverso y reverso, en un archivo.</translation></message>
+    <message><source>O PDF agrupado junta todas as folhas, com frente e verso, em um arquivo.</source><translation>El PDF agrupado reúne todas las hojas, con anverso y reverso, en un archivo.</translation></message>
     <message><source>Este é o editor dele!</source><translation>¡Este es su editor!</translation></message>
     <message><source>Esta é a página de trás!</source><translation>¡Esta es la página de atrás!</translation></message>
     <message><source>Coube tudo!</source><translation>¡Cupo todo!</translation></message>
@@ -4526,7 +4526,7 @@ La Coordinación</translation></message>
     <message><source>Confira as notas</source><translation>Revise las notas</translation></message>
     <message><source>Clique em outro nome da tabela e veja o boletim.</source><translation>Haga clic en otro nombre de la tabla y vea el boletín.</translation></message>
     <message><source>Gere os boletins</source><translation>Genere los boletines</translation></message>
-    <message><source>Para imprimir todos de uma vez, o melhor é o PDF Agrupado.</source><translation>Para imprimirlos todos de una vez, lo mejor es el PDF agrupado.</translation></message>
+    <message><source>Para imprimir todos de uma vez, o melhor é o PDF agrupado.</source><translation>Para imprimirlos todos de una vez, lo mejor es el PDF agrupado.</translation></message>
     <message><source>Esta ficou com outro tamanho. Apague e faça uma com 7 linhas e 3 colunas.</source><translation>Esta quedó con otro tamaño. Bórrela y haga una con 7 filas y 3 columnas.</translation></message>
     <message><source>Matéria</source><translation>Materia</translation></message>
     <message><source>Nota</source><translation>Nota</translation></message>
@@ -5096,6 +5096,89 @@ Su texto se escribe en la pantalla principal, en el espacio Texto largo.</transl
       <source>Escreva ou cole aqui o texto do documento. Enter começa um novo parágrafo.</source>
       <translation>Escriba o pegue aquí el texto del documento. Enter comienza un nuevo párrafo.</translation>
     </message>
+    <message><source>As medidas da folha de etiquetas devem ser números positivos.</source><translation>Las medidas de la hoja de etiquetas deben ser números positivos.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na largura.</source><translation>Las etiquetas no caben en la hoja: sobrepasan el ancho en {medida} mm.</translation></message>
+    <message><source>As etiquetas não cabem na folha: passam {medida} mm na altura.</source><translation>Las etiquetas no caben en la hoja: sobrepasan el alto en {medida} mm.</translation></message>
+    <message><source>O encaixe da arte na etiqueta não é válido.</source><translation>El ajuste del diseño en la etiqueta no es válido.</translation></message>
+    <message><source>A borda em volta da arte deve ser um número positivo ou zero.</source><translation>El borde alrededor del diseño debe ser un número positivo o cero.</translation></message>
+    <message><source>A borda em volta da arte ocupa a etiqueta inteira. Diminua a borda.</source><translation>El borde alrededor del diseño ocupa toda la etiqueta. Reduzca el borde.</translation></message>
+    <message><source>Informe todas as medidas da folha de etiquetas.</source><translation>Indique todas las medidas de la hoja de etiquetas.</translation></message>
+    <message><source>Informe de 1 a {limite} colunas e linhas de etiquetas.</source><translation>Indique de 1 a {limite} columnas y filas de etiquetas.</translation></message>
+    <message><source>Esta folha tem {quantidade} etiquetas. Comece em um número de 1 a {quantidade}.</source><translation>Esta hoja tiene {quantidade} etiquetas. Empiece en un número de 1 a {quantidade}.</translation></message>
+    <message><source>O ajuste fino aceita de -{limite} a {limite} mm.</source><translation>El ajuste fino acepta de -{limite} a {limite} mm.</translation></message>
+    <message><source>Folha de etiquetas</source><translation>Hoja de etiquetas</translation></message>
+    <message><source>Código da folha de etiquetas</source><translation>Código de la hoja de etiquetas</translation></message>
+    <message><source>Arte na etiqueta</source><translation>Diseño en la etiqueta</translation></message>
+    <message><source>Na hora de imprimir</source><translation>Al imprimir</translation></message>
+    <message><source>Ajuste fino, se a impressora sair do lugar</source><translation>Ajuste fino, si la impresora se desplaza</translation></message>
+    <message><source>Tamanho da folha</source><translation>Tamaño de la hoja</translation></message>
+    <message><source>Quantidade</source><translation>Cantidad</translation></message>
+    <message><source>Bordas da folha, fora das etiquetas</source><translation>Bordes de la hoja, fuera de las etiquetas</translation></message>
+    <message><source>Espaço entre as etiquetas</source><translation>Espacio entre las etiquetas</translation></message>
+    <message><source>Mostrar inteira — pode sobrar uma faixa</source><translation>Mostrar entero — puede sobrar una franja</translation></message>
+    <message><source>Preencher — corta o que passar</source><translation>Rellenar — recorta lo que sobre</translation></message>
+    <message><source>Esticar — muda a proporção</source><translation>Estirar — cambia la proporción</translation></message>
+    <message><source>Automática — a que encaixa melhor</source><translation>Automática — la que encaja mejor</translation></message>
+    <message><source>Como no modelo</source><translation>Como en la plantilla</translation></message>
+    <message><source>Girada de lado</source><translation>Girada de lado</translation></message>
+    <message><source>Encaixe</source><translation>Ajuste</translation></message>
+    <message><source>Antes de usar as etiquetas, imprima em papel comum, em tamanho real (100%), e confira contra a luz sobre uma folha de etiquetas.</source><translation>Antes de usar las etiquetas, imprima en papel común, a tamaño real (100%), y compruébelo a contraluz sobre una hoja de etiquetas.</translation></message>
+    <message><source>Borda em volta da arte</source><translation>Borde alrededor del diseño</translation></message>
+    <message><source>Começar na etiqueta número</source><translation>Empezar en la etiqueta número</translation></message>
+    <message><source>Para a direita</source><translation>A la derecha</translation></message>
+    <message><source>Para baixo</source><translation>Hacia abajo</translation></message>
+    <message><source>Código, como 6180</source><translation>Código, como 6180</translation></message>
+    <message><source>O código está na caixa das etiquetas (Pimaco ou compatível). Nas folhas que você salvou, procure pelo nome.</source><translation>El código está en la caja de las etiquetas (Pimaco o compatible). Para las hojas que usted guardó, busque por el nombre.</translation></message>
+    <message><source>{quantidade} por folha</source><translation>{quantidade} por hoja</translation></message>
+    <message><source>Código</source><translation>Código</translation></message>
+    <message><source>Por folha</source><translation>Por hoja</translation></message>
+    <message><source>Folhas de etiquetas prontas</source><translation>Hojas de etiquetas predefinidas</translation></message>
+    <message><source>Nenhuma folha com este código. Confira o número na caixa ou use Personalizada.</source><translation>No hay ninguna hoja con este código. Compruebe el número en la caja o use Personalizada.</translation></message>
+    <message><source>Folhas prontas</source><translation>Hojas predefinidas</translation></message>
+    <message><source>Todas as folhas</source><translation>Todas las hojas</translation></message>
+    <message><source>Só as redondas</source><translation>Solo las redondas</translation></message>
+    <message><source>Filtrar as folhas</source><translation>Filtrar las hojas</translation></message>
+    <message><source>Mostra só as folhas com esta quantidade de etiquetas, ou só as redondas.</source><translation>Muestra solo las hojas con esta cantidad de etiquetas, o solo las redondas.</translation></message>
+    <message><source>Redonda</source><translation>Redonda</translation></message>
+    <message><source>Formato da etiqueta</source><translation>Forma de la etiqueta</translation></message>
+    <message><source>Formato e tamanho de cada etiqueta</source><translation>Forma y tamaño de cada etiqueta</translation></message>
+    <message><source>Diâmetro</source><translation>Diámetro</translation></message>
+    <message><source>O formato da etiqueta não é válido.</source><translation>La forma de la etiqueta no es válida.</translation></message>
+    <message><source>Na etiqueta redonda, a largura e a altura são o mesmo diâmetro.</source><translation>En una etiqueta redonda, el ancho y el alto son el mismo diámetro.</translation></message>
+    <message><source>{quantidade} etiquetas redondas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} etiquetas redondas por hoja ({colunas} × {linhas}) — diseño de {largura} × {altura} mm</translation></message>
+    <message><source>A impressão passa da curva de propósito: se a impressora desviar um pouco, não fica uma linha branca. O que aparece esmaecido fica fora da etiqueta.</source><translation>La impresión pasa de la curva a propósito: si la impresora se desvía un poco, no queda una línea blanca. Lo que aparece atenuado queda fuera de la etiqueta.</translation></message>
+    <message><source>Renomear folha</source><translation>Renombrar hoja</translation></message>
+    <message><source>Excluir folha</source><translation>Eliminar hoja</translation></message>
+    <message><source>Salvar folha</source><translation>Guardar hoja</translation></message>
+    <message><source>Outro</source><translation>Otro</translation></message>
+    <message><source>Nome da folha de etiquetas:</source><translation>Nombre de la hoja de etiquetas:</translation></message>
+    <message><source>A folha salva aparece em Folhas prontas, em todos os modelos.</source><translation>La hoja guardada aparece en Hojas predefinidas, en todas las plantillas.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'. Trocar as medidas dela por estas?</source><translation>Ya existe una hoja guardada con el nombre '{nome}'. ¿Reemplazar sus medidas por estas?</translation></message>
+    <message><source>Excluir a folha '{nome}' da lista? Os modelos que já usam esta folha continuam iguais.</source><translation>¿Eliminar la hoja '{nome}' de la lista? Las plantillas que ya usan esta hoja siguen igual.</translation></message>
+    <message><source>Já existe uma folha salva com o nome '{nome}'.</source><translation>Ya existe una hoja guardada con el nombre '{nome}'.</translation></message>
+    <message><source>Não há uma folha salva com o nome '{nome}'.</source><translation>No hay ninguna hoja guardada con el nombre '{nome}'.</translation></message>
+    <message><source>Escreva um nome para a folha.</source><translation>Escriba un nombre para la hoja.</translation></message>
+    <message><source>O nome da folha pode ter até {limite} letras.</source><translation>El nombre de la hoja puede tener hasta {limite} letras.</translation></message>
+    <message><source>'{nome}' é o código de uma folha que já vem com o programa. Escolha outro nome.</source><translation>'{nome}' es el código de una hoja que ya viene con el programa. Elija otro nombre.</translation></message>
+    <message><source>Salvar item em PDF editável…</source><translation>Guardar elemento en PDF editable…</translation></message>
+    <message><source>Salvar item em PDF editável</source><translation>Guardar elemento en PDF editable</translation></message>
+    <message><source>editável</source><translation>editable</translation></message>
+    <message><source>PDF separado</source><translation>PDF separado</translation></message>
+    <message><source>Arquivos PDF (*.pdf)</source><translation>Archivos PDF (*.pdf)</translation></message>
+    <message><source>PDF editável salvo</source><translation>PDF editable guardado</translation></message>
+    <message><source>PDF editável salvo: {arquivo}</source><translation>PDF editable guardado: {arquivo}</translation></message>
+    <message><source>Abrir PDF</source><translation>Abrir PDF</translation></message>
+    <message><source>Não foi possível salvar o PDF</source><translation>No se pudo guardar el PDF</translation></message>
+    <message><source>Se esse PDF estiver aberto em outro programa, feche-o e tente de novo. Se não estiver, escolha outra pasta.</source><translation>Si este PDF está abierto en otro programa, ciérrelo e inténtelo de nuevo. Si no lo está, elija otra carpeta.</translation></message>
+    <message><source>Preencha uma linha da tabela antes de salvar o item.</source><translation>Rellene una fila de la tabla antes de guardar el elemento.</translation></message>
+    <message><source>Os textos podem ser mudados em um programa que edite PDF. Para imprimir, use Gerar material.</source><translation>Los textos se pueden cambiar en un programa que edite PDF. Para imprimir, use Generar material.</translation></message>
+    <message><source>A assinatura ficou de fora, com o espaço em branco: neste tipo de PDF, qualquer pessoa poderia copiá-la.</source><translation>La firma quedó fuera, con su espacio en blanco: en este tipo de PDF, cualquier persona podría copiarla.</translation></message>
+    <message><source>O PDF do organograma já sai com textos editáveis: use Gerar material.</source><translation>El PDF del organigrama ya sale con textos editables: use Generar material.</translation></message>
+    <message><source>Em cima</source><translation>Arriba</translation></message>
+    <message><source>Embaixo</source><translation>Abajo</translation></message>
+    <message><source>Etiquetas</source><translation>Etiquetas</translation></message>
+    <message><source>{quantidade} etiquetas por folha ({colunas} × {linhas}) — arte com {largura} × {altura} mm</source><translation>{quantidade} etiquetas por hoja ({colunas} × {linhas}) — diseño de {largura} × {altura} mm</translation></message>
+    <message><source>🏷️ A primeira folha começa na etiqueta {numero}.</source><translation>🏷️ La primera hoja empieza en la etiqueta {numero}.</translation></message>
   </context>
   <context>
     <name>EditorProtection</name>

@@ -14,8 +14,8 @@ def export_choices():
     return (
         ("PNG", "png", tr("Uma imagem PNG para cada item.")),
         ("JPEG", "jpeg", ""),
-        ("PDF", "pdf_item", tr("Um arquivo PDF separado para cada item.")),
-        (tr("PDF Agrupado"), "pdf_grouped", tr("Todos os itens reunidos em um único arquivo PDF.")),
+        (tr("PDF separado"), "pdf_item", tr("Um arquivo PDF separado para cada item.")),
+        (tr("PDF agrupado"), "pdf_grouped", tr("Todos os itens reunidos em um único arquivo PDF.")),
     )
 
 

@@ -354,6 +354,8 @@ class RenderManager(QObject):
             
         total_pages = len(plan.sheets)
         self.log_updated.emit(tr("📚 Imposição: {itens} itens em {folhas} folhas físicas (capacidade: {capacidade} por folha).").format(itens=len(all_data), folhas=total_pages, capacidade=capacity))
+        if plan.blank:
+            self.log_updated.emit(tr("🏷️ A primeira folha começa na etiqueta {numero}.").format(numero=plan.blank + 1))
         if plan.duplex:
             self.log_updated.emit(tr("↔️ Frente e verso alinhados com rotação automática e virada lateral."))
             if self.export_format == "PDF" and not self.single_pdf:

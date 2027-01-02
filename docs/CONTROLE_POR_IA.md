@@ -45,7 +45,7 @@ com dados pessoais, confira as regras desse serviço.
 
 O servidor MCP expõe cada comando da linha de comando como uma ferramenta
 (`fornax_listar`, `fornax_inspecionar`, `fornax_criar`, `fornax_editar`,
-`fornax_previa`, `fornax_gerar`, `fornax_app`...). Os parâmetros são descritos
+`fornax_previa`, `fornax_gerar`, `fornax_pdf_editavel`, `fornax_app`...). Os parâmetros são descritos
 em JSON Schema, gerado do próprio parser, então CLI e MCP nunca divergem. As
 prévias voltam também como imagem, para a IA ver o resultado. `ops`, `dados`
 e `parametros` aceitam o JSON direto no pedido, sem criar arquivos.
@@ -192,7 +192,7 @@ para ver os dois.
 | `alterar` | Qualquer propriedade acima, mais `visivel`, `bloqueado`, `rotacao`, `opacidade` e troca de imagem. |
 | `remover`, `duplicar`, `ordem` | Camadas: excluir, copiar (com deslocamento) e levar à frente ou para trás. |
 | `documento` | Nome, tamanho em mm e cor de fundo. |
-| `saida` | Formato padrão, padrão do nome dos arquivos, imposição e ladrilhos. |
+| `saida` | Formato padrão, padrão do nome dos arquivos, imposição, ladrilhos e `etiquetas` (ver abaixo). |
 | `verso` | Adicionar ou remover a segunda página. |
 | `guia` | Guia vertical ou horizontal, em mm. |
 | `campos_internos` | Recurso avançado: grava campos internos da camada, sem conversão de unidades. |
@@ -217,6 +217,30 @@ em vez da caixa. Camadas agrupadas andam juntas.
 
 Nos organogramas, a frente é o cartão de uma pessoa, e `"pagina": "quadro"` leva
 textos, formas, imagens e tabelas para o painel com os blocos.
+
+### Folhas de etiquetas
+
+O mesmo que o modo **Etiquetas** de Configurar saída. `etiquetas` (comando) lista os
+códigos prontos e as medidas de cada um.
+
+```json
+[{"op": "saida", "formato": "pdf-agrupado", "etiquetas":
+  {"codigo": "6180", "encaixe": "inteira", "orientacao": "automatica", "borda_arte_mm": 1, "comecar_em": 5}}]
+```
+
+- `encaixe`: `inteira`, `preencher` (corta o que passar) ou `esticar`. `orientacao`, a da
+  arte na etiqueta: `automatica`, `modelo` ou `girada`. `ajuste_mm`: `[direita, baixo]`.
+- Folha fora da lista: `"codigo": "personalizada"` com `folha_largura_mm`,
+  `folha_altura_mm`, `etiqueta_largura_mm`, `etiqueta_altura_mm`, `colunas`, `linhas`,
+  `borda_esquerda_mm`, `borda_cima_mm`, `espaco_colunas_mm` e `espaco_linhas_mm`.
+  `formato`: `arredondada`, `reta` ou `redonda`. Na redonda, `diametro_mm` no lugar da largura
+  e da altura. A arte sai no retângulo inteiro em volta da etiqueta, também nas redondas.
+- Folhas da pessoa, salvas em Personalizada, valem para todos os modelos: `"codigo": "Etiqueta do
+  mercado"` usa a folha pelo nome. O modelo guarda as medidas, e a resposta traz `folha_salva`.
+  Para mexer nelas: `etiquetas --salvar NOME --medidas '{…}'` (as mesmas chaves acima;
+  `--substituir` troca a que existe), `--renomear NOME --novo-nome NOVO` e `--excluir NOME`.
+- Outra operação muda só o que trouxer, por exemplo `{"comecar_em": 9}`. `"etiquetas": null`
+  volta à saída normal. A resposta traz o tamanho com que a arte sai e se ela foi girada.
 
 A lista completa de parâmetros sai de `main.py --json operacoes`. Uma chave que
 a operação não conhece volta em `chaves_ignoradas`. As
@@ -250,6 +274,7 @@ O canal encerra quando a janela principal fecha.
 | `previa` | `linha`, `piores`, `pagina`, `lado_max`, `saida` | Imagem de uma linha, dos piores casos ou do modelo sem dados |
 | `formato`, `pasta_saida`, `pasta_imagens` | `formato` / `pasta` | Configura a geração |
 | `gerar`, `parar` | `confirmar` | Inicia ou interrompe a geração; acompanhe com `estado` |
+| `pdf_editavel` | `saida` (arquivo `.pdf`), `linha`, `substituir` | Salva um item em PDF editável, sem as assinaturas |
 | `abrir_editor` | — | Abre o editor do modelo ativo |
 | `captura` | `janela` (`principal`/`editor`), `saida` | Imagem da janela, em PNG |
 

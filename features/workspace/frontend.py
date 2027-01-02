@@ -583,6 +583,8 @@ def install_frontend(window):
     arquivo.addAction(_action_icon('import'), tr('Importar modelos…'), window._on_import_models)
     arquivo.addAction(_action_icon('export'), tr('Exportar modelos…'), window._on_export_models)
     arquivo.addSeparator()
+    window._item_pdf_action = arquivo.addAction(
+        _action_icon('pdf-edit'), tr('Salvar item em PDF editável…'), window._save_item_pdf)
     window._output_config_action = arquivo.addAction(_action_icon('adjust'), tr('Configurar saída…'), window._open_config_dialog)
     arquivo.addSeparator()
     arquivo.addAction(
@@ -590,6 +592,14 @@ def install_frontend(window):
         lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(get_models_dir())))
     )
     quit_action = arquivo.addAction(_action_icon('exit'), tr('Sair'), window.close)
+
+    # O mesmo comando com o botão direito na prévia, onde está o item.
+    preview_menu = QMenu(window)
+    preview_menu.addAction(window._item_pdf_action)
+    page = window.preview_panel.preview
+    page.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+    page.customContextMenuRequested.connect(
+        lambda point: preview_menu.popup(page.mapToGlobal(point)) if window._item_pdf_action.isEnabled() else None)
 
     exibir = menu.addMenu(tr('Exibir'))
     fixed_data = exibir.addAction(tr('Fixar tabela de dados'))

@@ -670,6 +670,32 @@ class LiveControlServer(QObject):
         return {"iniciado": True, "itens": len(rows_plain), "formato": mode,
                 "dica": "Acompanhe com a ação estado (gerando, progresso, ultima_pasta_gerada)."}
 
+    def action_pdf_editavel(self, request):
+        """Arquivo > Salvar item em PDF editável, sem perguntas."""
+        from core.fornax_container import FornaxError
+        from features.cli.app import CliError, editable_pdf_output, editable_pdf_reply
+        from features.generator.job import GenerationProblem
+        from features.workspace.item_pdf import item_row, write_item_pdf
+        window = self._ready_model()
+        self._ensure_idle()
+        if not isinstance(request.get("saida"), str):
+            raise LiveControlError("invalid_value", "Informe 'saida' com o arquivo PDF de destino.")
+        row = item_row(window)
+        if request.get("linha") is not None:
+            row = self._whole(request, "linha", 1, 1, max(1, window.table_panel.table.rowCount())) - 1
+        if row is None or row >= window.table_panel.table.rowCount():
+            raise LiveControlError("empty_data", "A planilha está vazia.")
+        try:
+            output = editable_pdf_output(request["saida"], request.get("substituir") is True)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            return editable_pdf_reply(write_item_pdf(window, row, output))
+        except (CliError, GenerationProblem) as error:
+            raise LiveControlError(error.code, error.message, details=error.details) from error
+        except (FornaxError, ValueError) as error:
+            raise LiveControlError("unsupported", str(error)) from error
+        except OSError as error:
+            raise LiveControlError("write_failed", f"Não foi possível salvar: {error}") from error
+
     def action_parar(self, _request):
         manager = getattr(self.window, "manager", None)
         if manager is None or not self._generating():

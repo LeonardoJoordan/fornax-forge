@@ -1,5 +1,6 @@
 from io import BytesIO
 from pathlib import Path
+import re
 import threading
 
 from pypdf import PdfReader, PdfWriter, Transformation
@@ -36,6 +37,25 @@ def _pdf_link_rect(page, rect, canvas_width, canvas_height):
     return x0, y0, x1, y1
 
 
+# Uma linha do mapa de letras: duas posições da fonte e, depois, as letras delas.
+_LETTER_MAP_LINE = re.compile(rb"^(<[0-9A-Fa-f]+> <[0-9A-Fa-f]+> )(.*)$", re.MULTILINE)
+
+
+def _fix_spaces(writer):
+    """O Qt registra o espaço como tabulação no mapa de letras de cada fonte.
+
+    A página aparece certa, mas copiar o texto ou abri-lo para editar trazia
+    tabulações no lugar dos espaços.
+    """
+    for page in writer.pages:
+        for reference in (page["/Resources"].get("/Font") or {}).values():
+            letters = reference.get_object().get("/ToUnicode")
+            if letters is not None:
+                stream = letters.get_object()
+                stream.set_data(_LETTER_MAP_LINE.sub(
+                    lambda line: line[1] + line[2].replace(b"<0009>", b"<0020>"), stream.get_data()))
+
+
 # Quantas threads reescrevem PDFs com o pypdf ao mesmo tempo. O pypdf é Python
 # puro: com dezenas de threads de geração fazendo isso juntas, a interface
 # esperava a vez do GIL e ficava segundos sem responder. Como o GIL já deixa o
@@ -47,7 +67,7 @@ _PYPDF_SLOTS = threading.BoundedSemaphore(PYPDF_CONCURRENCY)
 
 def inject_pdf_links(
     pdf_path, links_by_page, canvas_width, canvas_height, *, memory_only=False, page_labels=None,
-    page_size_mm=None, scale_content_to_page=False,
+    page_size_mm=None, scale_content_to_page=False, fix_spaces=False,
 ):
     """Adiciona hyperlinks, rótulos e marcadores de navegação a um PDF pronto.
 
@@ -59,20 +79,21 @@ def inject_pdf_links(
         return _inject_pdf_links(
             pdf_path, links_by_page, canvas_width, canvas_height, memory_only=memory_only,
             page_labels=page_labels, page_size_mm=page_size_mm,
-            scale_content_to_page=scale_content_to_page,
+            scale_content_to_page=scale_content_to_page, fix_spaces=fix_spaces,
         )
 
 
 def _inject_pdf_links(
     pdf_path, links_by_page, canvas_width, canvas_height, *, memory_only=False, page_labels=None,
-    page_size_mm=None, scale_content_to_page=False,
+    page_size_mm=None, scale_content_to_page=False, fix_spaces=False,
 ):
     """Adiciona hyperlinks, rótulos e marcadores de navegação a um PDF pronto.
 
     ``links_by_page`` mapeia o índice (base zero) de cada página para uma lista
     de dicionários com ``rect`` (QRectF) e ``url``. O modo comum usa troca
     atômica; ``memory_only`` evita criar uma segunda cópia sensível no disco.
-    Os opcionais identificam páginas e corrigem o tamanho físico sem redimensionar a arte.
+    Os opcionais identificam páginas e corrigem o tamanho físico sem redimensionar a arte;
+    ``fix_spaces`` acerta os espaços dos PDFs com textos de verdade.
     """
     if not links_by_page and not page_labels and page_size_mm is None:
         return 0
@@ -86,6 +107,8 @@ def _inject_pdf_links(
             reader = PdfReader(source_file)
             writer = PdfWriter()
             writer.clone_document_from_reader(reader)
+            if fix_spaces:
+                _fix_spaces(writer)
             if page_size_mm is not None:
                 width, height = (value * 72 / 25.4 for value in page_size_mm)
                 for page in writer.pages:

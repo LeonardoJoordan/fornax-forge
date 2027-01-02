@@ -23,6 +23,7 @@ Pelo programa instalado, use o mesmo executável da interface, seguido do
 comando. Por exemplo: `FORNAX_Forge.AppImage gerar …`.
 
 Sem comando, ou com um arquivo `.fornax`, o programa abre a interface normalmente.
+`--help` ou `-h` mostra a ajuda no terminal, e `<comando> --help`, a de um comando.
 
 Para automações e IAs, coloque `--json` **antes** do comando. A resposta sai em
 uma única linha JSON no stdout, e o progresso vai para o stderr (`--silencioso`
@@ -110,6 +111,17 @@ como na interface.
 | `--max-itens` | Limite de segurança, padrão 10.000 itens depois das cópias. |
 | `--simular` | Valida tudo e informa a quantidade de itens, sem criar arquivos. |
 
+### `pdf-editavel MODELO --dados arquivo --saida item.pdf`
+
+Salva **um** registro em um PDF com textos, formas e imagens separados, para mudar em
+programas como o LibreOffice Draw e o Inkscape. É o mesmo de **Arquivo → Salvar item
+em PDF editável**. Opções: `--linha N`, `--pasta-imagens` e `--substituir`, para trocar
+um arquivo que já existe.
+
+As assinaturas ficam de fora, para não serem copiadas: `assinaturas_de_fora` diz quantas.
+Não serve para organogramas, porque o PDF deles em `gerar` já tem textos de verdade. Para
+imprimir, use `gerar`.
+
 ### Criar e editar modelos
 
 | Comando | Uso |
@@ -124,6 +136,7 @@ como na interface.
 | `importar ARQUIVO.fornax` | Copia para a biblioteca com identidade nova (`--nome`, `--com-assinaturas`). |
 | `excluir MODELO --confirmar` | Exclui um modelo da biblioteca. |
 | `fontes` | Lista as famílias de fontes disponíveis (`--filtro`). |
+| `etiquetas` | Lista as folhas de etiquetas prontas e as salvas pela pessoa, com as medidas em mm (`--filtro 618`). Também salva (`--salvar`, `--medidas`), renomeia (`--renomear`, `--novo-nome`) e exclui (`--excluir`) as da pessoa. Para usar uma, `editar` com a operação `saida` ([exemplo](CONTROLE_POR_IA.md#folhas-de-etiquetas)). |
 
 `--ops`, `--documento` e `--parametros` aceitam um arquivo JSON, `-` (entrada
 padrão) ou o próprio JSON no argumento. A resposta de `criar` e `editar` traz

@@ -8,6 +8,7 @@ from PySide6.QtCore import QRect
 from PySide6.QtWidgets import QApplication, QWidget
 
 from core.window_geometry import FRAME_HEIGHT, FRAME_WIDTH, open_within_screen
+from features.generator.export_dialog import ConfigDialog
 from features.workspace.main_window import MainWindow
 
 
@@ -66,6 +67,32 @@ class WindowOpeningTest(unittest.TestCase):
         area = window.screen().availableGeometry()
         self.assertLessEqual(window.width(), area.width())
         self.assertLessEqual(window.height(), area.height())
+
+    def output_dialog(self, area):
+        parent = _Window(area)
+        self.addCleanup(parent.deleteLater)
+        dialog = ConfigDialog(parent, 'Modelo', ['nome'])
+        self.addCleanup(dialog.tiling_panel.stop_preview)
+        return dialog
+
+    def test_output_dialog_keeps_ok_and_cancel_on_the_screen(self):
+        """Em 1366 × 768, OK e Cancelar ficavam atrás da barra de tarefas."""
+        for width, height in ((1366, 768), (1280, 720), (1024, 768)):
+            with self.subTest(width=width, height=height):
+                dialog = self.output_dialog(QRect(0, 0, width, height - 40))
+                dialog.show()
+                for button in (dialog.tiling_panel.labels_button, dialog.tiling_panel.tiles_button,
+                               dialog.tiling_panel.items_button):
+                    button.click()
+                    self.app.processEvents()
+                    self.assertLessEqual(dialog.width() + FRAME_WIDTH, width)
+                    self.assertLessEqual(dialog.height() + FRAME_HEIGHT, height - 40)
+                    buttons = dialog.buttonBox
+                    self.assertTrue(dialog.rect().contains(buttons.geometry()))
+
+    def test_output_dialog_keeps_the_usual_size_on_large_screens(self):
+        dialog = self.output_dialog(QRect(0, 0, 1920, 1040))
+        self.assertEqual((dialog.width(), dialog.height()), (980, 740))
 
 
 if __name__ == '__main__':

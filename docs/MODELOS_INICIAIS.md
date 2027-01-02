@@ -91,8 +91,8 @@ paisagem e escolhe a opção com menor quantidade de folhas; em caso de empate,
 prefere uma grade com menos divisões e depois retrato. **Otimizar disposição**
 ativa essa comparação e alinha o desenho ao início da grade.
 
-Os formatos disponíveis são **PNG**, **JPEG**, **PDF** e **PDF Agrupado**.
-PDF Agrupado reúne as folhas; PDF cria arquivos separados e
+Os formatos disponíveis são **PNG**, **JPEG**, **PDF separado** e **PDF agrupado**.
+PDF agrupado reúne as folhas; PDF separado cria um arquivo por folha e
 gera `organograma_A1.pdf`, `organograma_B1.pdf`, `organograma_A2.pdf` etc.
 PNG e JPEG usam os mesmos sufixos. A saída permanece em **300 DPI**, com JPEG
 a 95% de qualidade. As letras identificam colunas e os números, linhas; depois de Z vêm
